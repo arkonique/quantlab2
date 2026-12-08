@@ -1,0 +1,547 @@
+{
+  "schema": "quantlab2.interface-validation.v1",
+  "status": "passed_with_stated_scope",
+  "version": "0.12.4",
+  "recorded_at": "2026-12-08T19:47:02.032853+00:00",
+  "observation_basis": "Root operator handoff of actual browser and native computer-use observations on 2026-12-08; this recorder did not repeat the visual actions.",
+  "retained_verification_basis": "Read-only SQLite queries and SHA-256/canonical receipt checks of the exact isolated QA records and blobs; no Service initialization, credential decryption or provider requests.",
+  "scope": "The observed interface cases below; final regression, clean installation, archive checks and publication are separate release gates.",
+  "personal_state_used": false,
+  "provider_requests_by_this_recorder": 0,
+  "credentials_read_by_this_recorder": false,
+  "os_settings_changed_by_this_recorder": false,
+  "retained_blob_count_verified": 48,
+  "interface_assets": {
+    "web/workflow.js": "3bc66122e4430f7fa334fda4804c23b67e4c2eb96811f1b14ee1c13a1ca54b2d",
+    "web/workflow.css": "1a98027b158ef57e381e1780795c32555740c955f88d49fb1b27bf555693e1ba",
+    "web/workflow-shell.css": "39a913a8d95efa258f3e5516831058e1fa76321da082ff80dc34d46e94a6483e",
+    "web/research.js": "fe1c5bcf6769843dd749982bb8edbcf0818dce3e25cc6eed719d4e062bc942fa",
+    "web/traffic-setup.js": "722f0f3f3f4ecfbd788c951a756b0bc308765666650e8944e0f7206215d52ea8",
+    "web/traffic-setup.css": "318ed564a8315cf13e43683afbd8736d801dcc5638bf6526f2583a10cc8b8f6c"
+  },
+  "screenshots": [
+    {
+      "path": "docs/manuals/images/workflow-overview.png",
+      "bytes": 1033278,
+      "sha256": "e0c12d4899a2aa2a55826be5d365d5c461d22c847c6250909a7f7c36fb19a01d"
+    },
+    {
+      "path": "docs/manuals/images/workflow-native-mapping.png",
+      "bytes": 1293679,
+      "sha256": "35f8fc96be81ba08acc14377c77408c658ef8612ec2a1f631c0f3eb7daadfa9a"
+    },
+    {
+      "path": "docs/manuals/images/workflow-text-review.png",
+      "bytes": 725402,
+      "sha256": "80cbd36425f90d23f7ea4c4eb0c8b4fc6f4e3c6e8bd373651d1866869a54b2df"
+    },
+    {
+      "path": "docs/manuals/images/workflow-raster-join.png",
+      "bytes": 584213,
+      "sha256": "ec4e77205a248b976709ae989ee6c254991ba12ba82543b9104f0d9309e658e5"
+    },
+    {
+      "path": "docs/manuals/images/workflow-failure.png",
+      "bytes": 555176,
+      "sha256": "0fe35979d09ea90c72ce15a4181d5b547b8f5ec20763417e77ccf25b428d9a3b"
+    }
+  ],
+  "cases": [
+    {
+      "id": "node-native-research",
+      "name": "Joined features to native factor model and scatter",
+      "status": "passed",
+      "surfaces": [
+        "browser",
+        "native Windows WebView2"
+      ],
+      "observed_actions": [
+        "Opened all seven graph nodes; ran the graph and inspected completed statuses.",
+        "Inspected explicit field and availability-clock mappings, native diagnostics and scatter output.",
+        "Selected an older complete run; all seven retained results remained selectable.",
+        "Reproduce reported a match; saved-input execution completed without a source fetch.",
+        "Checked drag, fit, zoom, separate new-node positions, dark theme and a 1366 by 768 viewport."
+      ],
+      "retained_verification": {
+        "browser_run": {
+          "graph_id": "1fba52c0cdf14200bf56102b35063b6b",
+          "graph_revision": 2,
+          "graph_hash": "70e9746800d4c98db474569c207bd26c793dd12648f560a2966c7d7473c2cfde",
+          "graph_run_id": "b1c3d332f6be4145a998b328602c825e",
+          "graph_run_receipt_hash": "f4448722eae7d1ad036076fccfb0dfdf02bbc3fbb756cd8fca4c167a5e06ad86",
+          "status": "completed",
+          "dependency_mode": "ancestors",
+          "workflow_id": "8ab3fccd3562454ba1ed00a0c4ab6d27",
+          "workflow_receipt_hash": "e91e076f2f3fc256622b9257a4f1713aab5665c4249db19e1def139789660615",
+          "specification_hash": "b39b42b98f416441afd17c150d120242f19fedb02d3a2bbc4be520c65f7d5cc7",
+          "steps": [
+            {
+              "id": "earnings",
+              "operation": "dataset",
+              "status": "completed"
+            },
+            {
+              "id": "news",
+              "operation": "dataset",
+              "status": "completed"
+            },
+            {
+              "id": "observations",
+              "operation": "dataset",
+              "status": "completed"
+            },
+            {
+              "id": "vegetation",
+              "operation": "dataset",
+              "status": "completed"
+            },
+            {
+              "id": "join",
+              "operation": "prepare",
+              "status": "completed"
+            },
+            {
+              "id": "fit",
+              "operation": "model",
+              "status": "completed"
+            },
+            {
+              "id": "scatter",
+              "operation": "plot",
+              "status": "completed"
+            }
+          ]
+        },
+        "native_run": {
+          "graph_id": "1fba52c0cdf14200bf56102b35063b6b",
+          "graph_revision": 3,
+          "graph_hash": "41793348b91d11d8c950c7215ccfca92f4985bd4d77919e456c9f5151a58875a",
+          "graph_run_id": "a10d7fc71bf34d5293a6deab1b57669f",
+          "graph_run_receipt_hash": "f71930088dece8faf5e639405e5c4c078b22c673f425fa059cdd168b37102e6e",
+          "status": "completed",
+          "dependency_mode": "ancestors",
+          "workflow_id": "ad01a63afe9140b3853f91217ba213a8",
+          "workflow_receipt_hash": "62361d41900a4faeb9397f09063d096c555d299acd6a15865cffc8ae669e9c4b",
+          "specification_hash": "b39b42b98f416441afd17c150d120242f19fedb02d3a2bbc4be520c65f7d5cc7",
+          "steps": [
+            {
+              "id": "earnings",
+              "operation": "dataset",
+              "status": "completed"
+            },
+            {
+              "id": "news",
+              "operation": "dataset",
+              "status": "completed"
+            },
+            {
+              "id": "observations",
+              "operation": "dataset",
+              "status": "completed"
+            },
+            {
+              "id": "vegetation",
+              "operation": "dataset",
+              "status": "completed"
+            },
+            {
+              "id": "join",
+              "operation": "prepare",
+              "status": "completed"
+            },
+            {
+              "id": "fit",
+              "operation": "model",
+              "status": "completed"
+            },
+            {
+              "id": "scatter",
+              "operation": "plot",
+              "status": "completed"
+            }
+          ]
+        },
+        "saved_input_run": {
+          "graph_id": "1fba52c0cdf14200bf56102b35063b6b",
+          "graph_revision": 2,
+          "graph_hash": "70e9746800d4c98db474569c207bd26c793dd12648f560a2966c7d7473c2cfde",
+          "graph_run_id": "573913c147b94e3688c1fa9eee3f9aaf",
+          "graph_run_receipt_hash": "6f2359ef7e93b59147d1643c9a7be2c565a40afc4d63d2092d64414032c849e9",
+          "status": "completed",
+          "dependency_mode": "saved_inputs",
+          "workflow_id": "ac95ef85814a4b36925c043106f8b398",
+          "workflow_receipt_hash": "3989f9e34d3e6af54d8f4670652cd4599ba3c37cea1ba9662e54f77796870804",
+          "specification_hash": "3aabe71fd1bf54e14b55d398460f15b42d090775c82cf75c3fee5e8b3edc081e",
+          "steps": [
+            {
+              "id": "fit",
+              "operation": "model",
+              "status": "completed"
+            }
+          ]
+        }
+      },
+      "boundary": "All earnings, news, returns and NDVI-like values in this graph are explicitly SIMULATED. This is an arithmetic and controls check, not an investment result."
+    },
+    {
+      "id": "source-to-globe",
+      "name": "Create a keyless earthquake fetch and connect it to a globe",
+      "status": "passed",
+      "surfaces": [
+        "browser"
+      ],
+      "observed_actions": [
+        "Created source and plot nodes, dragged a typed data connection and selected longitude/latitude/magnitude/place mappings.",
+        "Saved and ran the graph; the globe visibly plotted 12 rows with zero excluded."
+      ],
+      "retained_verification": {
+        "run": {
+          "graph_id": "22d5f0de3d4a4b519f8a75ab913cdc75",
+          "graph_revision": 2,
+          "graph_hash": "adca22e279bfc9cba4968a5ff5f0b9dabb15c910c66e0af4e8843420c5487c8f",
+          "graph_run_id": "90ef89638fdb4b93aa40ea8fc0267edc",
+          "graph_run_receipt_hash": "da6d28d8016e0eac666a4cc6f919f821cfbc999ae1b1cae18dac58ff94116254",
+          "status": "completed",
+          "dependency_mode": "ancestors",
+          "workflow_id": "ddffff756c61418c96a92fb93ec22686",
+          "workflow_receipt_hash": "37548375c8536feb305acac1282219dc380e7fec0b32178cf92fb5c57d85b90e",
+          "specification_hash": "f5244a20043dd09fec9f7185f483aa6867763e0120e1ba1029a98c90efa7445b",
+          "steps": [
+            {
+              "id": "fetch_1",
+              "operation": "fetch",
+              "status": "completed"
+            },
+            {
+              "id": "plot_1",
+              "operation": "plot",
+              "status": "completed"
+            }
+          ]
+        },
+        "source_id": "usgs_earthquakes",
+        "rows": 12,
+        "records_hash": "401e041746cd70024385dbe48ad7f7371d137a4e31626a7bdc12fbc5e31a9c76"
+      },
+      "boundary": "A bounded real historical USGS query, not a test of every provider or every explorer view."
+    },
+    {
+      "id": "typed-native-file-import",
+      "name": "Import a CSV through the native file picker",
+      "status": "passed",
+      "surfaces": [
+        "native Windows WebView2",
+        "native Windows file picker"
+      ],
+      "observed_actions": [
+        "Selected the actual CSV in the native picker; reviewed columns, selected integer volume, unknown publication and the simulated label.",
+        "Imported the file and selected the saved dataset."
+      ],
+      "retained_verification": {
+        "dataset_id": "e4ab276dd5d744308260a82c111c67c3",
+        "rows": 2,
+        "records_hash": "89b21cdedb34f569137c955b5bc346234d77a52730dd7dad88026eb0f0844a0c",
+        "original_file_sha256": "4e83171b6eba111aab6f3b44a267c65815d90b208b858c578845b49ac37c4510",
+        "integer_volumes": [
+          1200,
+          900
+        ],
+        "all_publication_times_unknown": true,
+        "simulated": true
+      },
+      "boundary": null
+    },
+    {
+      "id": "causal-rejection",
+      "name": "Show a native graph rejection for unknown feature clocks",
+      "status": "passed",
+      "surfaces": [
+        "native Windows WebView2"
+      ],
+      "observed_actions": [
+        "Ran the deliberately invalid simulated graph; the input node completed and the model node showed the retained red failure.",
+        "Read the mature decision-available row requirement in the visible failure."
+      ],
+      "retained_verification": {
+        "run": {
+          "graph_id": "178eac9085284f9e8f2c5e2da8c3ed3f",
+          "graph_revision": 1,
+          "graph_hash": "732944f428c7adc696bebb12f1c320818a3260902cb742a5bc7c5f9f64653179",
+          "graph_run_id": "d8e06d6f477d42b2a88749824306c54d",
+          "graph_run_receipt_hash": "6154f34f3790e662e1f7128525a2bef1f0feb4a56817131861ba15b6aaa1db04",
+          "status": "failed",
+          "dependency_mode": "ancestors",
+          "workflow_id": "bca39de44c254e4f87e9563af9265993",
+          "workflow_receipt_hash": "e292bf2c40016a14df7154e2c3b79a3f80bc90172eea40f2b1fb0a04bef4aa20",
+          "specification_hash": "dba9250af7d624c33e2e98a84d10baa2cb5c8e5c1e7a31a18cf2c9aea4054d88",
+          "steps": [
+            {
+              "id": "data",
+              "operation": "dataset",
+              "status": "completed"
+            },
+            {
+              "id": "fit",
+              "operation": "model",
+              "status": "failed"
+            }
+          ]
+        },
+        "expected_error": "At least three mature, decision-available rows are required for exploratory factor fitting"
+      },
+      "boundary": "The failed model is the expected outcome; no successful fit is claimed for this input."
+    },
+    {
+      "id": "reviewed-text-publication",
+      "name": "Preview, review and publish a numeric document feature",
+      "status": "passed",
+      "surfaces": [
+        "browser",
+        "native Windows WebView2"
+      ],
+      "observed_actions": [
+        "Ran simulated news documents through preview and table nodes; inspected 12 document rows and 60 quantity candidates.",
+        "Selected the exact USD 12.5 million span, named reported_revenue, explicitly selected USD and simulated issuer ALPHA, then published.",
+        "Inspected the published dataset and retained review controls in the native window."
+      ],
+      "retained_verification": {
+        "run": {
+          "graph_id": "fd6ba3c2fcb0415a871a3fdb54525240",
+          "graph_revision": 1,
+          "graph_hash": "f646f3d4b1312e81fddeaa1575f7cf343df4f47fb195f7fc823aeff48b1dc823",
+          "graph_run_id": "72eee1a182a641b69a9942d30c55d68f",
+          "graph_run_receipt_hash": "e34b013f0365ad9de98badb6abe98a1c3616c70cc5c9234892ca7bc41de98ef0",
+          "status": "completed",
+          "dependency_mode": "ancestors",
+          "workflow_id": "0dadd949f9314a77a7243ce4b871faf7",
+          "workflow_receipt_hash": "64d8b64cb97563f8cb5035f5ba9b7446c025cb524fcbd7355bffdce2575f5ec7",
+          "specification_hash": "64b895f402488791ec3a1bdab20088fc3b4103c78ad9c832b17af1ab4c799d54",
+          "steps": [
+            {
+              "id": "news",
+              "operation": "dataset",
+              "status": "completed"
+            },
+            {
+              "id": "preview",
+              "operation": "text_features",
+              "status": "completed"
+            },
+            {
+              "id": "table",
+              "operation": "plot",
+              "status": "completed"
+            }
+          ]
+        },
+        "published_dataset_id": "fdda9f051f6c4ac78c2602b41bd59111",
+        "records_hash": "f5c3202bf3db4933b5194ec48a340aac2ef1aa6ccd03c1f2453bd384663904a4",
+        "value": 12500000.0,
+        "unit": "USD",
+        "entity_id": "simulated:issuer:ALPHA",
+        "span_start": 71,
+        "span_end": 87,
+        "matched_text": "USD 12.5 million",
+        "document_sha256": "47a6b821d7713e44c264d5c8e3c9542562ad812278a02e33729cc0ba4765ae96",
+        "review_status": "user_asserted",
+        "simulated": true
+      },
+      "boundary": "The entity, unit and feature interpretation are explicit user assertions; there is no automatic accounting certification or inferred date."
+    },
+    {
+      "id": "real-retained-raster",
+      "name": "Screen retained Sentinel-2 bands and calculate NDVI",
+      "status": "passed",
+      "surfaces": [
+        "browser",
+        "native Windows WebView2"
+      ],
+      "observed_actions": [
+        "Ran retained B04, B08 and SCL datasets through the NDVI quality node and output table.",
+        "Inspected all five completed nodes, summary statistics and unknown-publication warning in browser and native views."
+      ],
+      "retained_verification": {
+        "run": {
+          "graph_id": "792b83d081604925bbbe368163770700",
+          "graph_revision": 1,
+          "graph_hash": "2e03818d77c905be8ac8d42557a82f21a917db73744ae3ab2e7332cec4c7d9dc",
+          "graph_run_id": "c373b06762eb4d58a1c67969abb13bdf",
+          "graph_run_receipt_hash": "ef977fa55f65d936985020f7bdc4b208e3eaed15046f6e82d236bc16d8fe8516",
+          "status": "completed",
+          "dependency_mode": "ancestors",
+          "workflow_id": "4544a5da3d3f48e3a3e5d598863eec44",
+          "workflow_receipt_hash": "dcfd479dcc54b8e5e77b7f88f0876e71da99cd42e95833fbcf73452bb3413bf1",
+          "specification_hash": "404283918c4974c0771805593e0f15a0541227b6da9f027b0ba0ca633018a473",
+          "steps": [
+            {
+              "id": "nir",
+              "operation": "dataset",
+              "status": "completed"
+            },
+            {
+              "id": "quality",
+              "operation": "dataset",
+              "status": "completed"
+            },
+            {
+              "id": "red",
+              "operation": "dataset",
+              "status": "completed"
+            },
+            {
+              "id": "ndvi",
+              "operation": "raster_features",
+              "status": "completed"
+            },
+            {
+              "id": "table",
+              "operation": "plot",
+              "status": "completed"
+            }
+          ]
+        },
+        "output_dataset_id": "288230cbb80546fbbb145c60da9ebe71",
+        "records_hash": "9b724a6d43c187c9d9449503e1d7797fb2656eeee4eaf615ed336a3dd729c634",
+        "simulated": false,
+        "pixels": 262144,
+        "width": 512,
+        "height": 512,
+        "mean_ndvi": 0.45734360382605127,
+        "minimum_ndvi": -0.26457399103139007,
+        "maximum_ndvi": 0.9268400176289114,
+        "parent_dataset_ids": [
+          "4301167294d34ce2b4b3c3124bc9e17a",
+          "3b29e75fcd6a438e8d52f2e465a104d6",
+          "8c5615d7713244f1aead726aed399b54"
+        ],
+        "publication_time": null,
+        "entity_id": null
+      },
+      "boundary": "Real retained public imagery, not a predictive model demonstration: unknown publication excludes historical as-of use; no issuer mapping or vehicle count is inferred."
+    },
+    {
+      "id": "graph-to-project",
+      "name": "Create and reopen a project with the selected retained graph run",
+      "status": "passed",
+      "surfaces": [
+        "browser"
+      ],
+      "observed_actions": [
+        "Selected a completed prior graph revision and inspected the explicit prior-output label.",
+        "Created the project, reopened it and inspected its one linked saved workflow and exact run/revision notes."
+      ],
+      "retained_verification": {
+        "project_id": "facbd610f7334314912db382790b0b50",
+        "revision": 1,
+        "receipt_hash": "53fb3108194b66b87bcfa9026b1884a65819665a1f52c9bed45bd045ff53c901",
+        "linked_workflow_id": "0dadd949f9314a77a7243ce4b871faf7",
+        "artifact_graph_hash": "ed7d856fb5c83381efc618196d33bcf5d0d229bc52c4c93e128348cdb361d94c"
+      },
+      "boundary": null
+    },
+    {
+      "id": "project-report-controls",
+      "name": "Request the saved project report and manifest",
+      "status": "passed",
+      "surfaces": [
+        "browser"
+      ],
+      "observed_actions": [
+        "Clicked Export saved report and saw Downloaded saved project revision 1 report.",
+        "Clicked Report manifest and saw Downloaded saved project revision 1 report manifest."
+      ],
+      "retained_verification": {
+        "project_id": "facbd610f7334314912db382790b0b50",
+        "project_revision": 1,
+        "project_receipt_hash": "53fb3108194b66b87bcfa9026b1884a65819665a1f52c9bed45bd045ff53c901",
+        "filesystem_download_verification": "pending separate parent check"
+      },
+      "boundary": "Observed control success does not by itself verify the bytes of the browser download. Canonical report generation and manifest checks are separately in operator-validation.json."
+    },
+    {
+      "id": "recurring-workflow-controls",
+      "name": "Create, dispatch, enable and pause a recurring workflow",
+      "status": "passed",
+      "surfaces": [
+        "browser"
+      ],
+      "observed_actions": [
+        "Created a paused recurring saved workflow with a 3600-second interval and reviewed the due time and project binding.",
+        "Used Run once now and inspected its succeeded job and result hash.",
+        "Enabled the recurrence, then paused it; refreshed the view and left it paused."
+      ],
+      "retained_verification": {
+        "schedule_id": "1cdd54d3d43e42d09cd2a2aa76881e52",
+        "final_revision": 3,
+        "final_state": "paused",
+        "next_due": null,
+        "schedule_receipt_hash": "b644a77d563a1bede52ed50ff9bd100f50fbc0782aae949da2137b76a11ea4e9",
+        "dispatch_count": 1,
+        "job_id": "b7364f8a200e4c03966f65f8bc9c6ba0",
+        "job_state": "succeeded",
+        "result_hash": "1716b3270b9aa50e6eb10816137cb9bddff3b7136b53f3e79a64c86634e06065"
+      },
+      "boundary": "Manual dispatch and enable/pause were observed. Long-running calendar timing and restart/lease behavior are covered separately by scheduling tests; no Windows scheduled task was installed."
+    },
+    {
+      "id": "optional-state-credentials",
+      "name": "Save optional state credentials without a provider request",
+      "status": "passed",
+      "surfaces": [
+        "browser"
+      ],
+      "observed_actions": [
+        "Opened Setup → Traffic feeds; inspected California and New York keyless priority entries and optional state forms.",
+        "Saved a synthetic Wisconsin QA-only credential in a password field; the cleared field displayed Saved · leave blank to keep.",
+        "Saved with the field blank and verified preservation; inspected Pennsylvania API credential fields."
+      ],
+      "retained_verification": {
+        "priority_states": [
+          "CA",
+          "NY"
+        ],
+        "masked_input": true,
+        "blank_preserves_existing_value": true,
+        "provider_test_clicked": false,
+        "synthetic_credential_sent_to_provider": false
+      },
+      "boundary": "The credential was an isolated test fixture, never a real provider key. This checks local controls, not Wisconsin authentication. Actual California/New York feed results are in california-new-york-traffic-validation.json."
+    },
+    {
+      "id": "sql-code-publication-download",
+      "name": "Run SQL, publish typed output, download and reproduce",
+      "status": "passed",
+      "surfaces": [
+        "browser"
+      ],
+      "observed_actions": [
+        "Selected the two-row imported simulated dataset in Code and ran SELECT COUNT(*) AS observations, SUM(volume) AS total_volume FROM dataset_1.",
+        "Inspected result.csv preview values 2 and 2100.0; published observations as integer and total_volume as number, keeping publication unknown.",
+        "Downloaded result.csv through its actual artifact link; the root operator verified its 35 bytes, exact SHA-256 and contents on disk.",
+        "Clicked Reproduce saved run and observed Saved code outputs, metrics and logs reproduce exactly."
+      ],
+      "retained_verification": {
+        "script_id": "6fc0bd4d2c1c4adca25a00c3a8738220",
+        "receipt_hash": "503f778af238092657efd2aa468fa017c76679f3bf5241cb748ba627f5b5ea9a",
+        "language": "sql",
+        "runtime_image_id": "sha256:eb35e67c6d684ed103d5809f86baf13fd8fbe538dc00b722ed4021f539ac5a7c",
+        "runtime_recipe_hash": "1015540fa69ad0a313b31bd961fc329c01e1e98933965462d21b4d304cbd56ef",
+        "artifact_id": "a982730e5e3d480884dbb73bbc7832b9",
+        "artifact_bytes": 35,
+        "artifact_sha256": "66a64dfffe23826b3af76baacb789048d7020549eb12f04e3cfb5c64a558e64c",
+        "published_dataset_id": "178893275bfd4b4cbfc857bd19e3608e",
+        "published_records_hash": "5096a3b2b48cc1fd922447afb0686decdcb7d224f6182aaaabf2908f58c408c1",
+        "observations": 2,
+        "total_volume": 2100.0,
+        "publication_time": null,
+        "simulated": true
+      },
+      "boundary": "The one-row aggregate is a Code/publication check. It is not a factor-model input; the separate seven-node graph and integrated operator exercise establish native-model bindings."
+    }
+  ],
+  "separate_operator_evidence": "operator-validation.json",
+  "remaining_release_checks": [
+    "Resolve final regression errors and validate the final installer/archive/package before publication."
+  ],
+  "receipt_hash": "33617dab213b1f1a48e357aa51c51456a96234a97431482a942b5b5395a67f2c"
+}

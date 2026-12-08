@@ -1,0 +1,201 @@
+{
+  "schema": "quantlab2.raster-feature-validation.v1",
+  "published_at": "2026-12-08T17:32:42.681415+00:00",
+  "scope": "Fixed-template offline summaries/calibrated NDVI over retained Sentinel TIFFs, saved reopen, workflow composition and archived-runtime reproduction. No new provider calls.",
+  "module_sha256": "1c89c12f75d3b60a4fb99358f4b232c5a6714608ab0d8a3ea581aebe0777e090",
+  "template_sha256": "02fab342e08fb552741583e9a8a38fced18135cf54725d639822b976af08f4c4",
+  "focused_tests_passed": 19,
+  "combined_tests": {
+    "passed": 88,
+    "scope": [
+      "tests.test_raster_features",
+      "tests.test_arcgis_data",
+      "tests.test_environmental_data",
+      "tests.test_satellite_data",
+      "tests.test_upstream_data"
+    ]
+  },
+  "query_scope": {
+    "collection": "sentinel-2-l2a",
+    "item_id": "S2B_MSIL2A_20240729T160829_R140_T17TPJ_20240729T203026",
+    "acquired_at": "2024-07-29T16:08:29.024000+00:00",
+    "bbox": [
+      -79.72,
+      43.74,
+      -79.66,
+      43.8
+    ],
+    "width": 512,
+    "height": 512,
+    "resampling": "nearest",
+    "spectral_bands": [
+      "B04",
+      "B08"
+    ],
+    "calibration": "scene-XML-verified bottom-of-atmosphere reflectance",
+    "scl_exclusions": [
+      0,
+      1,
+      2,
+      3,
+      8,
+      9,
+      10,
+      11
+    ]
+  },
+  "input_hashes": [
+    {
+      "role": "red",
+      "raw_hash": "6dafda74777c274cacbb456b53eaa7cd2fb94841c1299e70aa15a391d36b1dc2",
+      "records_hash": "719f0c18eb48e96a42eb2bf1807d0cd155065b93f0dc56b3f6d196ac2ece5df0",
+      "metadata_hash": "110da66b75969e0ca3fd82cf91318cc90da7521533817b84bc782bc358985ad1",
+      "image_sha256": "8134a715292b20394565f802bb5acfbc6d74c2b7bf3c5092dbb25c7a540696e5"
+    },
+    {
+      "role": "nir",
+      "raw_hash": "f2bf31a76a8a1ae7dca2d214269ad5f8b979a4d198fc1cd89c1783fd8e7b5aef",
+      "records_hash": "873278c9c98001a351c710f6410ce281a5d78348b86b6d6a02ee9c81bed0e0bd",
+      "metadata_hash": "d2ddac45c804b077804fa8cf6bfb6ab570af6a502ad1eddde7f5d5335a95acac",
+      "image_sha256": "d10ae3c26d40413b5e638367cdc4bc8aac7711cd71dc1dbbc03d5ed4fed681f9"
+    },
+    {
+      "role": "scl",
+      "raw_hash": "29bcc1274e799a46a36ca22f6fb15f2cc98b623cf41ecf56cef5a41a9a9e5e67",
+      "records_hash": "6164e27c2cbd410022445016a8433bbf09c81fa6f446b740c2cf0b334ee63106",
+      "metadata_hash": "e415b8d8254b66a8b410748c5acbde56198c8610339011ad18394448ebc6eb68",
+      "image_sha256": "a029e221fc0fb8859bcee3d04a72c5234d3e38143e82dd39ba12f88271a751f9"
+    }
+  ],
+  "runtime_hashes": {
+    "image_id": "sha256:eb35e67c6d684ed103d5809f86baf13fd8fbe538dc00b722ed4021f539ac5a7c",
+    "recipe_sha256": "1015540fa69ad0a313b31bd961fc329c01e1e98933965462d21b4d304cbd56ef",
+    "runtime_sha256": "ca3581d84f94ddd1f962b440bfff08f6bb83f0c0992fb218d865672c14669bc3"
+  },
+  "cases": [
+    {
+      "name": "scl_screened_ndvi",
+      "status": "passed",
+      "capture_module_sha256": "9f8f54b0b611bb553c6f4e4a7f15d886ba7cadec70dbf9b64275429b330522e0",
+      "pixel_counts": {
+        "total_pixels": 262144,
+        "valid_pixels": 262044,
+        "source_mask_excluded_pixels": 0,
+        "nonfinite_input_excluded_pixels": 0,
+        "scl_invalid_excluded_pixels": 0,
+        "scl_class_excluded_pixels": 100,
+        "zero_denominator_excluded_pixels": 0,
+        "nonfinite_result_excluded_pixels": 0,
+        "ndvi_outside_unit_range_pixels": 0
+      },
+      "extraction_receipt_hash": "f21aa11ef6421d687f595e09890356f431b29a3030ce327c9b41bf0406729fde",
+      "reopened_matches": true
+    },
+    {
+      "name": "stored_dn_band_summary",
+      "status": "passed",
+      "capture_module_sha256": "9f8f54b0b611bb553c6f4e4a7f15d886ba7cadec70dbf9b64275429b330522e0",
+      "pixel_counts": {
+        "total_pixels": 262144,
+        "valid_pixels": 262144,
+        "source_mask_excluded_pixels": 0,
+        "nonfinite_input_excluded_pixels": 0,
+        "scl_invalid_excluded_pixels": 0,
+        "scl_class_excluded_pixels": 0,
+        "zero_denominator_excluded_pixels": 0,
+        "nonfinite_result_excluded_pixels": 0,
+        "ndvi_outside_unit_range_pixels": 0
+      },
+      "extraction_receipt_hash": "b6982d4e1d09757ace40039a0ffd54c33f38a56aa7f870c174999435ee5527b2",
+      "reopened_matches": true
+    },
+    {
+      "name": "independent_tiff_pixel_reference",
+      "status": "passed",
+      "decoder": "Bundled GeoTIFF.js 3.0.5; separate pixel loop and Welford variance",
+      "pixel_counts": {
+        "total_pixels": 262144,
+        "valid_pixels": 262044,
+        "source_mask_excluded_pixels": 0,
+        "scl_class_excluded_pixels": 100,
+        "zero_denominator_excluded_pixels": 0
+      },
+      "statistic_comparison": {
+        "all_absolute_errors_below_1e_12": true,
+        "compared_statistic_count": 7
+      }
+    },
+    {
+      "name": "archived_runtime_reproduction",
+      "status": "passed",
+      "outputs_match": true,
+      "metrics_match": true,
+      "logs_match": true,
+      "cleanup_complete": true,
+      "extraction_receipt_hash": "f21aa11ef6421d687f595e09890356f431b29a3030ce327c9b41bf0406729fde"
+    },
+    {
+      "name": "final_raster_to_prepare_workflow",
+      "status": "passed",
+      "capture_module_sha256": "1c89c12f75d3b60a4fb99358f4b232c5a6714608ab0d8a3ea581aebe0777e090",
+      "workflow_receipt_hash": "41342c6c6e97de55faa8d19ea05c27c15258cbfd191984647a04d997aa90a3b5",
+      "steps": [
+        {
+          "operation": "raster_features",
+          "status": "completed",
+          "hashes": {
+            "raw_hash": "2192d51a23f16a2142f55f9bad7028ed36cb0002d5440bb8eca14e3a4bae5df9",
+            "records_hash": "9b724a6d43c187c9d9449503e1d7797fb2656eeee4eaf615ed336a3dd729c634",
+            "metadata_hash": "eda5021ff04373297729e34bbaf3fcb0242afcfb98e6ee252ae78d0b7346e639",
+            "extraction_receipt_hash": "4220aa57bde4e43ea81738edce4a979658ccb2ecd0037774f1c7e746a06a4eaf"
+          }
+        },
+        {
+          "operation": "prepare",
+          "status": "completed",
+          "hashes": {
+            "raw_hash": "aa44ec89636a23a46f028411b5b2d20bcbf913a18fb6edbf63f0164dd2ef57eb",
+            "records_hash": "403cce3cecea3867d25379e12d1e402a3057ecd987bfc6da37e99dac0facbffb",
+            "metadata_hash": "e0322f96741547f89bcad872231369887eb528a5f1f2ebc91bb49cb87ae3511e",
+            "preparation_receipt_hash": "94f69cc28a8644f94f4f44e9f4d1a306b4dfeb53b9a41e6dd21a6b25ef147c1e"
+          }
+        }
+      ],
+      "reopened_matches": true,
+      "reproduce_matches": true,
+      "provider_requests": 0
+    }
+  ],
+  "proof_file_hashes": {
+    "ndvi": {
+      "sha256": "a22195cd8d6cfafe703addf383436ac06de696589b5019bd7a8f7e384b0955a1"
+    },
+    "raw_band": {
+      "sha256": "359a4e6374e338bcb5763d4f9627285cccf945a8a7e210ad04b64d06b224fcbc"
+    },
+    "independent_pixels": {
+      "sha256": "be61828d2a48928f0297df958fb73b4817d7220fcdbbaea3aa010277f2d58af4"
+    },
+    "archived_replay": {
+      "sha256": "9a9a9ea9c58b851db7689728e165baa87baa80facf5a8dea54585e9779ed679b"
+    },
+    "final_workflow": {
+      "sha256": "20bb9dcd9c1c19c4eca5e63a0e5a1fdb3bc87099f7a9268e34e15079222535b5"
+    }
+  },
+  "independent_review": {
+    "scope": "Read-only scientific/receipt review and independent run of all19focused tests",
+    "concrete_blockers": [],
+    "reviewer_reran_actual_engine": false
+  },
+  "boundaries": [
+    "Earlier captures retain their original module hashes; the final workflow binds the final module.",
+    "Required input masks are intersected; fixed-priority exclusion counts partition the exact grid.",
+    "No NDVI range clipping or inferred issuer, entity, production or object counts.",
+    "Stored DN is not physical reflectance; rendered GIBS PNGs are not spectral measurement inputs.",
+    "Derived availability is unknown if any required parent has unknown availability; cached inputs all have unknown publication.",
+    "One fixed retained scene/AOI does not verify every geography, scene, provider or hypothesis.",
+    "No UI checks, new dependencies, runtime builds or OS settings changes are implied."
+  ],
+  "receipt_hash": "0ea67f30300817ceec5c9c05335a07afb1c0e1211b4cdcb55c4b735be3396ec3"
+}

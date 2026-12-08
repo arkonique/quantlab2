@@ -1,0 +1,33 @@
+[
+  {
+    "id": "openfda",
+    "name": "openFDA labels, safety reports and recalls",
+    "modes": ["drug_labels", "drug_events", "device_events", "device_recalls", "food_enforcement", "drug_enforcement"],
+    "mode_examples": {
+      "drug_labels": {"mode":"drug_labels","search":"openfda.brand_name:aspirin","limit":3},
+      "drug_events": {"mode":"drug_events","limit":3},
+      "device_events": {"mode":"device_events","limit":3},
+      "device_recalls": {"mode":"device_recalls","limit":3},
+      "food_enforcement": {"mode":"food_enforcement","limit":3},
+      "drug_enforcement": {"mode":"drug_enforcement","limit":3}
+    },
+    "coverage": "Existing drug-enforcement mode plus explicit drug labels/adverse reports, device adverse reports/recalls and food-enforcement pages. Source dates, original records and pagination retained.",
+    "integration_notes": "Explicit mode=drug_labels|drug_events|device_events|device_recalls|food_enforcement|drug_enforcement; search uses FDA's documented search expression, limit1..100, skip0..25000 and optional sort. No mode retains legacy drug enforcement behavior. Numeric/text label sections are exposed as named *_text fields with complete source records retained.",
+    "limitations": "Current FDA records and date semantics are not historical public-release vintages. Adverse reports do not establish causality or incidence; submitted labels are not proof of approval. API/no-match/rate-limit errors remain explicit; no empty success is invented for HTTP404. Optional free key is collected in setup and sent only to FDA. Pages are bounded and never automatically traverse a large result set."
+  },
+  {
+    "id": "github",
+    "name": "GitHub repository activity and releases",
+    "modes": ["releases", "repository", "commits", "issues", "pulls"],
+    "mode_examples": {
+      "releases": {"mode":"releases","repository":"microsoft/vscode","limit":10},
+      "repository": {"mode":"repository","repository":"microsoft/vscode"},
+      "commits": {"mode":"commits","repository":"microsoft/vscode","limit":10,"page":1},
+      "issues": {"mode":"issues","repository":"microsoft/vscode","state":"all","limit":10,"page":1},
+      "pulls": {"mode":"pulls","repository":"microsoft/vscode","state":"all","limit":10,"page":1}
+    },
+    "coverage": "Existing repository releases plus explicit repository metadata, public commits, issues and pull-request pages.",
+    "integration_notes": "Explicit mode=repository|commits|issues|pulls with repository=owner/name; page1..10000, limit1..100. Commits accept since/until timezone-bearing timestamps and sha; issues/pulls accept state=open|closed|all. No mode retains existing releases behavior. Optional token stays in masked setup.",
+    "limitations": "Public current snapshots and bounded pages, not complete historical software adoption or company mappings. Editable text/counters are not backdated to creation. Commit clocks are assertions, not first-public times. Issues can include PRs and are explicitly marked. Continuation page numbers are candidates, not verified Link-header pagination; no star-account scraping, private resource discovery or automatic complete history."
+  }
+]

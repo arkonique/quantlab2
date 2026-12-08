@@ -1,0 +1,56 @@
+[
+  {
+    "status": "implemented",
+    "key_required": false,
+    "credential_fields": [],
+    "free_tier": true,
+    "setup_required": false,
+    "cost": "Free public data",
+    "update_frequency": "Provider-defined; retrieval is on demand",
+    "history": "Current provider snapshots; archived historical availability is not inferred",
+    "coverage": "See supported request modes",
+    "limitations": "No historical publication instant is inferred from date-only or timezone-free fields. Observation values retain provider units/scalar codes; transformations must be explicit.",
+    "id": "statcan",
+    "name": "Statistics Canada WDS series",
+    "category": "Macro / Canada",
+    "access": "Official public WDS JSON API",
+    "docs_url": "https://www.statcan.gc.ca/en/developers/wds",
+    "terms_url": "https://www.statcan.gc.ca/en/reference/licence",
+    "sample_params": {
+      "vector_ids": [
+        41690973
+      ],
+      "latest_n": 12
+    },
+    "integration_notes": "Select up to20 vector IDs and up to120 latest periods; values retain scalar_factor_code, frequency and provider_release_time. Release-time strings without offsets remain unverified publication clocks."
+  },
+  {
+    "status": "implemented",
+    "key_required": false,
+    "credential_fields": [],
+    "free_tier": true,
+    "setup_required": false,
+    "cost": "Free public data",
+    "update_frequency": "Provider-defined; retrieval is on demand",
+    "history": "Current provider snapshots; archived historical availability is not inferred",
+    "coverage": "See supported request modes",
+    "limitations": "No historical publication instant is inferred from date-only or timezone-free fields. Observation values retain provider units/scalar codes; transformations must be explicit.",
+    "id": "canadabuys",
+    "name": "CanadaBuys tender notices",
+    "category": "Procurement",
+    "access": "Official public CSV downloads and typed local export import",
+    "docs_url": "https://canadabuys.canada.ca/en/procurement-and-contracting-data",
+    "terms_url": "https://open.canada.ca/en/open-government-licence-canada",
+    "sample_params": {
+      "dataset": "new_tenders",
+      "limit": 1000
+    },
+    "integration_notes": "Datasets new_tenders/open_tenders. Current tender notices differ from contract awards; no award value or company/security mapping is inferred. Whole downloaded CSV retained, row-limited normalization explicit.",
+    "file_import": {
+      "parameter": "csv_text",
+      "mode": "csv_import",
+      "accept": ".csv",
+      "max_bytes": 4194304
+    }
+  }
+]

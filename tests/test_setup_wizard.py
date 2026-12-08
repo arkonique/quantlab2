@@ -35,7 +35,8 @@ class SetupWizardTests(unittest.TestCase):
         blue=self.source(report,"bluesky");self.assertEqual(blue["credential_fields"],[])
         census=self.source(report,"census");self.assertTrue(census["free_tier"])
         self.assertTrue(any(field["name"]=="api_key" and field["secret"] for field in census["credential_fields"]))
-        self.assertTrue(any(not row["selectable"] for row in report["sources"]))
+        self.assertTrue(all(row["selectable"] for row in report["sources"]))
+        self.assertNotIn("broker_apis", {row["id"] for row in report["sources"]})
 
     def test_existing_connections_default_selected_and_only_saved_names_return(self):
         self.save()
@@ -100,7 +101,8 @@ class SetupWizardTests(unittest.TestCase):
         self.assertNotIn(KEY,json.dumps(r))
 
     def test_unknown_duplicate_unselected_and_manual_sources_are_rejected(self):
-        manual=next(r["id"] for r in self.s.setup_wizard()["sources"] if not r["selectable"])
+        from quantlab.connectors import catalog
+        manual=next(r["id"] for r in catalog() if r["status"]=="manual")
         cases=[{"source_ids":["missing"]},{"source_ids":["fred","fred"]},{"source_ids":[manual]},
             {"source_ids":["fred"],"connections":[{"source_id":"alfred","credentials":{"api_key":KEY}}]},
             {"source_ids":["fred"],"connections":[{"source_id":"fred"},{"source_id":"fred"}]}]

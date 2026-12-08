@@ -1,0 +1,52 @@
+{
+  "status": "passed",
+  "checked_at": "2026-12-08T17:08:25.305976+00:00",
+  "scope": "Two bounded actual anonymous Service -> Store fetches and exact asset verification; current files only, no historical publication certification",
+  "source_id": "public_file",
+  "credentials_used": false,
+  "queries": [
+    {
+      "query": "csv",
+      "params": {
+        "url": "https://raw.githubusercontent.com/datasets/s-and-p-500-companies/main/data/constituents.csv",
+        "maximum_bytes": 1048576
+      },
+      "status": "passed",
+      "rows": 503,
+      "bytes": 53592,
+      "file_sha256": "dec7a7691f034865b70db563ef71850b546934c5ae9bf33055d20bf706b865f6",
+      "records_hash": "0d1b77b0087cb4e9e8d6c11415ad8cc44f94cbd860ca2bf96426886e3a2a7fef",
+      "raw_hash": "b65eaaea80077e28d18ea41dd817533a137843f112916e9f6e4431b3ce2d8c70",
+      "publication_clock": "unknown",
+      "module_hashes": {
+        "connectors.py": "7a0f9acae2e2eef02fe26ab3d925fe9fb80f0288ff5d3603bbc284bec8bbc5e2",
+        "public_files.py": "38e4c2727acf3b71cc6711859b8fa7690f5f3bbb2becb656998cd01e00baece5",
+        "research_files.py": "7498c59e03e15fb39971b80e7669820f605a42d67c634e91227a99a646f04895",
+        "free_geospatial_data.py": "5991b3acd2a5dd4cd72dbafd538f523ef8bb5fdff5de8609e0e396b983767ca5"
+      }
+    },
+    {
+      "query": "nested_json",
+      "params": {
+        "url": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_hour.geojson",
+        "json_path": [
+          "features"
+        ],
+        "maximum_bytes": 1048576
+      },
+      "status": "passed",
+      "rows": 5,
+      "bytes": 3947,
+      "file_sha256": "142360391b88f15b840a04ae7abb624eec98ea2c6076480cc97b9f71ef6a7e37",
+      "records_hash": "97a0ba9ac2cea27d531f328fc8b8e48aeaaf40f195ba38e21e02660ded561787",
+      "raw_hash": "4f94ace594d2323deba66bfb3dab52ea72b00e2456fdafb3b35ebd862dc6e29f",
+      "publication_clock": "unknown",
+      "module_hashes": {
+        "connectors.py": "7a0f9acae2e2eef02fe26ab3d925fe9fb80f0288ff5d3603bbc284bec8bbc5e2",
+        "public_files.py": "38e4c2727acf3b71cc6711859b8fa7690f5f3bbb2becb656998cd01e00baece5",
+        "research_files.py": "7498c59e03e15fb39971b80e7669820f605a42d67c634e91227a99a646f04895",
+        "free_geospatial_data.py": "5991b3acd2a5dd4cd72dbafd538f523ef8bb5fdff5de8609e0e396b983767ca5"
+      }
+    }
+  ]
+}

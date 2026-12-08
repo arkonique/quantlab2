@@ -1,0 +1,297 @@
+{
+  "schema": "quantlab2.manual-photo-validation.v1",
+  "version": "0.12.4",
+  "recorded_at": "2026-12-08T20:57:03.324011+00:00",
+  "status": "passed_with_stated_scope",
+  "capture_basis": "Fifteen separately viewed actual native Windows application captures from isolated QA state. Original JPEG bytes are retained; PNG copies are pixel-identical decodes, with no cropping, compositing or synthetic UI.",
+  "required_image_count": 15,
+  "original_jpeg_count": 15,
+  "native_window_pixels": {
+    "width": 1426,
+    "height": 933
+  },
+  "required_images": [
+    {
+      "path": "docs/manuals/images/workspace.jpg",
+      "bytes": 128532,
+      "sha256": "2b94b3d9791b9a519809991cd61641f1f3466c482e2e6e74ea9ccc3299a23742",
+      "width": 1426,
+      "height": 933,
+      "caption": "Native Workflow workspace with the shared navigation and node library."
+    },
+    {
+      "path": "docs/manuals/images/setup-ibkr-off.jpg",
+      "bytes": 126269,
+      "sha256": "c790d7c20718be0640f1023202c16a7553b6ab6e63f70f5261ca491091dbbeae",
+      "width": 1426,
+      "height": 933,
+      "caption": "Native setup with IBKR off; optional traffic credentials are kept separate from keyless California and New York coverage."
+    },
+    {
+      "path": "docs/manuals/images/models.jpg",
+      "bytes": 107665,
+      "sha256": "29bf15f41f4eeb633d7628d2d5a5ed250fd047ee3fdf71f438e186f662538275",
+      "width": 1426,
+      "height": 933,
+      "caption": "Native library of 58 implemented methods; templates contain hypothetical inputs."
+    },
+    {
+      "path": "docs/manuals/images/options-result.jpg",
+      "bytes": 130739,
+      "sha256": "a9d085ccf25f108d6125ce944e3115faaa4b66f459f05df5ca8998279faa17e5",
+      "width": 1426,
+      "height": 933,
+      "caption": "Local Black–Scholes–Merton example with saved price and Greeks; illustrative parameters, no market-data request."
+    },
+    {
+      "path": "docs/manuals/images/shipping-source.jpg",
+      "bytes": 142792,
+      "sha256": "e74e969465977023e796f412112235d7af0d7b38662818444a25a8d0188e9698",
+      "width": 1426,
+      "height": 933,
+      "caption": "IMF PortWatch source with worldwide port/chokepoint modes and explicit history and coverage limits; no fetch performed for this capture."
+    },
+    {
+      "path": "docs/manuals/images/workspace-current.png",
+      "bytes": 561348,
+      "sha256": "c24217e05f6df85f588dc00dde97b27d5c7b69aeb0958bb59222523e8f2b760c",
+      "width": 1426,
+      "height": 933,
+      "caption": "Current native workspace with the healthy retained seven-node simulated workflow and completed revision-three run selected; Inspector closed. Layout framing remains unsaved."
+    },
+    {
+      "path": "docs/manuals/images/research-project.png",
+      "bytes": 461571,
+      "sha256": "caab5ca15fac9dec1b172e613e9be483b6b7b87ca932a55e9f2ad8297b0b732e",
+      "width": 1426,
+      "height": 933,
+      "caption": "Saved simulated research project with hypothesis, notes, exact revision and twelve linked artifacts."
+    },
+    {
+      "path": "docs/manuals/images/research-code.png",
+      "bytes": 473156,
+      "sha256": "0b48bb8dc263a26cf7a9246556309ba368943c32b287f975cb0d6a0e58d21113",
+      "width": 1426,
+      "height": 933,
+      "caption": "Reopened retained SQL source, exact run identity and runtime limit; no new code execution for this capture."
+    },
+    {
+      "path": "docs/manuals/images/research-code-inputs.png",
+      "bytes": 473575,
+      "sha256": "62e04a084fa695b33efd0d920d10987635efb312aa04fcc11195858e1001a4e2",
+      "width": 1426,
+      "height": 933,
+      "caption": "Selected retained two-row simulated table, optional file assets, parameters and ready offline runtime for the saved SQL run."
+    },
+    {
+      "path": "docs/manuals/images/explorer-globe.png",
+      "bytes": 465491,
+      "sha256": "15c44308eb5f0c115518dc3f3bc18fc2af27eeb73ad2696a7c5246b5600aa3d8",
+      "width": 1426,
+      "height": 933,
+      "caption": "Native globe rendered from a retained twelve-row USGS earthquake snapshot with explicit longitude, latitude and magnitude mappings; no new provider fetch."
+    },
+    {
+      "path": "docs/manuals/images/workflow-overview.png",
+      "bytes": 512767,
+      "sha256": "d0e0c3593b0000a2bdd5ec778d2392ec89701c86778202ca1b6a0af99a4e7da5",
+      "width": 1426,
+      "height": 933,
+      "caption": "Actual native node workflow; earnings, news and NDVI-like inputs are explicitly simulated."
+    },
+    {
+      "path": "docs/manuals/images/workflow-native-mapping.png",
+      "bytes": 617688,
+      "sha256": "ee0316a8a2e0c953f481bc5386e6365bdd5914de9ef548581333291d03949c02",
+      "width": 1426,
+      "height": 933,
+      "caption": "Native factor-model field and clock mapping for the explicitly simulated three-source example."
+    },
+    {
+      "path": "docs/manuals/images/workflow-text-review.png",
+      "bytes": 665060,
+      "sha256": "4a567ad0c5a902c8eaa813dd7f13a7acdeb1821ba4ef9670dee95f1690125cc6",
+      "width": 1426,
+      "height": 933,
+      "caption": "Explicit review of a simulated USD12.5million report: selected quantity, feature name, USD unit and fictional issuer assignment. The form was not published again."
+    },
+    {
+      "path": "docs/manuals/images/workflow-raster-join.png",
+      "bytes": 540908,
+      "sha256": "fc20e09733d2b8b2eea5dbdc2204bfdbc102f7bc435048da05c5d6ef414f90cd",
+      "width": 1426,
+      "height": 933,
+      "caption": "Actual retained Sentinel-2 B04, B08 and SCL inputs connected to NDVI and a saved plot. Reopened run r1; publication time remains unknown and no issuer mapping is assigned."
+    },
+    {
+      "path": "docs/manuals/images/workflow-failure.png",
+      "bytes": 568737,
+      "sha256": "bafdd36f0434219ab6c783a94c2c96d83e0217e7e153d5a57a0e79bf2e31efe4",
+      "width": 1426,
+      "height": 933,
+      "caption": "Intentional rejection of simulated observations with unknown feature publication time; the retained failed run and safe diagnostic remain inspectable."
+    }
+  ],
+  "original_jpegs": [
+    {
+      "path": "docs/manuals/images/workspace.jpg",
+      "bytes": 128532,
+      "sha256": "2b94b3d9791b9a519809991cd61641f1f3466c482e2e6e74ea9ccc3299a23742",
+      "width": 1426,
+      "height": 933
+    },
+    {
+      "path": "docs/manuals/images/workflow-overview.jpg",
+      "bytes": 141601,
+      "sha256": "b4946094ea487c5ae3f10a6b3c5342c78b0cce1c87a89f2709f938093f873422",
+      "width": 1426,
+      "height": 933
+    },
+    {
+      "path": "docs/manuals/images/workflow-native-mapping.jpg",
+      "bytes": 172815,
+      "sha256": "1c6fb0c80092b840922800d37eba997f4493d4855c3ab894b5ebf805874cc78a",
+      "width": 1426,
+      "height": 933
+    },
+    {
+      "path": "docs/manuals/images/setup-ibkr-off.jpg",
+      "bytes": 126269,
+      "sha256": "c790d7c20718be0640f1023202c16a7553b6ab6e63f70f5261ca491091dbbeae",
+      "width": 1426,
+      "height": 933
+    },
+    {
+      "path": "docs/manuals/images/models.jpg",
+      "bytes": 107665,
+      "sha256": "29bf15f41f4eeb633d7628d2d5a5ed250fd047ee3fdf71f438e186f662538275",
+      "width": 1426,
+      "height": 933
+    },
+    {
+      "path": "docs/manuals/images/options-result.jpg",
+      "bytes": 130739,
+      "sha256": "a9d085ccf25f108d6125ce944e3115faaa4b66f459f05df5ca8998279faa17e5",
+      "width": 1426,
+      "height": 933
+    },
+    {
+      "path": "docs/manuals/images/shipping-source.jpg",
+      "bytes": 142792,
+      "sha256": "e74e969465977023e796f412112235d7af0d7b38662818444a25a8d0188e9698",
+      "width": 1426,
+      "height": 933
+    },
+    {
+      "path": "docs/manuals/images/research-project.jpg",
+      "bytes": 140177,
+      "sha256": "c308b92fddf18235fb924d90783dec3ad9a12bf61a0f593c19c7e0541c0f557a",
+      "width": 1426,
+      "height": 933
+    },
+    {
+      "path": "docs/manuals/images/research-code.jpg",
+      "bytes": 140600,
+      "sha256": "936f7cbe1d3d7b1ea812ad64ca71d24db15dc8acbbf5725344c34b14fd936e5a",
+      "width": 1426,
+      "height": 933
+    },
+    {
+      "path": "docs/manuals/images/research-code-inputs.jpg",
+      "bytes": 139956,
+      "sha256": "57f70e7c86dc4a2e7e47087a09e9075a101004c5bcd3e41265ea2a13a47c09b5",
+      "width": 1426,
+      "height": 933
+    },
+    {
+      "path": "docs/manuals/images/explorer-globe.jpg",
+      "bytes": 125197,
+      "sha256": "0f762982687ecc4122fe4b716ed97fa067199337f8a5634ec5aebcb0efffed33",
+      "width": 1426,
+      "height": 933
+    },
+    {
+      "path": "docs/manuals/images/workflow-text-review.jpg",
+      "bytes": 182987,
+      "sha256": "47774bd11271842a7e2e5969630b09dea087a343f3f9621693892b9415878a44",
+      "width": 1426,
+      "height": 933
+    },
+    {
+      "path": "docs/manuals/images/workflow-raster-join.jpg",
+      "bytes": 148075,
+      "sha256": "aab809c4bd6ba87a4e3a2f901db0ed15699af24df906a02df1dfa35f4e7821f8",
+      "width": 1426,
+      "height": 933
+    },
+    {
+      "path": "docs/manuals/images/workflow-failure.jpg",
+      "bytes": 166390,
+      "sha256": "4b38d8ad093434a47865e8609142adf95faf6b31ad7f97e4709288ed39e7ec67",
+      "width": 1426,
+      "height": 933
+    },
+    {
+      "path": "docs/manuals/images/workspace-current.jpg",
+      "bytes": 151127,
+      "sha256": "dcf542d31efb6f07d8cfd7ca1a7966ecdb77f40a415d4a64edd94a416fec27ff",
+      "width": 1426,
+      "height": 933
+    }
+  ],
+  "interface_assets": {
+    "web/styles.css": "f1b6fb37840375203cfd94e33823ad8e54cb1692fbdef44205af8945f17122ee",
+    "web/workflow-shell.css": "b1e1a7e996af884904922c57a7202b87d986c0043ee0bafc307a04ea2d8d0fec",
+    "web/index.html": "1e8ce9aff94ba9e25f8714a71c843c0e790acbea19257d3681daf2066114cbc7",
+    "web/app.js": "d9ecab013783e1f1d265f7e75298362012d15d385cacfd79023ead8482728e9f",
+    "web/workflow.js": "4f69d4963192efe977cb189e8112a4ba3b480684ff04b2c2f696da2916adf554",
+    "web/workflow.css": "1791e39611539bf5c6f03054a0985215ffee0ae029806f1ec53264bd34653eac",
+    "web/vendor/fonts/manifest.json": "705ad4288acc8e5bd0bbeccaabdeb3be99b872e32d2edb72dbf123708717b049"
+  },
+  "safety_scope": {
+    "isolated_state_only": true,
+    "personal_state_used": false,
+    "credentials_read_or_shown": false,
+    "external_provider_requests": 0,
+    "new_text_publications": 0,
+    "os_settings_changed": false,
+    "browser_unsaved_draft_touched": false
+  },
+  "actions": {
+    "retained_workflows_and_runs_reopened": true,
+    "local_illustrative_black_scholes_run": {
+      "spot": 100,
+      "strike": 100,
+      "rate": 0.05,
+      "dividend": 0,
+      "volatility": 0.2,
+      "maturity": 1,
+      "option": "call",
+      "observed_price": 10.450584
+    },
+    "text_review_form_only": {
+      "selected_quantity": "USD 12.5 million",
+      "feature_name": "reported_revenue",
+      "reviewed_unit": "USD",
+      "entity_id": "simulated:issuer:ALPHA",
+      "date_evidence": "unassigned",
+      "published": false
+    },
+    "final_native_view": {
+      "graph_id": "1fba52c0cdf14200bf56102b35063b6b",
+      "graph_revision": 3,
+      "selected_run_prefix": "a10d7fc71bf3",
+      "selected_run_status": "completed",
+      "node_count": 7,
+      "inspector_open": false,
+      "saved_layout_changes": false
+    }
+  },
+  "limitations": [
+    "Simulated news, earnings and NDVI-like feature fixtures do not establish predictive performance or real issuer evidence.",
+    "The separate Sentinel-2 raster workflow uses retained real spectral observations; publication time is unknown and issuer mapping is unassigned.",
+    "The globe reopens a retained twelve-row USGS earthquake snapshot, rather than claiming current global coverage.",
+    "Screenshots cover the stated views and do not replace scientific, regression, installer or provider validation."
+  ],
+  "receipt_hash": "2cb404ea1cc47fba9ef2d53f450923517fffa4386870cf36f499ddf7ad942fd4"
+}

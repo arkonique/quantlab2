@@ -5,6 +5,8 @@ param(
     [switch]$NoLaunch,
     [switch]$NoShortcuts,
     [switch]$SkipSolver,
+    [switch]$InstallIBKR,
+    [switch]$SkipIBKR,
     [string]$InstallRoot,
     [string]$StateDirectory,
     [string]$ApiConfig,
@@ -121,12 +123,14 @@ function Find-InstallerPython {
 
 function Invoke-InstallerHelper([string]$Executable, [string]$Helper, [string]$ReleaseArchive,
     [string]$Destination, [string]$DataDirectory, [string]$ConfigFile, [bool]$InstallSolver,
-    [scriptblock]$Progress, [bool]$PumpMessages = $false) {
+    [scriptblock]$Progress, [bool]$PumpMessages = $false,
+    [ValidateSet('install','disabled','keep')][string]$IBKRMode = 'keep') {
     $arguments = @($Helper, '--archive', $ReleaseArchive, '--install-root', $Destination, '--state-directory', $DataDirectory)
     if ($ConfigFile) { $arguments += @('--api-config', [System.IO.Path]::GetFullPath($ConfigFile)) }
     if (-not $InstallSolver) { $arguments += '--skip-solver' }
     if ($NoLaunch) { $arguments += '--no-launch' }
     if ($NoShortcuts) { $arguments += '--no-shortcuts' }
+    $arguments += @('--ibkr', $IBKRMode)
     $process = New-InstallerProcess $Executable $arguments
     try {
         [void]$process.Start()
@@ -147,6 +151,30 @@ function Invoke-InstallerHelper([string]$Executable, [string]$Helper, [string]$R
     } finally { $process.Dispose() }
 }
 
+function Get-InstallerIBKRChoice([string]$Executable, [string]$Helper, [string]$DataDirectory) {
+    if (-not (Test-Path -LiteralPath $DataDirectory)) {
+        return [pscustomobject]@{ existing = $false; enabled = $false; readable = $true }
+    }
+    $code = 'import json,runpy,sys;print(json.dumps(runpy.run_path(sys.argv[1])["ibkr_choice"](sys.argv[2])))'
+    $process = New-InstallerProcess $Executable @('-I', '-c', $code, $Helper, $DataDirectory)
+    try {
+        [void]$process.Start()
+        $stdout = $process.StandardOutput.ReadToEndAsync()
+        $stderr = $process.StandardError.ReadToEndAsync()
+        if (-not $process.WaitForExit(10000)) { $process.Kill(); $process.WaitForExit(); throw 'Choice read timed out' }
+        $output = $stdout.GetAwaiter().GetResult()
+        [void]$stderr.GetAwaiter().GetResult()
+        if ($process.ExitCode -ne 0) { throw 'Choice read failed' }
+        $choice = $output | ConvertFrom-Json
+        foreach ($name in @('existing','enabled','readable')) {
+            if ($choice.$name -isnot [bool]) { throw 'Invalid choice report' }
+        }
+        return $choice
+    } catch {
+        return [pscustomobject]@{ existing = $true; enabled = $false; readable = $false }
+    } finally { $process.Dispose() }
+}
+
 function Get-InstallerResult($Run) {
     try { $result = $Run.Output | ConvertFrom-Json }
     catch { throw 'The installer did not return a valid completion report. Review the setup progress and retry.' }
@@ -159,6 +187,8 @@ function Get-InstallerResult($Run) {
 }
 
 try {
+    if ($InstallIBKR -and $SkipIBKR) { throw 'Choose either -InstallIBKR or -SkipIBKR, not both.' }
+    $ibkrMode = if ($InstallIBKR) { 'install' } elseif ($SkipIBKR) { 'disabled' } else { 'keep' }
     if (-not $env:LOCALAPPDATA -and (-not $InstallRoot -or -not $StateDirectory)) { throw 'The current Windows user has no local application-data directory.' }
     if (-not $InstallRoot) { $InstallRoot = Join-Path $env:LOCALAPPDATA 'QuantLab2' }
     if (-not $StateDirectory) { $StateDirectory = Join-Path $env:LOCALAPPDATA 'QuantLab2\state' }
@@ -169,7 +199,7 @@ try {
     $helperPath = Find-InstallerHelper
     if ($Quiet) {
         $pythonPath = Find-InstallerPython
-        $run = Invoke-InstallerHelper $pythonPath $helperPath $releaseArchive ([System.IO.Path]::GetFullPath($InstallRoot)) ([System.IO.Path]::GetFullPath($StateDirectory)) $ApiConfig (-not $SkipSolver) { param($line) [Console]::Error.WriteLine($line) }
+        $run = Invoke-InstallerHelper $pythonPath $helperPath $releaseArchive ([System.IO.Path]::GetFullPath($InstallRoot)) ([System.IO.Path]::GetFullPath($StateDirectory)) $ApiConfig (-not $SkipSolver) { param($line) [Console]::Error.WriteLine($line) } -IBKRMode $ibkrMode
         [Console]::Out.WriteLine($run.Output.TrimEnd())
         exit $run.ExitCode
     }
@@ -183,6 +213,8 @@ try {
         if ($NoLaunch) { $arguments += '-NoLaunch' }
         if ($NoShortcuts) { $arguments += '-NoShortcuts' }
         if ($SkipSolver) { $arguments += '-SkipSolver' }
+        if ($InstallIBKR) { $arguments += '-InstallIBKR' }
+        if ($SkipIBKR) { $arguments += '-SkipIBKR' }
         $info = [System.Diagnostics.ProcessStartInfo]::new()
         $info.FileName = $shell
         $info.Arguments = [string]::Join(' ', @($arguments | ForEach-Object { ConvertTo-ProcessArgument $_ }))
@@ -197,7 +229,7 @@ try {
     [System.Windows.Forms.Application]::EnableVisualStyles()
     $form = [System.Windows.Forms.Form]::new()
     $form.Text = 'QuantLab2 Setup'
-    $form.ClientSize = [System.Drawing.Size]::new(660, 550)
+    $form.ClientSize = [System.Drawing.Size]::new(660, 680)
     $form.FormBorderStyle = 'FixedDialog'
     $form.MaximizeBox = $false
     $form.StartPosition = 'CenterScreen'
@@ -249,19 +281,56 @@ try {
     $solver.Text = 'Install numerical solver dependencies'; $solver.AutoSize = $true
     $solver.Location = [System.Drawing.Point]::new(24, 293); $solver.Checked = -not $SkipSolver
     $form.Controls.Add($solver)
-    $progressLabel = Add-InstallerLabel 'Ready to install. Provider setup opens on first launch.' 325
+    $ibkr = [System.Windows.Forms.CheckBox]::new()
+    $ibkr.Text = "Use IBKR: install Gateway + private Java and start with QuantLab2.`nLocal HTTPS uses a private certificate; browser verification stays manual."
+    $ibkr.Location = [System.Drawing.Point]::new(24, 324); $ibkr.Size = [System.Drawing.Size]::new(612, 42)
+    $ibkr.Checked = [bool]$InstallIBKR
+    $ibkrKeep = [System.Windows.Forms.CheckBox]::new()
+    $ibkrKeep.Text = 'Keep existing IBKR choice'; $ibkrKeep.AutoSize = $true
+    $ibkrKeep.Location = [System.Drawing.Point]::new(24, 416); $ibkrKeep.Visible = $false
+    $ibkrHelp = Add-InstallerLabel "Personal read-only research/storage/display; no orders. Login/MFA stay manual.`nNo certificate-store or registry changes. Leave unchecked to keep IBKR off." 372
+    $form.Controls.AddRange(@($ibkr, $ibkrKeep))
+    $script:QuantLabIBKRChoiceTouched = [bool]($InstallIBKR -or $SkipIBKR)
+    $script:QuantLabIBKRReadFor = $null
+    function Update-InstallerIBKRChoice {
+        if ($script:QuantLabIBKRChoiceTouched) { return }
+        $directory = $stateField.Input.Text.Trim()
+        if (-not $directory -or $directory -eq $script:QuantLabIBKRReadFor) { return }
+        $script:QuantLabIBKRReadFor = $directory
+        try {
+            if (Test-Path -LiteralPath $directory) {
+                $choice = Get-InstallerIBKRChoice (Find-InstallerPython) $helperPath ([System.IO.Path]::GetFullPath($directory))
+            } else { $choice = [pscustomobject]@{ existing = $false; enabled = $false; readable = $true } }
+            $ibkr.Checked = $choice.enabled
+            $ibkrKeep.Visible = $choice.existing
+            $ibkrKeep.Checked = $choice.existing
+            $ibkr.Enabled = -not $ibkrKeep.Checked
+            if ($choice.existing) { $ibkrHelp.Text = "Personal read-only research/storage/display; no orders. Login/MFA stay manual.`nNo certificate-store or registry changes. Uncheck 'Keep existing' to change IBKR." }
+            else { $ibkrHelp.Text = "Personal read-only research/storage/display; no orders. Login/MFA stay manual.`nNo certificate-store or registry changes. Leave unchecked to keep IBKR off." }
+            if (-not $choice.readable) { $ibkrKeep.Text = 'Keep existing IBKR choice (could not read current setting)' }
+            else { $ibkrKeep.Text = 'Keep existing IBKR choice' }
+        } catch {
+            $ibkrKeep.Visible = $true; $ibkrKeep.Checked = $true; $ibkr.Enabled = $false
+            $ibkrKeep.Text = 'Keep existing IBKR choice (could not read current setting)'
+        }
+    }
+    $ibkr.Add_Click({ $script:QuantLabIBKRChoiceTouched = $true })
+    $ibkrKeep.Add_Click({ $script:QuantLabIBKRChoiceTouched = $true; $ibkr.Enabled = -not $ibkrKeep.Checked })
+    $stateField.Input.Add_Leave({ Update-InstallerIBKRChoice })
+    Update-InstallerIBKRChoice
+    $progressLabel = Add-InstallerLabel 'Ready to install. Provider setup opens on first launch.' 455
     $progressBar = [System.Windows.Forms.ProgressBar]::new()
-    $progressBar.Location = [System.Drawing.Point]::new(24, 349); $progressBar.Size = [System.Drawing.Size]::new(612, 5); $progressBar.Style = 'Continuous'
+    $progressBar.Location = [System.Drawing.Point]::new(24, 479); $progressBar.Size = [System.Drawing.Size]::new(612, 5); $progressBar.Style = 'Continuous'
     $log = [System.Windows.Forms.TextBox]::new()
-    $log.Location = [System.Drawing.Point]::new(24, 368); $log.Size = [System.Drawing.Size]::new(612, 112)
+    $log.Location = [System.Drawing.Point]::new(24, 498); $log.Size = [System.Drawing.Size]::new(612, 112)
     $log.Multiline = $true; $log.ReadOnly = $true; $log.ScrollBars = 'Vertical'
     $log.Font = [System.Drawing.Font]::new('Consolas', 9); $log.BackColor = $form.BackColor
     $install = [System.Windows.Forms.Button]::new()
-    $install.Text = 'Install'; $install.Location = [System.Drawing.Point]::new(524, 500); $install.Size = [System.Drawing.Size]::new(112, 31)
+    $install.Text = 'Install'; $install.Location = [System.Drawing.Point]::new(524, 630); $install.Size = [System.Drawing.Size]::new(112, 31)
     $install.BackColor = [System.Drawing.ColorTranslator]::FromHtml('#ee702a'); $install.ForeColor = [System.Drawing.Color]::Black
     $install.FlatStyle = 'Flat'; $install.FlatAppearance.BorderSize = 0; $install.UseVisualStyleBackColor = $false
     $close = [System.Windows.Forms.Button]::new()
-    $close.Text = 'Cancel'; $close.Location = [System.Drawing.Point]::new(404, 500); $close.Size = [System.Drawing.Size]::new(112, 31)
+    $close.Text = 'Cancel'; $close.Location = [System.Drawing.Point]::new(404, 630); $close.Size = [System.Drawing.Size]::new(112, 31)
     $form.Controls.AddRange(@($progressBar, $log, $install, $close)); $form.AcceptButton = $install; $form.CancelButton = $close
     $script:QuantLabInstallBusy = $false; $script:QuantLabInstallExitCode = 0
     $close.Add_Click({ if (-not $script:QuantLabInstallBusy) { $form.Close() } })
@@ -271,12 +340,13 @@ try {
         try {
             if (-not $locationField.Input.Text.Trim() -or -not $stateField.Input.Text.Trim()) { throw 'Choose an install folder and a local data folder.' }
             $script:QuantLabInstallBusy = $true
-            foreach ($control in @($locationField.Input, $locationField.Browse, $stateField.Input, $stateField.Browse, $configField.Input, $configField.Browse, $solver, $install, $close)) { $control.Enabled = $false }
+            foreach ($control in @($locationField.Input, $locationField.Browse, $stateField.Input, $stateField.Browse, $configField.Input, $configField.Browse, $solver, $ibkr, $ibkrKeep, $install, $close)) { $control.Enabled = $false }
             $progressBar.Style = 'Marquee'; $progressBar.MarqueeAnimationSpeed = 25; $progressLabel.Text = 'Checking Python...'; $log.Clear()
             [System.Windows.Forms.Application]::DoEvents()
             $pythonPath = Find-InstallerPython
             $progressLabel.Text = 'Installing QuantLab2...'
-            $run = Invoke-InstallerHelper $pythonPath $helperPath $releaseArchive ([System.IO.Path]::GetFullPath($locationField.Input.Text.Trim())) ([System.IO.Path]::GetFullPath($stateField.Input.Text.Trim())) $configField.Input.Text.Trim() $solver.Checked { param($line) $log.AppendText($line + [Environment]::NewLine) } $true
+            $selectedIBKRMode = if ($ibkrKeep.Checked) { 'keep' } elseif ($ibkr.Checked) { 'install' } else { 'disabled' }
+            $run = Invoke-InstallerHelper $pythonPath $helperPath $releaseArchive ([System.IO.Path]::GetFullPath($locationField.Input.Text.Trim())) ([System.IO.Path]::GetFullPath($stateField.Input.Text.Trim())) $configField.Input.Text.Trim() $solver.Checked { param($line) $log.AppendText($line + [Environment]::NewLine) } $true -IBKRMode $selectedIBKRMode
             $result = Get-InstallerResult $run
             $progressLabel.Text = 'Installed. QuantLab2 is ready.'
             $log.AppendText('Installed: ' + $result.installed_dir + [Environment]::NewLine)
@@ -284,7 +354,8 @@ try {
         } catch {
             $script:QuantLabInstallExitCode = 1; $progressLabel.Text = 'Setup needs attention.'
             $log.AppendText($_.Exception.Message + [Environment]::NewLine)
-            foreach ($control in @($locationField.Input, $locationField.Browse, $stateField.Input, $stateField.Browse, $configField.Input, $configField.Browse, $solver, $install)) { $control.Enabled = $true }
+            foreach ($control in @($locationField.Input, $locationField.Browse, $stateField.Input, $stateField.Browse, $configField.Input, $configField.Browse, $solver, $ibkrKeep, $install)) { $control.Enabled = $true }
+            $ibkr.Enabled = -not $ibkrKeep.Checked
         } finally {
             $script:QuantLabInstallBusy = $false; $close.Enabled = $true; $progressBar.Style = 'Continuous'; $progressBar.Value = 0
         }

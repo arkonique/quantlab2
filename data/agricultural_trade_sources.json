@@ -1,0 +1,83 @@
+[
+  {
+    "id": "usda_fas",
+    "name": "USDA FAS agricultural production / sales / trade",
+    "category": "Alternative data",
+    "plan_group": "F",
+    "status": "implemented",
+    "free_tier": true,
+    "key_required": true,
+    "setup_required": true,
+    "credential_fields": [
+      {
+        "name": "api_key",
+        "label": "Free api.data.gov key",
+        "secret": true,
+        "required": true
+      }
+    ],
+    "docs_url": "https://apps.fas.usda.gov/opendatawebv2/",
+    "terms_url": "https://www.fas.usda.gov/policies-and-links",
+    "access": "Official api.fas.usda.gov PSD / ESR / GATS API",
+    "cost": "Free federal API with api.data.gov key; provider quotas apply",
+    "coverage": "PSD commodity production, supply, stocks and distribution forecasts; weekly US export sales; Census monthly imports/exports/re-exports and customs districts; FAS UN Trade annual HS6 records; matching code/unit dictionaries and release metadata.",
+    "history": "System/commodity-specific, PSD mostly since 1960. Country/commodity/year or partner/month and annual reporter selections are explicit.",
+    "update_frequency": "PSD release cycle, ESR weekly and GATS monthly/annual",
+    "research_use": "Commodity supply/stocks and export demand, country trade exposure, agricultural input/output and inflation research; explicit product/country/period selection before joining prices or issuer exposures.",
+    "measurement_clock": "PSD target marketing year versus current forecast calendar/month; ESR week-ending calendar label; GATS monthly or annual reporting period. Historical publication/vintages remain unknown.",
+    "measurement_units": "Original numeric values and system-specific unit IDs, quantity fields, commodity/attribute codes; no automatic unit or currency scaling.",
+    "controls": "Compare the same commodity/attribute/unit and country/marketing-year convention, retain revisions, join explicit exposure mappings, account for seasonal harvest/trade patterns and use known_from for causal collection-time research.",
+    "limitations": "Current forecasts/revisions are not historical as-issued vintages. Marketing years differ by commodity/country. Period and latest release labels do not establish historical row availability. Units are retained by ID rather than inferred; join the system-specific dictionaries. No documented server paging; each response is bounded to 8 MiB and 100,000 rows, with local offset/limit selection. Annual or all-country requests may require a narrower route.",
+    "integration_notes": "Register https://api.data.gov/signup/ . api_key is sent only in X-Api-Key. mode=psd: seven-digit commodity_code, year, scope=country|all_countries|world and country_code for country. mode=esr: integer commodity_code/year/country_code, scope=country|all_countries. mode=gats: dataset=census|customs_district|un_trade, direction=imports|exports|reexports, two-character country_code, year, month except annual un_trade. mode=lookup: system=psd|esr|gats and resource; mode=releases: system, PSD commodity_code or GATS dataset=census|un_trade/direction=imports|exports. offset/limit are local selection controls. Live PSD, ESR, Census GATS and all three unit dictionaries passed a bounded supplied-key check in December 2026.",
+    "sample_params": {
+      "mode": "psd",
+      "scope": "world",
+      "commodity_code": "0440000",
+      "year": 2024,
+      "limit": 100
+    }
+  },
+  {
+    "id": "un_comtrade",
+    "name": "UN Comtrade global goods / services trade",
+    "category": "Alternative data",
+    "plan_group": "F",
+    "status": "implemented",
+    "free_tier": true,
+    "key_required": false,
+    "setup_required": false,
+    "credential_fields": [
+      {
+        "name": "api_key",
+        "label": "Free UN Comtrade subscription key (data mode; preview is keyless)",
+        "secret": true,
+        "required": false,
+        "required_for_modes": [
+          "data"
+        ]
+      }
+    ],
+    "docs_url": "https://comtrade.un.org/en/api-docs",
+    "terms_url": "https://comtrade.un.org/en/license-agreement",
+    "access": "Official public preview / availability / metadata / reference APIs, plus optional registered Data API",
+    "cost": "Keyless previews up to500 rows; free individual registered Data API up to100,000 rows/call,500 calls/day,1 call/second. This adapter caps data at10,000 rows and8MiB.",
+    "coverage": "Annual/monthly bilateral goods or services values, commodity classifications, quantities/units, net/gross weights, reporter/partner and estimated/aggregated flags; release/valuation metadata and reporter/unit dictionaries.",
+    "history": "Reporter/classification/frequency-specific historical coverage; one explicit period/product/reporter/partner per trade query",
+    "update_frequency": "Reporter releases and revisions; observe provider quotas",
+    "research_use": "Trade demand/supply, country/commodity exposure, FX and inflation research; combine explicit partner/product comparisons with market and economic data.",
+    "measurement_clock": "Annual/monthly reporting labels are distinct from dataset firstReleased/lastReleased/publication notes; revised row availability remains unknown.",
+    "measurement_units": "Provider US-dollar value fields, quantity unit codes, kg weight fields and estimation flags retained separately; no automatic unit prices or conversions.",
+    "controls": "Keep classification edition, flow, valuation basis, partner convention, quantity units and estimates consistent. Aggregates and mirror reports can overlap or disagree; no silent summing or issuer mapping.",
+    "limitations": "Free key can require renewal; bulk and async downloads are premium and unused here. A bounded preview/data response does not certify completeness. Missing/zero quantities are not interchangeable. Current revisions and dataset-level release dates do not reconstruct historical row vintages or vessel cargo manifests. Redistribution/commercial use remains subject to UN terms.",
+    "integration_notes": "mode=preview (default) or data; reporter_code integer, period=YYYY or YYYYMM, type=C|S, frequency=A|M, classification, partner_code default0(World), commodity_code defaultTOTAL, flow defaultM. limit1..500 preview or1..10000 data. mode=availability|metadata uses reporter_code/period/type/frequency/classification and local limit; mode=reference resource=reporters|units with local offset/limit. Free key: sign in at https://comtrade.un.org/ then My Comtrade → My API portal https://comtrade.un.org/en/api-portal . Only data mode sends the key, in Ocp-Apim-Subscription-Key header. Keyless Canada2024 TOTAL import preview passed a bounded live check; supplied free-key data mode also passed a bounded ten-row live request, with cap_reached=true and no complete-aggregation claim.",
+    "sample_params": {
+      "mode": "preview",
+      "reporter_code": 124,
+      "period": "2024",
+      "partner_code": 0,
+      "commodity_code": "TOTAL",
+      "flow": "M",
+      "limit": 10
+    }
+  }
+]

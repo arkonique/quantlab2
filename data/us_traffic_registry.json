@@ -1,0 +1,826 @@
+{
+  "schema": "quantlab2.us-wzdx-registry.v1",
+  "registry_url": "https://data.transportation.gov/resource/69qe-yiui.json",
+  "snapshot_date": "2026-12-08",
+  "states": {
+    "AL": "Alabama",
+    "AK": "Alaska",
+    "AZ": "Arizona",
+    "AR": "Arkansas",
+    "CA": "California",
+    "CO": "Colorado",
+    "CT": "Connecticut",
+    "DE": "Delaware",
+    "DC": "District of Columbia",
+    "FL": "Florida",
+    "GA": "Georgia",
+    "HI": "Hawaii",
+    "ID": "Idaho",
+    "IL": "Illinois",
+    "IN": "Indiana",
+    "IA": "Iowa",
+    "KS": "Kansas",
+    "KY": "Kentucky",
+    "LA": "Louisiana",
+    "ME": "Maine",
+    "MD": "Maryland",
+    "MA": "Massachusetts",
+    "MI": "Michigan",
+    "MN": "Minnesota",
+    "MS": "Mississippi",
+    "MO": "Missouri",
+    "MT": "Montana",
+    "NE": "Nebraska",
+    "NV": "Nevada",
+    "NH": "New Hampshire",
+    "NJ": "New Jersey",
+    "NM": "New Mexico",
+    "NY": "New York",
+    "NC": "North Carolina",
+    "ND": "North Dakota",
+    "OH": "Ohio",
+    "OK": "Oklahoma",
+    "OR": "Oregon",
+    "PA": "Pennsylvania",
+    "RI": "Rhode Island",
+    "SC": "South Carolina",
+    "SD": "South Dakota",
+    "TN": "Tennessee",
+    "TX": "Texas",
+    "UT": "Utah",
+    "VT": "Vermont",
+    "VA": "Virginia",
+    "WA": "Washington",
+    "WV": "West Virginia",
+    "WI": "Wisconsin",
+    "WY": "Wyoming"
+  },
+  "feeds": [
+    {
+      "feed_id": "odot",
+      "states": [
+        "OK"
+      ],
+      "organization": "Oklahoma DOT",
+      "version": "4",
+      "registry_endpoint": "https://oktraffic.org/api/Geojsons/workzones",
+      "endpoint": null,
+      "requires_key": true,
+      "published_access_parameter_names": [
+        "access_token"
+      ],
+      "scope": "agency roadway network; not all roads",
+      "notes": "No API authentication is inferred from a registry listing.",
+      "live_validation": {
+        "status": "not_queried_provider_credentials_or_published_access_parameter_require_separate_review"
+      }
+    },
+    {
+      "feed_id": "cdot",
+      "states": [
+        "CO"
+      ],
+      "organization": "Colorado DOT",
+      "version": "4.2",
+      "registry_endpoint": "https://data.cotrip.org/api/v1/wzdx",
+      "endpoint": null,
+      "requires_key": true,
+      "published_access_parameter_names": [],
+      "scope": "agency roadway network; not all roads",
+      "notes": "No API authentication is inferred from a registry listing.",
+      "live_validation": {
+        "status": "not_queried_provider_credentials_or_published_access_parameter_require_separate_review"
+      }
+    },
+    {
+      "feed_id": "idot",
+      "states": [
+        "IA"
+      ],
+      "organization": "Iowa DOT",
+      "version": "4",
+      "registry_endpoint": "https://iowa-atms.cloud-q-free.com/api/rest/dataprism/wzdx/wzdxfeed",
+      "endpoint": "https://iowa-atms.cloud-q-free.com/api/rest/dataprism/wzdx/wzdxfeed",
+      "requires_key": false,
+      "published_access_parameter_names": [],
+      "scope": "agency roadway network; not all roads",
+      "notes": "No API authentication is inferred from a registry listing.",
+      "live_validation": {
+        "status": "passed_nonempty",
+        "records": 487,
+        "payload_sha256": "16061b4faa6defe8e997cba2239f369ef596e47e9e673fe7ff655ea24a6afe69",
+        "duplicate_provider_id_rows": 0
+      }
+    },
+    {
+      "feed_id": "fldot",
+      "states": [
+        "FL"
+      ],
+      "organization": "Florida DOT",
+      "version": "4.2",
+      "registry_endpoint": "https://us-datacloud.one.network/fdot/feed.json",
+      "endpoint": null,
+      "requires_key": true,
+      "published_access_parameter_names": [
+        "app_key"
+      ],
+      "scope": "agency roadway network; not all roads",
+      "notes": "No API authentication is inferred from a registry listing.",
+      "live_validation": {
+        "status": "not_queried_provider_credentials_or_published_access_parameter_require_separate_review"
+      }
+    },
+    {
+      "feed_id": "mndot",
+      "states": [
+        "MN"
+      ],
+      "organization": "Minnesota DOT",
+      "version": "4",
+      "registry_endpoint": "https://mn.carsprogram.org/carsapi_v1/api/wzdx",
+      "endpoint": "https://mn.carsprogram.org/carsapi_v1/api/wzdx",
+      "requires_key": false,
+      "published_access_parameter_names": [],
+      "scope": "agency roadway network; not all roads",
+      "notes": "No API authentication is inferred from a registry listing.",
+      "live_validation": {
+        "status": "passed_nonempty",
+        "records": 127,
+        "payload_sha256": "276dc3a2d700c4b3ba7099976b34056fe81300ae34acc9428027a6a82817d722",
+        "duplicate_provider_id_rows": 0
+      }
+    },
+    {
+      "feed_id": "mdot",
+      "states": [
+        "MD"
+      ],
+      "organization": "Maryland DOT",
+      "version": "4.1",
+      "registry_endpoint": "https://filter.ritis.org/wzdx_v4.1/mdot.geojson",
+      "endpoint": "https://filter.ritis.org/wzdx_v4.1/mdot.geojson",
+      "requires_key": false,
+      "published_access_parameter_names": [],
+      "scope": "agency roadway network; not all roads",
+      "notes": "No API authentication is inferred from a registry listing.",
+      "live_validation": {
+        "status": "passed_nonempty",
+        "records": 93,
+        "payload_sha256": "a4d79308129f0daf28a0b67911fd93624ddc0799df5baac28ebf28a4711a01c3",
+        "duplicate_provider_id_rows": 0
+      }
+    },
+    {
+      "feed_id": "mtc",
+      "states": [
+        "CA"
+      ],
+      "organization": "Metropolitan Transportation Commission San Francisco",
+      "version": "4.1",
+      "registry_endpoint": "https://api.511.org/traffic/wzdx",
+      "endpoint": null,
+      "requires_key": true,
+      "published_access_parameter_names": [
+        "api_key"
+      ],
+      "scope": "regional/local",
+      "notes": "No API authentication is inferred from a registry listing.",
+      "live_validation": {
+        "status": "not_queried_provider_credentials_or_published_access_parameter_require_separate_review"
+      }
+    },
+    {
+      "feed_id": "wisdot",
+      "states": [
+        "WI"
+      ],
+      "organization": "Wisconsin DOT",
+      "version": "4.1",
+      "registry_endpoint": "https://511wi.gov/api/wzdx",
+      "endpoint": "https://511wi.gov/api/wzdx",
+      "requires_key": false,
+      "published_access_parameter_names": [],
+      "scope": "agency roadway network; not all roads",
+      "notes": "No API authentication is inferred from a registry listing.",
+      "live_validation": {
+        "status": "passed_nonempty",
+        "records": 2137,
+        "payload_sha256": "c7fadd6ebaa96ff9fd14266f15e9148a9f24c5a317e2dab21ab4590e07b338bf",
+        "duplicate_provider_id_rows": 0
+      }
+    },
+    {
+      "feed_id": "mcdot",
+      "states": [
+        "AZ"
+      ],
+      "organization": "Maricopa County DOT",
+      "version": "4.2",
+      "registry_endpoint": "https://wzdxapi.aztech.org/construction",
+      "endpoint": "https://wzdxapi.aztech.org/construction",
+      "requires_key": false,
+      "published_access_parameter_names": [],
+      "scope": "regional/local",
+      "notes": "No API authentication is inferred from a registry listing.",
+      "live_validation": {
+        "status": "passed_nonempty",
+        "records": 2313,
+        "payload_sha256": "81d54c2b807fee932c535ae43e75dd530e903c33147b50ccb2abbd37a669f978",
+        "duplicate_provider_id_rows": 0
+      }
+    },
+    {
+      "feed_id": "modot",
+      "states": [
+        "MO"
+      ],
+      "organization": "Missouri DOT",
+      "version": "4.1",
+      "registry_endpoint": "https://traveler.modot.org/timconfig/feed/desktop/mo_wzdx.json",
+      "endpoint": "https://traveler.modot.org/timconfig/feed/desktop/mo_wzdx.json",
+      "requires_key": false,
+      "published_access_parameter_names": [],
+      "scope": "agency roadway network; not all roads",
+      "notes": "No API authentication is inferred from a registry listing.",
+      "live_validation": {
+        "status": "passed_nonempty",
+        "records": 451,
+        "payload_sha256": "b1e6e0c954a87ab7c3e6346077d9148981fa0a3d18071c2fd93b33210c91dcb5",
+        "duplicate_provider_id_rows": 0
+      }
+    },
+    {
+      "feed_id": "vdot",
+      "states": [
+        "VA"
+      ],
+      "organization": "Virginia DOT",
+      "version": "4",
+      "registry_endpoint": "https://data.511-atis-ttrip-prod.iteriscloud.com/smarterRoads/workzone/workZoneJSON/current/workZone.json",
+      "endpoint": null,
+      "requires_key": true,
+      "published_access_parameter_names": [
+        "token"
+      ],
+      "scope": "agency roadway network; not all roads",
+      "notes": "No API authentication is inferred from a registry listing.",
+      "live_validation": {
+        "status": "not_queried_provider_credentials_or_published_access_parameter_require_separate_review"
+      }
+    },
+    {
+      "feed_id": "hidot",
+      "states": [
+        "HI"
+      ],
+      "organization": "Hawaii DOT",
+      "version": "4.1",
+      "registry_endpoint": "https://ai.blyncsy.io/wzdx/hidot/feed",
+      "endpoint": "https://ai.blyncsy.io/wzdx/hidot/feed",
+      "requires_key": false,
+      "published_access_parameter_names": [],
+      "scope": "agency roadway network; not all roads",
+      "notes": "No API authentication is inferred from a registry listing.",
+      "live_validation": {
+        "status": "passed_nonempty",
+        "records": 105,
+        "payload_sha256": "fd877506edda32647f355f983f6aeb37f91bd43ef00e4ab8b254a0b3a74e441f",
+        "duplicate_provider_id_rows": 0
+      }
+    },
+    {
+      "feed_id": "ptc",
+      "states": [
+        "PA"
+      ],
+      "organization": "Pennsylvania Turnpike Commission",
+      "version": "4.1",
+      "registry_endpoint": "https://atms.paturnpike.com/api/WZDxWorkZoneFeed",
+      "endpoint": null,
+      "requires_key": true,
+      "published_access_parameter_names": [
+        "api_key"
+      ],
+      "scope": "regional/local",
+      "notes": "No API authentication is inferred from a registry listing.",
+      "live_validation": {
+        "status": "not_queried_provider_credentials_or_published_access_parameter_require_separate_review"
+      }
+    },
+    {
+      "feed_id": "txdot_v4_2",
+      "states": [
+        "TX"
+      ],
+      "organization": "Texas DOT",
+      "version": "4.2",
+      "registry_endpoint": "https://api.drivetexas.org/api/conditions.wzdx.geojson",
+      "endpoint": null,
+      "requires_key": true,
+      "published_access_parameter_names": [],
+      "scope": "agency roadway network; not all roads",
+      "notes": "No API authentication is inferred from a registry listing.",
+      "live_validation": {
+        "status": "not_queried_provider_credentials_or_published_access_parameter_require_separate_review"
+      }
+    },
+    {
+      "feed_id": "wsdot",
+      "states": [
+        "WA"
+      ],
+      "organization": "Washington State DOT",
+      "version": "4.2",
+      "registry_endpoint": "https://wzdx.wsdot.wa.gov/api/v4/WorkZoneFeed",
+      "endpoint": "https://wzdx.wsdot.wa.gov/api/v4/WorkZoneFeed",
+      "requires_key": false,
+      "published_access_parameter_names": [],
+      "scope": "agency roadway network; not all roads",
+      "notes": "No API authentication is inferred from a registry listing.",
+      "live_validation": {
+        "status": "passed_nonempty",
+        "records": 397,
+        "payload_sha256": "5ce83048e480b07c3b6e2e38fd8a0798740d94aeb39c92f27183e8abfd9afe81",
+        "duplicate_provider_id_rows": 0
+      }
+    },
+    {
+      "feed_id": "stcharlesco_v4",
+      "states": [
+        "MO"
+      ],
+      "organization": "St. Charles County",
+      "version": "4",
+      "registry_endpoint": "https://scc.ridsi-dash.com:5000/wzdx.geojson",
+      "endpoint": null,
+      "requires_key": false,
+      "published_access_parameter_names": [],
+      "scope": "regional/local",
+      "notes": "No API authentication is inferred from a registry listing.",
+      "live_validation": {
+        "status": "transport_not_approved"
+      }
+    },
+    {
+      "feed_id": "kytc",
+      "states": [
+        "KY"
+      ],
+      "organization": "Kentucky Transportation Cabinet",
+      "version": "4.1",
+      "registry_endpoint": "https://storage.googleapis.com/kytc-its-2020-openrecords/public/feeds/WZDx/kytc_wzdx_v4.1.geojson",
+      "endpoint": "https://storage.googleapis.com/kytc-its-2020-openrecords/public/feeds/WZDx/kytc_wzdx_v4.1.geojson",
+      "requires_key": false,
+      "published_access_parameter_names": [],
+      "scope": "agency roadway network; not all roads",
+      "notes": "No API authentication is inferred from a registry listing.",
+      "live_validation": {
+        "status": "passed_nonempty",
+        "records": 191,
+        "payload_sha256": "f68c486b1c148527e7d70220fc56f4389e0c1c32c83f898308a2ce87cf2e879c",
+        "duplicate_provider_id_rows": 10
+      }
+    },
+    {
+      "feed_id": "njdot",
+      "states": [
+        "NJ"
+      ],
+      "organization": "New Jersey Institute of Technology",
+      "version": "4.1",
+      "registry_endpoint": "https://smartworkzones.njit.edu/nj/wzdx",
+      "endpoint": "https://smartworkzones.njit.edu/nj/wzdx",
+      "requires_key": false,
+      "published_access_parameter_names": [],
+      "scope": "agency roadway network; not all roads",
+      "notes": "No API authentication is inferred from a registry listing.",
+      "live_validation": {
+        "status": "passed_nonempty",
+        "records": 707,
+        "payload_sha256": "2ac5beff420bbe4965a141f8ea8b2f88d84ef93b6905323d4d183e1975d7b9f8",
+        "duplicate_provider_id_rows": 0
+      }
+    },
+    {
+      "feed_id": "kansas",
+      "states": [
+        "KS"
+      ],
+      "organization": "Kansas DOT",
+      "version": "4",
+      "registry_endpoint": "https://ks.carsprogram.org/carsapi_v1/api/wzdx",
+      "endpoint": "https://kscars.kandrive.gov/carsapi_v1/api/wzdx",
+      "requires_key": false,
+      "published_access_parameter_names": [],
+      "scope": "agency roadway network; not all roads",
+      "notes": "No API authentication is inferred from a registry listing.",
+      "live_validation": {
+        "status": "passed_nonempty",
+        "records": 272,
+        "payload_sha256": "4d7c42c02a38b36feba8890615240c1f01ad4b0be10af7b0027de70c0ee4fec1",
+        "duplicate_provider_id_rows": 0
+      }
+    },
+    {
+      "feed_id": "austin",
+      "states": [
+        "TX"
+      ],
+      "organization": "City of Austin",
+      "version": "4.2",
+      "registry_endpoint": "https://data.austintexas.gov/download/d9mm-cjw9",
+      "endpoint": "https://data.austintexas.gov/api/views/d9mm-cjw9/files/082ef286-f5cc-4d9f-989a-7863539819da?filename=wzdx_atx.geojson",
+      "requires_key": false,
+      "published_access_parameter_names": [],
+      "scope": "regional/local",
+      "notes": "Explicit same-origin official redirect resolved during validation; no general redirect following.",
+      "live_validation": {
+        "status": "passed_nonempty",
+        "records": 3744,
+        "payload_sha256": "d8b41be5a8418fa30c2436977683813605ecc216309c032a255a890a746c252c",
+        "duplicate_provider_id_rows": 0
+      }
+    },
+    {
+      "feed_id": "iltollway",
+      "states": [
+        "IL"
+      ],
+      "organization": "Illinois Tollway",
+      "version": "4.2",
+      "registry_endpoint": "https://tims2go.tollway.state.il.us/wzdx/v4.2",
+      "endpoint": null,
+      "requires_key": true,
+      "published_access_parameter_names": [
+        "api_key"
+      ],
+      "scope": "regional/local",
+      "notes": "No API authentication is inferred from a registry listing.",
+      "live_validation": {
+        "status": "not_queried_provider_credentials_or_published_access_parameter_require_separate_review"
+      }
+    },
+    {
+      "feed_id": "ohio",
+      "states": [
+        "OH"
+      ],
+      "organization": "Ohio DOT",
+      "version": "4.2",
+      "registry_endpoint": "https://publicapi.ohgo.com/api/work-zones/wzdx/4.2",
+      "endpoint": null,
+      "requires_key": true,
+      "published_access_parameter_names": [
+        "api-key"
+      ],
+      "scope": "agency roadway network; not all roads",
+      "notes": "No API authentication is inferred from a registry listing.",
+      "live_validation": {
+        "status": "not_queried_provider_credentials_or_published_access_parameter_require_separate_review"
+      }
+    },
+    {
+      "feed_id": "dedot",
+      "states": [
+        "DE"
+      ],
+      "organization": "Delaware DOT",
+      "version": "4.1",
+      "registry_endpoint": "https://wzdx.e-dot.com/del_dot_feed_wzdx_v4.1.geojson",
+      "endpoint": "https://wzdx.e-dot.com/del_dot_feed_wzdx_v4.1.geojson",
+      "requires_key": false,
+      "published_access_parameter_names": [],
+      "scope": "agency roadway network; not all roads",
+      "notes": "No API authentication is inferred from a registry listing.",
+      "live_validation": {
+        "status": "passed_valid_empty",
+        "records": 0,
+        "payload_sha256": "3900c21acd1222f43abba401bcbfb6a093be0394f8bd1fada3fe6d53ae9f8367",
+        "duplicate_provider_id_rows": 0
+      }
+    },
+    {
+      "feed_id": "ladotd",
+      "states": [
+        "LA"
+      ],
+      "organization": "Louisiana DOTD",
+      "version": "4.1",
+      "registry_endpoint": "https://wzdx.e-dot.com/la_dot_d_feed_wzdx_v4.1.geojson",
+      "endpoint": "https://wzdx.e-dot.com/la_dot_d_feed_wzdx_v4.1.geojson",
+      "requires_key": false,
+      "published_access_parameter_names": [],
+      "scope": "agency roadway network; not all roads",
+      "notes": "No API authentication is inferred from a registry listing.",
+      "live_validation": {
+        "status": "passed_nonempty",
+        "records": 6,
+        "payload_sha256": "27510a282d99510c3e285bcc8bfad5ddbbf9f246d679c5bda052b64584a5a077",
+        "duplicate_provider_id_rows": 0
+      }
+    },
+    {
+      "feed_id": "cdot_cwz",
+      "states": [
+        "CO"
+      ],
+      "organization": "Colorado DOT",
+      "version": "CWZ 1.0",
+      "registry_endpoint": "https://data.cotrip.org/api/v1/cwz",
+      "endpoint": null,
+      "requires_key": true,
+      "published_access_parameter_names": [
+        "apiKey"
+      ],
+      "scope": "agency roadway network; not all roads",
+      "notes": "No API authentication is inferred from a registry listing.",
+      "live_validation": {
+        "status": "not_queried_provider_credentials_or_published_access_parameter_require_separate_review"
+      }
+    },
+    {
+      "feed_id": "iddot",
+      "states": [
+        "ID"
+      ],
+      "organization": "Idaho DOT",
+      "version": "4.1",
+      "registry_endpoint": "https://511.idaho.gov/api/wzdx",
+      "endpoint": "https://511.idaho.gov/api/wzdx",
+      "requires_key": false,
+      "published_access_parameter_names": [],
+      "scope": "agency roadway network; not all roads",
+      "notes": "No API authentication is inferred from a registry listing.",
+      "live_validation": {
+        "status": "passed_nonempty",
+        "records": 1035,
+        "payload_sha256": "8b71d5d6786dba82ad09ab5e029376e38faf52b264d43313014d5ed10b7e6475",
+        "duplicate_provider_id_rows": 0
+      }
+    },
+    {
+      "feed_id": "indot",
+      "states": [
+        "IN"
+      ],
+      "organization": "Indiana DOT",
+      "version": "4.1",
+      "registry_endpoint": "https://in.carsprogram.org/carsapi_v1/api/wzdx",
+      "endpoint": "https://in.carsprogram.org/carsapi_v1/api/wzdx",
+      "requires_key": false,
+      "published_access_parameter_names": [],
+      "scope": "agency roadway network; not all roads",
+      "notes": "No API authentication is inferred from a registry listing.",
+      "live_validation": {
+        "status": "passed_nonempty",
+        "records": 712,
+        "payload_sha256": "c42506da1bef3109159ee30ba1ae9380355a19ff04adde645a5b907a96773db5",
+        "duplicate_provider_id_rows": 0
+      }
+    },
+    {
+      "feed_id": "mdot_4",
+      "states": [
+        "MI"
+      ],
+      "organization": "Michigan DOT",
+      "version": "4",
+      "registry_endpoint": "https://mdotridedata.state.mi.us//api/v1/organization/michigan_department_of_transportation/dataset/work_zone_information/query",
+      "endpoint": null,
+      "requires_key": true,
+      "published_access_parameter_names": [],
+      "scope": "agency roadway network; not all roads",
+      "notes": "No API authentication is inferred from a registry listing.",
+      "live_validation": {
+        "status": "not_queried_provider_credentials_or_published_access_parameter_require_separate_review"
+      }
+    },
+    {
+      "feed_id": "massdot__cwz",
+      "states": [
+        "MA"
+      ],
+      "organization": "Massachusetts DOT",
+      "version": "CWZ 1.0",
+      "registry_endpoint": "https://api.massdot-swzm.com/api/v1/cwz/work-zone-feed",
+      "endpoint": null,
+      "requires_key": true,
+      "published_access_parameter_names": [],
+      "scope": "agency roadway network; not all roads",
+      "notes": "No API authentication is inferred from a registry listing.",
+      "live_validation": {
+        "status": "not_queried_provider_credentials_or_published_access_parameter_require_separate_review"
+      }
+    },
+    {
+      "feed_id": "idot_cwz",
+      "states": [
+        "IL"
+      ],
+      "organization": "IDOT",
+      "version": "CWZ 1.0",
+      "registry_endpoint": "https://wzad-idot.illinois.gov/cwz/01.00",
+      "endpoint": null,
+      "requires_key": true,
+      "published_access_parameter_names": [
+        "api_key"
+      ],
+      "scope": "agency roadway network; not all roads",
+      "notes": "No API authentication is inferred from a registry listing.",
+      "live_validation": {
+        "status": "not_queried_provider_credentials_or_published_access_parameter_require_separate_review"
+      }
+    },
+    {
+      "feed_id": "necdot",
+      "states": [
+        "NH",
+        "VT",
+        "ME"
+      ],
+      "organization": "NHDOT/VTAOT/MEDOT",
+      "version": "4.2",
+      "registry_endpoint": "https://api.dx.ne-compass.com/wzdx-latest/",
+      "endpoint": "https://api.dx.ne-compass.com/wzdx-latest/",
+      "requires_key": false,
+      "published_access_parameter_names": [],
+      "scope": "agency roadway network; not all roads",
+      "notes": "No API authentication is inferred from a registry listing.",
+      "live_validation": {
+        "status": "passed_nonempty",
+        "records": 132,
+        "payload_sha256": "3641476d0b5a224b2acf6de1b704c2d0b83cfd6bb03589670d94945b67107bf6",
+        "duplicate_provider_id_rows": 0
+      }
+    },
+    {
+      "feed_id": "ncdot",
+      "states": [
+        "NC"
+      ],
+      "organization": "North Carolina DOT",
+      "version": "4.2",
+      "registry_endpoint": "https://drivenc.gov/api/wzdx",
+      "endpoint": null,
+      "requires_key": true,
+      "published_access_parameter_names": [],
+      "scope": "agency roadway network; not all roads",
+      "notes": "No API authentication is inferred from a registry listing.",
+      "live_validation": {
+        "status": "not_queried_provider_credentials_or_published_access_parameter_require_separate_review"
+      }
+    },
+    {
+      "feed_id": "ordot",
+      "states": [
+        "OR"
+      ],
+      "organization": "Oregon DOT",
+      "version": "4",
+      "registry_endpoint": "https://api.odot.state.or.us/WZDx/v4.0/Workzones",
+      "endpoint": null,
+      "requires_key": true,
+      "published_access_parameter_names": [],
+      "scope": "agency roadway network; not all roads",
+      "notes": "No API authentication is inferred from a registry listing.",
+      "live_validation": {
+        "status": "not_queried_provider_credentials_or_published_access_parameter_require_separate_review"
+      }
+    },
+    {
+      "feed_id": "msdot",
+      "states": [
+        "MS"
+      ],
+      "organization": "Mississippi DOT",
+      "version": "4.2",
+      "registry_endpoint": "https://api.mdottraffic.com/prod/v3/data/wzdx",
+      "endpoint": "https://api.mdottraffic.com/prod/v3/data/wzdx",
+      "requires_key": false,
+      "published_access_parameter_names": [],
+      "scope": "agency roadway network; not all roads",
+      "notes": "No API authentication is inferred from a registry listing.",
+      "live_validation": {
+        "status": "passed_nonempty",
+        "records": 112,
+        "payload_sha256": "60a9f3049fcff31e10e0eeea94555ecbee9e33ddcf548a3cf42e142997bc20b3",
+        "duplicate_provider_id_rows": 0
+      }
+    },
+    {
+      "feed_id": "nddot",
+      "states": [
+        "ND"
+      ],
+      "organization": "North Dakota DOT",
+      "version": "4",
+      "registry_endpoint": "https://travelfiles.dot.nd.gov/geojson_nc/wzdx_geojson.json",
+      "endpoint": "https://travelfiles.dot.nd.gov/geojson_nc/wzdx_geojson.json",
+      "requires_key": false,
+      "published_access_parameter_names": [],
+      "scope": "agency roadway network; not all roads",
+      "notes": "No API authentication is inferred from a registry listing.",
+      "live_validation": {
+        "status": "passed_nonempty",
+        "records": 22,
+        "payload_sha256": "ab911bd8626c750cce0037e655c0060876a6aaa7e15cba343225b728a85ac68b",
+        "duplicate_provider_id_rows": 10
+      }
+    },
+    {
+      "feed_id": "fdot",
+      "states": [
+        "FL"
+      ],
+      "organization": "Florida DOT",
+      "version": "4.2",
+      "registry_endpoint": "https://api.depot.fdot.gov/wzdx-latest",
+      "endpoint": "https://api.depot.fdot.gov/wzdx-latest",
+      "requires_key": false,
+      "published_access_parameter_names": [],
+      "scope": "agency roadway network; not all roads",
+      "notes": "No API authentication is inferred from a registry listing.",
+      "live_validation": {
+        "status": "passed_nonempty",
+        "records": 92,
+        "payload_sha256": "a2772903eba7de2e84e1c5e0dcfd07570c7f105e71fadb4c7005146aedfc5ec7",
+        "duplicate_provider_id_rows": 0
+      }
+    },
+    {
+      "feed_id": "sddot",
+      "states": [
+        "SD"
+      ],
+      "organization": "South Dakota DOT",
+      "version": "CWZ 1.0",
+      "registry_endpoint": "https://sd.cdn.iteris-atis.com/wzdx/sd_wzdx_v1.geojson",
+      "endpoint": "https://sd.cdn.iteris-atis.com/wzdx/sd_wzdx_v1.geojson",
+      "requires_key": false,
+      "published_access_parameter_names": [],
+      "scope": "agency roadway network; not all roads",
+      "notes": "No API authentication is inferred from a registry listing.",
+      "live_validation": {
+        "status": "provider_response_invalid",
+        "reason": "Unterminated string starting at: line 1 column 167936 (char 167935)",
+        "payload_sha256": "67b9504ad37ff2eab8b90df11567644a56b7b789253bb19be06c0f6277befb76"
+      }
+    },
+    {
+      "feed_id": "omaha",
+      "states": [
+        "NE"
+      ],
+      "organization": "City of Omaha",
+      "version": "4.2",
+      "registry_endpoint": "https://us-datacloud.one.network/nebraska/omaha/feed.json",
+      "endpoint": null,
+      "requires_key": true,
+      "published_access_parameter_names": [
+        "app_key"
+      ],
+      "scope": "regional/local",
+      "notes": "No API authentication is inferred from a registry listing.",
+      "live_validation": {
+        "status": "not_queried_provider_credentials_or_published_access_parameter_require_separate_review"
+      }
+    },
+    {
+      "feed_id": "nysdot",
+      "states": [
+        "NY"
+      ],
+      "organization": "New York State DOT",
+      "version": "4.1",
+      "registry_endpoint": "https://nysdot.carsprogram.org/carsapi_v1/api/wzdx",
+      "endpoint": null,
+      "requires_key": true,
+      "published_access_parameter_names": [],
+      "scope": "agency roadway network; not all roads",
+      "notes": "No API authentication is inferred from a registry listing.",
+      "live_validation": {
+        "status": "not_queried_provider_credentials_or_published_access_parameter_require_separate_review"
+      }
+    },
+    {
+      "feed_id": "wydot",
+      "states": [
+        "WY"
+      ],
+      "organization": "WYDOT",
+      "version": "CWZ 1.0",
+      "registry_endpoint": "https://sdx-service.trihydro.com/api/wz/cwz-feed",
+      "endpoint": null,
+      "requires_key": true,
+      "published_access_parameter_names": [],
+      "scope": "agency roadway network; not all roads",
+      "notes": "No API authentication is inferred from a registry listing.",
+      "live_validation": {
+        "status": "not_queried_provider_credentials_or_published_access_parameter_require_separate_review"
+      }
+    }
+  ],
+  "limitations": "This approved endpoint snapshot enables selected no-key work-zone feeds only. Registry presence is not complete traffic/camera coverage. Keyed feeds, nonstandard transports, non-US feeds and unpublished rights are not silently substituted.",
+  "validation_date": "2026-12-08"
+}

@@ -1,0 +1,63 @@
+[
+  {
+    "id": "news_rss",
+    "name": "Direct world and Canadian news feeds",
+    "category": "News and text",
+    "docs_url": "https://www.bbc.com/news/10628494",
+    "terms_url": "https://www.bbc.co.uk/usingthebbc/terms/",
+    "status": "implemented",
+    "key_required": false,
+    "credential_fields": [],
+    "free_tier": true,
+    "access": "Direct public publisher RSS/Atom; fixed curated endpoints and no keys",
+    "coverage": "1,377 fixed selectable RSS/Atom endpoint facts: 23 live-sampled primary feeds from 12 publishers and 1,354 additional audited World Monitor endpoint facts not individually live-verified. Includes world/Canada, business/finance, sectors and geopolitics.",
+    "history": "Current publisher feed windows only; local snapshots retain future research evidence, not a reconstructed historical text archive",
+    "update_frequency": "Publisher feed updates; fetch modestly and respect publisher conditions",
+    "cost": "No API fee/key; publisher attribution and content-use terms apply separately",
+    "sample_params": {
+      "mode": "fetch",
+      "feed_ids": [
+        "bbc_world",
+        "cbc_world",
+        "un_en"
+      ],
+      "limit": 100
+    },
+    "limitations": "RSS access is not a full-text or unrestricted republication license. No linked article pages are scraped. Country/category/language filters select editorial feed coverage, not inferred story locations. Each request selects at most eight feeds; partial failures and selection/output truncation are explicit. Retained current text becomes available at retrieval; source-reported publication dates do not establish earlier versions of that text.",
+    "integration_notes": "mode=feeds lists/searches the local registry with limit and offset, without provider calls. mode=fetch accepts <=8 feed_ids or categories/countries/languages, a local case-insensitive query, limit 1–500 and per_feed_limit 1–200. Original XML and typed news provenance are retained. Country/language metadata remain UNSPECIFIED/unspecified where the upstream registry did not state them. World Monitor registry facts retain source commit/path/hash, not copied application code. Each selected response is independently validated; no claim all 1,377 endpoints work or grant content rights.",
+    "setup_required": true
+  },
+  {
+    "id": "guardian",
+    "name": "The Guardian article text",
+    "category": "News and text",
+    "docs_url": "https://open-platform.theguardian.com/documentation/",
+    "terms_url": "https://www.theguardian.com/open-platform/terms-and-conditions",
+    "status": "implemented",
+    "key_required": true,
+    "credential_fields": [
+      {
+        "name": "api_key",
+        "label": "Guardian Open Platform API key",
+        "required": true,
+        "secret": true,
+        "required_for_api": true
+      }
+    ],
+    "free_tier": true,
+    "access": "Fixed official Content API search using a user-provided key",
+    "coverage": "Guardian headlines, summaries, article body text, bylines, sections and publisher date fields; query/section/date filters",
+    "history": "Searchable publication archive with current content versions; no historical text-vintage reconstruction",
+    "update_frequency": "Current Content API responses, within the account quota",
+    "cost": "Developer access currently allows 500 calls/day and 1 call/second for non-commercial use. Commercial text mining/sentiment/derived services require the applicable commercial permission.",
+    "sample_params": {
+      "mode": "search",
+      "query": "economy",
+      "limit": 20,
+      "include_body": true
+    },
+    "limitations": "One explicit page of at most 50 articles per request. A free key is not blanket commercial or redistribution permission. Current body text is not backdated to first publication. API availability, content rights and quota remain provider-specific; no article-page scraping or automatic order/signal generation occurs.",
+    "integration_notes": "Accepts query, section list, from_date/to_date, page, limit, order and include_body. bodyText is available for user-authored NLP in the isolated research runtime. api-key is sent only to content.guardianapis.com and scrubbed recursively from retained data/requests. Published, first-publication and last-modified fields remain separate from observed availability at retrieval.",
+    "setup_required": true
+  }
+]

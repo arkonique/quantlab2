@@ -1,0 +1,17 @@
+[
+  {
+    "id": "world_monitor",
+    "name": "World Monitor public intelligence snapshots",
+    "access": "Anonymous public bootstrap groups; authorized import; optional paid REST",
+    "coverage": "128 named public bootstrap interfaces spanning shipping, news intelligence, climate, conflicts, infrastructure, health, markets and macro; 60 groups returned in the two tested tiers",
+    "history": "Provider current cached snapshots and source-supplied history arrays. No complete vintage archive or uniform history depth.",
+    "update_frequency": "Provider-cached weather / user export / entitled API request",
+    "cost": "Public bootstrap routes use no account key or session. Separate entitled REST/API plans remain optional BYO.",
+    "sample_params": {
+      "mode": "public_weather",
+      "limit": 100
+    },
+    "limitations": "Public cached secondary data can be stale, empty, heuristic or upstream-unavailable; flags remain visible. Source dates are not certified historical text/data availability. No browser-session minting, cookies or paid-route bypass. Source/upstream terms remain applicable. Public bootstrap interfaces can change; missing requested groups fail explicitly.",
+    "integration_notes": "mode=public_snapshot + key from public_datasets; collection_path selects an exact nested collection. Fast/slow groups use the explicitly anonymous tier GET; on-demand groups use an explicitly anonymous single-key GET. Raw bounded response, missing/stale flags and upstream fields are retained. public_weather remains compatible. 128 interfaces are not 128 independent providers or uniformly verified live datasets."
+  }
+]

@@ -3,43 +3,46 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="light dark"><meta name="theme-color" content="#faf8f3">
-  <title>QuantLab2 · Research workstation</title><script src="/theme.js"></script><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/tour.css">
+  <title>QuantLab2 · Research workstation</title><script src="/theme.js"></script><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/tour.css"><link rel="stylesheet" href="/traffic-setup.css"><link rel="stylesheet" href="/vendor/maplibre/5.24.1/maplibre-gl.css"><link rel="stylesheet" href="/explorer.css"><link rel="stylesheet" href="/research.css"><link rel="stylesheet" href="/workflow.css"><link rel="stylesheet" href="/workflow-shell.css">
 </head>
 <body>
+  <svg class="icon-definitions" aria-hidden="true" focusable="false"><defs><symbol id="ql-icon-workflow" viewBox="0 0 24 24"><rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="15" y="15" width="6" height="6" rx="1.5"/><path d="M9 6h5a4 4 0 0 1 4 4v5M6 9v9h9"/></symbol><symbol id="ql-icon-research" viewBox="0 0 24 24"><path d="M5 4h14v16H5zM8 8h8M8 12h6M8 16h8"/></symbol><symbol id="ql-icon-catalog" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5"/></symbol><symbol id="ql-icon-explorer" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7 16l4-5 4 3 3-6"/><circle cx="8" cy="8" r="1"/></symbol><symbol id="ql-icon-overview" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="11" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="18" width="7" height="3" rx="1"/></symbol><symbol id="ql-icon-models" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="12" cy="18" r="3"/><path d="m8 8 3 7m5-7-3 7M9 6h6"/></symbol><symbol id="ql-icon-pricing" viewBox="0 0 24 24"><path d="M4 18h16M5 15c4 0 4-9 7-9s3 9 7 9M12 3v3"/></symbol><symbol id="ql-icon-risk" viewBox="0 0 24 24"><path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6zM8 12l3 3 5-6"/></symbol><symbol id="ql-icon-backtest" viewBox="0 0 24 24"><path d="M4 17V7M4 17h16M7 14l4-5 4 3 5-7"/></symbol><symbol id="ql-icon-security" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="m12 11 8 8m-2-2 2-2m-5-1 2-2"/></symbol><symbol id="ql-icon-paper" viewBox="0 0 24 24"><path d="M4 8h16v12H4zM8 8V4h8v4M4 12h16M10 12v3h4v-3"/></symbol><symbol id="ql-icon-planning" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 10h16M8 14h3M8 17h7"/></symbol><symbol id="ql-icon-fx" viewBox="0 0 24 24"><path d="M4 7h15l-4-4M20 17H5l4 4M4 7v4m16 6v-4"/></symbol><symbol id="ql-icon-monitoring" viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></symbol><symbol id="ql-icon-experiments" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6L5 19c-.5 1 0 2 1.5 2h11c1.5 0 2-1 1.5-2L14 9V3M8 15h8"/></symbol><symbol id="ql-icon-operations" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/><circle cx="8" cy="5" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="19" r="2"/></symbol><symbol id="ql-icon-settings" viewBox="0 0 24 24"><path d="m10 3-1 3-3 1-3 3 2 2-1 3 3 3 3-1 2 2 3-1 3-3-1-3 2-2-3-3-3-1-1-3z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="ql-icon-manuals" viewBox="0 0 24 24"><path d="M3 4h7l2 2 2-2h7v15h-7l-2 2-2-2H3zM12 6v15M6 8h3M15 8h3M6 12h3M15 12h3"/></symbol><symbol id="ql-icon-tools" viewBox="0 0 24 24"><path d="m14 4 6-1-1 6-4 3-3-3zM12 9 4 17l3 3 8-8"/></symbol><symbol id="ql-icon-chevron" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol><symbol id="ql-icon-surface" viewBox="0 0 24 24"><path d="M3 17c4 0 4-10 8-10s5 10 10 10M3 21h18"/></symbol><symbol id="ql-icon-rates" viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M6 15c4-7 7-7 13-9"/></symbol></defs></svg>
   <a class="skip" href="#workspace">Skip to workspace</a>
   <aside class="sidebar">
-    <a class="brand" href="#overview">QuantLab<span class="brand-two">2</span></a>
+    <a class="brand" href="#workflow" title="QuantLab2 workflow">QuantLab<span class="brand-two">2</span></a>
     <div class="workspace-label"><span class="dot"></span> Local <span class="version">v0.11.4</span></div>
     <nav aria-label="Workspace navigation">
-      <a href="#overview" data-view="overview">Workspace</a>
-      <div class="nav-group">DATA</div>
-      <a href="#catalog" data-view="catalog">Sources <span id="catalog-count" class="nav-count">—</span></a>
-      <a href="#security" data-view="security">Securities</a>
-      <div class="nav-group">MODELS</div>
-      <a href="#models" data-view="models">Model library</a>
-      <a href="#pricing" data-view="pricing">Options</a>
-      <a href="#risk" data-view="risk">Portfolio risk</a>
-      <a href="#backtest" data-view="backtest">Backtest</a>
-      <div class="nav-group">WORKSPACE</div>
-      <a href="#paper" data-view="paper">Paper portfolios</a>
-      <a href="#planning" data-view="planning">Portfolio planner</a>
-      <a href="#fx" data-view="fx">Currencies</a>
-      <a href="#monitoring" data-view="monitoring">Monitoring</a>
-      <a href="#experiments" data-view="experiments">Runs</a>
-      <a href="#operations" data-view="operations">Operations</a>
-      <a href="#settings" data-view="settings">Setup</a>
-      <a href="#manuals" id="manuals-open">Manuals</a>
+      <a href="#workflow" data-view="workflow" title="Visual research workflow"><svg class="nav-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ql-icon-workflow"></use></svg>Workflow</a>
+      <a href="#research" data-view="research" title="Research projects"><svg class="nav-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ql-icon-research"></use></svg>Projects</a>
+      <a href="#catalog" data-view="catalog" title="Data sources and connections"><svg class="nav-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ql-icon-catalog"></use></svg>Sources <span id="catalog-count" class="nav-count">—</span></a>
+      <a href="#explorer" data-view="explorer" title="Data explorer"><svg class="nav-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ql-icon-explorer"></use></svg>Explorer</a>
+      <details class="nav-tools"><summary title="All workbenches"><svg class="nav-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ql-icon-tools"></use></svg>Tools<svg class="nav-icon nav-chevron" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ql-icon-chevron"></use></svg></summary><div class="nav-tool-links">
+        <a href="#overview" data-view="overview"><svg class="nav-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ql-icon-overview"></use></svg>Workspace</a>
+        <a href="#models" data-view="models"><svg class="nav-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ql-icon-models"></use></svg>Model library</a>
+        <a href="#pricing" data-view="pricing"><svg class="nav-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ql-icon-pricing"></use></svg>Options</a>
+        <a href="#risk" data-view="risk"><svg class="nav-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ql-icon-risk"></use></svg>Portfolio risk</a>
+        <a href="#backtest" data-view="backtest"><svg class="nav-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ql-icon-backtest"></use></svg>Backtest</a>
+        <a href="#security" data-view="security"><svg class="nav-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ql-icon-security"></use></svg>Securities</a>
+        <a href="#paper" data-view="paper"><svg class="nav-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ql-icon-paper"></use></svg>Paper portfolios</a>
+        <a href="#planning" data-view="planning"><svg class="nav-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ql-icon-planning"></use></svg>Portfolio planner</a>
+        <a href="#fx" data-view="fx"><svg class="nav-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ql-icon-fx"></use></svg>Currencies</a>
+        <a href="#monitoring" data-view="monitoring"><svg class="nav-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ql-icon-monitoring"></use></svg>Monitoring</a>
+        <a href="#experiments" data-view="experiments"><svg class="nav-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ql-icon-experiments"></use></svg>Runs</a>
+        <a href="#operations" data-view="operations"><svg class="nav-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ql-icon-operations"></use></svg>Operations</a>
+      </div></details>
+      <a href="#settings" data-view="settings" title="Connection and app setup"><svg class="nav-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ql-icon-settings"></use></svg>Setup</a>
+      <a href="#manuals" id="manuals-open" title="Illustrated manuals and tutorials"><svg class="nav-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ql-icon-manuals"></use></svg>Manuals</a>
     </nav>
     <div class="sidebar-bottom">Local workspace</div>
   </aside>
   <div class="main-shell">
     <header class="topbar"><div><span id="breadcrumb">Workspace</span></div><div class="topbar-right"><span id="engine-state" class="engine-state"><span class="dot"></span> Checking engine</span><label class="theme-control" for="theme-select"><span>Appearance</span><select id="theme-select" aria-label="Appearance"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label><button class="button ghost small" id="help-tour" type="button">Help / Tour</button><button class="icon-button" id="refresh" aria-label="Refresh workspace">↻</button></div></header>
     <main id="workspace" tabindex="-1"></main>
-    <footer><span>QuantLab2</span><span id="clock">UTC</span></footer>
+    <footer><span>QuantLab2 <span class="footer-version"></span></span><span id="clock">UTC</span></footer>
   </div>
   <div id="toast" role="status" aria-live="polite" hidden></div>
   <dialog id="connection-dialog"><form id="connection-form"><div class="dialog-heading"><div><h2 id="connection-title">Connect a source</h2></div><button class="icon-button" type="button" id="close-dialog" aria-label="Close">×</button></div><div id="connection-content"></div><div class="dialog-actions"><button type="button" class="button ghost" id="cancel-dialog">Cancel</button><button class="button primary" type="submit">Save connection</button></div></form></dialog>
   <link rel="stylesheet" href="/exports.css">
-  <script src="/tour.js" defer></script><script src="/exports.js" defer></script><script src="/app.js" defer></script>
+  <script src="/tour.js" defer></script><script src="/exports.js" defer></script><script src="/explorer.js" defer></script><script src="/research.js" defer></script><script src="/workflow.js" defer></script><script src="/traffic-setup.js" defer></script><script src="/app.js" defer></script>
 </body>
 </html>

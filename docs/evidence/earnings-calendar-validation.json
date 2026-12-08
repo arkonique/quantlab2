@@ -1,0 +1,45 @@
+{
+  "schema": "quantlab2.earnings-calendar-validation.v1",
+  "status": "passed",
+  "source_id": "alpha_vantage",
+  "mode": "earnings_calendar",
+  "transport_checked_at": "2026-12-08T17:21:10.282581+00:00",
+  "normalization_checked_at": "2026-12-08T17:23:26.350412+00:00",
+  "provider_requests": 1,
+  "additional_provider_requests_for_final_normalization": 0,
+  "credentials_exposed": false,
+  "scope": "current expected3month calendar; final adapter checked against exact retained live CSV with original retrieval clock",
+  "params": {
+    "mode": "earnings_calendar",
+    "horizon": "3month",
+    "limit": 1000
+  },
+  "selection": {
+    "provider_rows": 1041,
+    "offset": 0,
+    "limit": 1000,
+    "returned_rows": 1000,
+    "local_selection": true,
+    "next_offset": 1000,
+    "complete_market_coverage_verified": false
+  },
+  "raw_hash": "8dafdee56e0074d5d6bbc2b73d37b430d8fab4aa76e3b3112398802c2660d9f7",
+  "records_hash": "997ae26c86ea38d0861517624415efc457ab96858258bb7478d527b1914fe3fd",
+  "provider_columns": [
+    "currency",
+    "estimate",
+    "fiscalDateEnding",
+    "name",
+    "reportDate",
+    "symbol",
+    "timeOfTheDay"
+  ],
+  "transport_adapter_sha256": "ccfac53688fecf11acedc2c20e524e85dadede4ab439cd2caff704f786ba73fe",
+  "final_adapter_sha256": "cc635f68785654278beaee71d3c41cebdd6e8230fe89f9e1c3219ba35b854741",
+  "limitations": [
+    "Expected/upcoming date labels do not establish confirmed release dates, exact announcement times or historical as-issued expectations.",
+    "Session labels, missing estimates and raw provider fields are retained; currencies/estimate units are not converted.",
+    "The local selection retained1000 of1041 provider rows; the full raw response remains saved. No complete global coverage is certified.",
+    "No observation rows, credentials or private dataset IDs are included in this public evidence."
+  ]
+}

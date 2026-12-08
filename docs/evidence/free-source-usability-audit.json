@@ -1,0 +1,185 @@
+{
+  "schema": "quantlab2.free-source-usability-audit.v1",
+  "checked_at": "2026-12-08T16:46:03.068979+00:00",
+  "scope": "Scoped data-usability and mode/default review; not certification of all providers or full histories. No topic-based exclusion. Accepted SARON/AUD/NZD/security-master limitations were not reopened.",
+  "cases": [
+    {
+      "source_id": "alpha_vantage",
+      "modes": [
+        "default daily"
+      ],
+      "classification": "usable_verified_retained",
+      "evidence": "docs/evidence/paper-market.json",
+      "rows": 100,
+      "reason": "Free compact TIME_SERIES_DAILY is implemented; raw unadjusted prices, not full premium history."
+    },
+    {
+      "source_id": "alpha_vantage",
+      "modes": [
+        "income_statement"
+      ],
+      "classification": "usable_live",
+      "evidence": "build/free-usability-audit/alpha-income-live.json",
+      "rows": 1,
+      "requests_performed": 1,
+      "reason": "Saved free key returned an actual IBM financial statement. Report fields retain provider numeric strings; fiscal date is not publication."
+    },
+    {
+      "source_id": "alpha_vantage",
+      "modes": [
+        "balance_sheet",
+        "cash_flow"
+      ],
+      "classification": "implemented_documented_fixture_verified_not_live_in_this_audit",
+      "reason": "No new provider calls; avoid implying an endpoint-specific live proof from the income-statement check."
+    },
+    {
+      "source_id": "alpha_vantage",
+      "modes": [
+        "overview",
+        "news"
+      ],
+      "classification": "premium_entitlement_required",
+      "reason": "Current official documentation labels these functions premium; catalog already states this. No premium request spent quota.",
+      "docs": "https://www.alphavantage.co/documentation/"
+    },
+    {
+      "source_id": "nasdaq_data_link",
+      "modes": [
+        "table SHARADAR/SEP sample"
+      ],
+      "classification": "usable_limited_free_sample",
+      "evidence": "build/nasdaq-free-access-live.json",
+      "rows": 1,
+      "reason": "Existing real AAPL sample response. Official free sample is restricted to specified tickers during 2018-09-01..2018-12-31, not current or full licensed history.",
+      "docs": "https://data.nasdaq.com/databases/SEP/documentation?anchor=sample-data"
+    },
+    {
+      "source_id": "nasdaq_data_link",
+      "modes": [
+        "implicit empty params / only limit"
+      ],
+      "classification": "fixed_default_routing_verified",
+      "reason": "Shared connector owner fixed empty/limit-only queries to use the catalog SHARADAR/SEP sample; explicit legacy dataset queries remain explicit. Five Nasdaq unit checks passed including empty/limit default routing.",
+      "verification": "tests.test_nasdaq_data.test_implicit_defaults_match_the_catalog_and_never_select_another_dataset",
+      "verified_at": "2026-12-08T17:10:39.576764+00:00"
+    },
+    {
+      "source_id": "planetary_computer",
+      "modes": [
+        "search",
+        "item",
+        "aoi raw",
+        "aoi reflectance"
+      ],
+      "classification": "usable_live",
+      "evidence": "build/satellite-live/index.json; build/satellite-live/inland-index.json; build/satellite-live/service-proof.json",
+      "reason": "Actual red/NIR/SCL arrays, masks, scene-specific calibration and returned GeoTIFF grids acquired. Input bbox/time/scene is required; no user key."
+    },
+    {
+      "source_id": "nasa_cmr",
+      "modes": [
+        "collections",
+        "granules"
+      ],
+      "classification": "usable_live_metadata",
+      "evidence": "build/satellite-live/index.json",
+      "reason": "Real structured UMM metadata, concepts, extents and file references. Referenced file downloads may need separate authorization; not claimed as downloaded pixels."
+    },
+    {
+      "source_id": "nasa_earthdata",
+      "modes": [
+        "gibs_layers",
+        "gibs_image"
+      ],
+      "classification": "usable_live_browse_imagery",
+      "evidence": "build/satellite-live/index.json; build/satellite-live/night-image-pixel-check.json",
+      "reason": "Actual declared/time-filtered VIIRS image pixels and layer metadata. Rendered colors are not physical radiance/reflectance."
+    },
+    {
+      "source_id": "copernicus / landsat",
+      "modes": [
+        "declared STAC metadata / bounded approved asset download"
+      ],
+      "classification": "bounded_scope_not_placeholder",
+      "reason": "Existing contracts explicitly limit whole-asset bytes and access. Large/full authenticated assets are not promised. Working bounded numeric AOI access is separately provided by planetary_computer."
+    },
+    {
+      "source_id": "openaq",
+      "modes": [
+        "locations",
+        "sensors",
+        "latest",
+        "measurements"
+      ],
+      "classification": "usable_live_key_required",
+      "evidence": "docs/evidence/direct-upstream-validation.json",
+      "reason": "Four actual response/Store cases passed. Requires existing free v3 key; units/coverage remain sensor/provider-specific."
+    },
+    {
+      "source_id": "celestrak",
+      "modes": [
+        "norad_id"
+      ],
+      "classification": "usable_live",
+      "evidence": "docs/evidence/direct-upstream-validation.json",
+      "reason": "Real current GP/OMM elements; not imagery or already propagated positions."
+    },
+    {
+      "source_id": "noaa_space_weather",
+      "modes": [
+        "kp_1m",
+        "kp_3h",
+        "kp_forecast",
+        "alerts",
+        "xray_flares",
+        "xray_flux",
+        "solar_wind_plasma",
+        "solar_wind_magnetic"
+      ],
+      "classification": "usable_live",
+      "evidence": "docs/evidence/direct-upstream-validation.json",
+      "reason": "All eight declared product cases passed. Forecasts and observations remain distinct; current windows are not full histories."
+    },
+    {
+      "source_id": "cisa_kev",
+      "modes": [
+        "maintained catalog filters"
+      ],
+      "classification": "usable_live",
+      "evidence": "docs/evidence/direct-upstream-validation.json",
+      "reason": "Actual CVE/vendor/product/addition-date records; no claim of issuer exposure or exact publication."
+    },
+    {
+      "source_id": "openstreetmap",
+      "modes": [
+        "north_america public instance"
+      ],
+      "classification": "usable_live",
+      "evidence": "docs/evidence/direct-upstream-validation.json",
+      "reason": "Actual facility/place records; catalog default explicitly selects verified North America instance. No account key."
+    },
+    {
+      "source_id": "openstreetmap",
+      "modes": [
+        "private_coffee global instance"
+      ],
+      "classification": "provider_availability_error",
+      "evidence": "docs/evidence/direct-upstream-validation.json",
+      "reason": "Checked provider returned upstream database error; documented and explicit, no silent region/instance replacement. Does not invalidate working explicit regional modes."
+    }
+  ],
+  "new_live_requests": {
+    "alpha_vantage_income_statement": 1,
+    "other_keyed_providers": 0
+  },
+  "direct_upstream_review": {
+    "cases": 15,
+    "all_passed": true,
+    "schema_empty_review": "Explicit flags only after endpoint-specific schema checks; HTTP/schema errors rejected.",
+    "new_blocking_adapter_defects": []
+  },
+  "next_required_free_key": null,
+  "quota_policy": "Used saved evidence first; did not query premium modes or repeat the dated Nasdaq sample.",
+  "receipt_hash": "605e3e5d1b712e62a357b8e2a3c84e2724458d7d300f8a2bf36384ad71e1401b"
+}

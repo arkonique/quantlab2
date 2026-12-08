@@ -1,0 +1,22 @@
+[
+  {
+    "id":"caltrans",
+    "name":"Caltrans cameras, lane closures and travel times",
+    "docs_url":"https://cwwp2.dot.ca.gov/",
+    "terms_url":"https://dot.ca.gov/conditions-of-use",
+    "access":"Keyless official CWWP2 district JSON and explicitly selected public camera stills",
+    "coverage":"Cameras and lane-closure records from the twelve Caltrans districts. Published travel-time feeds exist for districts3,8,11,12 only; their source observation ages must be checked and may be stale. State Highway Network/participating devices, not every California road.",
+    "history":"Current or last-published provider snapshots plus locally retained future receipts. No pre-existing historical camera archive. Closure feeds contain current and approved next-seven-day planned closures; a planned time is not a confirmed occurrence or publication time.",
+    "measurement_clock":"Camera capture/publication remains unknown. Lane recordEpoch is a record-creation clock separate from planned/actual closure clocks. Travel-time traveltimeEpoch is the provider observation clock. Local PST/PDT strings are retained; UTC is derived only from documented Unix seconds. available_at stays unknown; known_from is retrieval.",
+    "measurement_units":"Travel duration and update interval are documented minutes; reported accuracy retains the provider0–100 scale. Actual D12 duration values outside the documented1–99 nominal range retain their raw values but normalize to null with quality flags; no seconds conversion or -1 sentinel meaning is guessed. Estimated closure delay has no documented unit and remains unit-unknown. Descriptive lane strings are not inferred numeric lane counts. Camera latitude/longitude locates the device, not image pixels.",
+    "research_use":"Road-work/access disruption studies, selected corridor travel observations and explicit public roadway snapshots, with geographic/device coverage, planned-versus-actual status and freshness controls.",
+    "controls":"Select district and mode explicitly. Check record/observation age and retained provider status; old lane-record creation alone does not establish a stale current closure feed. Do not call an old travel-time observation current conditions. Endpoints are not a reconstructed road alignment; bbox selection tests known endpoints only. No inferred speeds, distances, traffic volumes or vehicle counts.",
+    "limitations":"No all-road traffic coverage, raw vehicle traces or historical camera archive. Camera image fetches retain one approved still up to2MiB without authentication workarounds. Travel-time files may remain online with old observations; availability is not freshness. New lane/travel modes validate one full district feed capped at32MiB then apply local limit/offset/bbox; this is not server pagination and limit does not narrow the download. This source-specific bound does not change other connectors. Full source bounds and dated outcomes are in docs/CALIFORNIA_TRAFFIC.md and the public validation receipt.",
+    "integration_notes":"Existing cameras/camera_image modes remain unchanged. New lane_closures mode accepts district1–12; travel_times accepts only3,8,11,12, matching the current official published matrix. Both accept limit1–1000,offset0–100000 and optional WGS84 bbox. Exact raw district JSON and source/module hashes are retained. No keys required. All16lane/travel Service-to-Store district checks and final offline parser replays passed; this is operational/schema validation, not confirmation of usable current travel-duration measurements (D3old2019,D8empty,D11old2022,D12unit/rangeconflict). D12nonuniqueproviderindexes remain flagged with local content identities, not invented permanent segment IDs. Camera/event refresh: twelve district camera inventories and NY public event categories passed; a failed nyctmc.org camera and a separate successful official public.carsprogram.org camera remain separately recorded in docs/evidence/california-new-york-traffic-validation.json. Source: Caltrans CWWP2; conditions of use apply.",
+    "request_examples":[
+      {"mode":"cameras","district":3,"limit":100},
+      {"mode":"lane_closures","district":3,"limit":100,"offset":0},
+      {"mode":"travel_times","district":3,"limit":100,"offset":0}
+    ]
+  }
+]

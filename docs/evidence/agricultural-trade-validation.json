@@ -1,0 +1,574 @@
+{
+  "schema": "quantlab2.source-validation.v1",
+  "status": "passed",
+  "checked_at": "2026-12-08T16:40:26.533528+00:00",
+  "scope": "bounded current official API access and normalization, not full-history or historical-publication certification",
+  "source_ids": [
+    "usda_fas",
+    "un_comtrade"
+  ],
+  "application_checks": [
+    {
+      "query": "psd_world",
+      "source_id": "usda_fas",
+      "params": {
+        "mode": "psd",
+        "scope": "world",
+        "commodity_code": "0440000",
+        "year": 2024,
+        "limit": 100
+      },
+      "status": "passed",
+      "rows": 15,
+      "records_hash": "cbd31cd5fd9934b41e2f1e89db74375f0a6269b87b7eb123a26aaaa8242ec37c",
+      "raw_hash": "15096472519e6af6dd6857ef5730f22ad6ba2456da777a4e4ab4b22e50324f45",
+      "selection": {
+        "provider_rows": 15,
+        "offset": 0,
+        "limit": 100,
+        "returned_rows": 15,
+        "next_offset": null,
+        "local_selection": true,
+        "provider_total_coverage_verified": false
+      },
+      "publication_clock": "unknown"
+    },
+    {
+      "query": "esr_canada",
+      "source_id": "usda_fas",
+      "params": {
+        "mode": "esr",
+        "commodity_code": 104,
+        "country_code": 1220,
+        "year": 2024,
+        "limit": 100
+      },
+      "status": "passed",
+      "rows": 54,
+      "records_hash": "c96bda8b1fba5f6efe26313f2769c526c6806264fdf93a6ad267a09205b3d10c",
+      "raw_hash": "a5319220cb064ed3bf15596d5e7ef0f8cb5bf0f4f47fe2bb169c4a102f860cd2",
+      "selection": {
+        "provider_rows": 54,
+        "offset": 0,
+        "limit": 100,
+        "returned_rows": 54,
+        "next_offset": null,
+        "local_selection": true,
+        "provider_total_coverage_verified": false
+      },
+      "publication_clock": "unknown"
+    },
+    {
+      "query": "gats_canada",
+      "source_id": "usda_fas",
+      "params": {
+        "mode": "gats",
+        "country_code": "CA",
+        "year": 2024,
+        "month": 1,
+        "limit": 1000
+      },
+      "status": "passed",
+      "rows": 1000,
+      "records_hash": "3e2d803fe4de545cf2cdd6a97718848734c327711c7803915bb42fca735a0c92",
+      "raw_hash": "0677f74c0aa3f1e9ad88952dc751a20ada3a3acf598e1746f9b7aab3cbbe7310",
+      "selection": {
+        "provider_rows": 2080,
+        "offset": 0,
+        "limit": 1000,
+        "returned_rows": 1000,
+        "next_offset": 1000,
+        "local_selection": true,
+        "provider_total_coverage_verified": false
+      },
+      "publication_clock": "unknown"
+    },
+    {
+      "query": "comtrade_preview",
+      "source_id": "un_comtrade",
+      "params": {
+        "mode": "preview",
+        "reporter_code": 124,
+        "period": "2024",
+        "limit": 10
+      },
+      "status": "passed",
+      "rows": 1,
+      "records_hash": "71f7f8de66016bc2d372d99dd9c63002e69edd2d80f0d61ff6858a4f8bcad852",
+      "raw_hash": "06da267389af5cefff3778f7248cbbd349305585d647e82548fb52f093af5bbd",
+      "selection": {
+        "provider_rows": 1,
+        "returned_rows": 1,
+        "offset": 0,
+        "limit": 10,
+        "cap_reached": false,
+        "complete_result_verified": false,
+        "local_selection": false,
+        "next_offset": null
+      },
+      "publication_clock": "unknown"
+    },
+    {
+      "query": "comtrade_availability",
+      "source_id": "un_comtrade",
+      "params": {
+        "mode": "availability",
+        "reporter_code": 124,
+        "period": "2024",
+        "limit": 10
+      },
+      "status": "passed",
+      "rows": 1,
+      "records_hash": "dc1016adee83cb486a0674d2b062b8eff00b2ee735bdc026e30e935976d93922",
+      "raw_hash": "b6da9e4a29f1d89a74f815d992d81ae0d08360bbaa9de582a9dfa94d79915cf6",
+      "selection": {
+        "provider_rows": 1,
+        "returned_rows": 1,
+        "offset": 0,
+        "limit": 10,
+        "cap_reached": false,
+        "complete_result_verified": false,
+        "local_selection": true,
+        "next_offset": null
+      },
+      "publication_clock": "unknown"
+    },
+    {
+      "query": "comtrade_metadata",
+      "source_id": "un_comtrade",
+      "params": {
+        "mode": "metadata",
+        "reporter_code": 124,
+        "period": "2024",
+        "limit": 10
+      },
+      "status": "passed",
+      "rows": 1,
+      "records_hash": "1c700080e60927000794133928713d814e19aae491e2d42c58958985f6c3670d",
+      "raw_hash": "bbe707288345a88ae59c05a402b12cae5359f96b59e73d6d7dcd3c19d6901567",
+      "selection": {
+        "provider_rows": 1,
+        "returned_rows": 1,
+        "offset": 0,
+        "limit": 10,
+        "cap_reached": false,
+        "complete_result_verified": false,
+        "local_selection": true,
+        "next_offset": null
+      },
+      "publication_clock": "unknown"
+    },
+    {
+      "query": "comtrade_units",
+      "source_id": "un_comtrade",
+      "params": {
+        "mode": "reference",
+        "resource": "units",
+        "limit": 100
+      },
+      "status": "passed",
+      "rows": 41,
+      "records_hash": "625980e83916080c5c0a32c963e29983418776f5fcd3863ebaeb3818ecbebf93",
+      "raw_hash": "b7424a44b1e06745d09f7a898bdf35b3934d56984fcfd9b74a77be0880121c5e",
+      "selection": {
+        "provider_rows": 41,
+        "returned_rows": 41,
+        "offset": 0,
+        "limit": 100,
+        "cap_reached": false,
+        "complete_result_verified": false,
+        "local_selection": true,
+        "next_offset": null
+      },
+      "publication_clock": "unknown"
+    },
+    {
+      "query": "comtrade_keyed_data",
+      "source_id": "un_comtrade",
+      "params": {
+        "mode": "data",
+        "reporter_code": 124,
+        "period": "2024",
+        "limit": 10
+      },
+      "status": "passed",
+      "rows": 10,
+      "records_hash": "93230f62daa42d4c6c330c5a4185e5027ef1797a4e608635463aa5c620373f3c",
+      "raw_hash": "83574fbc54d40bce6c588ba4eb3469e30b0074b64d064a4cb2815b3dbf41738a",
+      "selection": {
+        "provider_rows": 10,
+        "returned_rows": 10,
+        "offset": 0,
+        "limit": 10,
+        "cap_reached": true,
+        "complete_result_verified": false,
+        "local_selection": false,
+        "next_offset": null
+      },
+      "publication_clock": "unknown"
+    }
+  ],
+  "retained_fas_response_validation": {
+    "unique_queries": 23,
+    "provider_rows": 50747,
+    "module_sha256": "746ce71352097f8195b0498dcfe464960092a87a6f2e86edbffface496b26b86",
+    "queries": [
+      {
+        "query": "psd_world",
+        "params": {
+          "mode": "psd",
+          "scope": "world",
+          "commodity_code": "0440000",
+          "year": 2024
+        },
+        "provider_rows": 15,
+        "normalized_rows": 15,
+        "download_sha256": "f91310550d05a01f86e87bf0f0b2072040c72421a5e89622d03aa80ce619c532",
+        "retained_raw_hash": "15096472519e6af6dd6857ef5730f22ad6ba2456da777a4e4ab4b22e50324f45",
+        "records_hash": "d885052f2229d3588b3bab352674bb1875d14a16a3787f96aec3f90d3fea26b9",
+        "status": "passed"
+      },
+      {
+        "query": "esr_country",
+        "params": {
+          "mode": "esr",
+          "commodity_code": 104,
+          "country_code": 1220,
+          "year": 2024
+        },
+        "provider_rows": 54,
+        "normalized_rows": 54,
+        "download_sha256": "545e67a6be384d95305f05b388709ad366f9e4075a0af2c162b2414e34d8ad01",
+        "retained_raw_hash": "a5319220cb064ed3bf15596d5e7ef0f8cb5bf0f4f47fe2bb169c4a102f860cd2",
+        "records_hash": "f167bf5e89dbdc5d5b56063bf160328311c94a52f3454c8235341dd94ab38b95",
+        "status": "passed"
+      },
+      {
+        "query": "gats_census",
+        "params": {
+          "mode": "gats",
+          "country_code": "CA",
+          "year": 2024,
+          "month": 1
+        },
+        "provider_rows": 2080,
+        "normalized_rows": 2080,
+        "download_sha256": "0e96547a6ba7a9fb5c7d3b55be185ed9df11be701fda1a0949ef51e94c2d791e",
+        "retained_raw_hash": "0677f74c0aa3f1e9ad88952dc751a20ada3a3acf598e1746f9b7aab3cbbe7310",
+        "records_hash": "05a5200742da4f5c814d53e1865614f3b4d6fe9cd435a2aa3cc9bb2f3360c691",
+        "status": "passed"
+      },
+      {
+        "query": "gats_customs",
+        "params": {
+          "mode": "gats",
+          "dataset": "customs_district",
+          "country_code": "CA",
+          "year": 2024,
+          "month": 1
+        },
+        "provider_rows": 8193,
+        "normalized_rows": 8193,
+        "download_sha256": "10b12ff62feb30bad75658ecd594e11cfcbbde8361a0c12f259c0d16535feac4",
+        "retained_raw_hash": "6aa724c0b19ee90f55012df29b32ced37628e38a9107174acbecd321fa146e7d",
+        "records_hash": "283ffbe8abb4d5eda20819e723d57e249b847f5da35b2fb6caad4930c19011e7",
+        "status": "passed"
+      },
+      {
+        "query": "gats_un_small",
+        "params": {
+          "mode": "gats",
+          "dataset": "un_trade",
+          "country_code": "IC",
+          "year": 2010
+        },
+        "provider_rows": 2986,
+        "normalized_rows": 2986,
+        "download_sha256": "36eaa0d5beba24146444c4285e77cf048d2cbaca9416cced5389f934bb3c0f03",
+        "retained_raw_hash": "69d1604aa1261b12784b8b900558ee40ca6ee83ad25d740255d223c5ebcc8572",
+        "records_hash": "ccaca924550a0d711c79695075bb6160cacacb3a5ffbffd6a1ca95e7aeafee68",
+        "status": "passed"
+      },
+      {
+        "query": "psd_units",
+        "params": {
+          "mode": "lookup",
+          "system": "psd",
+          "resource": "units"
+        },
+        "provider_rows": 42,
+        "normalized_rows": 42,
+        "download_sha256": "fb081327e5f09ae8ea7b8f5cb658d70da1f2ee2108da13d786572273becf437c",
+        "retained_raw_hash": "afb392bac9d5bd008bbd7c04fc04e1f84b7b52e1a76fa582c7af38d7732156b5",
+        "records_hash": "c8222465d4f581bc07bdaf698d5f69536f0290d3b64bcee1f31862ea878a89de",
+        "status": "passed"
+      },
+      {
+        "query": "esr_units",
+        "params": {
+          "mode": "lookup",
+          "system": "esr",
+          "resource": "units"
+        },
+        "provider_rows": 5,
+        "normalized_rows": 5,
+        "download_sha256": "afc8a7336c9a509102b131f4fdcd54fa21cba6650141b72288a7f1677e452489",
+        "retained_raw_hash": "afc8a7336c9a509102b131f4fdcd54fa21cba6650141b72288a7f1677e452489",
+        "records_hash": "d9b721794d3306264b48777909a4d177c9141882f8a1dec6648a29745bda8dd2",
+        "status": "passed"
+      },
+      {
+        "query": "gats_units",
+        "params": {
+          "mode": "lookup",
+          "system": "gats",
+          "resource": "units"
+        },
+        "provider_rows": 108,
+        "normalized_rows": 108,
+        "download_sha256": "1d80defe17aba29e02bf001771ce3b63305797b263b7803e7c8e38e938b6d3eb",
+        "retained_raw_hash": "9a1c80b9f73e1819efc8f42376f1850ac40f1a1f15c03b3d0f4add2aefa87658",
+        "records_hash": "e14abe7e4fe9c0db164c3bb60c99762f07c85d396446eb07b039bbc4198dffcf",
+        "status": "passed"
+      },
+      {
+        "query": "gats_countries",
+        "params": {
+          "mode": "lookup",
+          "system": "gats",
+          "resource": "countries"
+        },
+        "provider_rows": 322,
+        "normalized_rows": 322,
+        "download_sha256": "fbb5de5d3129143c8f0e345fcf54807b2225135e1dd1adffec5d80c9d7c0ffaa",
+        "retained_raw_hash": "080d203e27640022188b4e130efd147e144e2c213b5a980822458262120303c1",
+        "records_hash": "ac2ab7913713ab2b7d7e1d421dad666c4853f1301cd9199101383d0882a2d55d",
+        "status": "passed"
+      },
+      {
+        "query": "psd_releases",
+        "params": {
+          "mode": "releases",
+          "system": "psd",
+          "commodity_code": "0440000"
+        },
+        "provider_rows": 7586,
+        "normalized_rows": 7586,
+        "download_sha256": "0e63f421cb1022d825ec4df9df0ba293db3df373f4ae9d46067001626213755d",
+        "retained_raw_hash": "e758194d5bd208c786445ac439a7afcf0edb71b5a045ba04f648b4e869876732",
+        "records_hash": "42e6fd740b1473d3ed89d658bea2528d8d1b4ed725c6c2f7e674cd7b1ad2e269",
+        "status": "passed"
+      },
+      {
+        "query": "esr_releases",
+        "params": {
+          "mode": "releases",
+          "system": "esr"
+        },
+        "provider_rows": 44,
+        "normalized_rows": 44,
+        "download_sha256": "a1108dcb412571450323e069f27f7eb6279ddc6c6763acb6b86a7dc17fd754da",
+        "retained_raw_hash": "e8d30a018afb024ade31e2e2a94d5d4c4e4ad84c4badb428473d148f813a4ab3",
+        "records_hash": "c92aa085d6745ba2db7b75cf967dacbf6107b75ae7ae13f6907a8a221a588d5b",
+        "status": "passed"
+      },
+      {
+        "query": "gats_releases",
+        "params": {
+          "mode": "releases",
+          "system": "gats"
+        },
+        "provider_rows": 718,
+        "normalized_rows": 718,
+        "download_sha256": "169412840b610d0a13aea1a083475a773ca2636bb60d56bb3d8cfd2c0d9f6be9",
+        "retained_raw_hash": "232e243b7658aa69b57490b94d5e58c7bd1b96ec511fc27337570492804a6b63",
+        "records_hash": "61fb62321b26f421ec5d17079423632b4f71f9c741510357d44a1f12f8b9c797",
+        "status": "passed"
+      },
+      {
+        "query": "psd_regions",
+        "params": {
+          "mode": "lookup",
+          "system": "psd",
+          "resource": "regions"
+        },
+        "provider_rows": 15,
+        "normalized_rows": 15,
+        "download_sha256": "c40b473c21e427c548c34870753afef625b30f4d633f3570ccccef21142d1b1a",
+        "retained_raw_hash": "c40b473c21e427c548c34870753afef625b30f4d633f3570ccccef21142d1b1a",
+        "records_hash": "bf790d5bc0a73c0afbfbd3f75592e81b1e0b6131fdc9cdbf81f8e523012a2e37",
+        "status": "passed"
+      },
+      {
+        "query": "psd_countries",
+        "params": {
+          "mode": "lookup",
+          "system": "psd",
+          "resource": "countries"
+        },
+        "provider_rows": 251,
+        "normalized_rows": 251,
+        "download_sha256": "4c2fb02322e419619461d34eb987a1c15528b989d73e3b80bd725268281e835a",
+        "retained_raw_hash": "56f95a0a9165ec9e58a51fe3f1f99d1464fb9686cc34e6bd1109d821dcf47b06",
+        "records_hash": "2d3655fbe76e9175d0ab899a519e79dad34738d04d8eaee087aa699dc74abb0b",
+        "status": "passed"
+      },
+      {
+        "query": "psd_commodities",
+        "params": {
+          "mode": "lookup",
+          "system": "psd",
+          "resource": "commodities"
+        },
+        "provider_rows": 63,
+        "normalized_rows": 63,
+        "download_sha256": "a76e40365d94c16e0fce4b8c0c17143956cc2caa4b0bf1a186c8abf5fdf9f8d1",
+        "retained_raw_hash": "a76e40365d94c16e0fce4b8c0c17143956cc2caa4b0bf1a186c8abf5fdf9f8d1",
+        "records_hash": "c7ce59ef1712a425a86258a8dd1e95c62aab5a1f400facb9be0bd2d7b67097ce",
+        "status": "passed"
+      },
+      {
+        "query": "psd_attributes",
+        "params": {
+          "mode": "lookup",
+          "system": "psd",
+          "resource": "attributes"
+        },
+        "provider_rows": 85,
+        "normalized_rows": 85,
+        "download_sha256": "79ecb2941fada69c78702794b83cd8d928d58fd7ac2b8118f80536c0185b3f3c",
+        "retained_raw_hash": "79ecb2941fada69c78702794b83cd8d928d58fd7ac2b8118f80536c0185b3f3c",
+        "records_hash": "59caef1713f816e474ee3a5eea994acce204ba980eac62d78c26e5ed1e35fb5b",
+        "status": "passed"
+      },
+      {
+        "query": "esr_regions",
+        "params": {
+          "mode": "lookup",
+          "system": "esr",
+          "resource": "regions"
+        },
+        "provider_rows": 12,
+        "normalized_rows": 12,
+        "download_sha256": "db298df4fe7e7407e4604d09149c3c88c9ffe540d33da9fd17bf38c75dc70985",
+        "retained_raw_hash": "db298df4fe7e7407e4604d09149c3c88c9ffe540d33da9fd17bf38c75dc70985",
+        "records_hash": "3fd433aacd1f783fa49c960d633c930d6f8ab8a6b6fc6ea97d7d8edd4d42688a",
+        "status": "passed"
+      },
+      {
+        "query": "esr_countries",
+        "params": {
+          "mode": "lookup",
+          "system": "esr",
+          "resource": "countries"
+        },
+        "provider_rows": 211,
+        "normalized_rows": 211,
+        "download_sha256": "97df0fa3983ef8d90fedee055f70f615bda15d41bd164c4193678e9b5b473c42",
+        "retained_raw_hash": "6bb458b0bbe0ae69fe753668d8c6a81158ee7ead1bb20edb978c2f21751237a7",
+        "records_hash": "472ef9c86609ea936c996d70037985fe971f012774ea95c43338d2cd62b7b837",
+        "status": "passed"
+      },
+      {
+        "query": "esr_commodities",
+        "params": {
+          "mode": "lookup",
+          "system": "esr",
+          "resource": "commodities"
+        },
+        "provider_rows": 44,
+        "normalized_rows": 44,
+        "download_sha256": "38449fd690f631f2cabc4cca7373e9923487680ae242efd0ec12a36de49b811b",
+        "retained_raw_hash": "38449fd690f631f2cabc4cca7373e9923487680ae242efd0ec12a36de49b811b",
+        "records_hash": "8ecad51c2483ccfa8dca1f293e8a35ac365cacd0c13542a906d8ec3818f23fb1",
+        "status": "passed"
+      },
+      {
+        "query": "gats_regions",
+        "params": {
+          "mode": "lookup",
+          "system": "gats",
+          "resource": "regions"
+        },
+        "provider_rows": 15,
+        "normalized_rows": 15,
+        "download_sha256": "9efd01fdaddeed1acf4413634bb12c9dced3df8f34ee0d7b8f10061896577f0e",
+        "retained_raw_hash": "9efd01fdaddeed1acf4413634bb12c9dced3df8f34ee0d7b8f10061896577f0e",
+        "records_hash": "8013cf93ea3c6f9a869c647de21a917a47eea0ad3efce277571ba0358683f395",
+        "status": "passed"
+      },
+      {
+        "query": "gats_commodities",
+        "params": {
+          "mode": "lookup",
+          "system": "gats",
+          "resource": "commodities"
+        },
+        "provider_rows": 24936,
+        "normalized_rows": 10000,
+        "download_sha256": "23187a12f6cfb05fac24d4cdbfade00265e4745e0e8e0b21979a83e8c51a5e25",
+        "retained_raw_hash": "67b233b2c87a697b9197fb4bcf9f441edb27ed2093f350ac23f7e15f0157a48c",
+        "records_hash": "6c5a016aae3f62ab3d34c30b350bbb73aaf279d30d01204817a1061bb8d08ba8",
+        "status": "passed"
+      },
+      {
+        "query": "gats_hs6_commodities",
+        "params": {
+          "mode": "lookup",
+          "system": "gats",
+          "resource": "hs6_commodities"
+        },
+        "provider_rows": 2909,
+        "normalized_rows": 2909,
+        "download_sha256": "a6b2c005c7b76cac8fd931212a85390151439fe4d01964bdfc55c1212360a677",
+        "retained_raw_hash": "273ea510b35fd091aa28646fc8b6308c4a11cce32d4656f2b6c6c2e20f5ff68a",
+        "records_hash": "0c649b4a15b39d6d41f692b39900cd428bf2fd69cd2fd9e2146036f6820a323f",
+        "status": "passed"
+      },
+      {
+        "query": "gats_customs_districts",
+        "params": {
+          "mode": "lookup",
+          "system": "gats",
+          "resource": "customs_districts"
+        },
+        "provider_rows": 53,
+        "normalized_rows": 53,
+        "download_sha256": "ddbaff55618d6c09d0071ab550a51b83802347fe240351f45e63448aad4b8089",
+        "retained_raw_hash": "ddbaff55618d6c09d0071ab550a51b83802347fe240351f45e63448aad4b8089",
+        "records_hash": "1ba5768a4b62553760e2354642f1e69c81aa46b4facffc75a55a6b7322d1b49b",
+        "status": "passed"
+      }
+    ]
+  },
+  "limitations": [
+    "Each request/response remains bounded; local selections and cap status are explicit.",
+    "Revised current data and dataset release notes do not certify historical first-published row values.",
+    "No credentials, provider observation payloads or private dataset IDs are included."
+  ],
+  "keyed_comtrade_validation": {
+    "query": "comtrade_keyed_data",
+    "source_id": "un_comtrade",
+    "params": {
+      "mode": "data",
+      "reporter_code": 124,
+      "period": "2024",
+      "limit": 10
+    },
+    "status": "passed",
+    "rows": 10,
+    "records_hash": "93230f62daa42d4c6c330c5a4185e5027ef1797a4e608635463aa5c620373f3c",
+    "raw_hash": "83574fbc54d40bce6c588ba4eb3469e30b0074b64d064a4cb2815b3dbf41738a",
+    "selection": {
+      "provider_rows": 10,
+      "returned_rows": 10,
+      "offset": 0,
+      "limit": 10,
+      "cap_reached": true,
+      "complete_result_verified": false,
+      "local_selection": false,
+      "next_offset": null
+    },
+    "publication_clock": "unknown"
+  }
+}

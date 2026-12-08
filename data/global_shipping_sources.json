@@ -1,0 +1,39 @@
+[
+  {
+    "id": "imf_portwatch",
+    "name": "IMF PortWatch global ports and chokepoints",
+    "access": "Keyless official ArcGIS port/chokepoint reference maps and bounded daily activity pages; legacy single-port queries remain available",
+    "coverage": "Worldwide provider port and maritime chokepoint registries, WGS84 map positions, multi-port daily calls/import-export estimates, and chokepoint transit/capacity series. Registry pages require explicit paging; this is not raw worldwide AIS.",
+    "measurement_clock": "Daily activity retains its UTC date-only precision. Reference metadata has no observation timestamp. available_at is unknown; known_from records actual retrieval, never the historical observation date.",
+    "measurement_units": "Port/transit calls are reported daily counts; imports/exports and chokepoint capacity_* fields are estimated trade volume in metric tonnes under the publisher's current methodology. They are inferred payload estimates, not nominal ship DWT or verified cargo. Current reference annual averages are not live vessel counts.",
+    "research_use": "Port and chokepoint congestion/activity proxies, country/port trade-volume comparisons and supply-chain exposure studies joined to explicitly reviewed company/site mappings.",
+    "controls": "Select provider portid/chokepoint identifiers, UTC start/end and explicit metrics. Preserve missing/null values and revisions. Compare seasonality and port mix; capacity and estimated trade volume are not verified cargo manifests. Maps do not imply a vessel tracking feed.",
+    "limitations": "AIS-derived aggregate coverage and current revised history, without as-issued release/vintage clocks. Pages/counts can change between requests and are not an atomic inventory snapshot. Query caps are1000 rows/page,20 explicit activity IDs and366 inclusive days. No global raw vessel tracks or verified firm/brand ownership mapping.",
+    "integration_notes": "Modes ports/chokepoints provide worldwide reference discovery with optional bbox and limit/offset; ports also accepts iso3. Modes port_activity/chokepoint_activity require port_ids/chokepoint_ids (1–20), start/end, and optional documented metrics. Optional include_count obtains a separate current count. Provider page identity ObjectId is distinct from maritime portid. See docs/GLOBAL_SHIPPING.md. Bounded actual validation status is recorded in docs/evidence/global-shipping-validation.json; legacy no-mode port_id/metric requests are preserved.",
+    "sample_params": {"mode":"ports","limit":100,"offset":0},
+    "request_examples": [
+      {"mode":"ports","iso3":"CAN","limit":100,"offset":0},
+      {"mode":"chokepoints","limit":100,"offset":0},
+      {"mode":"port_activity","port_ids":["port1350"],"start":"2026-11-01","end":"2026-11-02","metrics":["portcalls_cargo","import","export"],"limit":100},
+      {"mode":"chokepoint_activity","chokepoint_ids":["chokepoint1"],"start":"2026-11-01","end":"2026-11-02","metrics":["n_total","capacity"],"limit":100}
+    ]
+  },
+  {
+    "id": "global_fishing_watch",
+    "terms_url": "https://globalfishingwatch.org/our-apis/documentation/docs/license-rate-limits",
+    "access": "Personal Bearer token: bounded worldwide-selectable GFW presence/fishing grids, inferred events and worldwide/area event statistics; legacy vessel identity search remains available",
+    "coverage": "0.1-degree daily AIS vessel-presence/apparent-fishing hours by flag in selected areas; port-visit, loitering, encounter, AIS-gap and fishing event pages; global or area daily event statistics. Explicit v5.0 datasets. Neither raw AIS tracks nor all-vessel global real-time tracking.",
+    "measurement_clock": "Grid/statistics days retain date precision; event start/end retain provider timestamps and can span much longer than the query. known_from is retrieval; no as-issued publication history or causal availability certification.",
+    "measurement_units": "Presence/fishing hours are vessel-hours in grid cells; vesselIDs is the provider distinct-vessel count per cell/group, not a summable global unique fleet count. Events/statistics are inferred provider event counts, not confirmed arrivals, cargo amounts or manifests.",
+    "research_use": "Permitted noncommercial studies of maritime presence, apparent fishing effort, routes/events and regional port activity, with model/reception/coverage controls and GFW attribution.",
+    "controls": "Require explicit start/end (end-exclusive) and a small bbox for grids. Keep event overlap semantics, ongoing events, model uncertainty, grid resolution, flag/group mixing and reception gaps. Interval summaries and daily buckets are separate reported statistics and must not be forced to reconcile or relabelled daily arrivals.",
+    "limitations": "CC BY-NC4.0 noncommercial licence: API/token access does not grant profit-directed or trading-use rights. No complete global fleet/raw tracking, guaranteed cargo/owner identity, or historical publication clocks. Grids use at most25 square degrees,31-day ranges and100000 retained rows; events at most1000/provider page; statistics at most366 days. Every transport response is capped at8MiB. GFW service/data lags and eligibility limits apply.",
+    "integration_notes": "Keep the personal token in the masked api_key field. New mode activity uses dataset presence(default) or fishing, bbox, start/end and optional ISO3 flags, limit/offset (local pages over one retained response). New modes events/event_stats use event_type port_visit(default), loitering, encounter, gap or fishing; optional bbox, flags and documented vessel_types. Events pages use provider offset/limit; event_stats is worldwide when bbox is omitted and uses local limit/offset over summary plus daily buckets. Explicit v5.0 prevents silent latest alias changes. No-mode query/limit still invokes legacy vessel identity search. Fixed official endpoints only; token never enters stored request/raw/provenance. See docs/GLOBAL_SHIPPING.md and dated scope/count/hash evidence. Attribution: Powered by Global Fishing Watch, https://globalfishingwatch.org/.",
+    "sample_params": {"mode":"activity","dataset":"presence","bbox":[103.7,1.1,104.0,1.4],"start":"2026-11-01","end":"2026-11-02","limit":100,"offset":0},
+    "request_examples": [
+      {"mode":"activity","dataset":"presence","bbox":[103.7,1.1,104.0,1.4],"start":"2026-11-01","end":"2026-11-02","limit":1000},
+      {"mode":"events","event_type":"port_visit","bbox":[103.7,1.1,104.0,1.4],"start":"2026-11-01","end":"2026-11-02","limit":20,"offset":0},
+      {"mode":"event_stats","event_type":"port_visit","start":"2026-11-01","end":"2026-11-02","limit":100}
+    ]
+  }
+]

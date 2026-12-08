@@ -70,7 +70,7 @@ def effective_config(store, source_id, credentials=None):
         from .ibkr import _credentials
         port, _ = _credentials(store.credentials(source_id) if credentials is None else credentials)
         base = {"auth_kind": "browser_session", "session_login_url": f"https://localhost:{port}",
-                "manual_instructions": "Start IBKR Client Portal Gateway on this computer, then sign in on its local page and complete MFA. QuantLab2 does not install or start the Gateway. SSO sign-in does not verify brokerage-session readiness or market-data permissions."}
+                "manual_instructions": "Sign in to IBKR Client Portal Gateway on its local page and complete MFA. An enabled managed Gateway starts with QuantLab2. SSO sign-in does not verify brokerage-session readiness or market-data permissions."}
         if value is not None:
             supplied = normalize_config(value)
             if supplied["auth_kind"] != "browser_session" or supplied["session_login_url"].rstrip("/") != base["session_login_url"]:
@@ -125,7 +125,7 @@ def _safe_probe_result(value):
         "session_ready": "IBKR SSO is authenticated. Brokerage-session initialization and market-data permissions are separate checks.",
         "needs_signin": "Client Portal Gateway is reachable and requires IBKR sign-in. Open its local page and complete MFA.",
         "needs_setup": "Review Client Portal Gateway port and TLS trust. Verify its certificate independently before saving a pin.",
-        "unavailable": "IBKR Client Portal Gateway is not reachable on this computer. Install or start it, check its configured port, then recheck. QuantLab2 does not bundle or launch the Gateway.",
+        "unavailable": "IBKR Client Portal Gateway is not reachable. Select IBKR in the Windows installer to set it up, or check the configured external Gateway and port, then recheck.",
         "session_unknown": "Client Portal Gateway SSO readiness could not be verified; this does not prove logout.",
         "not_checked": "An IBKR SSO check is already in progress; check again shortly.",
     }
@@ -262,7 +262,7 @@ def _ibkr_probe(credentials, store=None):
         except ibkr.ConnectorError:
             result.update(status="needs_setup", verification="configuration", message="Review Client Portal Gateway port and TLS trust. Verify its certificate independently before saving a pin.")
         except (OSError, http.client.HTTPException):
-            result.update(status="unavailable", message="IBKR Client Portal Gateway is not reachable on this computer. Install or start it, check its configured port, then recheck. QuantLab2 does not bundle or launch the Gateway.")
+            result.update(status="unavailable", message="IBKR Client Portal Gateway is not reachable. Select IBKR in the Windows installer to set it up, or check the configured external Gateway and port, then recheck.")
         except (ValueError, UnicodeError):
             pass
         finally:
@@ -312,10 +312,16 @@ def build(service, *, probe=False):
     if type(probe) is not bool:
         raise ValueError("probe must be boolean")
     sources = {s["id"]: s for s in service.catalog()}
+    from .connectors import catalog
+    unavailable = {source["id"] for source in catalog() if source.get("status") not in {"implemented", "configurable"}}
     confirmations = service.store.setting(CONFIRM_SETTING, {})
     entries = []
     for connection in service.store.connections():
         source_id = connection["source_id"]
+        if source_id in unavailable:
+            continue
+        if source_id == "ibkr_gateway" and service.store.setting("ibkr_enabled", True) is False:
+            continue
         source = sources.get(source_id)
         entry = {"source_id": source_id, "name": source.get("name", source_id) if source else source_id,
                  "status": "ready", "verification": "configuration", "login_url": "", "instructions": "",

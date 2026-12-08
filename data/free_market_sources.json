@@ -1,0 +1,342 @@
+[
+  {
+    "id": "yahoo_finance",
+    "name": "Yahoo Finance (unofficial personal research)",
+    "category": "Market prices",
+    "docs_url": "https://github.com/ranaroussi/yfinance",
+    "terms_url": "https://legal.yahoo.com/us/en/yahoo/terms/product-atos/apiforydn/index.html",
+    "status": "implemented",
+    "key_required": false,
+    "credential_fields": [],
+    "free_tier": true,
+    "access": "Unofficial public daily chart JSON + permitted CSV import",
+    "limitations": "Unsupported unofficial endpoint, personal research only under provider data rights. 401/403/quotas are honored; no cookies, crumb or paid-download bypass. No delisting completeness or guaranteed adjustment accuracy. CSV import accepts files already available to the user; Yahoo official CSV downloads may require Gold.",
+    "sample_params": {
+      "symbol": "AAPL",
+      "start": "2026-11-30",
+      "end": "2026-12-05",
+      "limit": 1000
+    },
+    "coverage": "Daily OHLCV, separate adjusted close; raw provider events retained.",
+    "history": "Provider-dependent; at most ten years per query. Not a survivorship-free issue master.",
+    "update_frequency": "Provider-defined",
+    "cost": "Free public access or free tier; paid entitlements may be needed.",
+    "integration_notes": "Fixed query1.finance.yahoo.com chart endpoint; start inclusive/end exclusive, daily bars only. Unadjusted OHLC and adjusted close remain separate. Import Date,Open,High,Low,Close,Adj Close,Volume. Fixture tested and live chart checked; availability can change.",
+    "setup_required": true,
+    "file_import": {
+      "parameter": "csv_text",
+      "mode": "import",
+      "accept": ".csv",
+      "max_bytes": 4194304
+    }
+  },
+  {
+    "id": "stooq",
+    "name": "Stooq daily prices",
+    "category": "Market prices",
+    "docs_url": "https://stooq.com/q/d/?s=aapl.us",
+    "terms_url": "https://stooq.com/",
+    "status": "implemented",
+    "key_required": false,
+    "credential_fields": [],
+    "free_tier": true,
+    "access": "Public daily CSV download + official CSV import",
+    "limitations": "Live download currently returns a browser verification challenge in this environment. Import an official Stooq CSV obtained by the user; the adapter does not bypass browser challenges. No historical security-master completeness guarantee.",
+    "sample_params": {
+      "symbol": "aapl.us",
+      "start": "2026-11-30",
+      "end": "2026-12-04",
+      "limit": 1000
+    },
+    "coverage": "Daily OHLCV from Stooq export schema.",
+    "history": "Provider-dependent; at most ten years per query. Delisted coverage and adjustment basis are not certified.",
+    "update_frequency": "Provider-defined",
+    "cost": "Free public access or free tier; paid entitlements may be needed.",
+    "integration_notes": "Fixed stooq.com/q/d/l/ CSV URL. Import Date,Open,High,Low,Close,Volume; retains provider-reported basis and unknown publication time. Download blocks fail closed; CSV import fixture tested.",
+    "setup_required": true,
+    "file_import": {
+      "parameter": "csv_text",
+      "mode": "import",
+      "accept": ".csv",
+      "max_bytes": 4194304
+    }
+  },
+  {
+    "id": "sec_archive",
+    "name": "SEC archive: ownership and institutional holdings",
+    "category": "Filings / ownership",
+    "docs_url": "https://www.sec.gov/search-filings/edgar-search-assistance/accessing-edgar-data",
+    "terms_url": "https://www.sec.gov/about/developer-resources",
+    "status": "implemented",
+    "key_required": false,
+    "credential_fields": [
+      {
+        "name": "user_agent",
+        "label": "SEC application name + contact email (for downloads)",
+        "required": false,
+        "secret": false
+      }
+    ],
+    "free_tier": true,
+    "access": "SEC archive JSON/XML + official XML import",
+    "limitations": "Application/contact User-Agent is required for live SEC downloads, no key needed. Aggregate SEC request limit is 10/s across all clients. 13D/G filing links/index metadata are supported, but their free-form text is not converted to a certified ownership history. Filing period/last-modified is not publication time; 13F value units must be checked against the filed form version.",
+    "sample_params": {
+      "mode": "index",
+      "cik": "320193",
+      "accession": "0000320193-25-000079",
+      "limit": 1000
+    },
+    "coverage": "Filing-directory metadata for any form; typed Forms 3/4/5 ownership transactions/holdings and 13F information tables.",
+    "history": "EDGAR archive coverage depends on issuer/form; structured XML periods differ. 13F extracts begin 2013; archive itself extends earlier.",
+    "update_frequency": "Provider-defined",
+    "cost": "Free public access or free tier; paid entitlements may be needed.",
+    "integration_notes": "Fixed CIK/accession/index.json or named XML archive path; no arbitrary archive URL or HTML scraping. Import XML root ownershipDocument or informationTable. Optional report_period and value_unit retain explicit 13F context. Fixture tested; SEC may block some egress addresses.",
+    "setup_required": true,
+    "file_import": {
+      "parameter": "xml_text",
+      "mode": "import",
+      "accept": ".xml",
+      "max_bytes": 4194304
+    }
+  },
+  {
+    "id": "aqr",
+    "name": "AQR research datasets",
+    "category": "Factor research",
+    "docs_url": "https://www.aqr.com/Insights/Datasets",
+    "terms_url": "https://www.aqr.com/Terms-of-Use",
+    "status": "implemented",
+    "key_required": false,
+    "credential_fields": [],
+    "free_tier": true,
+    "access": "Official export import (CSV / XLSX), not an API",
+    "limitations": "Download an official AQR workbook, then import its data sheet as CSV or XLSX. Confirm decimal vs percent units from that workbook; these are research portfolios, not AQR fund returns. No stable documented public REST API is assumed.",
+    "sample_params": {
+      "mode": "import",
+      "dataset": "Betting Against Beta equity factors daily",
+      "return_units": "decimal",
+      "source_url": "https://www.aqr.com/Insights/Datasets/Betting-Against-Beta-Equity-Factors-Daily",
+      "limit": 1000
+    },
+    "coverage": "AQR dated research-factor return worksheets, including BAB international equity series.",
+    "history": "Dataset-specific. Files can revise past observations and are not a historical release archive.",
+    "update_frequency": "Provider-defined",
+    "cost": "Free public access or free tier; paid entitlements may be needed.",
+    "integration_notes": "CSV Date/Month followed by unique return-series headers; values normalized to decimal returns. XLSX via xlsx_base64, optional sheet name, Excel 1900 numeric dates; no formulas/external relationships executed. Bounded ZIP/XML parsing; 1904-date workbooks and formulas require a values-only CSV export. CSV/XLSX fixture tested.",
+    "setup_required": true,
+    "file_import": {
+      "parameter": "csv_text",
+      "mode": "import",
+      "accept": ".csv",
+      "max_bytes": 4194304
+    }
+  },
+  {
+    "id": "occ",
+    "name": "OCC daily contract volume",
+    "category": "Options",
+    "docs_url": "https://www.theocc.com/market-data/market-data-reports/other-market-data-info/batch-processing/volume-statistics-daily-batch-processing",
+    "terms_url": "https://www.theocc.com/specialpages/terms-and-conditions",
+    "status": "implemented",
+    "key_required": false,
+    "credential_fields": [],
+    "free_tier": true,
+    "access": "Documented public batch CSV + official CSV import",
+    "limitations": "Not OPRA quotes, option chains or a complete corporate-action master. Daily URL returns the requested month; normalized rows are filtered to requested date. OCC totals include futures; separate futures-table rows overlap and must not be added to OCC totals.",
+    "sample_params": {
+      "date": "2026-12-04",
+      "limit": 1000
+    },
+    "coverage": "Daily OCC aggregate contract volumes by equity/index/debt/futures, plus separate futures table.",
+    "history": "Public report availability is provider-defined, not a complete options-chain or contract-master history.",
+    "update_frequency": "Provider-defined",
+    "cost": "Free public access or free tier; paid entitlements may be needed.",
+    "integration_notes": "Fixed marketdata.theocc.com/daily-volume-statistics reportDate/format URL. Parses actual multi-table report, quoted comma numerics, trailing delimiters and summary rows. Publication timestamps remain unknown. Fixture tested against live report shape and live download checked.",
+    "setup_required": true,
+    "file_import": {
+      "parameter": "csv_text",
+      "mode": "import",
+      "accept": ".csv",
+      "max_bytes": 4194304
+    }
+  },
+  {
+    "id": "finra",
+    "name": "FINRA free Treasury aggregates and short-sale volume",
+    "category": "Credit / short interest",
+    "docs_url": "https://developer.finra.org/docs",
+    "terms_url": "https://developer.finra.org/terms-of-service",
+    "status": "implemented",
+    "key_required": false,
+    "api_credential_modes": [
+      "treasury_daily",
+      "download"
+    ],
+    "api_credential_alternatives": [
+      [
+        "client_id",
+        "client_secret"
+      ],
+      [
+        "access_token"
+      ]
+    ],
+    "credential_fields": [
+      {
+        "name": "client_id",
+        "label": "FINRA free Public API client ID",
+        "required": false,
+        "secret": true
+      },
+      {
+        "name": "client_secret",
+        "label": "FINRA Public API client secret",
+        "required": false,
+        "secret": true
+      },
+      {
+        "name": "access_token",
+        "label": "Optional current FINRA access token",
+        "required": false,
+        "secret": true
+      }
+    ],
+    "free_tier": true,
+    "access": "Free Public-credential Treasury API + official CSV import; no-key short-volume TXT",
+    "limitations": "Free Public account/client credentials required for Treasury API; import needs no credentials. Optional access_token expires; client_id/client_secret automatically obtain a fresh token. Public aggregate access is not licensed security-level TRACE trade history. Short-sale volume is neither short interest nor total market activity. Daily Treasury publication is next day; exact intraday publication time unknown. Provider notice checked 2026-12-08: Bills/TIPS information is incomplete since 2026-10-22; affected files/grids are pending regeneration. Check the current FINRA notice before using those categories.",
+    "sample_params": {
+      "mode": "treasury_daily",
+      "limit": 1000,
+      "offset": 0
+    },
+    "coverage": "TRACE Treasury daily aggregate categories/counts/volume (fixed income); additional Consolidated NMS off-exchange short-sale volume.",
+    "history": "Treasury daily API starts February 2023; Consolidated NMS short files begin August 2018. Corrections/revisions can occur.",
+    "update_frequency": "Provider-defined",
+    "cost": "Free public access or free tier; paid entitlements may be needed.",
+    "integration_notes": "Treasury production dataset fixedIncomeMarket/treasuryDailyAggregates (never Mock), bounded limit/offset. CSV fields tradeDate,productCategory,atsInterdealerVolume,dealerCustomerVolume with optional other documented fields. mode short_volume uses date and optional symbol; short_volume_csv imports pipe-separated Date|Symbol|ShortVolume|ShortExemptVolume|TotalVolume|Market. Fractional shares retained. Token flow/CSV fixture tested. On 2026-12-08 UTC, production Public client-credentials authentication and treasury_daily limit=2/offset=0 passed through the connector and immutable store. This bounded token/API access check does not establish complete categories/history or security-level TRACE entitlement; sanitized evidence: docs/evidence/finra-validation.json. Live no-key short-volume download checked.",
+    "setup_required": true,
+    "file_import": {
+      "parameter": "csv_text",
+      "mode": "treasury_csv",
+      "accept": ".csv",
+      "max_bytes": 4194304
+    }
+  },
+  {
+    "id": "issuer_rss",
+    "name": "Issuer RSS / Atom and SEC structured-filing feed",
+    "category": "News",
+    "docs_url": "https://www.sec.gov/data-research/structured-data/structured-disclosure-rss-feeds",
+    "terms_url": "https://www.sec.gov/about/developer-resources",
+    "status": "implemented",
+    "key_required": false,
+    "credential_fields": [
+      {
+        "name": "user_agent",
+        "label": "SEC application name + contact email (for downloads)",
+        "required": false,
+        "secret": false
+      }
+    ],
+    "free_tier": true,
+    "access": "Fixed public SEC RSS download + issuer feed XML import",
+    "limitations": "SEC download requires application/contact User-Agent; issuer imports need no key. Arbitrary issuer URLs are provenance only and are not fetched. No full article scraping. Feed publication stamps are unverified provider assertions; Atom updated alone is not treated as initial publication.",
+    "sample_params": {
+      "mode": "sec_xbrl",
+      "limit": 100
+    },
+    "coverage": "SEC structured-filing RSS items; imported issuer RSS/Atom headlines, source links and feed publication metadata.",
+    "history": "Current SEC feed is bounded; issuer feed retention is provider-dependent. Historical monthly SEC feeds are not automatically backfilled.",
+    "update_frequency": "Provider-defined",
+    "cost": "Free public access or free tier; paid entitlements may be needed.",
+    "integration_notes": "RSS 2.0 / RDF RSS / Atom XML parser; rejects DTD/entities. Imports require source_url HTTPS provenance and xml_text. Descriptions/title markup remain plain data for escaped text display. Fixture tested; local/private destinations cannot be supplied to the fetch transport.",
+    "setup_required": true,
+    "file_import": {
+      "parameter": "xml_text",
+      "mode": "import",
+      "accept": ".xml,.rss,.atom",
+      "max_bytes": 4194304,
+      "required_params": [
+        "source_url"
+      ]
+    }
+  },
+  {
+    "id": "indeed_hiring_lab",
+    "name": "Indeed Hiring Lab job-postings indices",
+    "category": "Labor / alternative data",
+    "docs_url": "https://github.com/hiring-lab/job_postings_tracker",
+    "terms_url": "https://github.com/hiring-lab/job_postings_tracker/blob/master/LICENSE",
+    "status": "implemented",
+    "key_required": false,
+    "credential_fields": [],
+    "free_tier": true,
+    "access": "Official public GitHub CSV download + CSV import",
+    "limitations": "CC BY 4.0 attribution to Indeed Hiring Lab required. Indices are not vacancy counts or real-time hiring data. A pinned Git commit preserves file version, not historical first availability.",
+    "sample_params": {
+      "country": "CA",
+      "dataset": "aggregate",
+      "limit": 1000
+    },
+    "coverage": "Aggregate SA/NSA job-postings indices for AU, CA, DE, EA, ES, FR, GB, IE, IT, NL, US; CA provincial indices.",
+    "history": "Generally February 2020 onward, varying by country/series; current files may revise history.",
+    "update_frequency": "Provider-defined",
+    "cost": "Free public access or free tier; paid entitlements may be needed.",
+    "integration_notes": "Fixed hiring-lab/job_postings_tracker raw GitHub paths; country/dataset allowlists, optional full commit hash. Aggregate fields date,jobcountry,indeed_job_postings_index_SA,indeed_job_postings_index_NSA,variable; CA provinces date,province,indeed_job_postings_index. Fixture tested and live Canadian aggregate download checked.",
+    "setup_required": true,
+    "file_import": {
+      "parameter": "csv_text",
+      "mode": "import",
+      "accept": ".csv",
+      "max_bytes": 4194304
+    }
+  },
+  {
+    "id": "alpha_vantage",
+    "name": "Alpha Vantage prices / fundamentals / calendar",
+    "category": "Market prices",
+    "docs_url": "https://www.alphavantage.co/documentation/",
+    "terms_url": "https://www.alphavantage.co/documentation/",
+    "status": "implemented",
+    "key_required": true,
+    "credential_fields": [
+      {
+        "name": "api_key",
+        "label": "API key",
+        "required": true,
+        "secret": true
+      }
+    ],
+    "free_tier": true,
+    "access": "HTTPS REST",
+    "limitations": "Free key and quota required; each mode has its own contract and entitlement. Current official docs mark OVERVIEW and NEWS_SENTIMENT premium. Earnings-calendar dates are expected/upcoming, not confirmed announcements or a historical expectation-vintage archive; release session is a provider label without an exact time/timezone. Daily prices remain unadjusted. Fiscal dates are not publication timestamps. Quota/premium/schema messages reject ingestion.",
+    "sample_params": {
+      "symbol": "IBM"
+    },
+    "coverage": "Legacy daily prices; annual/quarterly income statements, balance sheets and cash flow; expected/upcoming earnings calendar; entitlement-limited company overview/news sentiment.",
+    "history": "Endpoint and plan dependent; not guaranteed survivorship-free.",
+    "update_frequency": "Provider-defined",
+    "cost": "Free public access or free tier; paid entitlements may be needed.",
+    "integration_notes": "Additional modes: income_statement, balance_sheet, cash_flow (symbol); earnings_calendar (optional symbol, horizon=3month|6month|12month, local limit/offset); overview (symbol, premium); news (tickers/time bounds, premium). Daily sample/default remains unchanged. One supplied-key earnings-calendar request passed1041 provider rows; exact bytes were reused for final normalization, with no extra API call. See docs/EARNINGS_CALENDAR.md and docs/evidence/earnings-calendar-validation.json. No premium access claimed.",
+    "setup_required": true,
+    "query_examples": [
+      {
+        "title": "Expected earnings calendar",
+        "params": {
+          "mode": "earnings_calendar",
+          "horizon": "3month",
+          "limit": 1000
+        }
+      },
+      {
+        "title": "One-symbol expected calendar",
+        "params": {
+          "mode": "earnings_calendar",
+          "symbol": "IBM",
+          "horizon": "12month",
+          "limit": 100
+        }
+      }
+    ]
+  }
+]

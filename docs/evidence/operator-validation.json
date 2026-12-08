@@ -1,0 +1,474 @@
+{
+  "completed_at": "2026-12-08T19:07:48.045817+00:00",
+  "graphical_acceptance": "separate parent native/browser QA; not established by this operator proof",
+  "os_settings_changed": false,
+  "personal_credentials_read": false,
+  "provider_requests": 0,
+  "runtime_image_id": "sha256:eb35e67c6d684ed103d5809f86baf13fd8fbe538dc00b722ed4021f539ac5a7c",
+  "runtime_recipe_hash": "1015540fa69ad0a313b31bd961fc329c01e1e98933965462d21b4d304cbd56ef",
+  "schema": "quantlab2.operator-validation.v1",
+  "simulated": true,
+  "started_at": "2026-12-08T19:00:44.303110+00:00",
+  "status": "passed",
+  "updated_at": "2026-12-08T19:07:47.880010+00:00",
+  "phases": {
+    "input_project": {
+      "interfaces": [
+        "authenticated API",
+        "Local SDK"
+      ],
+      "original_sha256": "82f3819bea763767a487e9d30208c0561edb3414dfe8bad3f4f3540d43fe822d",
+      "project_id": "d64ab1c9e32349e0ac82912925e3b35d",
+      "raw_hash": "b18e104aa1925102ca3a0fa99702eb0a9e979d521d502e4e1dbc1c875c4300e5",
+      "records_hash": "9854ed24e5e47beb8d9dcf6806a68beb957c195b6586bf408997b8a51eac7b8a",
+      "rows": 80,
+      "source_dataset_id": "761c09c48dde44a9815c757c2ec477d9",
+      "status": "passed",
+      "unknown_clock_dataset_id": "a9a680ceb3cc42eaaddb868cc5f7788f",
+      "unknown_publication_excluded": true
+    },
+    "preparation": {
+      "dataset_id": "4cc100081a354fc78614919548f3a00c",
+      "decision_and_label_clocks_checked": true,
+      "independent_rolling_error": 0.0,
+      "receipt_hash": "105989ab219fb89fc3c3573dac18cacda830fce7899b7eb979715190515e410d",
+      "records_hash": "b0a0145b782c6d75ce068c440e385789676e1d313a1d29f7371348b079dab78d",
+      "rows": 76,
+      "status": "passed"
+    },
+    "publication_models": {
+      "comparison_variants": 2,
+      "differing_parameters": [
+        [
+          "ridge_alphas"
+        ]
+      ],
+      "factor_id": "e0e2710909b540328da534252b9b9219",
+      "native_replays_match": true,
+      "plot_id": "101f221d1ead4f748b221125bb9f69fe",
+      "plot_spec_hash": "bc8a27e501d8f0d9eecc5507f1009b0e2578b61389335801833546f46f0a83d0",
+      "project_receipt_hash": "934a18f9cae4c0e1223ff59a653bc408abc9bfdb0ff0a8ed37e3ab73eb2a9de5",
+      "project_revision": 2,
+      "published_dataset_id": "c5290603070642239371d86d2acbe1c0",
+      "published_records_hash": "4872f68f3caf7b6e3a2b0a53ae2c7bb0a3217fd98c4ab81130ea31a1adb8eae8",
+      "status": "passed",
+      "variants": [
+        {
+          "engine": {
+            "language": "C++20",
+            "platform_version": "0.12.4",
+            "sha256": "cffa1841b0d4081c48d88433344878d1efe4a41060c46115f7ee633f742b90ff"
+          },
+          "id": "13bbd55f88744d4bad14e64314006bf4",
+          "receipt_hash": "addcfda0889c2b8ef8e05d43552e5f0b622e120c702e3e72bbb0c3ad4289dd82"
+        },
+        {
+          "engine": {
+            "language": "C++20",
+            "platform_version": "0.12.4",
+            "sha256": "cffa1841b0d4081c48d88433344878d1efe4a41060c46115f7ee633f742b90ff"
+          },
+          "id": "09576e8fa8ad48f9b035feccb1c1a3e8",
+          "receipt_hash": "8423332fa9e0ba0ac8bc5f4ae96caa8e449edbe378c72dbf40bcba53e040ea5b"
+        }
+      ]
+    },
+    "graph_workflow": {
+      "exact_source_free_replay": true,
+      "graph_id": "7489902320694996b4761ce3d8024f77",
+      "graph_receipt_hash": "30e047ba0b81bb8118a79b211ce06a63a15f5f5bd702211c38db0008e0a9e85a",
+      "graph_revision": 1,
+      "graph_run_id": "c98940b82a9d41bc9b7386e0fbb1e5da",
+      "gui_exercised": false,
+      "interfaces": [
+        "authenticated graph API",
+        "actual workflow CLI",
+        "SDK"
+      ],
+      "project_receipt_hash": "1bc03ae5e1b2d6c671cff4182492f8d47612a2d6cfaba204cb707c3b7c02e7de",
+      "project_revision": 3,
+      "status": "passed",
+      "workflow_id": "e3c0eb27d722404f9864ce9df2817008",
+      "workflow_receipt_hash": "6353c679445634f9decd9bfe1ead960d6e64a15bcf93a821ecbe54f60e8662d8"
+    },
+    "exports_interfaces_security": {
+      "cross_interface_project_receipt_hash": "934a18f9cae4c0e1223ff59a653bc408abc9bfdb0ff0a8ed37e3ab73eb2a9de5",
+      "interfaces": [
+        "Service",
+        "Local SDK",
+        "authenticated HTTP API SDK",
+        "actual CLI subprocess"
+      ],
+      "pine_runtime_validation": false,
+      "rejected_http_statuses": [
+        401,
+        403
+      ],
+      "report_manifest_sha256": "d9bb066009774de922ebcaebc32bf2f758cb5de06e6fd7991899035d68d4dae3",
+      "report_sha256": "11f80eb30eea6da31f41d5a27c60b5a50bd77e9a1dcf8730e5fe727f7c56b9c7",
+      "signal_dataset_id": "6599cab44ba74b0a87b238165a43ddf1",
+      "signal_exports": [
+        {
+          "manifest_sha256": "b1fb41665ed66038311a680e22e6dca2949ad7faeb677eac81c99ad01fc4e063",
+          "scope": "explicit frozen manual targets; no live model translation or orders",
+          "sha256": "e15dc2859d79bd5d65f5baa98aa6aa0c3b3428b32d9b6a87adc379db2fe9d7a5",
+          "target": "tradingview"
+        },
+        {
+          "manifest_sha256": "a74101e64705f00b5a07cf6a87e0f8dfdf1fcd7e342aa078bf95055a110708a1",
+          "scope": "explicit frozen manual targets; no live model translation or orders",
+          "sha256": "b37c7cdf79b03073c24ce63ef57141cff1d514798cacccb275c8c4a081d52cfa",
+          "target": "ibkr"
+        },
+        {
+          "manifest_sha256": "8665b4d3a29bd46019881b9f3a2342900abc59b3001a2c749850131044dcf5ab",
+          "scope": "explicit frozen manual targets; no live model translation or orders",
+          "sha256": "136f5b57aae73384c7b301a4a76e052e57a99c46cd059b4bda037371625db6aa",
+          "target": "questrade"
+        }
+      ],
+      "status": "passed"
+    },
+    "recurrence": {
+      "attempts": 1,
+      "clock_scope": "isolated application-clock advance; host OS clock unchanged",
+      "job_id": "1dabf1d21ffc4544bbc77369682b4f4a",
+      "job_result_hash": "c49d3dc42f72ec1569088ed051afd0725991e52f45a686850628d1ba888b471d",
+      "paused_after_one_occurrence": true,
+      "schedule_config_hash": "970bf04a7e2bb302b340c0f15b3bdbbe0070a7d9c5afcf34130005748cd84c5c",
+      "schedule_id": "53e81a08ac4d407fac82c1842f047b5e",
+      "status": "passed"
+    },
+    "restored_replay": {
+      "backup_runtime_metadata_defect_fixed": true,
+      "external_image_requirement": "Previously installed exact pinned Docker image remains present; no image download/build occurred",
+      "prepared_native_workflow_reproduced": true,
+      "project_receipt_hash": "1bc03ae5e1b2d6c671cff4182492f8d47612a2d6cfaba204cb707c3b7c02e7de",
+      "provider_requests": 0,
+      "scripts": [
+        {
+          "language": "python",
+          "matches": true,
+          "script_id": "ce94e5cc547f48c69ac5d69bd7e08854"
+        },
+        {
+          "language": "sql",
+          "matches": true,
+          "script_id": "63b86657d0584ccaaca9d8502d267788"
+        },
+        {
+          "language": "cpp",
+          "matches": true,
+          "script_id": "31d8a400c69f4bc69bea7ad169555521"
+        }
+      ],
+      "status": "passed"
+    },
+    "runtime_boundary": {
+      "artifact_sha256": "c6774880d12fae27ebbbe46793b099cde00d7104e12b41b2835d049406a15460",
+      "checks": {
+        "network_denied": true,
+        "no_vault_environment": true,
+        "nonroot": true,
+        "readonly_inputs": true,
+        "readonly_root": true
+      },
+      "cleanup_complete": true,
+      "receipt_hash": "7afb5a8c9724adef23cdd664257a441ccf61a5a2a058e8796c182fc2d8869c75",
+      "scope": "Actual container probes; no external connection succeeded, no secrets read or emitted",
+      "script_id": "4cab60b6b4514c8ebe2599545acba956",
+      "status": "passed"
+    },
+    "paper_monitor_backup": {
+      "checked_at": "2026-12-08T19:07:38.704806+00:00",
+      "credentials_accessed": false,
+      "monitor": {
+        "acknowledged_alert_id": "826df003b2ec4cd884227c9e3773c5dd",
+        "alert_codes": [
+          "concentration",
+          "drawdown",
+          "simulated_price",
+          "stale_quote"
+        ],
+        "evaluation_id": "a6df30c4036046d1891c75c630ad5c4a",
+        "read_only": true,
+        "receipt_hash": "a39f5dab03408d7b86d09c701843692ef9ec1b6058df15411d264e621c5ec2b2",
+        "reproduced": true,
+        "rule_id": "account-8f1a8f893bab42a8958abd900fbad07e"
+      },
+      "os_settings_changed": false,
+      "paper": {
+        "account_id": "8f1a8f893bab42a8958abd900fbad07e",
+        "all_receipts_reproduced": true,
+        "cashflow_neutral_unit_nav": true,
+        "costs_exercised": true,
+        "engine_sha256": [
+          "cffa1841b0d4081c48d88433344878d1efe4a41060c46115f7ee633f742b90ff"
+        ],
+        "frozen_pages": {
+          "events": {
+            "items_hash": "1ac8fb131ae2342f0510b5622176a1583f5edbc2bbab17c228ba306d6b7cdc6c",
+            "pages": 2,
+            "snapshot_receipt_id": "bc410b3299f34ae7aaea33d976556517",
+            "snapshot_revision": 2,
+            "total": 4
+          },
+          "receipts": {
+            "items_hash": "51776fbc515600cfd561701348d4d75f4ed93a54571690bb713ad84fa44c0395",
+            "pages": 2,
+            "snapshot_receipt_id": "bc410b3299f34ae7aaea33d976556517",
+            "snapshot_revision": 2,
+            "total": 4
+          },
+          "valuations": {
+            "items_hash": "e355f15ed1714d6f1e070587fc22921adc20af77792ca3f411be86a97141d4cc",
+            "pages": 2,
+            "snapshot_receipt_id": "bc410b3299f34ae7aaea33d976556517",
+            "snapshot_revision": 2,
+            "total": 3
+          }
+        },
+        "independent_mark_math": true,
+        "preview_idempotent": true,
+        "preview_no_mutation": true,
+        "receipts": [
+          {
+            "id": "f1f08c5255c8448fbc0996b6c171e9f8",
+            "kind": "create",
+            "receipt_hash": "26c655863211c4c83b6e5a48dddb3c2521a3ec611bf2442a7e7b27e48ca81991"
+          },
+          {
+            "id": "f0ccd031d0224e709ad9bc4218074d5c",
+            "kind": "rebalance_preview",
+            "receipt_hash": "2ef01e9b92ec15bbb4665a1977ecca6787ac26bbcaecfe48388deac52ffa8d08"
+          },
+          {
+            "id": "f7f3bc8308954cdcb1027a9d73d713d6",
+            "kind": "rebalance_commit",
+            "receipt_hash": "5ba146322abb78396c3ed064258ebc86a4462f60f96f628520a45212937bdeb9"
+          },
+          {
+            "id": "bc410b3299f34ae7aaea33d976556517",
+            "kind": "mark",
+            "receipt_hash": "a51a3213daf6e90fbb52a27e3a9d7ed92198a57950389f605100963c7f29e799"
+          },
+          {
+            "id": "9aa536854c174c81b7d8a8c49a583309",
+            "kind": "fund",
+            "receipt_hash": "eeac3ff125ce23c4020d2a9cc2194e6589b28054418269602b51f704e00a17a5"
+          }
+        ],
+        "revision": 3,
+        "state_hash": "67c13f4ba832f3f94717bdd6e1021b5e26ffd8be8e5f4ff1d8d672160c4f47bb"
+      },
+      "provider_requests": 0,
+      "receipt_hash": "22dc2fb84b6815bf93bac6896ca63b622febd457398024ec60424bbf4686a88d",
+      "recovery": {
+        "acknowledgement_retained": true,
+        "archive_members": 77,
+        "backup_manifest_hash": "2d25d3b12e8e1fdc02153b9260e67b5f623670db8342afefb507a25f3625b2bc",
+        "backup_sha256": "d384da9803740c92d194cd086ddcf52825155fd8a00e92712beea34f55266a98",
+        "cold_original_reopen": true,
+        "cold_restore_reopen": true,
+        "content_addressed_members_verified": true,
+        "crc_verified": true,
+        "datasets_verified": [
+          {
+            "id": "761c09c48dde44a9815c757c2ec477d9",
+            "raw_hash": "b18e104aa1925102ca3a0fa99702eb0a9e979d521d502e4e1dbc1c875c4300e5",
+            "records_hash": "9854ed24e5e47beb8d9dcf6806a68beb957c195b6586bf408997b8a51eac7b8a"
+          },
+          {
+            "id": "30311dc8f49947eb9e97d19a6cbaeaf6",
+            "raw_hash": "a83719f9d7c9543ee55ba357f1f4dd8398c841cf675ca5538801d56581902b7c",
+            "records_hash": "345fe9f2f608991e06d107b43ab0122ccfd2b3c8630da7ca46e778b96f957b50"
+          },
+          {
+            "id": "bfd0ac632599471c963c0ede594b10c7",
+            "raw_hash": "a55d65401c3d8a1c639a397ded57064a2450f7cfaf75358139eac3d73c74508b",
+            "records_hash": "5e1864bc50c462c6b2d54bc6a900607e00b2f6abdc269d28b319156076f2b69e"
+          }
+        ],
+        "logical_tables": {
+          "datasets": {
+            "rows": 12,
+            "sha256": "1522346a56b1c34b199f96b4ead7a18962d4a8a349e0cddba71b462ff89b51d5"
+          },
+          "experiments": {
+            "rows": 7,
+            "sha256": "b45dd82f0e462babd4b9b8aa51ff4bd82df831132b4835616ae4a5d5fb8e0145"
+          },
+          "monitor_alerts": {
+            "rows": 14,
+            "sha256": "eacf1f0f5e634a5e475e4a61ca1309d6e55c760c1cc8837d8b28d3ef37974cff"
+          },
+          "monitor_evaluations": {
+            "rows": 2,
+            "sha256": "4ef316aca8d434b74537a6a02658a5ef102ce603499ae5b2a92bac365c095c09"
+          },
+          "monitor_rules": {
+            "rows": 2,
+            "sha256": "77f6fee7a73e75391444d6974e91257d595f7928bc4b6c3530c172d46d530f82"
+          },
+          "paper_accounts": {
+            "rows": 2,
+            "sha256": "8c26a2a58af3de82243203cc203dfa78567a5d0f93e2608f93e4d5ee6f631190"
+          },
+          "paper_events": {
+            "rows": 12,
+            "sha256": "02737d76fbba9d573e4b85048cdff3cd2dc3d44fa7323aac5eeb0649fc055c34"
+          },
+          "paper_receipts": {
+            "rows": 10,
+            "sha256": "f0a31a444ecd7f77c013f5bcbe8a52b0945f9829cf318bf3b1cb5d01721c5cd3"
+          },
+          "paper_requests": {
+            "rows": 10,
+            "sha256": "0831faf7114e5c62a4639d67dd762f9a17db480d02ea69034eeb10a065fd348c"
+          },
+          "paper_valuations": {
+            "rows": 8,
+            "sha256": "520a50631bc70f6c44d66f7cdec6d39d762341bf5ca02ad8d4cbee200dd2fd15"
+          },
+          "plot_specs": {
+            "rows": 2,
+            "sha256": "d06830c27a42c5910cb8ccec82117f99c50ccddc3f5a44c6e55509bb081a721f"
+          },
+          "research_project_revisions": {
+            "rows": 5,
+            "sha256": "7075088a418debf66a4bf8dccafa52115a17ef81f98178ae90276454662cf39f"
+          },
+          "research_projects": {
+            "rows": 3,
+            "sha256": "87a25b01fb626283c691682debe0f40df8c781c4882a9678c78ddd7440f76190"
+          },
+          "scripts": {
+            "rows": 12,
+            "sha256": "08a18de59c1853ec0cc1a0257bd4f4b478ebf379c25b36d7102d0d7fee990c63"
+          },
+          "workflows": {
+            "rows": 1,
+            "sha256": "640f569f193f37ef52de0d61c84e55eb37bf13575a6f742abcfcbca27e9b94d8"
+          }
+        },
+        "paper_and_monitor_reproduced": true,
+        "runtime_files": 9,
+        "scope": "Production backup: SQLite, immutable JSON blobs, native engines, evidence and verified runtime receipts/source/recipes. Exact Docker image binaries remain external prerequisites.",
+        "sqlite_integrity": "ok"
+      },
+      "schema": "quantlab2.operator-paper-checks.v1",
+      "simulated": true,
+      "status": "passed"
+    },
+    "runtime_cpp": {
+      "artifacts": [
+        {
+          "bytes": 51984,
+          "id": "cdd5cf60a3424f4b8a3d9ee12bb7d224",
+          "kind": "feature_table",
+          "name": "features.json",
+          "sha256": "bdb7ac6063af15d71f4f925b1ea29fc141ddd469bb11f108438ebdafc9efa147"
+        }
+      ],
+      "draft_id": "c69d8eefe80f4790869c348b90df194a",
+      "exact_runtime_replay": true,
+      "exact_source_export": true,
+      "image_id": "sha256:eb35e67c6d684ed103d5809f86baf13fd8fbe538dc00b722ed4021f539ac5a7c",
+      "receipt_hash": "b5f710958658f3f40756b0587b09462369e030cb5b753afdb9814f60cf29b903",
+      "recipe_hash": "1015540fa69ad0a313b31bd961fc329c01e1e98933965462d21b4d304cbd56ef",
+      "runtime_receipt_hash": "4eaedfb0e1040cac6950d754d538147834ad7787585bcd14af857a43b6291520",
+      "script_id": "31d8a400c69f4bc69bea7ad169555521",
+      "status": "passed"
+    },
+    "runtime_python": {
+      "artifacts": [
+        {
+          "bytes": 51984,
+          "id": "018735f3bf754915bfb0dc6efd9b7c94",
+          "kind": "feature_table",
+          "name": "features.json",
+          "sha256": "bdb7ac6063af15d71f4f925b1ea29fc141ddd469bb11f108438ebdafc9efa147"
+        },
+        {
+          "bytes": 44835,
+          "id": "d775321c7f3c4d44bb8586b87a826f09",
+          "kind": "plot",
+          "name": "observations.png",
+          "sha256": "41ce179bfbaba459ae2b9daf0a9620c1186e0482059d10236e497086b1c2c150"
+        }
+      ],
+      "draft_id": "9c3926064d9a42608d5f499a900ac39e",
+      "exact_runtime_replay": true,
+      "exact_source_export": true,
+      "image_id": "sha256:eb35e67c6d684ed103d5809f86baf13fd8fbe538dc00b722ed4021f539ac5a7c",
+      "receipt_hash": "97e54101b99dc7d3fa648e05615b7488349dc9078707fc42e97e4c1e2aa276f6",
+      "recipe_hash": "1015540fa69ad0a313b31bd961fc329c01e1e98933965462d21b4d304cbd56ef",
+      "runtime_receipt_hash": "2ee773474e818588eba22d47f8ca59dd20eb69170261e2095ef5754c6d9a8b71",
+      "script_id": "ce94e5cc547f48c69ac5d69bd7e08854",
+      "status": "passed"
+    },
+    "runtime_sql": {
+      "artifacts": [
+        {
+          "bytes": 13781,
+          "id": "52cca6ecf4924e71aa6d40ecd16a8048",
+          "kind": "table",
+          "name": "result.csv",
+          "sha256": "c4e795417305d0c9e1fd83f35f84e46e930d1e79bec9cff99ca84912727432a6"
+        }
+      ],
+      "draft_id": "2b7d57c534cc4b86b0e98b2586ae2580",
+      "exact_runtime_replay": true,
+      "exact_source_export": true,
+      "image_id": "sha256:eb35e67c6d684ed103d5809f86baf13fd8fbe538dc00b722ed4021f539ac5a7c",
+      "receipt_hash": "78ba08265a784b7484932e53abc281aaae65cb4e2eefb0a093c3f2003b7fffb5",
+      "recipe_hash": "1015540fa69ad0a313b31bd961fc329c01e1e98933965462d21b4d304cbd56ef",
+      "runtime_receipt_hash": "1d016ffa5a757576430a9c68e9756d927b2286f7d8c5ddb450e3e2ec8e359391",
+      "script_id": "63b86657d0584ccaaca9d8502d267788",
+      "status": "passed"
+    }
+  },
+  "acceptance_schema": "quantlab2.operator-acceptance.v1",
+  "original_acceptance_receipt_hash": "2ea6e49683cf34aa692503b4444574d31e8b23f1f181346741cf2d289a9ceab7",
+  "original_proof_sha256": "00ff40c83d383bd1d6a31d8518d4ba46c80a5b2423550e0cb3ded221f7813d8d",
+  "separate_followup_checks": {
+    "restore_cli": {
+      "schema": "quantlab2.restore-cli-validation.v1",
+      "checked_at": "2026-12-08T19:33:52.472671+00:00",
+      "status": "passed",
+      "test_case": "tests.test_backup.BackupTests.test_real_cli_restore_roundtrip_never_opens_default_state_or_overwrites_destination",
+      "exit_code": 0,
+      "actual_cli_subprocesses": true,
+      "simulated": true,
+      "provider_requests": 0,
+      "os_settings_changed": false,
+      "scope": "Separate focused backup/restore CLI roundtrip; default state stays unopened, restored synthetic blob matches, and existing destination is rejected without overwriting its marker. This does not repeat the full operator acceptance.",
+      "source_sha256": {
+        "quantlab/cli.py": "f6aeb04625ab5c043916f41b2520a43d564ea9cccca77ac90e4ab9a7460669ae",
+        "quantlab/backup.py": "759200384de7687a6a56e008037b5f9322b4a0df6567adff9280c836592deeb8",
+        "tests/test_backup.py": "58c4ca2aa6602cf92bd63d015648b70226a6aa7dddda3b35b3eba07b124390b2"
+      },
+      "log_sha256": "541b959f770dfce75c69d66af4514953be8db16861d258228ea908e0dc117436",
+      "receipt_hash": "3323f0673eb3551329c811930db5986281db8450555c7d66c64ca88e39289ef5"
+    }
+  },
+  "retained_identity_verification": {
+    "verified_at": "2026-12-08T19:39:17.275388+00:00",
+    "mode": "Read-only SQLite connections and content-hash checks; no model/script/provider reruns",
+    "original_acceptance_seal": true,
+    "retained_data_preparation_scripts_artifacts_experiments_projects_plots_graph_workflow": true,
+    "paper_monitor_recurrence_and_backup_identities": true,
+    "restored_project_scripts_workflow_identities": true,
+    "current_runtime_recipe_matches": true,
+    "current_cli_followup_sources_match": true
+  },
+  "phase_receipt_scope": "Phase receipt hashes identify the original retained evidence before host-path redaction; the original acceptance seal is retained separately.",
+  "public_scope": "Twelve actual application-operator phases using explicitly SIMULATED data. This proves the recorded software exercise, not profitable research, live provider coverage or graphical acceptance. The later restore CLI check is separate.",
+  "restore_boundary": "Runtime metadata/source/recipe receipts are backed up; the exact external Docker image must already be present or be explicitly built. Restored replay results are those observed by the original acceptance, not rerun during sanitization.",
+  "redacted_fields": [
+    "home",
+    "backup_path",
+    "restored_home"
+  ],
+  "receipt_hash": "8aa48d5d50813be897d8d95161c3ee662fbdc4593d48bd0ab3e359911ab41b59"
+}

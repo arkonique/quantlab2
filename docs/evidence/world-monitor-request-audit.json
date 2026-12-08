@@ -1,0 +1,5504 @@
+{
+  "schema": "quantlab2.world-monitor-request-audit.v1",
+  "source_repository": "https://github.com/koala73/worldmonitor",
+  "source_commit": "0b58846947fac50b48989ae3c14fb92d649ed27c",
+  "scope": "Static literal endpoint/route candidates from public source; dynamic calls, POST bodies, session-specific activity and actual access require separate verification.",
+  "external_endpoint_candidates": [
+    {
+      "url": "https://*.basemaps.cartocdn.com",
+      "host": "*.basemaps.cartocdn.com",
+      "source_files": [
+        "api/mcp/ui/news-dashboard-app.ts"
+      ]
+    },
+    {
+      "url": "https://abacus.worldmonitor.app/script.js",
+      "host": "abacus.worldmonitor.app",
+      "source_files": [
+        "server/_shared/brief-render.js",
+        "src/services/analytics.ts"
+      ]
+    },
+    {
+      "url": "https://acleddata.com/api/acled/read",
+      "host": "acleddata.com",
+      "source_files": [
+        "server/_shared/acled.ts"
+      ]
+    },
+    {
+      "url": "https://acleddata.com/oauth/token",
+      "host": "acleddata.com",
+      "source_files": [
+        "server/_shared/acled-auth.ts"
+      ]
+    },
+    {
+      "url": "https://aerotime.aero/feed",
+      "host": "aerotime.aero",
+      "source_files": [
+        "server/worldmonitor/aviation/v1/list-aviation-news.ts"
+      ]
+    },
+    {
+      "url": "https://agent.meta.ai/api/hatch/oauth/callback",
+      "host": "agent.meta.ai",
+      "source_files": [
+        "api/oauth/_redirect-uri.js"
+      ]
+    },
+    {
+      "url": "https://agentskills.io/skills/...",
+      "host": "agentskills.io",
+      "source_files": [
+        "src/services/preferences-content.ts"
+      ]
+    },
+    {
+      "url": "https://agsi.gie.eu/",
+      "host": "agsi.gie.eu",
+      "source_files": [
+        "server/worldmonitor/resilience/v1/_indicator-source-policy.ts"
+      ]
+    },
+    {
+      "url": "https://airlinegeeks.com/feed/",
+      "host": "airlinegeeks.com",
+      "source_files": [
+        "server/worldmonitor/aviation/v1/list-aviation-news.ts"
+      ]
+    },
+    {
+      "url": "https://aisstream.io/authenticate",
+      "host": "aisstream.io",
+      "source_files": [
+        "src/services/settings-constants.ts"
+      ]
+    },
+    {
+      "url": "https://ampcode.com/auth/mcp/callback",
+      "host": "ampcode.com",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js",
+        "api/oauth/_redirect-uri.js"
+      ]
+    },
+    {
+      "url": "https://ampcode.com/oauth/client-metadata.json",
+      "host": "ampcode.com",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js",
+        "api/oauth/_client-metadata.js"
+      ]
+    },
+    {
+      "url": "https://antigravity.google/oauth-callback",
+      "host": "antigravity.google",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js",
+        "api/oauth/_redirect-uri.js"
+      ]
+    },
+    {
+      "url": "https://antigravity.google/oauth/client-metadata.json",
+      "host": "antigravity.google",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js",
+        "api/oauth/_client-metadata.js"
+      ]
+    },
+    {
+      "url": "https://api-dashboard.search.brave.com/app/keys",
+      "host": "api-dashboard.search.brave.com",
+      "source_files": [
+        "src/services/settings-constants.ts"
+      ]
+    },
+    {
+      "url": "https://api.anthropic.com/v1/messages",
+      "host": "api.anthropic.com",
+      "source_files": [
+        "server/_shared/llm-anthropic.ts"
+      ]
+    },
+    {
+      "url": "https://api.axiom.co/v1/datasets/wm_api_usage/ingest",
+      "host": "api.axiom.co",
+      "source_files": [
+        "api/_usage-telemetry.js"
+      ]
+    },
+    {
+      "url": "https://api.clerk.com/v1/sign_in_tokens",
+      "host": "api.clerk.com",
+      "source_files": [
+        "api/_desktop-auth.ts"
+      ]
+    },
+    {
+      "url": "https://api.coingecko.com/api/v3",
+      "host": "api.coingecko.com",
+      "source_files": [
+        "server/worldmonitor/market/v1/_shared.ts"
+      ]
+    },
+    {
+      "url": "https://api.conductor.build/oauth/callback",
+      "host": "api.conductor.build",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js",
+        "api/oauth/_redirect-uri.js"
+      ]
+    },
+    {
+      "url": "https://api.conductor.build/oauth/client-metadata.json",
+      "host": "api.conductor.build",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js",
+        "api/oauth/_client-metadata.js"
+      ]
+    },
+    {
+      "url": "https://api.datacommons.org/mcp",
+      "host": "api.datacommons.org",
+      "source_files": [
+        "src/services/mcp-store.ts"
+      ]
+    },
+    {
+      "url": "https://api.devin.ai/mcp/oauth/callback",
+      "host": "api.devin.ai",
+      "source_files": [
+        "api/oauth/_redirect-uri.js"
+      ]
+    },
+    {
+      "url": "https://api.devin.ai/mcp/oauth/client-metadata.json",
+      "host": "api.devin.ai",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js",
+        "api/oauth/_client-metadata.js"
+      ]
+    },
+    {
+      "url": "https://api.devin.ai/mcp/oauth/document-callback",
+      "host": "api.devin.ai",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js"
+      ]
+    },
+    {
+      "url": "https://api.exa.ai/search",
+      "host": "api.exa.ai",
+      "source_files": [
+        "server/worldmonitor/market/v1/stock-news-search.ts"
+      ]
+    },
+    {
+      "url": "https://api.factory.ai/mcp/oauth-client",
+      "host": "api.factory.ai",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js",
+        "api/oauth/_client-metadata.js"
+      ]
+    },
+    {
+      "url": "https://api.github.com/repos/koala73/worldmonitor/releases/latest",
+      "host": "api.github.com",
+      "source_files": [
+        "api/_github-release.js"
+      ]
+    },
+    {
+      "url": "https://api.githubcopilot.com/mcp/",
+      "host": "api.githubcopilot.com",
+      "source_files": [
+        "src/services/mcp-store.ts"
+      ]
+    },
+    {
+      "url": "https://api.lovable.dev/.well-known/oauth-client",
+      "host": "api.lovable.dev",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js",
+        "api/oauth/_client-metadata.js"
+      ]
+    },
+    {
+      "url": "https://api.lovable.dev/workspaces/connectors/mcp/oauth/callback",
+      "host": "api.lovable.dev",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js",
+        "api/oauth/_redirect-uri.js"
+      ]
+    },
+    {
+      "url": "https://api.planespotters.net/pub/photos/hex",
+      "host": "api.planespotters.net",
+      "source_files": [
+        "server/worldmonitor/military/v1/get-wingbits-live-flight.ts"
+      ]
+    },
+    {
+      "url": "https://api.resend.com",
+      "host": "api.resend.com",
+      "source_files": [
+        "server/_shared/internal-mcp/readers/resend.ts"
+      ]
+    },
+    {
+      "url": "https://api.resend.com/emails",
+      "host": "api.resend.com",
+      "source_files": [
+        "server/worldmonitor/leads/v1/register-interest.ts",
+        "server/worldmonitor/leads/v1/submit-contact.ts"
+      ]
+    },
+    {
+      "url": "https://api.search.brave.com/res/v1/web/search",
+      "host": "api.search.brave.com",
+      "source_files": [
+        "server/worldmonitor/market/v1/stock-news-search.ts"
+      ]
+    },
+    {
+      "url": "https://api.travelpayouts.com/v2/prices",
+      "host": "api.travelpayouts.com",
+      "source_files": [
+        "server/worldmonitor/aviation/v1/_providers/travelpayouts_data.ts"
+      ]
+    },
+    {
+      "url": "https://api.travelpayouts.com/v3",
+      "host": "api.travelpayouts.com",
+      "source_files": [
+        "server/worldmonitor/aviation/v1/_providers/travelpayouts_data.ts"
+      ]
+    },
+    {
+      "url": "https://api.windy.com/webcams/api/v3/webcams",
+      "host": "api.windy.com",
+      "source_files": [
+        "server/worldmonitor/webcam/v1/get-webcam-image.ts"
+      ]
+    },
+    {
+      "url": "https://api.windy.com/webcams/terms",
+      "host": "api.windy.com",
+      "source_files": [
+        "api/mcp/registry/webcam-tools.ts"
+      ]
+    },
+    {
+      "url": "https://api.worldbank.org/v2/",
+      "host": "api.worldbank.org",
+      "source_files": [
+        "server/worldmonitor/resilience/v1/_indicator-source-policy.ts"
+      ]
+    },
+    {
+      "url": "https://api.worldbank.org/v2/country/all/indicator/EG.ELC.FOSL.ZS",
+      "host": "api.worldbank.org",
+      "source_files": [
+        "server/worldmonitor/resilience/v1/_dimension-scorers.ts"
+      ]
+    },
+    {
+      "url": "https://api.worldbank.org/v2/country/all/indicator/EG.IMP.CONS.ZS",
+      "host": "api.worldbank.org",
+      "source_files": [
+        "server/worldmonitor/resilience/v1/_energy-import-dependency-source.ts"
+      ]
+    },
+    {
+      "url": "https://api.worldbank.org/v2/country/all/indicator/SE.SEC.CUAT.UP.FE.ZS",
+      "host": "api.worldbank.org",
+      "source_files": [
+        "server/worldmonitor/resilience/v1/_dimension-scorers.ts"
+      ]
+    },
+    {
+      "url": "https://api.worldmonitor.app",
+      "host": "api.worldmonitor.app",
+      "source_files": [
+        "api/a2a.ts",
+        "api/internal/mcp-grant-mint.ts",
+        "api/mcp/downstream.ts",
+        "src/services/runtime.ts"
+      ]
+    },
+    {
+      "url": "https://api.worldmonitor.app.evil.example/",
+      "host": "api.worldmonitor.app.evil.example",
+      "source_files": [
+        "src/services/wm-session.ts"
+      ]
+    },
+    {
+      "url": "https://api.worldmonitor.app/...",
+      "host": "api.worldmonitor.app",
+      "source_files": [
+        "src/services/fetch-failure-attribution.ts"
+      ]
+    },
+    {
+      "url": "https://api.worldmonitor.app/api/aviation/v1/list-airport-delays",
+      "host": "api.worldmonitor.app",
+      "source_files": [
+        "api/mcp/skill-extension/generated.ts"
+      ]
+    },
+    {
+      "url": "https://api.worldmonitor.app/api/climate/v1/list-climate-disasters",
+      "host": "api.worldmonitor.app",
+      "source_files": [
+        "api/mcp/skill-extension/generated.ts"
+      ]
+    },
+    {
+      "url": "https://api.worldmonitor.app/api/conflict/v1/list-ucdp-events",
+      "host": "api.worldmonitor.app",
+      "source_files": [
+        "api/mcp/skill-extension/generated.ts"
+      ]
+    },
+    {
+      "url": "https://api.worldmonitor.app/api/cyber/v1/list-cyber-threats",
+      "host": "api.worldmonitor.app",
+      "source_files": [
+        "api/mcp/skill-extension/generated.ts"
+      ]
+    },
+    {
+      "url": "https://api.worldmonitor.app/api/forecast/v1/get-forecasts",
+      "host": "api.worldmonitor.app",
+      "source_files": [
+        "api/mcp/skill-extension/generated.ts"
+      ]
+    },
+    {
+      "url": "https://api.worldmonitor.app/api/health/v1/list-disease-outbreaks",
+      "host": "api.worldmonitor.app",
+      "source_files": [
+        "api/mcp/skill-extension/generated.ts"
+      ]
+    },
+    {
+      "url": "https://api.worldmonitor.app/api/infrastructure/v1/list-internet-outages",
+      "host": "api.worldmonitor.app",
+      "source_files": [
+        "api/mcp/skill-extension/generated.ts"
+      ]
+    },
+    {
+      "url": "https://api.worldmonitor.app/api/intelligence/v1/compute-energy-shock",
+      "host": "api.worldmonitor.app",
+      "source_files": [
+        "api/mcp/skill-extension/generated.ts"
+      ]
+    },
+    {
+      "url": "https://api.worldmonitor.app/api/intelligence/v1/get-country-risk",
+      "host": "api.worldmonitor.app",
+      "source_files": [
+        "api/mcp/skill-extension/generated.ts"
+      ]
+    },
+    {
+      "url": "https://api.worldmonitor.app/api/maritime/v1/get-vessel-snapshot",
+      "host": "api.worldmonitor.app",
+      "source_files": [
+        "api/mcp/skill-extension/generated.ts"
+      ]
+    },
+    {
+      "url": "https://api.worldmonitor.app/api/market/v1/list-market-quotes",
+      "host": "api.worldmonitor.app",
+      "source_files": [
+        "api/mcp/skill-extension/generated.ts"
+      ]
+    },
+    {
+      "url": "https://api.worldmonitor.app/api/military/v1/list-military-flights",
+      "host": "api.worldmonitor.app",
+      "source_files": [
+        "api/mcp/skill-extension/generated.ts"
+      ]
+    },
+    {
+      "url": "https://api.worldmonitor.app/api/news/v1/list-feed-digest",
+      "host": "api.worldmonitor.app",
+      "source_files": [
+        "api/mcp/skill-extension/generated.ts"
+      ]
+    },
+    {
+      "url": "https://api.worldmonitor.app/api/prediction/v1/list-prediction-markets",
+      "host": "api.worldmonitor.app",
+      "source_files": [
+        "api/mcp/skill-extension/generated.ts"
+      ]
+    },
+    {
+      "url": "https://api.worldmonitor.app/api/resilience/v1/get-resilience-score?countryCode=DE",
+      "host": "api.worldmonitor.app",
+      "source_files": [
+        "api/mcp/skill-extension/generated.ts"
+      ]
+    },
+    {
+      "url": "https://api.worldmonitor.app/api/sanctions/v1/list-sanctions-pressure",
+      "host": "api.worldmonitor.app",
+      "source_files": [
+        "api/mcp/skill-extension/generated.ts"
+      ]
+    },
+    {
+      "url": "https://api.worldmonitor.app/api/seismology/v1/list-earthquakes",
+      "host": "api.worldmonitor.app",
+      "source_files": [
+        "api/mcp/skill-extension/generated.ts"
+      ]
+    },
+    {
+      "url": "https://api.worldmonitor.app/api/supply-chain/v1/get-chokepoint-status",
+      "host": "api.worldmonitor.app",
+      "source_files": [
+        "api/mcp/skill-extension/generated.ts"
+      ]
+    },
+    {
+      "url": "https://api.worldmonitor.app/api/supply-chain/v1/get-shipping-stress",
+      "host": "api.worldmonitor.app",
+      "source_files": [
+        "api/mcp/skill-extension/generated.ts"
+      ]
+    },
+    {
+      "url": "https://api.worldmonitor.app/api/supply-chain/v1/list-energy-disruptions",
+      "host": "api.worldmonitor.app",
+      "source_files": [
+        "api/mcp/skill-extension/generated.ts"
+      ]
+    },
+    {
+      "url": "https://api.worldmonitor.app/api/trade/v1/get-bilateral-tariff",
+      "host": "api.worldmonitor.app",
+      "source_files": [
+        "api/mcp/skill-extension/generated.ts"
+      ]
+    },
+    {
+      "url": "https://api.worldmonitor.app/api/trade/v1/get-tariff-trends",
+      "host": "api.worldmonitor.app",
+      "source_files": [
+        "api/mcp/skill-extension/generated.ts"
+      ]
+    },
+    {
+      "url": "https://api.worldmonitor.app/api/trade/v1/get-us-import-duty",
+      "host": "api.worldmonitor.app",
+      "source_files": [
+        "api/mcp/skill-extension/generated.ts"
+      ]
+    },
+    {
+      "url": "https://api.worldmonitor.app/api/trade/v1/list-comtrade-flows",
+      "host": "api.worldmonitor.app",
+      "source_files": [
+        "api/mcp/skill-extension/generated.ts"
+      ]
+    },
+    {
+      "url": "https://api.worldmonitor.app/api/unrest/v1/list-unrest-events",
+      "host": "api.worldmonitor.app",
+      "source_files": [
+        "api/mcp/skill-extension/generated.ts"
+      ]
+    },
+    {
+      "url": "https://api.worldmonitor.app/api/webcam/v1/get-webcam-image",
+      "host": "api.worldmonitor.app",
+      "source_files": [
+        "api/mcp/skill-extension/generated.ts"
+      ]
+    },
+    {
+      "url": "https://api.worldmonitor.app/api/webcam/v1/list-webcams",
+      "host": "api.worldmonitor.app",
+      "source_files": [
+        "api/mcp/skill-extension/generated.ts"
+      ]
+    },
+    {
+      "url": "https://api.worldmonitor.app/oauth/authorize",
+      "host": "api.worldmonitor.app",
+      "source_files": [
+        "api/oauth/authorize.js"
+      ]
+    },
+    {
+      "url": "https://api.worldmonitor.app/oauth/authorize-pro",
+      "host": "api.worldmonitor.app",
+      "source_files": [
+        "api/internal/mcp-grant-mint.ts"
+      ]
+    },
+    {
+      "url": "https://api.worldmonitor.app@evil/",
+      "host": "evil",
+      "source_files": [
+        "src/services/wm-session.ts"
+      ]
+    },
+    {
+      "url": "https://apiportal.wto.org/",
+      "host": "apiportal.wto.org",
+      "source_files": [
+        "src/services/settings-constants.ts"
+      ]
+    },
+    {
+      "url": "https://app.eu.factory.ai/mcp/oauth/callback",
+      "host": "app.eu.factory.ai",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js",
+        "api/oauth/_redirect-uri.js"
+      ]
+    },
+    {
+      "url": "https://app.factory.ai/mcp/oauth/callback",
+      "host": "app.factory.ai",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js",
+        "api/oauth/_redirect-uri.js"
+      ]
+    },
+    {
+      "url": "https://app.mcpjam.com/oauth/callback",
+      "host": "app.mcpjam.com",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js",
+        "api/oauth/_redirect-uri.js"
+      ]
+    },
+    {
+      "url": "https://app.mcpjam.com/oauth/callback/debug",
+      "host": "app.mcpjam.com",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js"
+      ]
+    },
+    {
+      "url": "https://app.notion.com/oauth/mcp-client-metadata.json",
+      "host": "app.notion.com",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js",
+        "api/oauth/_client-metadata.js"
+      ]
+    },
+    {
+      "url": "https://app.notion.com/workflows/mcp/oauth/callback",
+      "host": "app.notion.com",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js",
+        "api/oauth/_redirect-uri.js"
+      ]
+    },
+    {
+      "url": "https://auth.abuse.ch/",
+      "host": "auth.abuse.ch",
+      "source_files": [
+        "src/services/settings-constants.ts"
+      ]
+    },
+    {
+      "url": "https://aviationstack.com/",
+      "host": "aviationstack.com",
+      "source_files": [
+        "server/worldmonitor/supply-chain/v1/china-corridor-source-adapters.ts"
+      ]
+    },
+    {
+      "url": "https://aviationstack.com/signup/free",
+      "host": "aviationstack.com",
+      "source_files": [
+        "src/services/settings-constants.ts"
+      ]
+    },
+    {
+      "url": "https://azure.status.microsoft/en-us/status/feed/",
+      "host": "azure.status.microsoft",
+      "source_files": [
+        "server/worldmonitor/infrastructure/v1/list-service-statuses.ts"
+      ]
+    },
+    {
+      "url": "https://basemaps.cartocdn.com",
+      "host": "basemaps.cartocdn.com",
+      "source_files": [
+        "api/mcp/ui/news-dashboard-app.ts"
+      ]
+    },
+    {
+      "url": "https://bitbucket.status.atlassian.com/api/v2/status.json",
+      "host": "bitbucket.status.atlassian.com",
+      "source_files": [
+        "server/worldmonitor/infrastructure/v1/list-service-statuses.ts"
+      ]
+    },
+    {
+      "url": "https://browser.mcp.cloudflare.com/mcp",
+      "host": "browser.mcp.cloudflare.com",
+      "source_files": [
+        "src/services/mcp-store.ts"
+      ]
+    },
+    {
+      "url": "https://callback.mistral.ai/v1/integrations_auth/oauth2_callback",
+      "host": "callback.mistral.ai",
+      "source_files": [
+        "api/oauth/_redirect-uri.js"
+      ]
+    },
+    {
+      "url": "https://cdn.jsdelivr.net/npm/@fontsource/noto-serif/files/noto-serif-latin-400-normal.woff",
+      "host": "cdn.jsdelivr.net",
+      "source_files": [
+        "server/_shared/brief-carousel-render.ts"
+      ]
+    },
+    {
+      "url": "https://celestrak.org",
+      "host": "celestrak.org",
+      "source_files": [
+        "src/services/orbital/credits.ts"
+      ]
+    },
+    {
+      "url": "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+      "host": "challenges.cloudflare.com",
+      "source_files": [
+        "server/_shared/turnstile.ts"
+      ]
+    },
+    {
+      "url": "https://chatgpt.com",
+      "host": "chatgpt.com",
+      "source_files": [
+        "api/mcp/ui/shell.ts"
+      ]
+    },
+    {
+      "url": "https://chatgpt.com/connector_platform_oauth_redirect",
+      "host": "chatgpt.com",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js",
+        "api/oauth/_redirect-uri.js"
+      ]
+    },
+    {
+      "url": "https://chatgpt.com/oauth/client.json",
+      "host": "chatgpt.com",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js",
+        "api/oauth/_client-metadata.js"
+      ]
+    },
+    {
+      "url": "https://chatgpt.com/oauth/codex/client.json",
+      "host": "chatgpt.com",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js",
+        "api/oauth/_client-metadata.js"
+      ]
+    },
+    {
+      "url": "https://claude.ai",
+      "host": "claude.ai",
+      "source_files": [
+        "api/mcp/ui/shell.ts"
+      ]
+    },
+    {
+      "url": "https://claude.ai/api/mcp/auth_callback",
+      "host": "claude.ai",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js",
+        "api/oauth/_redirect-uri.js"
+      ]
+    },
+    {
+      "url": "https://claude.ai/oauth/claude-code-client-metadata",
+      "host": "claude.ai",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js",
+        "api/oauth/_client-metadata.js"
+      ]
+    },
+    {
+      "url": "https://claude.ai/oauth/mcp-oauth-client-metadata",
+      "host": "claude.ai",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js",
+        "api/oauth/_client-metadata.js"
+      ]
+    },
+    {
+      "url": "https://claude.com",
+      "host": "claude.com",
+      "source_files": [
+        "api/mcp/ui/shell.ts"
+      ]
+    },
+    {
+      "url": "https://claude.com/api/mcp/auth_callback",
+      "host": "claude.com",
+      "source_files": [
+        "api/oauth/_redirect-uri.js"
+      ]
+    },
+    {
+      "url": "https://cloudflare-dns.com/dns-query",
+      "host": "cloudflare-dns.com",
+      "source_files": [
+        "api/_notification-webhook-ssrf.ts",
+        "api/mcp-proxy.ts",
+        "server/worldmonitor/shipping/v2/webhook-shared.ts"
+      ]
+    },
+    {
+      "url": "https://comtradeapi.un.org/public/v1/preview/C/A/HS",
+      "host": "comtradeapi.un.org",
+      "source_files": [
+        "server/worldmonitor/supply-chain/v1/_bilateral-hs4-lazy.ts"
+      ]
+    },
+    {
+      "url": "https://comtradeplus.un.org/",
+      "host": "comtradeplus.un.org",
+      "source_files": [
+        "server/worldmonitor/resilience/v1/_dimension-scorers.ts",
+        "server/worldmonitor/resilience/v1/_indicator-source-policy.ts",
+        "server/worldmonitor/supply-chain/v1/china-corridor-source-adapters.ts"
+      ]
+    },
+    {
+      "url": "https://confluence.status.atlassian.com/api/v2/status.json",
+      "host": "confluence.status.atlassian.com",
+      "source_files": [
+        "server/worldmonitor/infrastructure/v1/list-service-statuses.ts"
+      ]
+    },
+    {
+      "url": "https://connect.vercel.com/callback",
+      "host": "connect.vercel.com",
+      "source_files": [
+        "api/oauth/_client-metadata.js",
+        "api/oauth/_redirect-uri.js"
+      ]
+    },
+    {
+      "url": "https://connect.vercel.com/connectors/",
+      "host": "connect.vercel.com",
+      "source_files": [
+        "api/oauth/_client-metadata.js"
+      ]
+    },
+    {
+      "url": "https://console.x.ai/connectors-oauth-exchange-code/",
+      "host": "console.x.ai",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js",
+        "api/oauth/_redirect-uri.js"
+      ]
+    },
+    {
+      "url": "https://creativecommons.org/licenses/by/3.0/igo/",
+      "host": "creativecommons.org",
+      "source_files": [
+        "api/mcp/registry/cache-tools.ts"
+      ]
+    },
+    {
+      "url": "https://creativecommons.org/licenses/by/4.0/",
+      "host": "creativecommons.org",
+      "source_files": [
+        "api/mcp/registry/cache-tools.ts",
+        "server/worldmonitor/displacement/v1/cross-border-data.ts"
+      ]
+    },
+    {
+      "url": "https://cursor.com/oauth/mcp-client.json",
+      "host": "cursor.com",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js",
+        "api/oauth/_client-metadata.js"
+      ]
+    },
+    {
+      "url": "https://customer.dodopayments.com",
+      "host": "customer.dodopayments.com",
+      "source_files": [
+        "src/services/billing.ts"
+      ]
+    },
+    {
+      "url": "https://dash.cloudflare.com/profile/api-tokens",
+      "host": "dash.cloudflare.com",
+      "source_files": [
+        "src/services/settings-constants.ts"
+      ]
+    },
+    {
+      "url": "https://dashboard.exa.ai/api-keys",
+      "host": "dashboard.exa.ai",
+      "source_files": [
+        "src/services/settings-constants.ts"
+      ]
+    },
+    {
+      "url": "https://data.bis.org/",
+      "host": "data.bis.org",
+      "source_files": [
+        "server/worldmonitor/resilience/v1/_dimension-scorers.ts",
+        "server/worldmonitor/resilience/v1/_indicator-source-policy.ts"
+      ]
+    },
+    {
+      "url": "https://data.humdata.org/",
+      "host": "data.humdata.org",
+      "source_files": [
+        "server/worldmonitor/resilience/v1/_indicator-source-policy.ts"
+      ]
+    },
+    {
+      "url": "https://data.humdata.org/organization/international-displacement-monitoring-centre-idmc",
+      "host": "data.humdata.org",
+      "source_files": [
+        "api/mcp/registry/cache-tools.ts"
+      ]
+    },
+    {
+      "url": "https://data.unhcr.org/",
+      "host": "data.unhcr.org",
+      "source_files": [
+        "api/mcp/registry/cache-tools.ts",
+        "server/worldmonitor/displacement/v1/cross-border-data.ts"
+      ]
+    },
+    {
+      "url": "https://data.unhcr.org/en/disclaimer/",
+      "host": "data.unhcr.org",
+      "source_files": [
+        "api/mcp/registry/cache-tools.ts"
+      ]
+    },
+    {
+      "url": "https://data.wto.org/",
+      "host": "data.wto.org",
+      "source_files": [
+        "server/worldmonitor/resilience/v1/_indicator-source-policy.ts"
+      ]
+    },
+    {
+      "url": "https://dataservices.icao.int/",
+      "host": "dataservices.icao.int",
+      "source_files": [
+        "src/services/settings-constants.ts"
+      ]
+    },
+    {
+      "url": "https://dev.app.eu.factory.ai/mcp/oauth/callback",
+      "host": "dev.app.eu.factory.ai",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js"
+      ]
+    },
+    {
+      "url": "https://dev.app.factory.ai/mcp/oauth/callback",
+      "host": "dev.app.factory.ai",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js"
+      ]
+    },
+    {
+      "url": "https://dev.events/rss.xml",
+      "host": "dev.events",
+      "source_files": [
+        "server/worldmonitor/research/v1/list-tech-events.ts"
+      ]
+    },
+    {
+      "url": "https://developer.acleddata.com/",
+      "host": "developer.acleddata.com",
+      "source_files": [
+        "src/services/settings-constants.ts"
+      ]
+    },
+    {
+      "url": "https://discord.com/api/oauth2/token",
+      "host": "discord.com",
+      "source_files": [
+        "api/discord/oauth/callback.ts"
+      ]
+    },
+    {
+      "url": "https://discord.com/oauth2/authorize",
+      "host": "discord.com",
+      "source_files": [
+        "api/channel-oauth-bind.ts",
+        "api/discord/oauth/start.ts"
+      ]
+    },
+    {
+      "url": "https://discordstatus.com/api/v2/status.json",
+      "host": "discordstatus.com",
+      "source_files": [
+        "server/worldmonitor/infrastructure/v1/list-service-statuses.ts"
+      ]
+    },
+    {
+      "url": "https://dtm.iom.int/",
+      "host": "dtm.iom.int",
+      "source_files": [
+        "api/mcp/registry/cache-tools.ts"
+      ]
+    },
+    {
+      "url": "https://dust.tt/.well-known/oauth-client.json",
+      "host": "dust.tt",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js",
+        "api/oauth/_client-metadata.js"
+      ]
+    },
+    {
+      "url": "https://dust.tt/oauth/mcp/finalize",
+      "host": "dust.tt",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js",
+        "api/oauth/_redirect-uri.js"
+      ]
+    },
+    {
+      "url": "https://earth-search.aws.element84.com/v1/search",
+      "host": "earth-search.aws.element84.com",
+      "source_files": [
+        "server/worldmonitor/imagery/v1/search-imagery.ts",
+        "src/services/orbital/archive-stac.ts"
+      ]
+    },
+    {
+      "url": "https://ec.europa.eu/eurostat/",
+      "host": "ec.europa.eu",
+      "source_files": [
+        "server/worldmonitor/resilience/v1/_indicator-source-policy.ts"
+      ]
+    },
+    {
+      "url": "https://ec.europa.eu/eurostat/databrowser/view/nrg_ind_id/default/table?lang=en",
+      "host": "ec.europa.eu",
+      "source_files": [
+        "server/worldmonitor/resilience/v1/_energy-import-dependency-source.ts",
+        "server/worldmonitor/resilience/v1/_indicator-source-policy.ts"
+      ]
+    },
+    {
+      "url": "https://ec.europa.eu/eurostat/help/copyright-notice",
+      "host": "ec.europa.eu",
+      "source_files": [
+        "server/worldmonitor/resilience/v1/_indicator-source-policy.ts"
+      ]
+    },
+    {
+      "url": "https://ecs-api.wingbits.com/v1/flights",
+      "host": "ecs-api.wingbits.com",
+      "source_files": [
+        "server/worldmonitor/military/v1/get-wingbits-live-flight.ts"
+      ]
+    },
+    {
+      "url": "https://en.sse.net.cn/indices/ccfinew.jsp",
+      "host": "en.sse.net.cn",
+      "source_files": [
+        "server/worldmonitor/supply-chain/v1/china-corridor-source-adapters.ts"
+      ]
+    },
+    {
+      "url": "https://english.aawsat.com/node/5295804",
+      "host": "english.aawsat.com",
+      "source_files": [
+        "server/worldmonitor/intelligence/v1/_hormuz-bypass.ts"
+      ]
+    },
+    {
+      "url": "https://english.alarabiya.net/amp/business/energy/2026/03/28/saudi-pipeline-that-bypasses-strait-of-hormuz-hits-7millionbarrel-goal",
+      "host": "english.alarabiya.net",
+      "source_files": [
+        "server/worldmonitor/intelligence/v1/_hormuz-bypass.ts"
+      ]
+    },
+    {
+      "url": "https://enterprise.perplexity.ai/rest/connections/oauth_callback",
+      "host": "enterprise.perplexity.ai",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js",
+        "api/oauth/_redirect-uri.js"
+      ]
+    },
+    {
+      "url": "https://enterprise.perplexity.com/rest/connections/oauth_callback",
+      "host": "enterprise.perplexity.com",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js"
+      ]
+    },
+    {
+      "url": "https://eu.dust.tt/.well-known/oauth-client.json",
+      "host": "eu.dust.tt",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js",
+        "api/oauth/_client-metadata.js"
+      ]
+    },
+    {
+      "url": "https://eu.dust.tt/oauth/mcp/finalize",
+      "host": "eu.dust.tt",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js",
+        "api/oauth/_redirect-uri.js"
+      ]
+    },
+    {
+      "url": "https://example.com",
+      "host": "example.com",
+      "source_files": [
+        "src/services/mcp-store.ts"
+      ]
+    },
+    {
+      "url": "https://factchecktools.googleapis.com/v1alpha1/claims:search",
+      "host": "factchecktools.googleapis.com",
+      "source_files": [
+        "server/_shared/fact-checks.ts"
+      ]
+    },
+    {
+      "url": "https://finance.yahoo.com/",
+      "host": "finance.yahoo.com",
+      "source_files": [
+        "server/worldmonitor/resilience/v1/_indicator-source-policy.ts"
+      ]
+    },
+    {
+      "url": "https://finnhub.io/register",
+      "host": "finnhub.io",
+      "source_files": [
+        "src/services/settings-constants.ts"
+      ]
+    },
+    {
+      "url": "https://firms.modaps.eosdis.nasa.gov/api/area/",
+      "host": "firms.modaps.eosdis.nasa.gov",
+      "source_files": [
+        "src/services/settings-constants.ts"
+      ]
+    },
+    {
+      "url": "https://fred.stlouisfed.org/",
+      "host": "fred.stlouisfed.org",
+      "source_files": [
+        "server/worldmonitor/resilience/v1/_indicator-source-policy.ts"
+      ]
+    },
+    {
+      "url": "https://fred.stlouisfed.org/docs/api/api_key.html",
+      "host": "fred.stlouisfed.org",
+      "source_files": [
+        "src/services/settings-constants.ts"
+      ]
+    },
+    {
+      "url": "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi",
+      "host": "gibs.earthdata.nasa.gov",
+      "source_files": [
+        "src/services/orbital/crop-url.ts"
+      ]
+    },
+    {
+      "url": "https://gibs.earthdata.nasa.gov/wmts/epsg4326/best/1.0.0",
+      "host": "gibs.earthdata.nasa.gov",
+      "source_files": [
+        "src/services/orbital/archive-gibs.ts"
+      ]
+    },
+    {
+      "url": "https://github.com/koala73/worldmonitor",
+      "host": "github.com",
+      "source_files": [
+        "server/worldmonitor/leads/v1/register-interest.ts",
+        "src/services/github-star-prompt-state.ts"
+      ]
+    },
+    {
+      "url": "https://github.com/koala73/worldmonitor/blob/codex/8572-tech-events-feed-health/docs/snapshots/tech-events-seeder-preseed-2026-09-24.json",
+      "host": "github.com",
+      "source_files": [
+        "api/health.js"
+      ]
+    },
+    {
+      "url": "https://github.com/koala73/worldmonitor/issues/6452#issuecomment-5252687464",
+      "host": "github.com",
+      "source_files": [
+        "api/health.js"
+      ]
+    },
+    {
+      "url": "https://github.com/koala73/worldmonitor/issues/6845#issuecomment-5339597917",
+      "host": "github.com",
+      "source_files": [
+        "api/health.js"
+      ]
+    },
+    {
+      "url": "https://github.com/koala73/worldmonitor/issues/6987#issuecomment-5354967398",
+      "host": "github.com",
+      "source_files": [
+        "api/health.js"
+      ]
+    },
+    {
+      "url": "https://github.com/koala73/worldmonitor/releases",
+      "host": "github.com",
+      "source_files": [
+        "src/services/preferences-content.ts"
+      ]
+    },
+    {
+      "url": "https://github.com/koala73/worldmonitor/releases/latest",
+      "host": "github.com",
+      "source_files": [
+        "api/download.js"
+      ]
+    },
+    {
+      "url": "https://github.com/koala73/worldmonitor/security/advisories/new",
+      "host": "github.com",
+      "source_files": [
+        "server/_shared/agent-feedback.ts"
+      ]
+    },
+    {
+      "url": "https://glama.ai/api/app/mcp/oauth/callback",
+      "host": "glama.ai",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js",
+        "api/oauth/_redirect-uri.js"
+      ]
+    },
+    {
+      "url": "https://glama.ai/api/app/mcp/oauth/client-metadata.json",
+      "host": "glama.ai",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js",
+        "api/oauth/_client-metadata.js"
+      ]
+    },
+    {
+      "url": "https://glama.ai/mcp/inspector/oauth/callback",
+      "host": "glama.ai",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js",
+        "api/oauth/_redirect-uri.js"
+      ]
+    },
+    {
+      "url": "https://glama.ai/mcp/inspector/oauth/client-metadata.json",
+      "host": "glama.ai",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js",
+        "api/oauth/_client-metadata.js"
+      ]
+    },
+    {
+      "url": "https://goose-docs.ai/oauth/client-metadata.json",
+      "host": "goose-docs.ai",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js",
+        "api/oauth/_client-metadata.js"
+      ]
+    },
+    {
+      "url": "https://gpsjam.org/",
+      "host": "gpsjam.org",
+      "source_files": [
+        "server/worldmonitor/resilience/v1/_indicator-source-policy.ts"
+      ]
+    },
+    {
+      "url": "https://grok.com/connectors-oauth-exchange-code/",
+      "host": "grok.com",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js",
+        "api/oauth/_redirect-uri.js"
+      ]
+    },
+    {
+      "url": "https://grok.com/oauth/mcp-client.json",
+      "host": "grok.com",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js",
+        "api/oauth/_client-metadata.js"
+      ]
+    },
+    {
+      "url": "https://health.aws.amazon.com/health/status",
+      "host": "health.aws.amazon.com",
+      "source_files": [
+        "server/worldmonitor/infrastructure/v1/list-service-statuses.ts"
+      ]
+    },
+    {
+      "url": "https://hooks.example.com/...",
+      "host": "hooks.example.com",
+      "source_files": [
+        "src/services/notifications-settings.ts"
+      ]
+    },
+    {
+      "url": "https://hormuz.data-tracking.net/",
+      "host": "hormuz.data-tracking.net",
+      "source_files": [
+        "api/supply-chain/hormuz-tracker.js"
+      ]
+    },
+    {
+      "url": "https://hts.usitc.gov/reststop",
+      "host": "hts.usitc.gov",
+      "source_files": [
+        "server/worldmonitor/trade/v1/get-us-import-duty.ts"
+      ]
+    },
+    {
+      "url": "https://insiders.vscode.dev/oauth/client-metadata.json",
+      "host": "insiders.vscode.dev",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js",
+        "api/oauth/_client-metadata.js"
+      ]
+    },
+    {
+      "url": "https://insiders.vscode.dev/redirect",
+      "host": "insiders.vscode.dev",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js",
+        "api/oauth/_redirect-uri.js"
+      ]
+    },
+    {
+      "url": "https://jira-software.status.atlassian.com/api/v2/status.json",
+      "host": "jira-software.status.atlassian.com",
+      "source_files": [
+        "server/worldmonitor/infrastructure/v1/list-service-statuses.ts"
+      ]
+    },
+    {
+      "url": "https://jmespath.org/specification.html",
+      "host": "jmespath.org",
+      "source_files": [
+        "api/mcp/constants.ts"
+      ]
+    },
+    {
+      "url": "https://kiro.dev/oauth/client-metadata.json",
+      "host": "kiro.dev",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js",
+        "api/oauth/_client-metadata.js"
+      ]
+    },
+    {
+      "url": "https://linear.app/.well-known/oauth-client-metadata/mcp.json",
+      "host": "linear.app",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js",
+        "api/oauth/_client-metadata.js"
+      ]
+    },
+    {
+      "url": "https://linear.app/connect/mcp/callback",
+      "host": "linear.app",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js",
+        "api/oauth/_redirect-uri.js"
+      ]
+    },
+    {
+      "url": "https://linearstatus.com/api/v2/status.json",
+      "host": "linearstatus.com",
+      "source_files": [
+        "server/worldmonitor/infrastructure/v1/list-service-statuses.ts"
+      ]
+    },
+    {
+      "url": "https://live.dodopayments.com",
+      "host": "live.dodopayments.com",
+      "source_files": [
+        "api/product-catalog.js"
+      ]
+    },
+    {
+      "url": "https://localhost",
+      "host": "localhost",
+      "source_files": [
+        "src/services/runtime.ts"
+      ]
+    },
+    {
+      "url": "https://lunarcrush.ai/mcp",
+      "host": "lunarcrush.ai",
+      "source_files": [
+        "src/services/mcp-store.ts"
+      ]
+    },
+    {
+      "url": "https://manufact.com/inspector/oauth/callback",
+      "host": "manufact.com",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js",
+        "api/oauth/_redirect-uri.js"
+      ]
+    },
+    {
+      "url": "https://manufact.com/oauth/client-metadata.json",
+      "host": "manufact.com",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js",
+        "api/oauth/_client-metadata.js"
+      ]
+    },
+    {
+      "url": "https://maps.worldmonitor.app/country-boundary-overrides.geojson",
+      "host": "maps.worldmonitor.app",
+      "source_files": [
+        "src/services/country-geometry.ts"
+      ]
+    },
+    {
+      "url": "https://mapstools.googleapis.com/mcp",
+      "host": "mapstools.googleapis.com",
+      "source_files": [
+        "src/services/mcp-store.ts"
+      ]
+    },
+    {
+      "url": "https://mausam.imd.gov.in/responsive/marine_forecast.php",
+      "host": "mausam.imd.gov.in",
+      "source_files": [
+        "src/services/imd-cyclone-marine.ts"
+      ]
+    },
+    {
+      "url": "https://mcp.airtable.com/mcp",
+      "host": "mcp.airtable.com",
+      "source_files": [
+        "src/services/mcp-store.ts"
+      ]
+    },
+    {
+      "url": "https://mcp.alphavantage.co/mcp",
+      "host": "mcp.alphavantage.co",
+      "source_files": [
+        "src/services/mcp-store.ts"
+      ]
+    },
+    {
+      "url": "https://mcp.datadoghq.com/api/unstable/mcp-server/mcp",
+      "host": "mcp.datadoghq.com",
+      "source_files": [
+        "src/services/mcp-store.ts"
+      ]
+    },
+    {
+      "url": "https://mcp.exa.ai/mcp",
+      "host": "mcp.exa.ai",
+      "source_files": [
+        "src/services/mcp-store.ts"
+      ]
+    },
+    {
+      "url": "https://mcp.linear.app/mcp",
+      "host": "mcp.linear.app",
+      "source_files": [
+        "src/services/mcp-store.ts"
+      ]
+    },
+    {
+      "url": "https://mcp.notion.com/mcp",
+      "host": "mcp.notion.com",
+      "source_files": [
+        "src/services/mcp-store.ts"
+      ]
+    },
+    {
+      "url": "https://mcp.perigon.io/v1/mcp",
+      "host": "mcp.perigon.io",
+      "source_files": [
+        "src/services/mcp-store.ts"
+      ]
+    },
+    {
+      "url": "https://mcp.pyth.network/mcp",
+      "host": "mcp.pyth.network",
+      "source_files": [
+        "src/services/mcp-store.ts"
+      ]
+    },
+    {
+      "url": "https://mcp.robtex.com/mcp",
+      "host": "mcp.robtex.com",
+      "source_files": [
+        "src/services/mcp-store.ts"
+      ]
+    },
+    {
+      "url": "https://mcp.sentry.dev/mcp",
+      "host": "mcp.sentry.dev",
+      "source_files": [
+        "src/services/mcp-store.ts"
+      ]
+    },
+    {
+      "url": "https://mcp.slack.com/mcp",
+      "host": "mcp.slack.com",
+      "source_files": [
+        "src/services/mcp-store.ts"
+      ]
+    },
+    {
+      "url": "https://mcp.stripe.com/",
+      "host": "mcp.stripe.com",
+      "source_files": [
+        "src/services/mcp-store.ts"
+      ]
+    },
+    {
+      "url": "https://mcp.tavily.com/mcp/",
+      "host": "mcp.tavily.com",
+      "source_files": [
+        "src/services/mcp-store.ts"
+      ]
+    },
+    {
+      "url": "https://msi.nga.mil/api/publications/broadcast-warn?output=json&status=A",
+      "host": "msi.nga.mil",
+      "source_files": [
+        "server/_shared/nga-broadcast-warnings.ts"
+      ]
+    },
+    {
+      "url": "https://muse.ai/api/hatch/oauth/callback",
+      "host": "muse.ai",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js"
+      ]
+    },
+    {
+      "url": "https://muse.ai/oauth/client.json",
+      "host": "muse.ai",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js",
+        "api/oauth/_client-metadata.js"
+      ]
+    },
+    {
+      "url": "https://nominatim.openstreetmap.org/reverse",
+      "host": "nominatim.openstreetmap.org",
+      "source_files": [
+        "api/reverse-geocode.js",
+        "server/worldmonitor/infrastructure/v1/reverse-geocode.ts"
+      ]
+    },
+    {
+      "url": "https://nominatim.openstreetmap.org/search",
+      "host": "nominatim.openstreetmap.org",
+      "source_files": [
+        "server/worldmonitor/infrastructure/v1/search-place.ts"
+      ]
+    },
+    {
+      "url": "https://nousresearch.github.io/hermes-agent/docs/oauth/client-metadata.json",
+      "host": "nousresearch.github.io",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js",
+        "api/oauth/_client-metadata.js"
+      ]
+    },
+    {
+      "url": "https://oauth-dev.pstmn-beta.io/v1/callback",
+      "host": "oauth-dev.pstmn-beta.io",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js"
+      ]
+    },
+    {
+      "url": "https://oauth.pstmn-beta.io/v1/callback",
+      "host": "oauth.pstmn-beta.io",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js"
+      ]
+    },
+    {
+      "url": "https://oauth.pstmn-stage.io/v1/callback",
+      "host": "oauth.pstmn-stage.io",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js"
+      ]
+    },
+    {
+      "url": "https://oauth.pstmn.io/v1/browser-callback",
+      "host": "oauth.pstmn.io",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js",
+        "api/oauth/_redirect-uri.js"
+      ]
+    },
+    {
+      "url": "https://oauth.pstmn.io/v1/callback",
+      "host": "oauth.pstmn.io",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js",
+        "api/oauth/_redirect-uri.js"
+      ]
+    },
+    {
+      "url": "https://ollama.com/download",
+      "host": "ollama.com",
+      "source_files": [
+        "src/services/settings-constants.ts"
+      ]
+    },
+    {
+      "url": "https://ollama.com/library",
+      "host": "ollama.com",
+      "source_files": [
+        "src/services/settings-constants.ts"
+      ]
+    },
+    {
+      "url": "https://onemileatatime.com/feed/",
+      "host": "onemileatatime.com",
+      "source_files": [
+        "server/worldmonitor/aviation/v1/list-aviation-news.ts"
+      ]
+    },
+    {
+      "url": "https://open-meteo.caseyjhand.com/mcp",
+      "host": "open-meteo.caseyjhand.com",
+      "source_files": [
+        "src/services/mcp-store.ts"
+      ]
+    },
+    {
+      "url": "https://openrouter.ai/api/v1/chat/completions",
+      "host": "openrouter.ai",
+      "source_files": [
+        "server/_shared/llm.ts"
+      ]
+    },
+    {
+      "url": "https://openrouter.ai/settings/keys",
+      "host": "openrouter.ai",
+      "source_files": [
+        "src/services/settings-constants.ts"
+      ]
+    },
+    {
+      "url": "https://opensky-network.org/api/states/all",
+      "host": "opensky-network.org",
+      "source_files": [
+        "server/worldmonitor/military/v1/list-military-flights.ts"
+      ]
+    },
+    {
+      "url": "https://opensky-network.org/login?view=registration",
+      "host": "opensky-network.org",
+      "source_files": [
+        "src/services/settings-constants.ts"
+      ]
+    },
+    {
+      "url": "https://otx.alienvault.com/",
+      "host": "otx.alienvault.com",
+      "source_files": [
+        "src/services/settings-constants.ts"
+      ]
+    },
+    {
+      "url": "https://ourworldindata.org/",
+      "host": "ourworldindata.org",
+      "source_files": [
+        "server/worldmonitor/resilience/v1/_indicator-source-policy.ts"
+      ]
+    },
+    {
+      "url": "https://ourworldindata.org/energy",
+      "host": "ourworldindata.org",
+      "source_files": [
+        "server/worldmonitor/resilience/v1/_dimension-scorers.ts",
+        "server/worldmonitor/resilience/v1/_indicator-source-policy.ts"
+      ]
+    },
+    {
+      "url": "https://ourworldindata.org/grapher/",
+      "host": "ourworldindata.org",
+      "source_files": [
+        "server/worldmonitor/resilience/v1/_indicator-source-policy.ts"
+      ]
+    },
+    {
+      "url": "https://ourworldindata.org/grapher/share-electricity-low-carbon",
+      "host": "ourworldindata.org",
+      "source_files": [
+        "server/worldmonitor/resilience/v1/_dimension-scorers.ts",
+        "server/worldmonitor/resilience/v1/_indicator-source-policy.ts"
+      ]
+    },
+    {
+      "url": "https://ourworldindata.org/how-to-use-our-world-in-data",
+      "host": "ourworldindata.org",
+      "source_files": [
+        "server/worldmonitor/resilience/v1/_indicator-source-policy.ts"
+      ]
+    },
+    {
+      "url": "https://owid-public.owid.io/",
+      "host": "owid-public.owid.io",
+      "source_files": [
+        "server/worldmonitor/resilience/v1/_indicator-source-policy.ts"
+      ]
+    },
+    {
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox",
+      "host": "planetarycomputer.microsoft.com",
+      "source_files": [
+        "src/services/orbital/crop-url.ts"
+      ]
+    },
+    {
+      "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/statistics",
+      "host": "planetarycomputer.microsoft.com",
+      "source_files": [
+        "src/services/orbital/archive-stac.ts"
+      ]
+    },
+    {
+      "url": "https://planetarycomputer.microsoft.com/api/stac/v1/search",
+      "host": "planetarycomputer.microsoft.com",
+      "source_files": [
+        "src/services/orbital/archive-stac.ts"
+      ]
+    },
+    {
+      "url": "https://portwatch.imf.org/",
+      "host": "portwatch.imf.org",
+      "source_files": [
+        "server/worldmonitor/resilience/v1/_indicator-source-policy.ts",
+        "server/worldmonitor/supply-chain/v1/china-corridor-source-adapters.ts"
+      ]
+    },
+    {
+      "url": "https://preprod.app.eu.factory.ai/mcp/oauth/callback",
+      "host": "preprod.app.eu.factory.ai",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js"
+      ]
+    },
+    {
+      "url": "https://preprod.app.factory.ai/mcp/oauth/callback",
+      "host": "preprod.app.factory.ai",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js"
+      ]
+    },
+    {
+      "url": "https://pro-api.coingecko.com/api/v3",
+      "host": "pro-api.coingecko.com",
+      "source_files": [
+        "server/worldmonitor/market/v1/_shared.ts"
+      ]
+    },
+    {
+      "url": "https://proxy.worldmonitor.app",
+      "host": "proxy.worldmonitor.app",
+      "source_files": [
+        "api/widget-agent.ts"
+      ]
+    },
+    {
+      "url": "https://radar.cloudflare.com/",
+      "host": "radar.cloudflare.com",
+      "source_files": [
+        "server/worldmonitor/resilience/v1/_indicator-source-policy.ts"
+      ]
+    },
+    {
+      "url": "https://radar.mcp.cloudflare.com/mcp",
+      "host": "radar.mcp.cloudflare.com",
+      "source_files": [
+        "src/services/mcp-store.ts"
+      ]
+    },
+    {
+      "url": "https://railway.instatus.com/summary.json",
+      "host": "railway.instatus.com",
+      "source_files": [
+        "server/worldmonitor/infrastructure/v1/list-service-statuses.ts"
+      ]
+    },
+    {
+      "url": "https://replit.com/connectors/oauth/callback",
+      "host": "replit.com",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js",
+        "api/oauth/_redirect-uri.js"
+      ]
+    },
+    {
+      "url": "https://replit.com/oauth/client.json",
+      "host": "replit.com",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js",
+        "api/oauth/_client-metadata.js"
+      ]
+    },
+    {
+      "url": "https://rsf.org/en/index",
+      "host": "rsf.org",
+      "source_files": [
+        "server/worldmonitor/resilience/v1/_indicator-source-policy.ts"
+      ]
+    },
+    {
+      "url": "https://schema.org",
+      "host": "schema.org",
+      "source_files": [
+        "api/ask.ts"
+      ]
+    },
+    {
+      "url": "https://schema.org/InStock",
+      "host": "schema.org",
+      "source_files": [
+        "api/_product-catalog.generated.js"
+      ]
+    },
+    {
+      "url": "https://score.mcpjam.com/oauth/callback",
+      "host": "score.mcpjam.com",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js",
+        "api/oauth/_redirect-uri.js"
+      ]
+    },
+    {
+      "url": "https://score.mcpjam.com/oauth/callback/debug",
+      "host": "score.mcpjam.com",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js"
+      ]
+    },
+    {
+      "url": "https://search.parallel.ai/mcp",
+      "host": "search.parallel.ai",
+      "source_files": [
+        "src/services/mcp-store.ts"
+      ]
+    },
+    {
+      "url": "https://serpapi.com/manage-api-key",
+      "host": "serpapi.com",
+      "source_files": [
+        "src/services/settings-constants.ts"
+      ]
+    },
+    {
+      "url": "https://simpleflying.com/feed/",
+      "host": "simpleflying.com",
+      "source_files": [
+        "server/worldmonitor/aviation/v1/list-aviation-news.ts"
+      ]
+    },
+    {
+      "url": "https://slack-status.com/api/v2.0.0/current",
+      "host": "slack-status.com",
+      "source_files": [
+        "server/worldmonitor/infrastructure/v1/list-service-statuses.ts"
+      ]
+    },
+    {
+      "url": "https://slack.com/api/oauth.v2.access",
+      "host": "slack.com",
+      "source_files": [
+        "api/slack/oauth/callback.ts"
+      ]
+    },
+    {
+      "url": "https://slack.com/oauth/v2/authorize",
+      "host": "slack.com",
+      "source_files": [
+        "api/channel-oauth-bind.ts",
+        "api/slack/oauth/start.ts"
+      ]
+    },
+    {
+      "url": "https://staging.app.eu.factory.ai/mcp/oauth/callback",
+      "host": "staging.app.eu.factory.ai",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js"
+      ]
+    },
+    {
+      "url": "https://staging.app.factory.ai/mcp/oauth/callback",
+      "host": "staging.app.factory.ai",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js"
+      ]
+    },
+    {
+      "url": "https://staging.mcpjam.com/oauth/callback",
+      "host": "staging.mcpjam.com",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js"
+      ]
+    },
+    {
+      "url": "https://staging.mcpjam.com/oauth/callback/debug",
+      "host": "staging.mcpjam.com",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js"
+      ]
+    },
+    {
+      "url": "https://staging.perplexity.ai/rest/connections/oauth_callback",
+      "host": "staging.perplexity.ai",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js"
+      ]
+    },
+    {
+      "url": "https://staging.perplexity.com/rest/connections/oauth_callback",
+      "host": "staging.perplexity.com",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js"
+      ]
+    },
+    {
+      "url": "https://status.circleci.com/api/v2/status.json",
+      "host": "status.circleci.com",
+      "source_files": [
+        "server/worldmonitor/infrastructure/v1/list-service-statuses.ts"
+      ]
+    },
+    {
+      "url": "https://status.claude.com/api/v2/status.json",
+      "host": "status.claude.com",
+      "source_files": [
+        "server/worldmonitor/infrastructure/v1/list-service-statuses.ts"
+      ]
+    },
+    {
+      "url": "https://status.cloud.google.com/incidents.json",
+      "host": "status.cloud.google.com",
+      "source_files": [
+        "server/worldmonitor/infrastructure/v1/list-service-statuses.ts"
+      ]
+    },
+    {
+      "url": "https://status.datadoghq.com/api/v2/status.json",
+      "host": "status.datadoghq.com",
+      "source_files": [
+        "server/worldmonitor/infrastructure/v1/list-service-statuses.ts"
+      ]
+    },
+    {
+      "url": "https://status.digitalocean.com/api/v2/status.json",
+      "host": "status.digitalocean.com",
+      "source_files": [
+        "server/worldmonitor/infrastructure/v1/list-service-statuses.ts"
+      ]
+    },
+    {
+      "url": "https://status.gitlab.com/1.0/status/5b36dc6502d06804c08349f7",
+      "host": "status.gitlab.com",
+      "source_files": [
+        "server/worldmonitor/infrastructure/v1/list-service-statuses.ts"
+      ]
+    },
+    {
+      "url": "https://status.npmjs.org/api/v2/status.json",
+      "host": "status.npmjs.org",
+      "source_files": [
+        "server/worldmonitor/infrastructure/v1/list-service-statuses.ts"
+      ]
+    },
+    {
+      "url": "https://status.openai.com/api/v2/status.json",
+      "host": "status.openai.com",
+      "source_files": [
+        "server/worldmonitor/infrastructure/v1/list-service-statuses.ts"
+      ]
+    },
+    {
+      "url": "https://status.render.com/api/v2/status.json",
+      "host": "status.render.com",
+      "source_files": [
+        "server/worldmonitor/infrastructure/v1/list-service-statuses.ts"
+      ]
+    },
+    {
+      "url": "https://status.sentry.io/api/v2/status.json",
+      "host": "status.sentry.io",
+      "source_files": [
+        "server/worldmonitor/infrastructure/v1/list-service-statuses.ts"
+      ]
+    },
+    {
+      "url": "https://status.stripe.com/current",
+      "host": "status.stripe.com",
+      "source_files": [
+        "server/worldmonitor/infrastructure/v1/list-service-statuses.ts"
+      ]
+    },
+    {
+      "url": "https://status.supabase.com/api/v2/status.json",
+      "host": "status.supabase.com",
+      "source_files": [
+        "server/worldmonitor/infrastructure/v1/list-service-statuses.ts"
+      ]
+    },
+    {
+      "url": "https://status.twilio.com/api/v2/status.json",
+      "host": "status.twilio.com",
+      "source_files": [
+        "server/worldmonitor/infrastructure/v1/list-service-statuses.ts"
+      ]
+    },
+    {
+      "url": "https://teams.microsoft.com/api/platform/v1.0/oAuthRedirect",
+      "host": "teams.microsoft.com",
+      "source_files": [
+        "api/oauth/_redirect-uri.js"
+      ]
+    },
+    {
+      "url": "https://tech.worldmonitor.app.",
+      "host": "tech.worldmonitor.app.",
+      "source_files": [
+        "api/_cors.js",
+        "server/cors.ts"
+      ]
+    },
+    {
+      "url": "https://test.dodopayments.com",
+      "host": "test.dodopayments.com",
+      "source_files": [
+        "api/product-catalog.js"
+      ]
+    },
+    {
+      "url": "https://testing.perplexity.ai/rest/connections/oauth_callback",
+      "host": "testing.perplexity.ai",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js"
+      ]
+    },
+    {
+      "url": "https://testing.perplexity.com/rest/connections/oauth_callback",
+      "host": "testing.perplexity.com",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js"
+      ]
+    },
+    {
+      "url": "https://thepointsguy.com/feed/",
+      "host": "thepointsguy.com",
+      "source_files": [
+        "server/worldmonitor/aviation/v1/list-aviation-news.ts"
+      ]
+    },
+    {
+      "url": "https://tiles.openfreemap.org",
+      "host": "tiles.openfreemap.org",
+      "source_files": [
+        "api/mcp/ui/news-dashboard-app.ts"
+      ]
+    },
+    {
+      "url": "https://ucdp.uu.se/apidocs/",
+      "host": "ucdp.uu.se",
+      "source_files": [
+        "src/services/settings-constants.ts"
+      ]
+    },
+    {
+      "url": "https://ucdp.uu.se/downloads/",
+      "host": "ucdp.uu.se",
+      "source_files": [
+        "server/worldmonitor/resilience/v1/_indicator-source-policy.ts"
+      ]
+    },
+    {
+      "url": "https://uis.unesco.org/",
+      "host": "uis.unesco.org",
+      "source_files": [
+        "server/worldmonitor/resilience/v1/_indicator-source-policy.ts"
+      ]
+    },
+    {
+      "url": "https://upload.wikimedia.org",
+      "host": "upload.wikimedia.org",
+      "source_files": [
+        "api/mcp/ui/news-dashboard-app.ts"
+      ]
+    },
+    {
+      "url": "https://us.sentry.io",
+      "host": "us.sentry.io",
+      "source_files": [
+        "server/_shared/internal-mcp/readers/sentry.ts"
+      ]
+    },
+    {
+      "url": "https://view.eumetsat.int/geoserver",
+      "host": "view.eumetsat.int",
+      "source_files": [
+        "src/services/orbital/archive-eumetsat.ts"
+      ]
+    },
+    {
+      "url": "https://view.eumetsat.int/geoserver/wms",
+      "host": "view.eumetsat.int",
+      "source_files": [
+        "src/services/orbital/crop-url.ts"
+      ]
+    },
+    {
+      "url": "https://viewfromthewing.com/feed/",
+      "host": "viewfromthewing.com",
+      "source_files": [
+        "server/worldmonitor/aviation/v1/list-aviation-news.ts"
+      ]
+    },
+    {
+      "url": "https://vscode.dev/oauth/client-metadata.json",
+      "host": "vscode.dev",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js",
+        "api/oauth/_client-metadata.js"
+      ]
+    },
+    {
+      "url": "https://vscode.dev/redirect",
+      "host": "vscode.dev",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js",
+        "api/oauth/_redirect-uri.js"
+      ]
+    },
+    {
+      "url": "https://wingbits.com/register",
+      "host": "wingbits.com",
+      "source_files": [
+        "src/services/settings-constants.ts"
+      ]
+    },
+    {
+      "url": "https://wits.worldbank.org/API/V1/SDMX/V21/datasource/TRN",
+      "host": "wits.worldbank.org",
+      "source_files": [
+        "server/worldmonitor/trade/v1/get-bilateral-tariff.ts"
+      ]
+    },
+    {
+      "url": "https://wits.worldbank.org/API/V1/SDMX/V21/datasource/tradestats-tariff",
+      "host": "wits.worldbank.org",
+      "source_files": [
+        "server/worldmonitor/trade/v1/_tradestats-tariff.ts"
+      ]
+    },
+    {
+      "url": "https://wits.worldbank.org/API/V1/wits/datasource/trn",
+      "host": "wits.worldbank.org",
+      "source_files": [
+        "server/worldmonitor/trade/v1/get-bilateral-tariff.ts"
+      ]
+    },
+    {
+      "url": "https://worldmonitor.app",
+      "host": "worldmonitor.app",
+      "source_files": [
+        "api/_agent-metadata.ts",
+        "api/_cors.js",
+        "api/brief/[userId]/[issueDate].ts",
+        "api/mcp/ui/shell.ts",
+        "api/oauth/authorize.js",
+        "api/og-story.js",
+        "api/opensky.js",
+        "api/referral/me.ts",
+        "api/seed-contract-probe.ts",
+        "api/story.js",
+        "api/youtube/embed.js",
+        "server/_shared/brief-render.js",
+        "server/_shared/brief-url.ts",
+        "server/_shared/channel-oauth-state.ts",
+        "server/_shared/intel-history-embed.ts",
+        "server/_shared/llm.ts",
+        "server/cors.ts",
+        "server/worldmonitor/leads/v1/register-interest.ts",
+        "src/services/premium-fetch.ts",
+        "src/services/runtime.ts"
+      ]
+    },
+    {
+      "url": "https://worldmonitor.app/",
+      "host": "worldmonitor.app",
+      "source_files": [
+        "api/notification-suppressions.js",
+        "api/telegram-feed.js",
+        "server/_shared/notify-fields.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "url": "https://worldmonitor.app/.well-known/mcp",
+      "host": "worldmonitor.app",
+      "source_files": [
+        "api/mcp/discovery-documents.generated.ts"
+      ]
+    },
+    {
+      "url": "https://worldmonitor.app/.well-known/mcp.json",
+      "host": "worldmonitor.app",
+      "source_files": [
+        "api/mcp/discovery-documents.generated.ts"
+      ]
+    },
+    {
+      "url": "https://worldmonitor.app/.well-known/mcp/hotlink-ok/icon-1024.png",
+      "host": "worldmonitor.app",
+      "source_files": [
+        "api/mcp/constants.ts"
+      ]
+    },
+    {
+      "url": "https://worldmonitor.app/.well-known/mcp/hotlink-ok/icon-512.png",
+      "host": "worldmonitor.app",
+      "source_files": [
+        "api/mcp/constants.ts"
+      ]
+    },
+    {
+      "url": "https://worldmonitor.app/auth.md",
+      "host": "worldmonitor.app",
+      "source_files": [
+        "api/_agent-metadata.ts"
+      ]
+    },
+    {
+      "url": "https://worldmonitor.app/dashboard",
+      "host": "worldmonitor.app",
+      "source_files": [
+        "server/worldmonitor/leads/v1/register-interest.ts"
+      ]
+    },
+    {
+      "url": "https://worldmonitor.app/llms.txt",
+      "host": "worldmonitor.app",
+      "source_files": [
+        "api/a2a.ts",
+        "api/ask.ts"
+      ]
+    },
+    {
+      "url": "https://worldmonitor.app/mcp",
+      "host": "worldmonitor.app",
+      "source_files": [
+        "api/a2a.ts",
+        "api/ask.ts",
+        "api/mcp/discovery-documents.generated.ts",
+        "api/mcp/skill-extension/generated.ts"
+      ]
+    },
+    {
+      "url": "https://worldmonitor.app/mcp-grant",
+      "host": "worldmonitor.app",
+      "source_files": [
+        "api/internal/_mcp-oauth-nonce.ts"
+      ]
+    },
+    {
+      "url": "https://worldmonitor.app/oauth/register",
+      "host": "worldmonitor.app",
+      "source_files": [
+        "api/mcp/discovery-documents.generated.ts"
+      ]
+    },
+    {
+      "url": "https://worldmonitor.app/openapi.json",
+      "host": "worldmonitor.app",
+      "source_files": [
+        "api/a2a.ts"
+      ]
+    },
+    {
+      "url": "https://worldmonitor.app/pro",
+      "host": "worldmonitor.app",
+      "source_files": [
+        "api/brief/public/[hash].ts",
+        "api/discord/oauth/start.ts",
+        "api/latest-brief.ts",
+        "api/notify.ts",
+        "api/slack/oauth/start.ts",
+        "server/worldmonitor/leads/v1/register-interest.ts"
+      ]
+    },
+    {
+      "url": "https://worldmonitor.invalid",
+      "host": "worldmonitor.invalid",
+      "source_files": [
+        "api/_md-url-twin.ts"
+      ]
+    },
+    {
+      "url": "https://worldmonitor.mintlify.dev/docs/mcp",
+      "host": "worldmonitor.mintlify.dev",
+      "source_files": [
+        "api/docs-mcp.ts"
+      ]
+    },
+    {
+      "url": "https://worldoil.com/news/2026/3/27/uae-boosts-fujairah-oil-exports-as-hormuz-disruption-redirects-crude-flows/",
+      "host": "worldoil.com",
+      "source_files": [
+        "server/worldmonitor/intelligence/v1/_hormuz-bypass.ts"
+      ]
+    },
+    {
+      "url": "https://www-worldmonitor-app.translate.goog",
+      "host": "www-worldmonitor-app.translate.goog",
+      "source_files": [
+        "api/_cors.js"
+      ]
+    },
+    {
+      "url": "https://www.abuseipdb.com/login",
+      "host": "www.abuseipdb.com",
+      "source_files": [
+        "src/services/settings-constants.ts"
+      ]
+    },
+    {
+      "url": "https://www.alphavantage.co/query?function=GLOBAL_QUOTE",
+      "host": "www.alphavantage.co",
+      "source_files": [
+        "server/worldmonitor/market/v1/_quote-provider.ts"
+      ]
+    },
+    {
+      "url": "https://www.aviationpros.com/rss",
+      "host": "www.aviationpros.com",
+      "source_files": [
+        "server/worldmonitor/aviation/v1/list-aviation-news.ts"
+      ]
+    },
+    {
+      "url": "https://www.aviationweek.com/rss",
+      "host": "www.aviationweek.com",
+      "source_files": [
+        "server/worldmonitor/aviation/v1/list-aviation-news.ts"
+      ]
+    },
+    {
+      "url": "https://www.bis.org/terms_conditions.htm",
+      "host": "www.bis.org",
+      "source_files": [
+        "server/worldmonitor/resilience/v1/_indicator-source-policy.ts"
+      ]
+    },
+    {
+      "url": "https://www.businessday.co.za/world/2026-09-10-hormuz-shipping-traffic-down-to-single-digits-data-shows/",
+      "host": "www.businessday.co.za",
+      "source_files": [
+        "server/worldmonitor/intelligence/v1/_hormuz-bypass.ts"
+      ]
+    },
+    {
+      "url": "https://www.cbp.gov/document/stats/nationwide-encounters",
+      "host": "www.cbp.gov",
+      "source_files": [
+        "server/worldmonitor/displacement/v1/cross-border-data.ts"
+      ]
+    },
+    {
+      "url": "https://www.cbp.gov/site-policy-notices/copyright-notice",
+      "host": "www.cbp.gov",
+      "source_files": [
+        "server/worldmonitor/displacement/v1/cross-border-data.ts"
+      ]
+    },
+    {
+      "url": "https://www.cloudflarestatus.com/api/v2/status.json",
+      "host": "www.cloudflarestatus.com",
+      "source_files": [
+        "server/worldmonitor/infrastructure/v1/list-service-statuses.ts"
+      ]
+    },
+    {
+      "url": "https://www.cursor.com/agents/mcp/oauth/callback",
+      "host": "www.cursor.com",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js",
+        "api/oauth/_redirect-uri.js"
+      ]
+    },
+    {
+      "url": "https://www.cursor.com/bot/mcp/oauth/callback",
+      "host": "www.cursor.com",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js",
+        "api/oauth/_redirect-uri.js"
+      ]
+    },
+    {
+      "url": "https://www.dockerstatus.com/1.0/status/533c6539221ae15e3f000031",
+      "host": "www.dockerstatus.com",
+      "source_files": [
+        "server/worldmonitor/infrastructure/v1/list-service-statuses.ts"
+      ]
+    },
+    {
+      "url": "https://www.eia.gov/opendata/register.php",
+      "host": "www.eia.gov",
+      "source_files": [
+        "src/services/settings-constants.ts"
+      ]
+    },
+    {
+      "url": "https://www.eia.gov/todayinenergy/detail.php?id=65504",
+      "host": "www.eia.gov",
+      "source_files": [
+        "server/worldmonitor/intelligence/v1/_hormuz-bypass.ts"
+      ]
+    },
+    {
+      "url": "https://www.fatf-gafi.org/en/countries/black-and-grey-lists.html",
+      "host": "www.fatf-gafi.org",
+      "source_files": [
+        "server/worldmonitor/resilience/v1/_dimension-scorers.ts",
+        "server/worldmonitor/resilience/v1/_indicator-source-policy.ts"
+      ]
+    },
+    {
+      "url": "https://www.flightglobal.com/rss",
+      "host": "www.flightglobal.com",
+      "source_files": [
+        "server/worldmonitor/aviation/v1/list-aviation-news.ts"
+      ]
+    },
+    {
+      "url": "https://www.frontex.europa.eu/legal-disclaimer/",
+      "host": "www.frontex.europa.eu",
+      "source_files": [
+        "server/worldmonitor/displacement/v1/cross-border-data.ts"
+      ]
+    },
+    {
+      "url": "https://www.frontex.europa.eu/what-we-do/monitoring-and-risk-analysis/migratory-map/",
+      "host": "www.frontex.europa.eu",
+      "source_files": [
+        "server/worldmonitor/displacement/v1/cross-border-data.ts"
+      ]
+    },
+    {
+      "url": "https://www.gdacs.org/",
+      "host": "www.gdacs.org",
+      "source_files": [
+        "api/mcp/registry/_travel-risk-document.ts"
+      ]
+    },
+    {
+      "url": "https://www.githubstatus.com/api/v2/status.json",
+      "host": "www.githubstatus.com",
+      "source_files": [
+        "server/worldmonitor/infrastructure/v1/list-service-statuses.ts"
+      ]
+    },
+    {
+      "url": "https://www.gov.uk/government/publications/migrants-detected-crossing-the-english-channel-in-small-boats",
+      "host": "www.gov.uk",
+      "source_files": [
+        "server/worldmonitor/displacement/v1/cross-border-data.ts"
+      ]
+    },
+    {
+      "url": "https://www.hko.gov.hk/en/wxinfo/dailywx/warnsummary.htm",
+      "host": "www.hko.gov.hk",
+      "source_files": [
+        "server/worldmonitor/supply-chain/v1/china-corridor-source-adapters.ts"
+      ]
+    },
+    {
+      "url": "https://www.imf.org/en/Data",
+      "host": "www.imf.org",
+      "source_files": [
+        "server/worldmonitor/resilience/v1/_indicator-source-policy.ts"
+      ]
+    },
+    {
+      "url": "https://www.internal-displacement.org/",
+      "host": "www.internal-displacement.org",
+      "source_files": [
+        "api/mcp/registry/cache-tools.ts"
+      ]
+    },
+    {
+      "url": "https://www.kpler.com/blog/new-pipelines-bypassing-the-strait-of-hormuz-could-come-online-in-1-2-years",
+      "host": "www.kpler.com",
+      "source_files": [
+        "server/worldmonitor/intelligence/v1/_hormuz-bypass.ts"
+      ]
+    },
+    {
+      "url": "https://www.make.com/oauth/cb/mcp",
+      "host": "www.make.com",
+      "source_files": [
+        "api/oauth/_redirect-uri.js"
+      ]
+    },
+    {
+      "url": "https://www.mcpjam.com/.well-known/oauth/client-metadata.json",
+      "host": "www.mcpjam.com",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js",
+        "api/oauth/_client-metadata.js"
+      ]
+    },
+    {
+      "url": "https://www.migracion.gob.pa/estadisticas/",
+      "host": "www.migracion.gob.pa",
+      "source_files": [
+        "server/worldmonitor/displacement/v1/cross-border-data.ts"
+      ]
+    },
+    {
+      "url": "https://www.miit.gov.cn/",
+      "host": "www.miit.gov.cn",
+      "source_files": [
+        "api/miit-news.js"
+      ]
+    },
+    {
+      "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+      "host": "www.nationalarchives.gov.uk",
+      "source_files": [
+        "server/worldmonitor/displacement/v1/cross-border-data.ts"
+      ]
+    },
+    {
+      "url": "https://www.netlifystatus.com/api/v2/status.json",
+      "host": "www.netlifystatus.com",
+      "source_files": [
+        "server/worldmonitor/infrastructure/v1/list-service-statuses.ts"
+      ]
+    },
+    {
+      "url": "https://www.newyorkfed.org/research/policy/gscpi",
+      "host": "www.newyorkfed.org",
+      "source_files": [
+        "api/mcp/registry/_shipping-freight.ts"
+      ]
+    },
+    {
+      "url": "https://www.notion-status.com/api/v2/status.json",
+      "host": "www.notion-status.com",
+      "source_files": [
+        "server/worldmonitor/infrastructure/v1/list-service-statuses.ts"
+      ]
+    },
+    {
+      "url": "https://www.notion.so/oauth/mcp-client-metadata.json",
+      "host": "www.notion.so",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js",
+        "api/oauth/_client-metadata.js"
+      ]
+    },
+    {
+      "url": "https://www.notion.so/workflows/mcp/oauth/callback",
+      "host": "www.notion.so",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js",
+        "api/oauth/_redirect-uri.js"
+      ]
+    },
+    {
+      "url": "https://www.perplexity.ai/.well-known/mcp-client.json",
+      "host": "www.perplexity.ai",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js",
+        "api/oauth/_client-metadata.js"
+      ]
+    },
+    {
+      "url": "https://www.perplexity.ai/rest/connections/oauth_callback",
+      "host": "www.perplexity.ai",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js",
+        "api/oauth/_redirect-uri.js"
+      ]
+    },
+    {
+      "url": "https://www.perplexity.com/rest/connections/oauth_callback",
+      "host": "www.perplexity.com",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js"
+      ]
+    },
+    {
+      "url": "https://www.postman.com/.well-known/oauth/client-metadata.json",
+      "host": "www.postman.com",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js",
+        "api/oauth/_client-metadata.js"
+      ]
+    },
+    {
+      "url": "https://www.reddit.com/",
+      "host": "www.reddit.com",
+      "source_files": [
+        "server/worldmonitor/resilience/v1/_indicator-source-policy.ts"
+      ]
+    },
+    {
+      "url": "https://www.replicatestatus.com/api/v2/status.json",
+      "host": "www.replicatestatus.com",
+      "source_files": [
+        "server/worldmonitor/infrastructure/v1/list-service-statuses.ts"
+      ]
+    },
+    {
+      "url": "https://www.score.mcpjam.com/oauth/callback",
+      "host": "www.score.mcpjam.com",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js"
+      ]
+    },
+    {
+      "url": "https://www.score.mcpjam.com/oauth/callback/debug",
+      "host": "www.score.mcpjam.com",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js"
+      ]
+    },
+    {
+      "url": "https://www.skydive.com/api/v1/external-oauth/callback",
+      "host": "www.skydive.com",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js",
+        "api/oauth/_redirect-uri.js"
+      ]
+    },
+    {
+      "url": "https://www.skydive.com/api/v1/external-oauth/client-metadata",
+      "host": "www.skydive.com",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js",
+        "api/oauth/_client-metadata.js"
+      ]
+    },
+    {
+      "url": "https://www.statcan.gc.ca/en/developers/wds/user-guide",
+      "host": "www.statcan.gc.ca",
+      "source_files": [
+        "server/worldmonitor/resilience/v1/_indicator-source-policy.ts"
+      ]
+    },
+    {
+      "url": "https://www.statcan.gc.ca/en/terms-conditions/open-licence",
+      "host": "www.statcan.gc.ca",
+      "source_files": [
+        "server/worldmonitor/resilience/v1/_indicator-source-policy.ts"
+      ]
+    },
+    {
+      "url": "https://www.techmeme.com/newsy_events.ics",
+      "host": "www.techmeme.com",
+      "source_files": [
+        "server/worldmonitor/research/v1/list-tech-events.ts"
+      ]
+    },
+    {
+      "url": "https://www.thenationalnews.com/business/energy/2026/08/03/uaes-hormuz-oil-exports-more-than-halve-in-july-as-tankers-avoid-route/",
+      "host": "www.thenationalnews.com",
+      "source_files": [
+        "server/worldmonitor/intelligence/v1/_hormuz-bypass.ts"
+      ]
+    },
+    {
+      "url": "https://www.turkiyetoday.com/business/turkiye-iraq-sign-one-year-deal-to-lift-kirkuk-oil-flow-to-750000-bpd-3225136",
+      "host": "www.turkiyetoday.com",
+      "source_files": [
+        "server/worldmonitor/intelligence/v1/_hormuz-bypass.ts"
+      ]
+    },
+    {
+      "url": "https://www.unhcr.org/refugee-statistics/",
+      "host": "www.unhcr.org",
+      "source_files": [
+        "server/worldmonitor/resilience/v1/_indicator-source-policy.ts"
+      ]
+    },
+    {
+      "url": "https://www.vercel-status.com/api/v2/status.json",
+      "host": "www.vercel-status.com",
+      "source_files": [
+        "server/worldmonitor/infrastructure/v1/list-service-statuses.ts"
+      ]
+    },
+    {
+      "url": "https://www.visionofhumanity.org/maps/",
+      "host": "www.visionofhumanity.org",
+      "source_files": [
+        "server/worldmonitor/resilience/v1/_indicator-source-policy.ts"
+      ]
+    },
+    {
+      "url": "https://www.visionofhumanity.org/terms-and-conditions/",
+      "host": "www.visionofhumanity.org",
+      "source_files": [
+        "server/worldmonitor/resilience/v1/_indicator-source-policy.ts"
+      ]
+    },
+    {
+      "url": "https://www.who.int/data/gho",
+      "host": "www.who.int",
+      "source_files": [
+        "server/worldmonitor/resilience/v1/_indicator-source-policy.ts"
+      ]
+    },
+    {
+      "url": "https://www.wikipedia.org/",
+      "host": "www.wikipedia.org",
+      "source_files": [
+        "server/worldmonitor/resilience/v1/_indicator-source-policy.ts"
+      ]
+    },
+    {
+      "url": "https://www.windy.com/",
+      "host": "www.windy.com",
+      "source_files": [
+        "api/mcp/registry/webcam-tools.ts"
+      ]
+    },
+    {
+      "url": "https://www.windy.com/webcams/add",
+      "host": "www.windy.com",
+      "source_files": [
+        "api/mcp/registry/webcam-tools.ts"
+      ]
+    },
+    {
+      "url": "https://www.worldbank.org/en/about/legal/terms-of-use-for-datasets",
+      "host": "www.worldbank.org",
+      "source_files": [
+        "server/worldmonitor/resilience/v1/_indicator-source-policy.ts"
+      ]
+    },
+    {
+      "url": "https://www.worldmonitor.app",
+      "host": "www.worldmonitor.app",
+      "source_files": [
+        "api/_cors.js",
+        "api/ask.ts",
+        "api/mcp/constants.ts",
+        "api/mcp/ui/news-dashboard-app.ts",
+        "api/mcp/ui/shell.ts",
+        "api/oauth/authorize-pro.ts",
+        "api/oauth/authorize.js",
+        "api/seed-contract-probe.ts",
+        "api/story.js",
+        "server/worldmonitor/intelligence/v1/_country-brief-evidence.ts",
+        "src/services/country-brief-host-transport.ts",
+        "src/services/country-brief-source.ts"
+      ]
+    },
+    {
+      "url": "https://www.worldmonitor.app/",
+      "host": "www.worldmonitor.app",
+      "source_files": [
+        "api/_product-catalog.generated.js"
+      ]
+    },
+    {
+      "url": "https://www.worldmonitor.app/accuracy/",
+      "host": "www.worldmonitor.app",
+      "source_files": [
+        "api/mcp/ui/forecasts-app.ts"
+      ]
+    },
+    {
+      "url": "https://www.worldmonitor.app/accuracy/#by-domain",
+      "host": "www.worldmonitor.app",
+      "source_files": [
+        "api/mcp/ui/forecasts-app.ts"
+      ]
+    },
+    {
+      "url": "https://www.worldmonitor.app/api-versioning.md",
+      "host": "www.worldmonitor.app",
+      "source_files": [
+        "server/_shared/deprecation-policy.ts"
+      ]
+    },
+    {
+      "url": "https://www.worldmonitor.app/api/economic/v1/get-government-yield-curve",
+      "host": "www.worldmonitor.app",
+      "source_files": [
+        "api/mcp/skill-extension/generated.ts"
+      ]
+    },
+    {
+      "url": "https://www.worldmonitor.app/api/economic/v1/get-us-cpi-monthly",
+      "host": "www.worldmonitor.app",
+      "source_files": [
+        "api/mcp/skill-extension/generated.ts"
+      ]
+    },
+    {
+      "url": "https://www.worldmonitor.app/api/economic/v1/get-us-interest-rates",
+      "host": "www.worldmonitor.app",
+      "source_files": [
+        "api/mcp/skill-extension/generated.ts"
+      ]
+    },
+    {
+      "url": "https://www.worldmonitor.app/api/economic/v1/get-us-treasury-par-yield-curve",
+      "host": "www.worldmonitor.app",
+      "source_files": [
+        "api/mcp/skill-extension/generated.ts"
+      ]
+    },
+    {
+      "url": "https://www.worldmonitor.app/api/economic/v1/get-world-cpi-monthly",
+      "host": "www.worldmonitor.app",
+      "source_files": [
+        "api/mcp/skill-extension/generated.ts"
+      ]
+    },
+    {
+      "url": "https://www.worldmonitor.app/api/intelligence/v1/get-country-intel-brief",
+      "host": "www.worldmonitor.app",
+      "source_files": [
+        "api/mcp/skill-extension/generated.ts"
+      ]
+    },
+    {
+      "url": "https://www.worldmonitor.app/api/intelligence/v1/get-country-intel-brief?country_code=IR",
+      "host": "www.worldmonitor.app",
+      "source_files": [
+        "api/mcp/skill-extension/generated.ts"
+      ]
+    },
+    {
+      "url": "https://www.worldmonitor.app/api/market/v1/analyze-stock",
+      "host": "www.worldmonitor.app",
+      "source_files": [
+        "api/mcp/skill-extension/generated.ts"
+      ]
+    },
+    {
+      "url": "https://www.worldmonitor.app/api/market/v1/backtest-stock",
+      "host": "www.worldmonitor.app",
+      "source_files": [
+        "api/mcp/skill-extension/generated.ts"
+      ]
+    },
+    {
+      "url": "https://www.worldmonitor.app/api/market/v1/get-stock-analysis-history",
+      "host": "www.worldmonitor.app",
+      "source_files": [
+        "api/mcp/skill-extension/generated.ts"
+      ]
+    },
+    {
+      "url": "https://www.worldmonitor.app/api/market/v1/list-stored-stock-backtests",
+      "host": "www.worldmonitor.app",
+      "source_files": [
+        "api/mcp/skill-extension/generated.ts"
+      ]
+    },
+    {
+      "url": "https://www.worldmonitor.app/dashboard",
+      "host": "www.worldmonitor.app",
+      "source_files": [
+        "api/_product-catalog.generated.js"
+      ]
+    },
+    {
+      "url": "https://www.worldmonitor.app/dashboard?billing=portal",
+      "host": "www.worldmonitor.app",
+      "source_files": [
+        "api/customer-portal.ts",
+        "server/_shared/entitlement-coverage.ts"
+      ]
+    },
+    {
+      "url": "https://www.worldmonitor.app/dashboard?settings=account",
+      "host": "www.worldmonitor.app",
+      "source_files": [
+        "api/mcp/checkout.ts"
+      ]
+    },
+    {
+      "url": "https://www.worldmonitor.app/docs/api-reference",
+      "host": "www.worldmonitor.app",
+      "source_files": [
+        "api/not-found.ts"
+      ]
+    },
+    {
+      "url": "https://www.worldmonitor.app/docs/documentation",
+      "host": "www.worldmonitor.app",
+      "source_files": [
+        "api/a2a.ts"
+      ]
+    },
+    {
+      "url": "https://www.worldmonitor.app/docs/mcp",
+      "host": "www.worldmonitor.app",
+      "source_files": [
+        "api/mcp/discovery-documents.generated.ts"
+      ]
+    },
+    {
+      "url": "https://www.worldmonitor.app/docs/mcp-quickstart",
+      "host": "www.worldmonitor.app",
+      "source_files": [
+        "api/mcp/auth.ts"
+      ]
+    },
+    {
+      "url": "https://www.worldmonitor.app/docs/mcp-tools-reference",
+      "host": "www.worldmonitor.app",
+      "source_files": [
+        "api/ask.ts"
+      ]
+    },
+    {
+      "url": "https://www.worldmonitor.app/docs/orbital-watch",
+      "host": "www.worldmonitor.app",
+      "source_files": [
+        "src/services/orbital/credits.ts"
+      ]
+    },
+    {
+      "url": "https://www.worldmonitor.app/docs/usage-auth#api-key-mode",
+      "host": "www.worldmonitor.app",
+      "source_files": [
+        "api/oauth-protected-resource.ts"
+      ]
+    },
+    {
+      "url": "https://www.worldmonitor.app/favico/android-chrome-192x192.png",
+      "host": "www.worldmonitor.app",
+      "source_files": [
+        "server/worldmonitor/leads/v1/register-interest.ts"
+      ]
+    },
+    {
+      "url": "https://www.worldmonitor.app/mcp-upgrade",
+      "host": "www.worldmonitor.app",
+      "source_files": [
+        "api/internal/mcp-upgrade-checkout.ts",
+        "api/internal/mcp-upgrade-context.ts"
+      ]
+    },
+    {
+      "url": "https://www.worldmonitor.app/mcp-upgrade?checkout=success",
+      "host": "www.worldmonitor.app",
+      "source_files": [
+        "api/internal/mcp-upgrade-checkout.ts"
+      ]
+    },
+    {
+      "url": "https://www.worldmonitor.app/pro",
+      "host": "www.worldmonitor.app",
+      "source_files": [
+        "api/oauth-protected-resource.ts",
+        "api/oauth/authorize.js"
+      ]
+    },
+    {
+      "url": "https://www.worldmonitor.app/pro#pricing",
+      "host": "www.worldmonitor.app",
+      "source_files": [
+        "api/_product-catalog.generated.js"
+      ]
+    },
+    {
+      "url": "https://www.youtube-nocookie.com",
+      "host": "www.youtube-nocookie.com",
+      "source_files": [
+        "src/services/live-video/embed-message-origin.ts"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com",
+      "host": "www.youtube.com",
+      "source_files": [
+        "api/youtube/embed.js",
+        "src/services/live-video/embed-message-origin.ts"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/@WorldMonitorai",
+      "host": "www.youtube.com",
+      "source_files": [
+        "server/worldmonitor/leads/v1/register-interest.ts"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/iframe_api",
+      "host": "www.youtube.com",
+      "source_files": [
+        "api/youtube/embed.js",
+        "src/services/live-video/youtube-iframe-api.ts"
+      ]
+    },
+    {
+      "url": "https://www.zoomstatus.com/api/v2/status.json",
+      "host": "www.zoomstatus.com",
+      "source_files": [
+        "server/worldmonitor/infrastructure/v1/list-service-statuses.ts"
+      ]
+    },
+    {
+      "url": "https://www150.statcan.gc.ca/t1/wds/rest/",
+      "host": "www150.statcan.gc.ca",
+      "source_files": [
+        "server/worldmonitor/resilience/v1/_indicator-source-policy.ts"
+      ]
+    },
+    {
+      "url": "https://www150.statcan.gc.ca/t1/wds/rest/getDataFromVectorsAndLatestNPeriods",
+      "host": "www150.statcan.gc.ca",
+      "source_files": [
+        "server/worldmonitor/resilience/v1/_canada-national-overlay.ts",
+        "server/worldmonitor/resilience/v1/_indicator-source-policy.ts"
+      ]
+    },
+    {
+      "url": "https://x.com/eliehabib",
+      "host": "x.com",
+      "source_files": [
+        "server/worldmonitor/leads/v1/register-interest.ts"
+      ]
+    },
+    {
+      "url": "https://your-pg-mcp-server.example.com/mcp",
+      "host": "your-pg-mcp-server.example.com",
+      "source_files": [
+        "src/services/mcp-store.ts"
+      ]
+    },
+    {
+      "url": "https://zed.dev/oauth/client-metadata.json",
+      "host": "zed.dev",
+      "source_files": [
+        "api/oauth/_client-metadata-snapshots.js",
+        "api/oauth/_client-metadata.js"
+      ]
+    },
+    {
+      "url": "https://\u2026.environment.api.powerplatform.com/powerautomate/\u2026",
+      "host": "\u2026.environment.api.powerplatform.com",
+      "source_files": [
+        "src/services/notifications-settings.ts"
+      ]
+    }
+  ],
+  "internal_route_candidates": [
+    {
+      "path": "/api/...",
+      "source_files": [
+        "api/not-found.ts",
+        "src/services/fetch-failure-attribution.ts"
+      ]
+    },
+    {
+      "path": "/api//v2/x",
+      "source_files": [
+        "server/_shared/api-only-paths.ts"
+      ]
+    },
+    {
+      "path": "/api/a2a",
+      "source_files": [
+        "api/a2a.ts",
+        "server/_shared/rate-limit.ts"
+      ]
+    },
+    {
+      "path": "/api/analytics-health",
+      "source_files": [
+        "src/services/analytics-collector-transport.ts",
+        "src/services/analytics.ts"
+      ]
+    },
+    {
+      "path": "/api/api-starter-switch",
+      "source_files": [
+        "api/api-starter-switch.ts"
+      ]
+    },
+    {
+      "path": "/api/ask",
+      "source_files": [
+        "api/ask.ts",
+        "server/_shared/rate-limit.ts"
+      ]
+    },
+    {
+      "path": "/api/aviation/v1/get-airport-ops-summary",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/aviation/v1/get-carrier-ops",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/aviation/v1/get-flight-status",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/aviation/v1/get-youtube-live-stream-info",
+      "source_files": [
+        "server/_shared/rate-limit.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/aviation/v1/list-aircraft-emergencies",
+      "source_files": [
+        "server/_shared/rate-limit.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/aviation/v1/list-airport-delays",
+      "source_files": [
+        "server/_shared/rate-limit.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/aviation/v1/list-airport-flights",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/aviation/v1/list-aviation-news",
+      "source_files": [
+        "server/_shared/rate-limit.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/aviation/v1/search-flight-prices",
+      "source_files": [
+        "server/_shared/rate-limit.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/aviation/v1/search-google-dates",
+      "source_files": [
+        "server/_shared/rate-limit.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/aviation/v1/search-google-flights",
+      "source_files": [
+        "server/_shared/rate-limit.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/aviation/v1/track-aircraft",
+      "source_files": [
+        "server/_shared/rate-limit.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/batch/",
+      "source_files": [
+        "server/worldmonitor/batch/v1/execute-batch.ts"
+      ]
+    },
+    {
+      "path": "/api/batch/v1/execute",
+      "source_files": [
+        "server/_shared/rate-limit.ts"
+      ]
+    },
+    {
+      "path": "/api/bootstrap",
+      "source_files": [
+        "api/_bootstrap-public-tier.js",
+        "api/bootstrap.js",
+        "api/mcp/registry/country-view.ts",
+        "api/seed-contract-probe.ts",
+        "src/services/bootstrap.ts",
+        "src/services/wm-session.ts"
+      ]
+    },
+    {
+      "path": "/api/bootstrap?keys=canadaAlerts",
+      "source_files": [
+        "src/services/canada-alerts.ts"
+      ]
+    },
+    {
+      "path": "/api/bootstrap?keys=insights",
+      "source_files": [
+        "src/services/insights-loader.ts"
+      ]
+    },
+    {
+      "path": "/api/bootstrap?keys=progressData",
+      "source_files": [
+        "src/services/progress-data.ts"
+      ]
+    },
+    {
+      "path": "/api/bootstrap?keys=renewableEnergy",
+      "source_files": [
+        "src/services/renewable-energy-data.ts"
+      ]
+    },
+    {
+      "path": "/api/bootstrap?keys=sanctionsPressure",
+      "source_files": [
+        "src/services/sanctions-pressure.ts"
+      ]
+    },
+    {
+      "path": "/api/bootstrap?keys=spending",
+      "source_files": [
+        "src/services/usa-spending.ts"
+      ]
+    },
+    {
+      "path": "/api/bootstrap?keys=techReadiness",
+      "source_files": [
+        "src/services/economic/index.ts"
+      ]
+    },
+    {
+      "path": "/api/bootstrap?keys=weatherAlerts&public=1",
+      "source_files": [
+        "src/services/weather.ts"
+      ]
+    },
+    {
+      "path": "/api/bootstrap?tier=fast&public=1",
+      "source_files": [
+        "src/services/bootstrap-prefetch.ts"
+      ]
+    },
+    {
+      "path": "/api/chat-analyst",
+      "source_files": [
+        "server/_shared/direct-llm-quota.ts",
+        "server/worldmonitor/intelligence/v1/chat-analyst-product-help.ts",
+        "src/services/analyst-denial.ts"
+      ]
+    },
+    {
+      "path": "/api/climate/v1/get-co2-monitoring",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/climate/v1/get-ocean-ice-data",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/climate/v1/list-air-quality-data",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/climate/v1/list-climate-anomalies",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/climate/v1/list-climate-disasters",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/climate/v1/list-climate-news",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/climate/v1/list-reservoir-levels",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/company-monitoring/v1/create-monitored-company",
+      "source_files": [
+        "server/_shared/rate-limit.ts"
+      ]
+    },
+    {
+      "path": "/api/company-monitoring/v1/get-company-coverage",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/company-monitoring/v1/get-company-material-event",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/company-monitoring/v1/get-company-monitoring-status",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/company-monitoring/v1/import-monitored-company-batch",
+      "source_files": [
+        "server/_shared/idempotency.ts",
+        "server/_shared/rate-limit.ts"
+      ]
+    },
+    {
+      "path": "/api/company-monitoring/v1/list-company-event-changes",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/company-monitoring/v1/list-company-event-impacts",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/company-monitoring/v1/list-monitored-companies",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/company-monitoring/v1/set-monitored-company-state",
+      "source_files": [
+        "server/_shared/rate-limit.ts"
+      ]
+    },
+    {
+      "path": "/api/company-monitoring/v1/update-monitored-company",
+      "source_files": [
+        "server/_shared/rate-limit.ts"
+      ]
+    },
+    {
+      "path": "/api/conflict/v1/get-humanitarian-summary",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/conflict/v1/get-humanitarian-summary-batch",
+      "source_files": [
+        "server/_shared/rate-limit.ts"
+      ]
+    },
+    {
+      "path": "/api/conflict/v1/list-acled-events",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/conflict/v1/list-iran-events",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/conflict/v1/list-ucdp-events",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/consumer-prices/v1/get-consumer-price-basket-series",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/consumer-prices/v1/get-consumer-price-freshness",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/consumer-prices/v1/get-consumer-price-overview",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/consumer-prices/v1/list-consumer-price-categories",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/consumer-prices/v1/list-consumer-price-movers",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/consumer-prices/v1/list-retailer-price-spreads",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/create-checkout",
+      "source_files": [
+        "api/create-checkout.ts",
+        "api/internal/mcp-upgrade-checkout.ts",
+        "server/_shared/rate-limit.ts",
+        "src/services/checkout-errors.ts",
+        "src/services/checkout-transport.ts",
+        "src/services/checkout.ts"
+      ]
+    },
+    {
+      "path": "/api/customer-portal",
+      "source_files": [
+        "api/customer-portal.ts"
+      ]
+    },
+    {
+      "path": "/api/cyber/v1/get-network-info",
+      "source_files": [
+        "server/_shared/rate-limit.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/cyber/v1/list-cyber-threats",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/data/v1/item/bbox/",
+      "source_files": [
+        "src/services/orbital/scene-history.ts"
+      ]
+    },
+    {
+      "path": "/api/desktop-auth/authorize",
+      "source_files": [
+        "src/services/desktop-sign-in-page.ts"
+      ]
+    },
+    {
+      "path": "/api/desktop-key/status",
+      "source_files": [
+        "api/desktop-key/status.ts"
+      ]
+    },
+    {
+      "path": "/api/discord/oauth/start",
+      "source_files": [
+        "src/services/notification-channels.ts"
+      ]
+    },
+    {
+      "path": "/api/displacement/v1/get-cross-border-movements",
+      "source_files": [
+        "server/_shared/cache-contract.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/displacement/v1/get-displacement-summary",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/displacement/v1/get-internal-displacement",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/displacement/v1/get-population-exposure",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/docs-mcp",
+      "source_files": [
+        "api/docs-mcp.ts",
+        "server/_shared/rate-limit.ts"
+      ]
+    },
+    {
+      "path": "/api/economic/v1/get-bis-credit",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/economic/v1/get-bis-exchange-rates",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/economic/v1/get-bis-policy-rates",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/economic/v1/get-bls-series",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/economic/v1/get-capital-flows",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/economic/v1/get-china-activity-nowcast",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/economic/v1/get-china-macro-snapshot",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/economic/v1/get-crude-inventories",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/economic/v1/get-ecb-fx-rates",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/economic/v1/get-economic-calendar",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/economic/v1/get-economic-stress",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/economic/v1/get-energy-capacity",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/economic/v1/get-energy-crisis-policies",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/economic/v1/get-energy-prices",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/economic/v1/get-eu-fsi",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/economic/v1/get-eu-gas-storage",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/economic/v1/get-eu-yield-curve",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/economic/v1/get-eurostat-country-data",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/economic/v1/get-fao-food-price-index",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/economic/v1/get-food-prices",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/economic/v1/get-fred-series",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/economic/v1/get-fred-series-batch",
+      "source_files": [
+        "server/_shared/rate-limit.ts"
+      ]
+    },
+    {
+      "path": "/api/economic/v1/get-government-yield-curve",
+      "source_files": [
+        "api/mcp/registry/macro-tools.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/economic/v1/get-macro-signals",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/economic/v1/get-nat-gas-storage",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/economic/v1/get-national-debt",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/economic/v1/get-no2-activity",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/economic/v1/get-oil-inventories",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/economic/v1/get-oil-stocks-analysis",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/economic/v1/get-us-cpi-monthly",
+      "source_files": [
+        "api/mcp/registry/macro-tools.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/economic/v1/get-us-interest-rates",
+      "source_files": [
+        "api/mcp/registry/macro-tools.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/economic/v1/get-us-treasury-par-yield-curve",
+      "source_files": [
+        "api/mcp/registry/macro-tools.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/economic/v1/get-world-cpi-monthly",
+      "source_files": [
+        "api/mcp/registry/macro-tools.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/economic/v1/list-bigmac-prices",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/economic/v1/list-fuel-prices",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/economic/v1/list-global-tenders",
+      "source_files": [
+        "server/_shared/entitlement-check.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/economic/v1/list-grocery-basket-prices",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/economic/v1/list-world-bank-indicators",
+      "source_files": [
+        "server/_shared/rate-limit.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/embed/entitlement",
+      "source_files": [
+        "api/embed/entitlement.ts",
+        "server/_shared/rate-limit.ts"
+      ]
+    },
+    {
+      "path": "/api/embed/map-frame",
+      "source_files": [
+        "api/embed/session.ts",
+        "server/_shared/rate-limit.ts"
+      ]
+    },
+    {
+      "path": "/api/embed/session",
+      "source_files": [
+        "api/embed/session.ts",
+        "server/_shared/rate-limit.ts"
+      ]
+    },
+    {
+      "path": "/api/feedback/v1/submit-report",
+      "source_files": [
+        "server/_shared/rate-limit.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/forecast/v1/get-forecast-scorecard",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/forecast/v1/get-forecast-scorecard.md",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/forecast/v1/get-forecasts",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/forecast/v1/get-simulation-outcome",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/forecast/v1/get-simulation-package",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/forecast/v1/trigger-simulation",
+      "source_files": [
+        "server/_shared/entitlement-check.ts",
+        "server/_shared/rate-limit.ts"
+      ]
+    },
+    {
+      "path": "/api/giving/v1/get-giving-summary",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/gpsjam",
+      "source_files": [
+        "src/services/gps-interference.ts"
+      ]
+    },
+    {
+      "path": "/api/health",
+      "source_files": [
+        "api/health.js",
+        "api/not-found.ts"
+      ]
+    },
+    {
+      "path": "/api/health/v1/list-air-quality-alerts",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/health/v1/list-disease-outbreaks",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/health?compact=1",
+      "source_files": [
+        "api/mcp/skill-extension/generated.ts",
+        "src/services/health-freshness.ts"
+      ]
+    },
+    {
+      "path": "/api/imagery/v1/search-imagery",
+      "source_files": [
+        "server/_shared/rate-limit.ts",
+        "server/gateway.ts",
+        "src/services/imagery.ts"
+      ]
+    },
+    {
+      "path": "/api/infrastructure/v1/get-bootstrap-data",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/infrastructure/v1/get-cable-health",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/infrastructure/v1/get-ip-geo",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/infrastructure/v1/get-temporal-baseline",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/infrastructure/v1/list-internet-ddos-attacks",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/infrastructure/v1/list-internet-outages",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/infrastructure/v1/list-internet-traffic-anomalies",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/infrastructure/v1/list-service-statuses",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/infrastructure/v1/list-temporal-anomalies",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/infrastructure/v1/record-baseline-snapshot",
+      "source_files": [
+        "server/_shared/rate-limit.ts"
+      ]
+    },
+    {
+      "path": "/api/infrastructure/v1/reverse-geocode",
+      "source_files": [
+        "server/_shared/rate-limit.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/infrastructure/v1/search-place",
+      "source_files": [
+        "server/_shared/rate-limit.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/intelligence/v1/classify-event",
+      "source_files": [
+        "server/_shared/direct-llm-quota.ts",
+        "server/_shared/entitlement-check.ts",
+        "server/_shared/rate-limit.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/intelligence/v1/compute-energy-shock",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/intelligence/v1/deduct-situation",
+      "source_files": [
+        "server/_shared/direct-llm-quota.ts",
+        "server/_shared/entitlement-check.ts",
+        "server/_shared/mcp-internal-hmac.ts",
+        "server/_shared/rate-limit.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/intelligence/v1/get-china-decision-signals",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/intelligence/v1/get-company-enrichment",
+      "source_files": [
+        "api/mcp/registry/company-intel-tools.ts",
+        "server/_shared/rate-limit.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/intelligence/v1/get-country-coverage",
+      "source_files": [
+        "server/_shared/rate-limit.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/intelligence/v1/get-country-energy-profile",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/intelligence/v1/get-country-facts",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/intelligence/v1/get-country-history",
+      "source_files": [
+        "server/_shared/rate-limit.ts",
+        "server/gateway.ts",
+        "src/services/premium-fetch.ts"
+      ]
+    },
+    {
+      "path": "/api/intelligence/v1/get-country-intel-brief",
+      "source_files": [
+        "server/_shared/direct-llm-quota.ts",
+        "server/_shared/entitlement-check.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/intelligence/v1/get-country-port-activity",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/intelligence/v1/get-country-risk",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/intelligence/v1/get-country-signal-observations",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/intelligence/v1/get-gdelt-topic-timeline",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/intelligence/v1/get-intel-timeline",
+      "source_files": [
+        "server/_shared/entitlement-check.ts",
+        "server/_shared/rate-limit.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/intelligence/v1/get-pizzint-status",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/intelligence/v1/get-regime-history",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/intelligence/v1/get-regional-brief",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/intelligence/v1/get-regional-snapshot",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/intelligence/v1/get-risk-scores",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/intelligence/v1/get-similar-events",
+      "source_files": [
+        "server/_shared/entitlement-check.ts",
+        "server/_shared/rate-limit.ts"
+      ]
+    },
+    {
+      "path": "/api/intelligence/v1/get-social-velocity",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/intelligence/v1/list-company-signals",
+      "source_files": [
+        "api/mcp/registry/company-intel-tools.ts",
+        "server/_shared/rate-limit.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/intelligence/v1/list-cross-source-signals",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/intelligence/v1/list-gps-interference",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/intelligence/v1/list-market-implications",
+      "source_files": [
+        "server/gateway.ts",
+        "src/services/market-implications.ts"
+      ]
+    },
+    {
+      "path": "/api/intelligence/v1/list-material-events",
+      "source_files": [
+        "api/mcp/registry/company-intel-tools.ts",
+        "server/_shared/rate-limit.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/intelligence/v1/list-oref-alerts",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/intelligence/v1/list-satellites",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/intelligence/v1/list-security-advisories",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/intelligence/v1/list-telegram-feed",
+      "source_files": [
+        "server/_shared/rate-limit.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/intelligence/v1/list-wsb-tickers",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/intelligence/v1/list-x-feed",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/intelligence/v1/search-gdelt-documents",
+      "source_files": [
+        "api/mcp/skill-extension/generated.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/intelligence/v1/search-intel-history",
+      "source_files": [
+        "server/_shared/entitlement-check.ts",
+        "server/_shared/rate-limit.ts"
+      ]
+    },
+    {
+      "path": "/api/intelligence/v1/search-sec-filings",
+      "source_files": [
+        "api/mcp/registry/company-intel-tools.ts",
+        "server/_shared/rate-limit.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/internal-admin-entitlements",
+      "source_files": [
+        "server/_shared/internal-mcp/readers/entitlements.ts"
+      ]
+    },
+    {
+      "path": "/api/internal-ai-routing-policy",
+      "source_files": [
+        "server/_shared/ai-routing-policy.ts"
+      ]
+    },
+    {
+      "path": "/api/internal-ema-apply-setup",
+      "source_files": [
+        "server/_shared/ema-convex.ts"
+      ]
+    },
+    {
+      "path": "/api/internal-ema-exchange",
+      "source_files": [
+        "server/_shared/ema-convex.ts"
+      ]
+    },
+    {
+      "path": "/api/internal-ema-resolve",
+      "source_files": [
+        "server/_shared/ema-convex.ts"
+      ]
+    },
+    {
+      "path": "/api/internal-ema-setup-context",
+      "source_files": [
+        "server/_shared/ema-convex.ts"
+      ]
+    },
+    {
+      "path": "/api/internal-entitlements",
+      "source_files": [
+        "api/_user-api-key.js",
+        "server/_shared/entitlement-check.ts"
+      ]
+    },
+    {
+      "path": "/api/internal-find-feedback-retry",
+      "source_files": [
+        "server/_shared/agent-feedback.ts"
+      ]
+    },
+    {
+      "path": "/api/internal-intel-search",
+      "source_files": [
+        "server/_shared/intel-history-client.ts"
+      ]
+    },
+    {
+      "path": "/api/internal-intel-timeline",
+      "source_files": [
+        "server/_shared/intel-history-client.ts"
+      ]
+    },
+    {
+      "path": "/api/internal-investigations-query",
+      "source_files": [
+        "server/_shared/investigations-client.ts"
+      ]
+    },
+    {
+      "path": "/api/internal-mcp-metric",
+      "source_files": [
+        "server/_shared/internal-mcp/readers/readouts.ts"
+      ]
+    },
+    {
+      "path": "/api/internal-mcp-readouts",
+      "source_files": [
+        "server/_shared/internal-mcp/readers/readouts.ts"
+      ]
+    },
+    {
+      "path": "/api/internal-register-interest",
+      "source_files": [
+        "server/worldmonitor/leads/v1/register-interest.ts"
+      ]
+    },
+    {
+      "path": "/api/internal-revoke-pro-mcp-token",
+      "source_files": [
+        "api/user/mcp-revoke.ts"
+      ]
+    },
+    {
+      "path": "/api/internal-submit-feedback",
+      "source_files": [
+        "server/_shared/agent-feedback.ts"
+      ]
+    },
+    {
+      "path": "/api/internal-validate-api-key",
+      "source_files": [
+        "api/_user-api-key.js"
+      ]
+    },
+    {
+      "path": "/api/internal-validate-pro-mcp-token",
+      "source_files": [
+        "server/_shared/pro-mcp-token.ts"
+      ]
+    },
+    {
+      "path": "/api/internal/mcp",
+      "source_files": [
+        "server/_shared/internal-mcp/audit.ts"
+      ]
+    },
+    {
+      "path": "/api/internal/mcp-grant-context",
+      "source_files": [
+        "api/internal/_mcp-oauth-nonce.ts",
+        "api/internal/mcp-grant-mint.ts",
+        "src/services/mcp-grant-denial.ts"
+      ]
+    },
+    {
+      "path": "/api/internal/mcp-upgrade-checkout",
+      "source_files": [
+        "api/internal/_mcp-oauth-nonce.ts",
+        "api/internal/mcp-upgrade-checkout.ts"
+      ]
+    },
+    {
+      "path": "/api/internal/mcp-upgrade-context",
+      "source_files": [
+        "api/internal/_mcp-oauth-nonce.ts",
+        "api/internal/mcp-upgrade-context.ts"
+      ]
+    },
+    {
+      "path": "/api/invalidate-user-api-key-cache",
+      "source_files": [
+        "src/services/api-keys.ts"
+      ]
+    },
+    {
+      "path": "/api/investigations/v1/get-investigation",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/investigations/v1/get-investigation-user-state",
+      "source_files": [
+        "server/_shared/entitlement-check.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/investigations/v1/get-sensor-health",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/investigations/v1/list-investigations",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/investigations/v1/list-zero-day-sensors",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/investigations/v1/pin-investigation",
+      "source_files": [
+        "server/_shared/entitlement-check.ts",
+        "server/_shared/rate-limit.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/investigations/v1/subscribe-investigation-tripwire",
+      "source_files": [
+        "server/_shared/entitlement-check.ts",
+        "server/_shared/rate-limit.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/investigations/v1/vote-investigation",
+      "source_files": [
+        "server/_shared/entitlement-check.ts",
+        "server/_shared/rate-limit.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/leads/v1/register-interest",
+      "source_files": [
+        "server/_shared/rate-limit.ts",
+        "server/gateway.ts",
+        "src/services/runtime.ts"
+      ]
+    },
+    {
+      "path": "/api/leads/v1/submit-contact",
+      "source_files": [
+        "server/_shared/rate-limit.ts",
+        "server/gateway.ts",
+        "src/services/runtime.ts"
+      ]
+    },
+    {
+      "path": "/api/local-",
+      "source_files": [
+        "src/services/runtime.ts"
+      ]
+    },
+    {
+      "path": "/api/maritime/v1/get-vessel-snapshot",
+      "source_files": [
+        "server/_shared/rate-limit.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/maritime/v1/list-navigational-warnings",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/maritime/v1/list-ukmto-incidents",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/market/v1/analyze-stock",
+      "source_files": [
+        "api/mcp/registry/stock-tools.ts",
+        "server/_shared/direct-llm-quota.ts",
+        "server/_shared/entitlement-check.ts",
+        "server/_shared/rate-limit.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/market/v1/backtest-stock",
+      "source_files": [
+        "api/mcp/registry/stock-tools.ts",
+        "server/_shared/entitlement-check.ts",
+        "server/_shared/rate-limit.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/market/v1/get-cot-positioning",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/market/v1/get-country-stock-index",
+      "source_files": [
+        "server/_shared/rate-limit.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/market/v1/get-fear-greed-index",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/market/v1/get-gold-intelligence",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/market/v1/get-hyperliquid-flow",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/market/v1/get-insider-transactions",
+      "source_files": [
+        "server/_shared/entitlement-check.ts",
+        "server/_shared/rate-limit.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/market/v1/get-market-breadth-history",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/market/v1/get-physical-divergence-index",
+      "source_files": [
+        "api/mcp/registry/cache-tools.ts",
+        "server/_shared/entitlement-check.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/market/v1/get-physical-premiums",
+      "source_files": [
+        "api/mcp/registry/cache-tools.ts",
+        "server/_shared/entitlement-check.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/market/v1/get-price-history",
+      "source_files": [
+        "server/_shared/rate-limit.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/market/v1/get-sector-summary",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/market/v1/get-stock-analysis-history",
+      "source_files": [
+        "api/mcp/registry/stock-tools.ts",
+        "server/_shared/entitlement-check.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/market/v1/list-ai-tokens",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/market/v1/list-commodity-quotes",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/market/v1/list-crypto-quotes",
+      "source_files": [
+        "server/_shared/rate-limit.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/market/v1/list-crypto-sectors",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/market/v1/list-defi-tokens",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/market/v1/list-earnings-calendar",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/market/v1/list-etf-flows",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/market/v1/list-gulf-quotes",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/market/v1/list-market-quotes",
+      "source_files": [
+        "server/_shared/rate-limit.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/market/v1/list-other-tokens",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/market/v1/list-stablecoin-markets",
+      "source_files": [
+        "server/_shared/rate-limit.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/market/v1/list-stored-stock-backtests",
+      "source_files": [
+        "api/mcp/registry/stock-tools.ts",
+        "server/_shared/entitlement-check.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/mcp",
+      "source_files": [
+        "api/docs-mcp.ts",
+        "api/mcp.ts",
+        "api/mcp/body-limits.ts",
+        "api/mcp/discovery-documents.generated.ts",
+        "api/mcp/handler.ts",
+        "api/oauth-protected-resource.ts",
+        "api/oauth/_ema-assertion.ts",
+        "server/_shared/api-only-paths.ts"
+      ]
+    },
+    {
+      "path": "/api/mcp-proxy",
+      "source_files": [
+        "api/mcp-proxy.ts",
+        "server/_shared/rate-limit.ts"
+      ]
+    },
+    {
+      "path": "/api/md-twin",
+      "source_files": [
+        "api/_md-url-twin.ts"
+      ]
+    },
+    {
+      "path": "/api/md-twin/",
+      "source_files": [
+        "api/_md-url-twin.ts"
+      ]
+    },
+    {
+      "path": "/api/military/v1/get-aircraft-details",
+      "source_files": [
+        "server/_shared/rate-limit.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/military/v1/get-aircraft-details-batch",
+      "source_files": [
+        "server/_shared/rate-limit.ts"
+      ]
+    },
+    {
+      "path": "/api/military/v1/get-defense-industrial-base",
+      "source_files": [
+        "server/_shared/entitlement-check.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/military/v1/get-theater-posture",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/military/v1/get-usni-fleet-report",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/military/v1/get-wingbits-live-flight",
+      "source_files": [
+        "server/_shared/rate-limit.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/military/v1/get-wingbits-status",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/military/v1/list-defense-patents",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/military/v1/list-military-bases",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/military/v1/list-military-flights",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/natural/v1/list-natural-events",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/news/v1/list-country-headlines",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/news/v1/list-error-reports",
+      "source_files": [
+        "server/_shared/rate-limit.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/news/v1/list-feed-digest",
+      "source_files": [
+        "server/_shared/rate-limit.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/news/v1/list-feed-digest?lang=en",
+      "source_files": [
+        "server/_shared/mcp-internal-hmac.ts"
+      ]
+    },
+    {
+      "path": "/api/news/v1/list-label-changes",
+      "source_files": [
+        "server/_shared/rate-limit.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/news/v1/list-media-perspective",
+      "source_files": [
+        "server/_shared/entitlement-check.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/news/v1/list-news-pool",
+      "source_files": [
+        "server/_shared/entitlement-check.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/news/v1/list-sent-alerts",
+      "source_files": [
+        "server/_shared/entitlement-check.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/news/v1/list-source-items",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/news/v1/review-error-report",
+      "source_files": [
+        "server/_shared/idempotency.ts",
+        "server/_shared/rate-limit.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/news/v1/search-claim-headlines",
+      "source_files": [
+        "server/_shared/rate-limit.ts",
+        "server/gateway.ts",
+        "src/services/verify-claim.ts"
+      ]
+    },
+    {
+      "path": "/api/news/v1/search-fact-checks",
+      "source_files": [
+        "server/_shared/rate-limit.ts",
+        "server/gateway.ts",
+        "src/services/verify-claim.ts"
+      ]
+    },
+    {
+      "path": "/api/news/v1/search-headline-archive",
+      "source_files": [
+        "server/_shared/entitlement-check.ts",
+        "server/_shared/rate-limit.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/news/v1/search-headlines",
+      "source_files": [
+        "server/_shared/rate-limit.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/news/v1/submit-error-report",
+      "source_files": [
+        "server/_shared/rate-limit.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/news/v1/summarize-article",
+      "source_files": [
+        "server/_shared/direct-llm-quota.ts",
+        "server/_shared/rate-limit.ts",
+        "server/gateway.ts",
+        "src/services/premium-fetch.ts",
+        "src/services/premium-intent.ts"
+      ]
+    },
+    {
+      "path": "/api/news/v1/summarize-article-cache",
+      "source_files": [
+        "server/_shared/rate-limit.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/news/v1/verify-claim-physical",
+      "source_files": [
+        "server/_shared/rate-limit.ts",
+        "server/gateway.ts",
+        "src/services/physical-verdict-badge.ts",
+        "src/services/verify-claim.ts"
+      ]
+    },
+    {
+      "path": "/api/not-found",
+      "source_files": [
+        "api/[...notfound].ts"
+      ]
+    },
+    {
+      "path": "/api/notification-channels",
+      "source_files": [
+        "api/notification-channels.ts",
+        "src/services/notification-channels.ts",
+        "src/services/push-notifications.ts"
+      ]
+    },
+    {
+      "path": "/api/notify",
+      "source_files": [
+        "api/notify.ts",
+        "server/_shared/notify-fields.ts",
+        "src/services/breaking-news-alerts.ts"
+      ]
+    },
+    {
+      "path": "/api/oauth/authorize",
+      "source_files": [
+        "server/_shared/api-only-paths.ts"
+      ]
+    },
+    {
+      "path": "/api/oauth/authorize-pro",
+      "source_files": [
+        "server/_shared/api-only-paths.ts"
+      ]
+    },
+    {
+      "path": "/api/oauth/register",
+      "source_files": [
+        "server/_shared/api-only-paths.ts"
+      ]
+    },
+    {
+      "path": "/api/oauth/revoke",
+      "source_files": [
+        "server/_shared/api-only-paths.ts"
+      ]
+    },
+    {
+      "path": "/api/oauth/token",
+      "source_files": [
+        "api/_usage-telemetry.js",
+        "server/_shared/api-only-paths.ts"
+      ]
+    },
+    {
+      "path": "/api/opensky",
+      "source_files": [
+        "src/services/military-flights.ts"
+      ]
+    },
+    {
+      "path": "/api/orbital/v1/get-country-imagery-evidence",
+      "source_files": [
+        "api/mcp/registry/_orbital.ts",
+        "server/_shared/entitlement-check.ts",
+        "server/_shared/rate-limit.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/orbital/v1/get-point-passes",
+      "source_files": [
+        "api/mcp/registry/_orbital.ts",
+        "server/_shared/entitlement-check.ts",
+        "server/_shared/rate-limit.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/orbital/v1/get-watched-site-imagery",
+      "source_files": [
+        "server/_shared/rate-limit.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/orbital/v1/list-imaging-satellites",
+      "source_files": [
+        "server/_shared/rate-limit.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/positive-events/v1/list-positive-geo-events",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/prediction/v1/list-prediction-markets",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/pro-annual-switch",
+      "source_files": [
+        "api/pro-annual-switch.ts"
+      ]
+    },
+    {
+      "path": "/api/pro-business-upgrade",
+      "source_files": [
+        "api/pro-business-upgrade.ts"
+      ]
+    },
+    {
+      "path": "/api/product-catalog",
+      "source_files": [
+        "api/not-found.ts",
+        "api/seed-contract-probe.ts",
+        "src/services/gates/export-resolver.ts"
+      ]
+    },
+    {
+      "path": "/api/radiation/v1/list-radiation-observations",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/referral/me",
+      "source_files": [
+        "src/services/referral.ts"
+      ]
+    },
+    {
+      "path": "/api/register-interest",
+      "source_files": [
+        "src/services/runtime.ts"
+      ]
+    },
+    {
+      "path": "/api/research/v1/list-arxiv-papers",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/research/v1/list-hackernews-items",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/research/v1/list-tech-events",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/research/v1/list-trending-repos",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/resilience/v1/get-demographics-capability",
+      "source_files": [
+        "server/_shared/entitlement-check.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/resilience/v1/get-food-stocks",
+      "source_files": [
+        "server/_shared/entitlement-check.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/resilience/v1/get-resilience-indicators",
+      "source_files": [
+        "server/_shared/entitlement-check.ts",
+        "server/_shared/rate-limit.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/resilience/v1/get-resilience-ranking",
+      "source_files": [
+        "api/mcp/skill-extension/generated.ts",
+        "server/_shared/rate-limit.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/resilience/v1/get-resilience-score",
+      "source_files": [
+        "api/mcp/skill-extension/generated.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/resilience/v1/get-runtime-manifest",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/reverse-geocode",
+      "source_files": [
+        "api/reverse-geocode.js",
+        "server/_shared/rate-limit.ts"
+      ]
+    },
+    {
+      "path": "/api/safety/v1/get-toronto-safety",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/sanctions/v1/list-sanctions-pressure",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/sanctions/v1/lookup-sanction-entity",
+      "source_files": [
+        "server/_shared/rate-limit.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/scenario/v1/get-scenario-status",
+      "source_files": [
+        "api/scenario/v1/status.ts",
+        "server/_shared/cache-contract.ts",
+        "server/_shared/entitlement-check.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/scenario/v1/list-scenario-templates",
+      "source_files": [
+        "api/scenario/v1/templates.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/scenario/v1/run-scenario",
+      "source_files": [
+        "api/scenario/v1/run.ts",
+        "server/_shared/entitlement-check.ts",
+        "server/_shared/rate-limit.ts"
+      ]
+    },
+    {
+      "path": "/api/scorecard/v1/get-bloc-scorecard",
+      "source_files": [
+        "api/mcp/registry/rpc-tools.ts",
+        "server/_shared/rate-limit.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/scorecard/v1/get-five-factor-scorecard",
+      "source_files": [
+        "api/mcp/registry/rpc-tools.ts",
+        "server/_shared/rate-limit.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/scorecard/v1/list-five-factor-scorecards",
+      "source_files": [
+        "api/mcp/registry/rpc-tools.ts",
+        "server/_shared/rate-limit.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/seismology/v1/list-earthquakes",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/selfhost-key",
+      "source_files": [
+        "src/services/self-host-key.ts"
+      ]
+    },
+    {
+      "path": "/api/send",
+      "source_files": [
+        "src/services/analytics.ts"
+      ]
+    },
+    {
+      "path": "/api/skills/fetch-agentskills",
+      "source_files": [
+        "api/skills/fetch-agentskills.ts",
+        "server/_shared/rate-limit.ts",
+        "src/services/preferences-content.ts"
+      ]
+    },
+    {
+      "path": "/api/slack/oauth/start",
+      "source_files": [
+        "src/services/notification-channels.ts"
+      ]
+    },
+    {
+      "path": "/api/supply-chain/hormuz-tracker",
+      "source_files": [
+        "src/services/hormuz-tracker.ts"
+      ]
+    },
+    {
+      "path": "/api/supply-chain/v1/get-bypass-options",
+      "source_files": [
+        "server/_shared/entitlement-check.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/supply-chain/v1/get-china-corridor-control-towers",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/supply-chain/v1/get-chokepoint-dependencies",
+      "source_files": [
+        "server/_shared/entitlement-check.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/supply-chain/v1/get-chokepoint-history",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/supply-chain/v1/get-chokepoint-status",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/supply-chain/v1/get-country-chokepoint-index",
+      "source_files": [
+        "server/_shared/entitlement-check.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/supply-chain/v1/get-country-cost-shock",
+      "source_files": [
+        "api/mcp/registry/cost-shock-tools.ts",
+        "server/_shared/entitlement-check.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/supply-chain/v1/get-country-products",
+      "source_files": [
+        "api/supply-chain/v1/country-products.ts",
+        "server/_shared/entitlement-check.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/supply-chain/v1/get-country-vulnerabilities",
+      "source_files": [
+        "server/_shared/entitlement-check.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/supply-chain/v1/get-critical-minerals",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/supply-chain/v1/get-fuel-shortage-detail",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/supply-chain/v1/get-hormuz-monitor",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/supply-chain/v1/get-mineral-production",
+      "source_files": [
+        "server/_shared/entitlement-check.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/supply-chain/v1/get-multi-sector-cost-shock",
+      "source_files": [
+        "api/mcp/registry/cost-shock-tools.ts",
+        "api/supply-chain/v1/multi-sector-cost-shock.ts",
+        "server/_shared/entitlement-check.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/supply-chain/v1/get-pipeline-detail",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/supply-chain/v1/get-route-explorer-lane",
+      "source_files": [
+        "server/_shared/entitlement-check.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/supply-chain/v1/get-route-impact",
+      "source_files": [
+        "server/_shared/entitlement-check.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/supply-chain/v1/get-sector-dependency",
+      "source_files": [
+        "server/_shared/entitlement-check.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/supply-chain/v1/get-shipping-rates",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/supply-chain/v1/get-shipping-stress",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/supply-chain/v1/get-storage-facility-detail",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/supply-chain/v1/list-energy-disruptions",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/supply-chain/v1/list-fuel-shortages",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/supply-chain/v1/list-pipelines",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/supply-chain/v1/list-storage-facilities",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/supply-chain/v1/list-vulnerability-rankings",
+      "source_files": [
+        "server/_shared/entitlement-check.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/tags",
+      "source_files": [
+        "src/services/ollama-models.ts"
+      ]
+    },
+    {
+      "path": "/api/thermal/v1/list-thermal-escalations",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/trade/v1/get-bilateral-tariff",
+      "source_files": [
+        "server/_shared/entitlement-check.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/trade/v1/get-customs-revenue",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/trade/v1/get-monthly-sitc-trade",
+      "source_files": [
+        "server/_shared/entitlement-check.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/trade/v1/get-tariff-trends",
+      "source_files": [
+        "server/_shared/entitlement-check.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/trade/v1/get-trade-barriers",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/trade/v1/get-trade-flows",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/trade/v1/get-trade-restrictions",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/trade/v1/get-us-import-duty",
+      "source_files": [
+        "server/_shared/entitlement-check.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/trade/v1/list-comtrade-flows",
+      "source_files": [
+        "server/_shared/entitlement-check.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/travel-risk-assessment",
+      "source_files": [
+        "api/travel-risk-assessment.ts",
+        "src/services/travel-risk-export.ts"
+      ]
+    },
+    {
+      "path": "/api/unrest/v1/list-unrest-events",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/user-api-keys",
+      "source_files": [
+        "src/services/api-keys.ts",
+        "src/services/runtime.ts"
+      ]
+    },
+    {
+      "path": "/api/user-embed-keys",
+      "source_files": [
+        "src/services/embed-keys.ts",
+        "src/services/runtime.ts"
+      ]
+    },
+    {
+      "path": "/api/user-prefs",
+      "source_files": [
+        "api/user-prefs.ts"
+      ]
+    },
+    {
+      "path": "/api/user/mcp-quota",
+      "source_files": [
+        "src/services/mcp-clients.ts"
+      ]
+    },
+    {
+      "path": "/api/user/mcp-revoke",
+      "source_files": [
+        "src/services/mcp-clients.ts"
+      ]
+    },
+    {
+      "path": "/api/user/passkey-offer",
+      "source_files": [
+        "src/services/passkey-offer-reservation.ts"
+      ]
+    },
+    {
+      "path": "/api/users/ensure-record",
+      "source_files": [
+        "api/me/ensure-user.ts"
+      ]
+    },
+    {
+      "path": "/api/v2/",
+      "source_files": [
+        "server/_shared/api-only-paths.ts"
+      ]
+    },
+    {
+      "path": "/api/v2/shipping/route-intelligence",
+      "source_files": [
+        "server/_shared/api-only-paths.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/v2/shipping/webhooks",
+      "source_files": [
+        "server/_shared/rate-limit.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/version",
+      "source_files": [
+        "api/not-found.ts",
+        "src/services/runtime.ts"
+      ]
+    },
+    {
+      "path": "/api/webcam/v1/get-webcam-image",
+      "source_files": [
+        "server/_shared/rate-limit.ts",
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/webcam/v1/list-webcams",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/widget-agent",
+      "source_files": [
+        "api/widget-agent.ts",
+        "server/_shared/direct-llm-quota.ts",
+        "server/_shared/rate-limit.ts"
+      ]
+    },
+    {
+      "path": "/api/wildfire/v1/list-fire-detections",
+      "source_files": [
+        "server/gateway.ts"
+      ]
+    },
+    {
+      "path": "/api/wm-session",
+      "source_files": [
+        "api/_usage-telemetry.js",
+        "src/services/wm-session-copy.ts",
+        "src/services/wm-session.ts"
+      ]
+    },
+    {
+      "path": "/api/youtube-embed",
+      "source_files": [
+        "src/services/live-video/embed-message-origin.ts"
+      ]
+    },
+    {
+      "path": "/api/youtube/live",
+      "source_files": [
+        "api/youtube/live.js",
+        "server/_shared/rate-limit.ts"
+      ]
+    }
+  ],
+  "news_feed_fact_count": 1366
+}

@@ -1,0 +1,1599 @@
+{
+  "schema": "quantlab2.plan-source-coverage.v1",
+  "checked_date": "2026-12-08",
+  "count_unit": "original-plan source/capability rows; not unique providers or live-connected feeds",
+  "original_plan_rows": 73,
+  "catalog_contract_count": 140,
+  "user_credentials_or_connection_state_included": false,
+  "live_access_not_inferred_from_catalog_status": true,
+  "architecture_plan_sha256": "49d7b7d2dd07826a63466921a42c365abaa9a1df7abd6e0e38a35faf8149c825",
+  "coverage_document_sha256": "a109630eb7e7d5484c688410f61965423912cc9d829036968be874da39df5ccc",
+  "catalog_contracts_sha256": "9969e71c37c86872c0752026122ec614f7753b644f7b1eff3394fde21ee068d9",
+  "rows": [
+    {
+      "plan_source_or_capability": "Yahoo Finance / yfinance",
+      "supported_scope": "Native unofficial daily chart JSON and permitted CSV import; no bundled yfinance dependency or licensed consolidated-feed claim",
+      "access_classes": [
+        "native_network_subset"
+      ],
+      "catalog_contracts": [
+        {
+          "source_id": "yahoo_finance",
+          "state": "implemented",
+          "free_tier": true,
+          "setup_field_names": [],
+          "required_setup_field_names": [],
+          "documentation_url": "https://github.com/ranaroussi/yfinance",
+          "listed_in_working_sources": true
+        }
+      ],
+      "implementation_evidence": "`yahoo_finance` in [free-market adapters](../quantlab/free_market_data.py)"
+    },
+    {
+      "plan_source_or_capability": "Alpha Vantage",
+      "supported_scope": "Native API: daily prices, annual/quarterly income statements, balance sheets, cash flows and expected earnings-calendar CSV; listings through a separate adapter. Overview/news are plan-dependent; expected dates are not confirmed releases",
+      "access_classes": [
+        "native_network_subset"
+      ],
+      "catalog_contracts": [
+        {
+          "source_id": "alpha_vantage",
+          "state": "implemented",
+          "free_tier": true,
+          "setup_field_names": [
+            "api_key"
+          ],
+          "required_setup_field_names": [
+            "api_key"
+          ],
+          "documentation_url": "https://www.alphavantage.co/documentation/",
+          "listed_in_working_sources": true
+        },
+        {
+          "source_id": "alpha_listings",
+          "state": "implemented",
+          "free_tier": true,
+          "setup_field_names": [
+            "api_key"
+          ],
+          "required_setup_field_names": [
+            "api_key"
+          ],
+          "documentation_url": "https://www.alphavantage.co/documentation/#listing-status",
+          "listed_in_working_sources": true
+        }
+      ],
+      "implementation_evidence": "`alpha_vantage`; [calendar scope and live proof](EARNINGS_CALENDAR.md); `alpha_listings` in [listings](../quantlab/listings.py)"
+    },
+    {
+      "plan_source_or_capability": "Alpaca",
+      "supported_scope": "Native API: IEX daily stock bars, not consolidated SIP coverage",
+      "access_classes": [
+        "native_network_subset"
+      ],
+      "catalog_contracts": [
+        {
+          "source_id": "alpaca",
+          "state": "implemented",
+          "free_tier": true,
+          "setup_field_names": [
+            "api_key",
+            "api_secret"
+          ],
+          "required_setup_field_names": [
+            "api_key",
+            "api_secret"
+          ],
+          "documentation_url": "https://docs.alpaca.markets/docs/about-market-data-api",
+          "listed_in_working_sources": true
+        }
+      ],
+      "implementation_evidence": "`alpaca` in connectors"
+    },
+    {
+      "plan_source_or_capability": "Tiingo",
+      "supported_scope": "Native API: daily prices with the user's token",
+      "access_classes": [
+        "native_network_subset"
+      ],
+      "catalog_contracts": [
+        {
+          "source_id": "tiingo",
+          "state": "implemented",
+          "free_tier": true,
+          "setup_field_names": [
+            "api_key"
+          ],
+          "required_setup_field_names": [
+            "api_key"
+          ],
+          "documentation_url": "https://www.tiingo.com/documentation/general/overview",
+          "listed_in_working_sources": true
+        }
+      ],
+      "implementation_evidence": "`tiingo` in connectors"
+    },
+    {
+      "plan_source_or_capability": "Massive / Polygon",
+      "supported_scope": "Native API: daily aggregates with the user's plan",
+      "access_classes": [
+        "native_network_subset"
+      ],
+      "catalog_contracts": [
+        {
+          "source_id": "massive",
+          "state": "implemented",
+          "free_tier": true,
+          "setup_field_names": [
+            "api_key"
+          ],
+          "required_setup_field_names": [
+            "api_key"
+          ],
+          "documentation_url": "https://massive.com/docs/rest/stocks/aggregates/custom-bars",
+          "listed_in_working_sources": true
+        }
+      ],
+      "implementation_evidence": "`massive` in connectors"
+    },
+    {
+      "plan_source_or_capability": "Twelve Data",
+      "supported_scope": "Native API: bounded daily time series",
+      "access_classes": [
+        "native_network_subset"
+      ],
+      "catalog_contracts": [
+        {
+          "source_id": "twelve_data",
+          "state": "implemented",
+          "free_tier": true,
+          "setup_field_names": [
+            "api_key"
+          ],
+          "required_setup_field_names": [
+            "api_key"
+          ],
+          "documentation_url": "https://twelvedata.com/docs",
+          "listed_in_working_sources": true
+        }
+      ],
+      "implementation_evidence": "`twelve_data` in connectors"
+    },
+    {
+      "plan_source_or_capability": "Stooq",
+      "supported_scope": "Native daily CSV request and typed CSV import fallback; a gated/challenged download is not bypassed",
+      "access_classes": [
+        "native_network_subset",
+        "local_export_import"
+      ],
+      "catalog_contracts": [
+        {
+          "source_id": "stooq",
+          "state": "implemented",
+          "free_tier": true,
+          "setup_field_names": [],
+          "required_setup_field_names": [],
+          "documentation_url": "https://stooq.com/q/d/?s=aapl.us",
+          "listed_in_working_sources": true
+        }
+      ],
+      "implementation_evidence": "`stooq` in free-market adapters"
+    },
+    {
+      "plan_source_or_capability": "Nasdaq Data Link",
+      "supported_scope": "Native API: explicit dataset query; dataset licenses and subscriptions still apply",
+      "access_classes": [
+        "native_network_subset"
+      ],
+      "catalog_contracts": [
+        {
+          "source_id": "nasdaq_data_link",
+          "state": "implemented",
+          "free_tier": true,
+          "setup_field_names": [
+            "api_key"
+          ],
+          "required_setup_field_names": [
+            "api_key"
+          ],
+          "documentation_url": "https://docs.data.nasdaq.com/",
+          "listed_in_working_sources": true
+        }
+      ],
+      "implementation_evidence": "`nasdaq_data_link` in connectors"
+    },
+    {
+      "plan_source_or_capability": "OpenFIGI",
+      "supported_scope": "Native API: identifier mapping; ambiguity is retained",
+      "access_classes": [
+        "native_network_subset"
+      ],
+      "catalog_contracts": [
+        {
+          "source_id": "openfigi",
+          "state": "implemented",
+          "free_tier": true,
+          "setup_field_names": [
+            "api_key"
+          ],
+          "required_setup_field_names": [],
+          "documentation_url": "https://www.openfigi.com/api/documentation",
+          "listed_in_working_sources": true
+        }
+      ],
+      "implementation_evidence": "`openfigi` in connectors"
+    },
+    {
+      "plan_source_or_capability": "Broker APIs",
+      "supported_scope": "Native IBKR Client Portal Gateway stock contracts/quotes/history only; no account sync or orders",
+      "access_classes": [
+        "native_network_subset"
+      ],
+      "catalog_contracts": [
+        {
+          "source_id": "ibkr_gateway",
+          "state": "implemented",
+          "free_tier": false,
+          "setup_field_names": [
+            "port",
+            "tls_certificate_sha256"
+          ],
+          "required_setup_field_names": [],
+          "documentation_url": "https://www.interactivebrokers.com/docs/web-api/authentication/cpgw/installation-authentication",
+          "listed_in_working_sources": true
+        },
+        {
+          "source_id": "broker_apis",
+          "state": "manual",
+          "free_tier": true,
+          "setup_field_names": [],
+          "required_setup_field_names": [],
+          "documentation_url": "https://www.interactivebrokers.com/campus/ibkr-api-page/",
+          "listed_in_working_sources": false
+        }
+      ],
+      "implementation_evidence": "`ibkr_gateway` in [IBKR adapter](../quantlab/ibkr.py); generic `broker_apis` remains manual"
+    },
+    {
+      "plan_source_or_capability": "Binance",
+      "supported_scope": "Native API: venue spot candles, recent trades, best bid/ask and aggregated order-book snapshots; geographic restrictions remain provider decisions",
+      "access_classes": [
+        "native_network_subset"
+      ],
+      "catalog_contracts": [
+        {
+          "source_id": "binance",
+          "state": "implemented",
+          "free_tier": true,
+          "setup_field_names": [],
+          "required_setup_field_names": [],
+          "documentation_url": "https://developers.binance.com/en/docs/catalog/core-trading-spot-trading/api/rest-api/market",
+          "listed_in_working_sources": true
+        }
+      ],
+      "implementation_evidence": "`binance`; [market-data contracts](CRYPTO_MARKET_DATA.md)"
+    },
+    {
+      "plan_source_or_capability": "Kraken",
+      "supported_scope": "Native API: public OHLC, trade cursor pages, ticker quotes and aggregated order-book snapshots",
+      "access_classes": [
+        "native_network_subset"
+      ],
+      "catalog_contracts": [
+        {
+          "source_id": "kraken",
+          "state": "implemented",
+          "free_tier": true,
+          "setup_field_names": [],
+          "required_setup_field_names": [],
+          "documentation_url": "https://docs.kraken.com/api-reference/market-data/get-recent-trades",
+          "listed_in_working_sources": true
+        }
+      ],
+      "implementation_evidence": "`kraken`; crypto market-data contracts"
+    },
+    {
+      "plan_source_or_capability": "Coinbase",
+      "supported_scope": "Native API: Exchange candles, trade pages, ticker quotes and bounded book snapshots; maker/taker side and truncation explicit",
+      "access_classes": [
+        "native_network_subset"
+      ],
+      "catalog_contracts": [
+        {
+          "source_id": "coinbase",
+          "state": "implemented",
+          "free_tier": true,
+          "setup_field_names": [],
+          "required_setup_field_names": [],
+          "documentation_url": "https://docs.cdp.coinbase.com/api-reference/exchange-api/rest-api/products/get-product-book",
+          "listed_in_working_sources": true
+        }
+      ],
+      "implementation_evidence": "`coinbase`; crypto market-data contracts"
+    },
+    {
+      "plan_source_or_capability": "DeFiLlama",
+      "supported_scope": "Native API: chain TVL, stablecoin series and protocol fees/revenue. Exact-pool yield history worked at audit but its free route is deprecated",
+      "access_classes": [
+        "native_network_subset"
+      ],
+      "catalog_contracts": [
+        {
+          "source_id": "defillama",
+          "state": "implemented",
+          "free_tier": true,
+          "setup_field_names": [],
+          "required_setup_field_names": [],
+          "documentation_url": "https://api-docs.defillama.com/llms-free.txt",
+          "listed_in_working_sources": true
+        }
+      ],
+      "implementation_evidence": "`defillama`; crypto market-data contracts"
+    },
+    {
+      "plan_source_or_capability": "SEC EDGAR APIs",
+      "supported_scope": "Native API: submissions/company facts and a separate XBRL ledger",
+      "access_classes": [
+        "native_network_subset"
+      ],
+      "catalog_contracts": [
+        {
+          "source_id": "sec_edgar",
+          "state": "implemented",
+          "free_tier": true,
+          "setup_field_names": [
+            "user_agent"
+          ],
+          "required_setup_field_names": [
+            "user_agent"
+          ],
+          "documentation_url": "https://www.sec.gov/search-filings/edgar-application-programming-interfaces",
+          "listed_in_working_sources": true
+        },
+        {
+          "source_id": "sec_companyfacts",
+          "state": "implemented",
+          "free_tier": true,
+          "setup_field_names": [
+            "user_agent"
+          ],
+          "required_setup_field_names": [
+            "user_agent"
+          ],
+          "documentation_url": "https://www.sec.gov/search-filings/edgar-application-programming-interfaces",
+          "listed_in_working_sources": true
+        }
+      ],
+      "implementation_evidence": "`sec_edgar` in connectors; `sec_companyfacts` in [fundamentals](../quantlab/fundamentals.py)"
+    },
+    {
+      "plan_source_or_capability": "SEC filing archive, Forms 4, 13F, 13D/G",
+      "supported_scope": "Native directory metadata, selected complete filing HTML/text/PDF and typed Forms 3/4/5 ownership and 13F information-table XML. Retained visible text supports reviewed numeric extraction; PDF extraction is explicit. 13D/G documents are not a typed beneficial-ownership master",
+      "access_classes": [
+        "native_network_subset"
+      ],
+      "catalog_contracts": [
+        {
+          "source_id": "sec_archive",
+          "state": "implemented",
+          "free_tier": true,
+          "setup_field_names": [
+            "user_agent"
+          ],
+          "required_setup_field_names": [],
+          "documentation_url": "https://www.sec.gov/search-filings/edgar-search-assistance/accessing-edgar-data",
+          "listed_in_working_sources": true
+        }
+      ],
+      "implementation_evidence": "`sec_archive`; [documents](DOCUMENT_DATA.md) and free-market adapters"
+    },
+    {
+      "plan_source_or_capability": "SEDAR+",
+      "supported_scope": "Local typed official search-results CSV import: filing metadata/links only, not document text or financial-statement extraction. No public API claimed",
+      "access_classes": [
+        "local_export_import"
+      ],
+      "catalog_contracts": [
+        {
+          "source_id": "sedar_plus",
+          "state": "implemented",
+          "free_tier": true,
+          "setup_field_names": [],
+          "required_setup_field_names": [],
+          "documentation_url": "https://systems.securities-administrators.ca/onlinehelp/general-help/search-sedar/search-and-download-documents/",
+          "listed_in_working_sources": true
+        }
+      ],
+      "implementation_evidence": "`sedar_plus` in [typed export adapters](../quantlab/free_export_data.py)"
+    },
+    {
+      "plan_source_or_capability": "Company investor-relations sites",
+      "supported_scope": "Native authorized RSS/Atom feed GET, local XML import, public HTML/plain-text documents and exact public PDF bytes for explicit extraction. Original responses and visible text spans are retained; no complete company archive, paywall access or OCR is claimed",
+      "access_classes": [
+        "native_network_subset",
+        "local_export_import"
+      ],
+      "catalog_contracts": [
+        {
+          "source_id": "issuer_ir",
+          "state": "implemented",
+          "free_tier": true,
+          "setup_field_names": [],
+          "required_setup_field_names": [],
+          "documentation_url": "https://www.rssboard.org/rss-specification",
+          "listed_in_working_sources": true
+        }
+      ],
+      "implementation_evidence": "`issuer_ir`; [documents](DOCUMENT_DATA.md) and typed export adapters"
+    },
+    {
+      "plan_source_or_capability": "Finnhub",
+      "supported_scope": "Native API: company news; no blanket financial-statements/transcript/estimate coverage",
+      "access_classes": [
+        "native_network_subset"
+      ],
+      "catalog_contracts": [
+        {
+          "source_id": "finnhub",
+          "state": "implemented",
+          "free_tier": true,
+          "setup_field_names": [
+            "api_key"
+          ],
+          "required_setup_field_names": [
+            "api_key"
+          ],
+          "documentation_url": "https://finnhub.io/docs/api/company-news",
+          "listed_in_working_sources": true
+        }
+      ],
+      "implementation_evidence": "`finnhub` in connectors"
+    },
+    {
+      "plan_source_or_capability": "EarningsCalendar.net",
+      "supported_scope": "Manual; provider-specific calendar API not implemented",
+      "access_classes": [
+        "manual_provider_access"
+      ],
+      "catalog_contracts": [
+        {
+          "source_id": "earnings_calendar",
+          "state": "manual",
+          "free_tier": false,
+          "setup_field_names": [
+            "api_key"
+          ],
+          "required_setup_field_names": [
+            "api_key"
+          ],
+          "documentation_url": "https://api.earningscalendar.net/documentation",
+          "listed_in_working_sources": false
+        }
+      ],
+      "implementation_evidence": "`earnings_calendar` in catalog"
+    },
+    {
+      "plan_source_or_capability": "FRED",
+      "supported_scope": "Native API: explicit series observations with the user's free key",
+      "access_classes": [
+        "native_network_subset"
+      ],
+      "catalog_contracts": [
+        {
+          "source_id": "fred",
+          "state": "implemented",
+          "free_tier": true,
+          "setup_field_names": [
+            "api_key"
+          ],
+          "required_setup_field_names": [
+            "api_key"
+          ],
+          "documentation_url": "https://fred.stlouisfed.org/docs/api/fred/",
+          "listed_in_working_sources": true
+        }
+      ],
+      "implementation_evidence": "`fred` in connectors"
+    },
+    {
+      "plan_source_or_capability": "ALFRED",
+      "supported_scope": "Native API: explicit historical-vintage windows; user must specify vintage bounds",
+      "access_classes": [
+        "native_network_subset"
+      ],
+      "catalog_contracts": [
+        {
+          "source_id": "alfred",
+          "state": "implemented",
+          "free_tier": true,
+          "setup_field_names": [
+            "api_key"
+          ],
+          "required_setup_field_names": [
+            "api_key"
+          ],
+          "documentation_url": "https://fred.stlouisfed.org/docs/api/fred/realtime_period.html",
+          "listed_in_working_sources": true
+        }
+      ],
+      "implementation_evidence": "`alfred` in connectors"
+    },
+    {
+      "plan_source_or_capability": "Bank of Canada Valet",
+      "supported_scope": "Native API: selected series; separate CORRA/index adapters",
+      "access_classes": [
+        "native_network_subset"
+      ],
+      "catalog_contracts": [
+        {
+          "source_id": "bank_of_canada",
+          "state": "implemented",
+          "free_tier": true,
+          "setup_field_names": [],
+          "required_setup_field_names": [],
+          "documentation_url": "https://www.bankofcanada.ca/valet/docs",
+          "listed_in_working_sources": true
+        }
+      ],
+      "implementation_evidence": "`bank_of_canada`; [international rates](../quantlab/international_rates_data.py)"
+    },
+    {
+      "plan_source_or_capability": "Statistics Canada WDS",
+      "supported_scope": "Native public WDS vector-series query with explicit period/count bounds",
+      "access_classes": [
+        "native_network_subset"
+      ],
+      "catalog_contracts": [
+        {
+          "source_id": "statcan",
+          "state": "implemented",
+          "free_tier": true,
+          "setup_field_names": [],
+          "required_setup_field_names": [],
+          "documentation_url": "https://www.statcan.gc.ca/en/developers/wds",
+          "listed_in_working_sources": true
+        }
+      ],
+      "implementation_evidence": "`statcan` in [official public-data adapters](../quantlab/free_public_data.py)"
+    },
+    {
+      "plan_source_or_capability": "BLS",
+      "supported_scope": "Native API: bounded requested time series",
+      "access_classes": [
+        "native_network_subset"
+      ],
+      "catalog_contracts": [
+        {
+          "source_id": "bls",
+          "state": "implemented",
+          "free_tier": true,
+          "setup_field_names": [
+            "api_key"
+          ],
+          "required_setup_field_names": [],
+          "documentation_url": "https://www.bls.gov/developers/",
+          "listed_in_working_sources": true
+        }
+      ],
+      "implementation_evidence": "`bls` in connectors"
+    },
+    {
+      "plan_source_or_capability": "BEA",
+      "supported_scope": "Native API: NIPA query with the user's free key",
+      "access_classes": [
+        "native_network_subset"
+      ],
+      "catalog_contracts": [
+        {
+          "source_id": "bea",
+          "state": "implemented",
+          "free_tier": true,
+          "setup_field_names": [
+            "api_key"
+          ],
+          "required_setup_field_names": [
+            "api_key"
+          ],
+          "documentation_url": "https://apps.bea.gov/api/signup/",
+          "listed_in_working_sources": true
+        }
+      ],
+      "implementation_evidence": "`bea` in connectors"
+    },
+    {
+      "plan_source_or_capability": "US Census",
+      "supported_scope": "Native API: selected ACS query with the user's key",
+      "access_classes": [
+        "native_network_subset"
+      ],
+      "catalog_contracts": [
+        {
+          "source_id": "census",
+          "state": "implemented",
+          "free_tier": true,
+          "setup_field_names": [
+            "api_key"
+          ],
+          "required_setup_field_names": [
+            "api_key"
+          ],
+          "documentation_url": "https://www.census.gov/data/developers/data-sets.html",
+          "listed_in_working_sources": true
+        }
+      ],
+      "implementation_evidence": "`census` in connectors"
+    },
+    {
+      "plan_source_or_capability": "EIA",
+      "supported_scope": "Native API: specified open-data route/series",
+      "access_classes": [
+        "native_network_subset"
+      ],
+      "catalog_contracts": [
+        {
+          "source_id": "eia",
+          "state": "implemented",
+          "free_tier": true,
+          "setup_field_names": [
+            "api_key"
+          ],
+          "required_setup_field_names": [
+            "api_key"
+          ],
+          "documentation_url": "https://www.eia.gov/opendata/documentation.php",
+          "listed_in_working_sources": true
+        }
+      ],
+      "implementation_evidence": "`eia` in connectors"
+    },
+    {
+      "plan_source_or_capability": "USDA NASS Quick Stats",
+      "supported_scope": "Native API: bounded Quick Stats query with the user's free key",
+      "access_classes": [
+        "native_network_subset"
+      ],
+      "catalog_contracts": [
+        {
+          "source_id": "usda_nass",
+          "state": "implemented",
+          "free_tier": true,
+          "setup_field_names": [
+            "api_key"
+          ],
+          "required_setup_field_names": [
+            "api_key"
+          ],
+          "documentation_url": "https://quickstats.nass.usda.gov/api",
+          "listed_in_working_sources": true
+        }
+      ],
+      "implementation_evidence": "`usda_nass` in connectors"
+    },
+    {
+      "plan_source_or_capability": "CFTC Commitments of Traders",
+      "supported_scope": "Native API: bounded report query",
+      "access_classes": [
+        "native_network_subset"
+      ],
+      "catalog_contracts": [
+        {
+          "source_id": "cftc",
+          "state": "implemented",
+          "free_tier": true,
+          "setup_field_names": [
+            "api_key"
+          ],
+          "required_setup_field_names": [],
+          "documentation_url": "https://publicreporting.cftc.gov/",
+          "listed_in_working_sources": true
+        }
+      ],
+      "implementation_evidence": "`cftc` in connectors"
+    },
+    {
+      "plan_source_or_capability": "ECB Data Portal",
+      "supported_scope": "Native API: exchange rates; separate ESTR adapter",
+      "access_classes": [
+        "native_network_subset"
+      ],
+      "catalog_contracts": [
+        {
+          "source_id": "ecb",
+          "state": "implemented",
+          "free_tier": true,
+          "setup_field_names": [],
+          "required_setup_field_names": [],
+          "documentation_url": "https://data.ecb.europa.eu/help/api/overview",
+          "listed_in_working_sources": true
+        }
+      ],
+      "implementation_evidence": "`ecb`; international rates"
+    },
+    {
+      "plan_source_or_capability": "World Bank Indicators",
+      "supported_scope": "Native API: selected country/indicator observations",
+      "access_classes": [
+        "native_network_subset"
+      ],
+      "catalog_contracts": [
+        {
+          "source_id": "world_bank",
+          "state": "implemented",
+          "free_tier": true,
+          "setup_field_names": [],
+          "required_setup_field_names": [],
+          "documentation_url": "https://datahelpdesk.worldbank.org/knowledgebase/articles/889392",
+          "listed_in_working_sources": true
+        }
+      ],
+      "implementation_evidence": "`world_bank` in connectors"
+    },
+    {
+      "plan_source_or_capability": "AQR Data Library",
+      "supported_scope": "Local typed CSV/XLSX research-factor import; no invented public API",
+      "access_classes": [
+        "local_export_import"
+      ],
+      "catalog_contracts": [
+        {
+          "source_id": "aqr",
+          "state": "implemented",
+          "free_tier": true,
+          "setup_field_names": [],
+          "required_setup_field_names": [],
+          "documentation_url": "https://www.aqr.com/Insights/Datasets",
+          "listed_in_working_sources": true
+        }
+      ],
+      "implementation_evidence": "`aqr` in free-market adapters"
+    },
+    {
+      "plan_source_or_capability": "OCC market data/reports",
+      "supported_scope": "Native public batch-volume CSV and typed CSV import",
+      "access_classes": [
+        "native_network_subset",
+        "local_export_import"
+      ],
+      "catalog_contracts": [
+        {
+          "source_id": "occ",
+          "state": "implemented",
+          "free_tier": true,
+          "setup_field_names": [],
+          "required_setup_field_names": [],
+          "documentation_url": "https://www.theocc.com/market-data/market-data-reports/other-market-data-info/batch-processing/volume-statistics-daily-batch-processing",
+          "listed_in_working_sources": true
+        }
+      ],
+      "implementation_evidence": "`occ` in free-market adapters"
+    },
+    {
+      "plan_source_or_capability": "FINRA Developer Center",
+      "supported_scope": "Native free Public-credential Treasury aggregates and no-key short-sale volume; typed export import. A production token exchange and bounded two-row Treasury query passed; this is not full coverage validation",
+      "access_classes": [
+        "native_network_subset"
+      ],
+      "catalog_contracts": [
+        {
+          "source_id": "finra",
+          "state": "implemented",
+          "free_tier": true,
+          "setup_field_names": [
+            "client_id",
+            "client_secret",
+            "access_token"
+          ],
+          "required_setup_field_names": [],
+          "documentation_url": "https://developer.finra.org/docs",
+          "listed_in_working_sources": true
+        }
+      ],
+      "implementation_evidence": "`finra` in free-market adapters; [sanitized live evidence](evidence/finra-validation.json)"
+    },
+    {
+      "plan_source_or_capability": "FINRA fixed-income data",
+      "supported_scope": "Treasury daily aggregate categories/counts/volume only; not complete licensed bond-level TRACE transactions",
+      "access_classes": [],
+      "catalog_contracts": [
+        {
+          "source_id": "finra",
+          "state": "implemented",
+          "free_tier": true,
+          "setup_field_names": [
+            "client_id",
+            "client_secret",
+            "access_token"
+          ],
+          "required_setup_field_names": [],
+          "documentation_url": "https://developer.finra.org/docs",
+          "listed_in_working_sources": true
+        }
+      ],
+      "implementation_evidence": "`finra` in free-market adapters"
+    },
+    {
+      "plan_source_or_capability": "GDELT",
+      "supported_scope": "Native API: DOC article discovery, not licensed full-text articles",
+      "access_classes": [
+        "native_network_subset"
+      ],
+      "catalog_contracts": [
+        {
+          "source_id": "gdelt",
+          "state": "implemented",
+          "free_tier": true,
+          "setup_field_names": [],
+          "required_setup_field_names": [],
+          "documentation_url": "https://www.gdeltproject.org/data.html",
+          "listed_in_working_sources": true
+        }
+      ],
+      "implementation_evidence": "`gdelt` in connectors"
+    },
+    {
+      "plan_source_or_capability": "Alpha Vantage News & Sentiment",
+      "supported_scope": "Native bounded NEWS_SENTIMENT contract; current provider documentation marks it premium, so a free key does not establish news access",
+      "access_classes": [
+        "native_network_subset"
+      ],
+      "catalog_contracts": [
+        {
+          "source_id": "alpha_vantage",
+          "state": "implemented",
+          "free_tier": true,
+          "setup_field_names": [
+            "api_key"
+          ],
+          "required_setup_field_names": [
+            "api_key"
+          ],
+          "documentation_url": "https://www.alphavantage.co/documentation/",
+          "listed_in_working_sources": true
+        }
+      ],
+      "implementation_evidence": "`alpha_vantage` in free-market adapters; [free-access audit](evidence/free-source-usability-audit.json)"
+    },
+    {
+      "plan_source_or_capability": "Finnhub company news",
+      "supported_scope": "Native API: bounded company-news request",
+      "access_classes": [
+        "native_network_subset"
+      ],
+      "catalog_contracts": [
+        {
+          "source_id": "finnhub",
+          "state": "implemented",
+          "free_tier": true,
+          "setup_field_names": [
+            "api_key"
+          ],
+          "required_setup_field_names": [
+            "api_key"
+          ],
+          "documentation_url": "https://finnhub.io/docs/api/company-news",
+          "listed_in_working_sources": true
+        }
+      ],
+      "implementation_evidence": "`finnhub` in connectors"
+    },
+    {
+      "plan_source_or_capability": "Issuer newsrooms / regulatory RSS",
+      "supported_scope": "Native fixed SEC structured-filing RSS plus typed issuer RSS/Atom import",
+      "access_classes": [
+        "native_network_subset"
+      ],
+      "catalog_contracts": [
+        {
+          "source_id": "issuer_rss",
+          "state": "implemented",
+          "free_tier": true,
+          "setup_field_names": [
+            "user_agent"
+          ],
+          "required_setup_field_names": [],
+          "documentation_url": "https://www.sec.gov/data-research/structured-data/structured-disclosure-rss-feeds",
+          "listed_in_working_sources": true
+        }
+      ],
+      "implementation_evidence": "`issuer_rss` in free-market adapters"
+    },
+    {
+      "plan_source_or_capability": "Bluesky",
+      "supported_scope": "Native API: bounded public post search, not the full firehose",
+      "access_classes": [
+        "native_network_subset"
+      ],
+      "catalog_contracts": [
+        {
+          "source_id": "bluesky",
+          "state": "implemented",
+          "free_tier": true,
+          "setup_field_names": [],
+          "required_setup_field_names": [],
+          "documentation_url": "https://bsky.network/docs/api-directory/",
+          "listed_in_working_sources": true
+        }
+      ],
+      "implementation_evidence": "`bluesky` in connectors"
+    },
+    {
+      "plan_source_or_capability": "Reddit",
+      "supported_scope": "Manual/account access; no provider-specific native API at audit",
+      "access_classes": [
+        "manual_provider_access"
+      ],
+      "catalog_contracts": [
+        {
+          "source_id": "reddit",
+          "state": "manual",
+          "free_tier": false,
+          "setup_field_names": [
+            "api_key"
+          ],
+          "required_setup_field_names": [
+            "api_key"
+          ],
+          "documentation_url": "https://redditinc.com/policies/data-api-terms",
+          "listed_in_working_sources": false
+        }
+      ],
+      "implementation_evidence": "`reddit` in catalog"
+    },
+    {
+      "plan_source_or_capability": "X",
+      "supported_scope": "Manual/BYO; no free firehose or native adapter claimed",
+      "access_classes": [
+        "manual_provider_access"
+      ],
+      "catalog_contracts": [
+        {
+          "source_id": "x_api",
+          "state": "manual",
+          "free_tier": false,
+          "setup_field_names": [
+            "api_key"
+          ],
+          "required_setup_field_names": [
+            "api_key"
+          ],
+          "documentation_url": "https://docs.x.com/",
+          "listed_in_working_sources": false
+        }
+      ],
+      "implementation_evidence": "`x_api` in catalog"
+    },
+    {
+      "plan_source_or_capability": "Google Trends",
+      "supported_scope": "Local official chart-CSV import: time/region interest and related-query data, retaining censoring/missing/partial fields. No limited-alpha API or pytrends scraper claimed",
+      "access_classes": [
+        "local_export_import"
+      ],
+      "catalog_contracts": [
+        {
+          "source_id": "google_trends",
+          "state": "implemented",
+          "free_tier": true,
+          "setup_field_names": [],
+          "required_setup_field_names": [],
+          "documentation_url": "https://support.google.com/trends/answer/4365538",
+          "listed_in_working_sources": true
+        }
+      ],
+      "implementation_evidence": "`google_trends` in typed export adapters"
+    },
+    {
+      "plan_source_or_capability": "GitHub REST API",
+      "supported_scope": "Native API: repository releases, metadata, commits, issues and pull-request pages. Mutable counters/text and asserted commit clocks are not a historical adoption archive",
+      "access_classes": [
+        "native_network_subset"
+      ],
+      "catalog_contracts": [
+        {
+          "source_id": "github",
+          "state": "implemented",
+          "free_tier": true,
+          "setup_field_names": [
+            "api_key"
+          ],
+          "required_setup_field_names": [],
+          "documentation_url": "https://docs.github.com/en/rest/releases/releases",
+          "listed_in_working_sources": true
+        }
+      ],
+      "implementation_evidence": "`github`; [activity contracts](PUBLIC_ACTIVITY_DATA.md)"
+    },
+    {
+      "plan_source_or_capability": "npm registry",
+      "supported_scope": "Native API: package download counts",
+      "access_classes": [
+        "native_network_subset"
+      ],
+      "catalog_contracts": [
+        {
+          "source_id": "npm",
+          "state": "implemented",
+          "free_tier": true,
+          "setup_field_names": [],
+          "required_setup_field_names": [],
+          "documentation_url": "https://github.com/npm/registry/blob/main/docs/download-counts.md",
+          "listed_in_working_sources": true
+        }
+      ],
+      "implementation_evidence": "`npm` in connectors"
+    },
+    {
+      "plan_source_or_capability": "Indeed Hiring Lab",
+      "supported_scope": "Native official public GitHub CSV and typed CSV import, including Canadian aggregate/provincial indices",
+      "access_classes": [
+        "native_network_subset",
+        "local_export_import"
+      ],
+      "catalog_contracts": [
+        {
+          "source_id": "indeed_hiring_lab",
+          "state": "implemented",
+          "free_tier": true,
+          "setup_field_names": [],
+          "required_setup_field_names": [],
+          "documentation_url": "https://github.com/hiring-lab/job_postings_tracker",
+          "listed_in_working_sources": true
+        }
+      ],
+      "implementation_evidence": "`indeed_hiring_lab` in free-market adapters"
+    },
+    {
+      "plan_source_or_capability": "Public product/review sites",
+      "supported_scope": "Local user-authorized CSV observations with typed dates/product/rating/count/price. This parses supplied data; it does not acquire reviews or provide a consumer panel",
+      "access_classes": [
+        "local_export_import"
+      ],
+      "catalog_contracts": [
+        {
+          "source_id": "product_reviews",
+          "state": "implemented",
+          "free_tier": true,
+          "setup_field_names": [],
+          "required_setup_field_names": [],
+          "documentation_url": "https://www.rfc-editor.org/rfc/rfc4180",
+          "listed_in_working_sources": true
+        }
+      ],
+      "implementation_evidence": "`product_reviews` in typed export adapters"
+    },
+    {
+      "plan_source_or_capability": "Copernicus / Sentinel",
+      "supported_scope": "Native public STAC scene search and bounded approved image assets; not a vehicle-counting model",
+      "access_classes": [
+        "native_network_subset"
+      ],
+      "catalog_contracts": [
+        {
+          "source_id": "copernicus",
+          "state": "implemented",
+          "free_tier": true,
+          "setup_field_names": [],
+          "required_setup_field_names": [],
+          "documentation_url": "https://documentation.dataspace.copernicus.eu/APIs/STAC.html",
+          "listed_in_working_sources": true
+        }
+      ],
+      "implementation_evidence": "`copernicus` in [geospatial adapters](../quantlab/free_geospatial_data.py)"
+    },
+    {
+      "plan_source_or_capability": "USGS Landsat",
+      "supported_scope": "Native public Earth Search/USGS STAC metadata and approved browse imagery",
+      "access_classes": [
+        "native_network_subset"
+      ],
+      "catalog_contracts": [
+        {
+          "source_id": "landsat",
+          "state": "implemented",
+          "free_tier": true,
+          "setup_field_names": [],
+          "required_setup_field_names": [],
+          "documentation_url": "https://www.usgs.gov/landsat-missions/landsat-data-access",
+          "listed_in_working_sources": true
+        }
+      ],
+      "implementation_evidence": "`landsat` in geospatial adapters"
+    },
+    {
+      "plan_source_or_capability": "NASA Earthdata / GIBS",
+      "supported_scope": "Native GIBS WMS metadata and bounded historical PNG image requests; collection-specific dates",
+      "access_classes": [
+        "native_network_subset"
+      ],
+      "catalog_contracts": [
+        {
+          "source_id": "nasa_earthdata",
+          "state": "implemented",
+          "free_tier": true,
+          "setup_field_names": [],
+          "required_setup_field_names": [],
+          "documentation_url": "https://nasa-gibs.github.io/gibs-api-docs/python-usage/",
+          "listed_in_working_sources": true
+        }
+      ],
+      "implementation_evidence": "`nasa_earthdata` in geospatial adapters"
+    },
+    {
+      "plan_source_or_capability": "NOAA data APIs",
+      "supported_scope": "Native API: Climate Data Online observations; this is separate from AIS",
+      "access_classes": [
+        "native_network_subset"
+      ],
+      "catalog_contracts": [
+        {
+          "source_id": "noaa",
+          "state": "implemented",
+          "free_tier": true,
+          "setup_field_names": [
+            "api_key"
+          ],
+          "required_setup_field_names": [
+            "api_key"
+          ],
+          "documentation_url": "https://www.ncei.noaa.gov/cdo-web/webservices/v2",
+          "listed_in_working_sources": true
+        }
+      ],
+      "implementation_evidence": "`noaa` in connectors"
+    },
+    {
+      "plan_source_or_capability": "Planet",
+      "supported_scope": "Paid/BYO imagery; manual, no native raster model claimed",
+      "access_classes": [
+        "paid_or_contract_gated"
+      ],
+      "catalog_contracts": [
+        {
+          "source_id": "planet",
+          "state": "manual",
+          "free_tier": false,
+          "setup_field_names": [
+            "api_key"
+          ],
+          "required_setup_field_names": [
+            "api_key"
+          ],
+          "documentation_url": "https://docs.planet.com/",
+          "listed_in_working_sources": false
+        }
+      ],
+      "implementation_evidence": "`planet` in catalog"
+    },
+    {
+      "plan_source_or_capability": "Maxar",
+      "supported_scope": "Paid/BYO imagery; manual, no native raster model claimed",
+      "access_classes": [
+        "paid_or_contract_gated"
+      ],
+      "catalog_contracts": [
+        {
+          "source_id": "maxar",
+          "state": "manual",
+          "free_tier": false,
+          "setup_field_names": [
+            "api_key"
+          ],
+          "required_setup_field_names": [
+            "api_key"
+          ],
+          "documentation_url": "https://developers.maxar.com/",
+          "listed_in_working_sources": false
+        }
+      ],
+      "implementation_evidence": "`maxar` in catalog"
+    },
+    {
+      "plan_source_or_capability": "Airbus",
+      "supported_scope": "Paid/BYO imagery; manual, no native raster model claimed",
+      "access_classes": [
+        "paid_or_contract_gated"
+      ],
+      "catalog_contracts": [
+        {
+          "source_id": "airbus",
+          "state": "manual",
+          "free_tier": false,
+          "setup_field_names": [
+            "api_key"
+          ],
+          "required_setup_field_names": [
+            "api_key"
+          ],
+          "documentation_url": "https://www.intelligence-airbusds.com/",
+          "listed_in_working_sources": false
+        }
+      ],
+      "implementation_evidence": "`airbus` in catalog"
+    },
+    {
+      "plan_source_or_capability": "Ontario 511",
+      "supported_scope": "Native API: roadway events, public camera/view metadata and approved still images",
+      "access_classes": [
+        "native_network_subset"
+      ],
+      "catalog_contracts": [
+        {
+          "source_id": "ontario_511",
+          "state": "implemented",
+          "free_tier": true,
+          "setup_field_names": [
+            "api_key"
+          ],
+          "required_setup_field_names": [
+            "api_key"
+          ],
+          "documentation_url": "https://511on.ca/developers/doc",
+          "listed_in_working_sources": true
+        }
+      ],
+      "implementation_evidence": "`ontario_511` in connectors and [transport adapters](../quantlab/transport_data.py)"
+    },
+    {
+      "plan_source_or_capability": "TfL Open Data",
+      "supported_scope": "Native API: road disruptions, JamCam metadata and approved still images",
+      "access_classes": [
+        "native_network_subset"
+      ],
+      "catalog_contracts": [
+        {
+          "source_id": "tfl",
+          "state": "implemented",
+          "free_tier": true,
+          "setup_field_names": [
+            "api_key"
+          ],
+          "required_setup_field_names": [],
+          "documentation_url": "https://api.tfl.gov.uk/",
+          "listed_in_working_sources": true
+        }
+      ],
+      "implementation_evidence": "`tfl` in connectors and transport adapters"
+    },
+    {
+      "plan_source_or_capability": "Municipal open-data portals",
+      "supported_scope": "Native public CKAN/Socrata metadata/rows, Toronto CKAN default; city-specific approved origins/contracts",
+      "access_classes": [
+        "native_network_subset"
+      ],
+      "catalog_contracts": [
+        {
+          "source_id": "municipal_open_data",
+          "state": "implemented",
+          "free_tier": true,
+          "setup_field_names": [],
+          "required_setup_field_names": [],
+          "documentation_url": "https://docs.ckan.org/en/latest/api/index.html",
+          "listed_in_working_sources": true
+        },
+        {
+          "source_id": "custom_rest",
+          "state": "configurable",
+          "free_tier": null,
+          "setup_field_names": [
+            "api_key"
+          ],
+          "required_setup_field_names": [],
+          "documentation_url": "https://www.rfc-editor.org/rfc/rfc9110",
+          "listed_in_working_sources": true
+        }
+      ],
+      "implementation_evidence": "`municipal_open_data` in geospatial adapters; `custom_rest` for other declared JSON feeds"
+    },
+    {
+      "plan_source_or_capability": "NOAA Marine Cadastre AIS",
+      "supported_scope": "Local import: validated AccessAIS CSV, at most 4 MiB/10,000 points",
+      "access_classes": [
+        "local_export_import"
+      ],
+      "catalog_contracts": [
+        {
+          "source_id": "marine_cadastre",
+          "state": "implemented",
+          "free_tier": true,
+          "setup_field_names": [],
+          "required_setup_field_names": [],
+          "documentation_url": "https://marinecadastre.gov/ais/",
+          "listed_in_working_sources": true
+        }
+      ],
+      "implementation_evidence": "`marine_cadastre` in [shipping adapter](../quantlab/shipping_data.py)"
+    },
+    {
+      "plan_source_or_capability": "Global Fishing Watch",
+      "supported_scope": "Native v5.0 presence/fishing grids, port-visit/loitering/encounter/gap/fishing event pages and global/area event statistics, plus current vessel-identity search. CC BY-NC 4.0 noncommercial terms do not grant trading-use rights",
+      "access_classes": [
+        "native_network_subset"
+      ],
+      "catalog_contracts": [
+        {
+          "source_id": "global_fishing_watch",
+          "state": "implemented",
+          "free_tier": true,
+          "setup_field_names": [
+            "api_key"
+          ],
+          "required_setup_field_names": [
+            "api_key"
+          ],
+          "documentation_url": "https://globalfishingwatch.org/our-apis/documentation",
+          "listed_in_working_sources": true
+        }
+      ],
+      "implementation_evidence": "`global_fishing_watch`; [global shipping contracts and evidence](GLOBAL_SHIPPING.md)"
+    },
+    {
+      "plan_source_or_capability": "OpenSky Network",
+      "supported_scope": "Native anonymous current or OAuth-authenticated state vectors; five-row authenticated Toronto request verified 2026-12-08. Historical Trino approval and provider usage permissions remain separate",
+      "access_classes": [
+        "native_network_subset"
+      ],
+      "catalog_contracts": [
+        {
+          "source_id": "opensky",
+          "state": "implemented",
+          "free_tier": true,
+          "setup_field_names": [
+            "client_id",
+            "client_secret"
+          ],
+          "required_setup_field_names": [],
+          "documentation_url": "https://openskynetwork.github.io/opensky-api/rest.html",
+          "listed_in_working_sources": true
+        }
+      ],
+      "implementation_evidence": "`opensky`; [live validation](evidence/opensky-validation.json)"
+    },
+    {
+      "plan_source_or_capability": "Placer.ai",
+      "supported_scope": "Paid/BYO, manual at audit",
+      "access_classes": [
+        "paid_or_contract_gated"
+      ],
+      "catalog_contracts": [
+        {
+          "source_id": "placer_ai",
+          "state": "manual",
+          "free_tier": false,
+          "setup_field_names": [
+            "api_key"
+          ],
+          "required_setup_field_names": [
+            "api_key"
+          ],
+          "documentation_url": "https://www.placer.ai/",
+          "listed_in_working_sources": false
+        }
+      ],
+      "implementation_evidence": "`placer_ai` in catalog"
+    },
+    {
+      "plan_source_or_capability": "Consumer Edge",
+      "supported_scope": "Paid/BYO, manual at audit",
+      "access_classes": [
+        "paid_or_contract_gated"
+      ],
+      "catalog_contracts": [
+        {
+          "source_id": "consumer_edge",
+          "state": "manual",
+          "free_tier": false,
+          "setup_field_names": [
+            "api_key"
+          ],
+          "required_setup_field_names": [
+            "api_key"
+          ],
+          "documentation_url": "https://www.consumeredge.com/",
+          "listed_in_working_sources": false
+        }
+      ],
+      "implementation_evidence": "`consumer_edge` in catalog"
+    },
+    {
+      "plan_source_or_capability": "Similarweb",
+      "supported_scope": "Paid/BYO, manual at audit",
+      "access_classes": [
+        "paid_or_contract_gated"
+      ],
+      "catalog_contracts": [
+        {
+          "source_id": "similarweb",
+          "state": "manual",
+          "free_tier": false,
+          "setup_field_names": [
+            "api_key"
+          ],
+          "required_setup_field_names": [
+            "api_key"
+          ],
+          "documentation_url": "https://developers.similarweb.com/",
+          "listed_in_working_sources": false
+        }
+      ],
+      "implementation_evidence": "`similarweb` in catalog"
+    },
+    {
+      "plan_source_or_capability": "USAspending",
+      "supported_scope": "Native API: bounded contract-award query",
+      "access_classes": [
+        "native_network_subset"
+      ],
+      "catalog_contracts": [
+        {
+          "source_id": "usaspending",
+          "state": "implemented",
+          "free_tier": true,
+          "setup_field_names": [],
+          "required_setup_field_names": [],
+          "documentation_url": "https://api.usaspending.gov/docs/endpoints",
+          "listed_in_working_sources": true
+        }
+      ],
+      "implementation_evidence": "`usaspending` in connectors"
+    },
+    {
+      "plan_source_or_capability": "CanadaBuys",
+      "supported_scope": "Native official public CSV download and typed tender export import",
+      "access_classes": [
+        "native_network_subset"
+      ],
+      "catalog_contracts": [
+        {
+          "source_id": "canadabuys",
+          "state": "implemented",
+          "free_tier": true,
+          "setup_field_names": [],
+          "required_setup_field_names": [],
+          "documentation_url": "https://canadabuys.canada.ca/en/procurement-and-contracting-data",
+          "listed_in_working_sources": true
+        }
+      ],
+      "implementation_evidence": "`canadabuys` in official public-data adapters"
+    },
+    {
+      "plan_source_or_capability": "ClinicalTrials.gov API v2",
+      "supported_scope": "Native API: bounded trial search",
+      "access_classes": [
+        "native_network_subset"
+      ],
+      "catalog_contracts": [
+        {
+          "source_id": "clinicaltrials",
+          "state": "implemented",
+          "free_tier": true,
+          "setup_field_names": [],
+          "required_setup_field_names": [],
+          "documentation_url": "https://clinicaltrials.gov/data-api/api",
+          "listed_in_working_sources": true
+        }
+      ],
+      "implementation_evidence": "`clinicaltrials` in connectors"
+    },
+    {
+      "plan_source_or_capability": "openFDA",
+      "supported_scope": "Native API: drug labels/adverse reports, device adverse reports/recalls, and drug/food enforcement reports; no clinical causality or historical publication claim",
+      "access_classes": [
+        "native_network_subset"
+      ],
+      "catalog_contracts": [
+        {
+          "source_id": "openfda",
+          "state": "implemented",
+          "free_tier": true,
+          "setup_field_names": [
+            "api_key"
+          ],
+          "required_setup_field_names": [],
+          "documentation_url": "https://open.fda.gov/apis/authentication/",
+          "listed_in_working_sources": true
+        }
+      ],
+      "implementation_evidence": "`openfda`; [record contracts](PUBLIC_ACTIVITY_DATA.md)"
+    },
+    {
+      "plan_source_or_capability": "USPTO Open Data Portal",
+      "supported_scope": "Native ODP application metadata with the user's free registered key, or authorized JSON export",
+      "access_classes": [
+        "native_network_subset"
+      ],
+      "catalog_contracts": [
+        {
+          "source_id": "uspto",
+          "state": "implemented",
+          "free_tier": true,
+          "setup_field_names": [
+            "api_key"
+          ],
+          "required_setup_field_names": [],
+          "documentation_url": "https://data.uspto.gov/apis/getting-started",
+          "listed_in_working_sources": true
+        }
+      ],
+      "implementation_evidence": "`uspto` in geospatial adapters"
+    },
+    {
+      "plan_source_or_capability": "Federal Register",
+      "supported_scope": "Native API: document query",
+      "access_classes": [
+        "native_network_subset"
+      ],
+      "catalog_contracts": [
+        {
+          "source_id": "federal_register",
+          "state": "implemented",
+          "free_tier": true,
+          "setup_field_names": [],
+          "required_setup_field_names": [],
+          "documentation_url": "https://www.federalregister.gov/developers/documentation/api/v1",
+          "listed_in_working_sources": true
+        }
+      ],
+      "implementation_evidence": "`federal_register` in connectors"
+    },
+    {
+      "plan_source_or_capability": "Crucix Live",
+      "supported_scope": "Explicit public-page JSON snapshot with 29 sampled data groups; typed raw-sweep import remains separate. Hosted `/api/data` returned 404 and is not claimed working",
+      "access_classes": [
+        "local_export_import"
+      ],
+      "catalog_contracts": [
+        {
+          "source_id": "crucix_live",
+          "state": "implemented",
+          "free_tier": true,
+          "setup_field_names": [],
+          "required_setup_field_names": [],
+          "documentation_url": "https://github.com/calesthio/Crucix",
+          "listed_in_working_sources": true
+        }
+      ],
+      "implementation_evidence": "`crucix_live`; [access and evidence](CRUCIX_ACCESS.md)"
+    },
+    {
+      "plan_source_or_capability": "World Monitor",
+      "supported_scope": "Verified anonymous tier/on-demand bootstrap returning 127 public groups; exact collection selection and raw snapshots. Country-risk import and optional paid REST remain separate",
+      "access_classes": [
+        "local_export_import",
+        "paid_or_contract_gated"
+      ],
+      "catalog_contracts": [
+        {
+          "source_id": "world_monitor",
+          "state": "implemented",
+          "free_tier": true,
+          "setup_field_names": [
+            "api_key"
+          ],
+          "required_setup_field_names": [],
+          "documentation_url": "https://www.worldmonitor.app/docs/api-reference",
+          "listed_in_working_sources": true
+        }
+      ],
+      "implementation_evidence": "`world_monitor`; [interface audit](INTELLIGENCE_DATA_SOURCES.md) and [live receipt](evidence/world-monitor-public-validation.json)"
+    },
+    {
+      "plan_source_or_capability": "Osiris AI",
+      "supported_scope": "Twenty-four bounded anonymous public snapshot selectors, with raw payloads, source clocks and explicit display/heuristic quality limits; existing authorized instance and earthquake import remain separate",
+      "access_classes": [
+        "local_export_import"
+      ],
+      "catalog_contracts": [
+        {
+          "source_id": "osiris_ai",
+          "state": "implemented",
+          "free_tier": true,
+          "setup_field_names": [],
+          "required_setup_field_names": [],
+          "documentation_url": "https://github.com/simplifaisoul/osiris",
+          "listed_in_working_sources": true
+        }
+      ],
+      "implementation_evidence": "`osiris_ai`; [contracts and all-selector evidence](OSIRIS.md)"
+    }
+  ],
+  "named_provider_requirements_count": 150
+}

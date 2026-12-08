@@ -1,0 +1,19 @@
+[
+  {
+    "id": "crucix_live",
+    "name": "Crucix public dashboard / raw sweep import",
+    "docs_url": "https://github.com/calesthio/Crucix",
+    "status": "implemented",
+    "key_required": false,
+    "credential_fields": [],
+    "free_tier": true,
+    "access": "Explicit anonymous public_dashboard snapshot; separate authorized raw-sweep JSON import",
+    "coverage": "Public dashboard groups and retained nested payloads for exploration/custom research; raw source-sweep imports remain a distinct schema",
+    "history": "Current public embedded snapshot or user-retained sweep files; no hosted historical archive",
+    "update_frequency": "Provider-hosted dashboard snapshot generation; no refresh guarantee inferred",
+    "cost": "No key for the sampled public page. Self-hosted upstream modules have separate keys/plans/rights.",
+    "sample_params": {"mode": "public_dashboard", "limit": 100},
+    "limitations": "The hosted /api/data and /api/health routes returned 404 in the bounded audit even though local upstream server code declares them. public_dashboard explicitly parses only the published inline JSON value from www.crucix.live without executing JavaScript. This is secondary context and may contain derived interpretations/reference values. Provider success counts are not independent verification. The AGPL application license is not a blanket underlying-data license.",
+    "integration_notes": "mode=public_dashboard accepts optional groups and limit 1–100. Retains exact public HTML, extracted JSON, HTML hash, provider-generated time, group identities and observed availability at retrieval. Unknown original event/publication clocks are preserved. Existing mode=import with json_text still requires raw crucix/sources sweep schema; there is no silent import/API substitution. No cookies, keys, upstream sweeps or source-code execution are used."
+  }
+]

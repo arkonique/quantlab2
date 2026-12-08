@@ -1,0 +1,20 @@
+{
+  "schema": "quantlab2.provider-validation.v1",
+  "source_id": "finra",
+  "checked_at": "2026-12-08T15:17:14.849204+00:00",
+  "status": "passed",
+  "query_scope": {
+    "environment": "production",
+    "authentication": "Public client-credentials token exchange and authenticated API request",
+    "dataset": "fixedIncomeMarket/treasuryDailyAggregates",
+    "mode": "treasury_daily",
+    "limit": 2,
+    "offset": 0
+  },
+  "count": 2,
+  "raw_hash": "c0e81c592a55d86caad60a4dc8ec5e8f28dab099624f4e544b70045fa3dd09c4",
+  "records_hash": "94564ec36a75e97c01db955819d6efbb8a94e1142d2f2720ae35f04041382b57",
+  "credential_values_included": false,
+  "provider_rows_included": false,
+  "validation_scope": "A bounded two-row production query passed through the implemented connector and immutable store. This establishes token/API access for that request, not complete category/history coverage, every API mode or security-level TRACE entitlement."
+}

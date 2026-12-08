@@ -1,0 +1,534 @@
+[
+  {
+    "id": "us_wzdx",
+    "name": "US official work-zone registry / feeds",
+    "category": "Mobility / transport",
+    "docs_url": "https://data.transportation.gov/stories/s/Work-Zone-Data-Initiative-Partnership/jixs-h7uw/",
+    "terms_url": "https://data.transportation.gov/stories/s/Work-Zone-Data-Initiative-Partnership/jixs-h7uw/",
+    "status": "implemented",
+    "key_required": false,
+    "credential_fields": [],
+    "free_tier": true,
+    "access": "Selected official keyless HTTPS feed",
+    "limitations": "Only explicitly selected approved keyless WZDx/CWZ registry endpoints are ingested. Work-zone construction/lane restrictions are not traffic flow, speed, incidents or camera coverage. Fifty states plus DC are enumerated in coverage mode; absent entries are not proof no public data exists. Keyed feeds are listed, not queried with another provider key. Provider revisions, malformed feeds and empty snapshots remain explicit.",
+    "sample_params": {
+      "mode": "events",
+      "feed_id": "idot",
+      "limit": 100
+    },
+    "coverage": "US official work-zone registry / feeds; selected agency network only",
+    "history": "Current snapshots plus locally retained future receipts; no pre-existing historical camera archive",
+    "update_frequency": "Provider-controlled current snapshots",
+    "cost": "Free data access; provider terms and quotas apply",
+    "integration_notes": "events needs feed_id (default idot); registry fetches current official metadata; coverage returns the approved51-jurisdiction capability matrix. Supports limit/offset/bbox on data. Raw provider payload bytes, planned start/end and provider update clocks are retained; none establishes first-publication availability.",
+    "setup_required": true
+  },
+  {
+    "id": "caltrans",
+    "name": "Caltrans highway cameras",
+    "category": "Mobility / transport",
+    "docs_url": "https://cwwp2.dot.ca.gov/documentation/cctv/cctv.htm",
+    "terms_url": "https://cwwp2.dot.ca.gov/documentation/cctv/cctv.htm",
+    "status": "implemented",
+    "key_required": false,
+    "credential_fields": [],
+    "free_tier": true,
+    "access": "Selected official keyless HTTPS feed",
+    "limitations": "Current selected agency roadway data, not all-road coverage or a historical footfall/traffic panel. Camera capture/publication clock is unknown; coordinates are camera location, not image georeferencing. Public still-image download is one explicit approved image, at most2MiB, without redirects/cookies. Local time strings are preserved without inventing UTC.",
+    "sample_params": {
+      "mode": "cameras",
+      "district": 3,
+      "limit": 100
+    },
+    "coverage": "Caltrans highway cameras; selected agency network only",
+    "history": "Current snapshots plus locally retained future receipts; no pre-existing historical camera archive",
+    "update_frequency": "Provider-controlled current snapshots",
+    "cost": "Free data access; provider terms and quotas apply",
+    "integration_notes": "cameras supports limit/offset and optional WGS84 bbox. camera_image needs a camera_id returned by the catalog. Image bytes and SHA256 are retained; no streaming video download or authentication workaround. Select district1..12 explicitly; default3. District/index is a current provider identifier, not a permanent camera master. Caltrans states video/images are not retained or archived.",
+    "setup_required": true
+  },
+  {
+    "id": "iowa_511",
+    "name": "Iowa511 official events / cameras",
+    "category": "Mobility / transport",
+    "docs_url": "https://iowadot.gov/travel-tools/iowa-511/511-data-feeds",
+    "terms_url": "https://iowadot.gov/travel-tools/iowa-511/511-data-feeds",
+    "status": "implemented",
+    "key_required": false,
+    "credential_fields": [],
+    "free_tier": true,
+    "access": "Selected official keyless HTTPS feed",
+    "limitations": "Current selected agency roadway data, not all-road coverage or a historical footfall/traffic panel. Camera capture/publication clock is unknown; coordinates are camera location, not image georeferencing. Public still-image download is one explicit approved image, at most2MiB, without redirects/cookies. Local time strings are preserved without inventing UTC.",
+    "sample_params": {
+      "mode": "events",
+      "limit": 100
+    },
+    "coverage": "Iowa511 official events / cameras; selected agency network only",
+    "history": "Current snapshots plus locally retained future receipts; no pre-existing historical camera archive",
+    "update_frequency": "Provider-controlled current snapshots",
+    "cost": "Free data access; provider terms and quotas apply",
+    "integration_notes": "cameras supports limit/offset and optional WGS84 bbox. camera_image needs a camera_id returned by the catalog. Image bytes and SHA256 are retained; no streaming video download or authentication workaround. Keyless official ArcGIS cameras and events modes; XML vendor feeds need separate access and are not substituted.",
+    "setup_required": true
+  },
+  {
+    "id": "wsdot",
+    "name": "Washington official highway cameras",
+    "category": "Mobility / transport",
+    "docs_url": "https://wsdot.wa.gov/Traffic/api/",
+    "terms_url": "https://wsdot.wa.gov/Traffic/api/",
+    "status": "implemented",
+    "key_required": false,
+    "credential_fields": [],
+    "free_tier": true,
+    "access": "Selected official keyless HTTPS feed",
+    "limitations": "Current selected agency roadway data, not all-road coverage or a historical footfall/traffic panel. Camera capture/publication clock is unknown; coordinates are camera location, not image georeferencing. Public still-image download is one explicit approved image, at most2MiB, without redirects/cookies. Local time strings are preserved without inventing UTC.",
+    "sample_params": {
+      "mode": "cameras",
+      "limit": 100
+    },
+    "coverage": "Washington official highway cameras; selected agency network only",
+    "history": "Current snapshots plus locally retained future receipts; no pre-existing historical camera archive",
+    "update_frequency": "Provider-controlled current snapshots",
+    "cost": "Free data access; provider terms and quotas apply",
+    "integration_notes": "cameras supports limit/offset and optional WGS84 bbox. camera_image needs a camera_id returned by the catalog. Image bytes and SHA256 are retained; no streaming video download or authentication workaround. Keyless official ArcGIS camera layer. This does not unlock WSDOT keyed REST flow/alerts. Low-volume use and source terms apply; image hosts outside the approved WSDOT origin are retained as metadata only.",
+    "setup_required": true
+  },
+  {
+    "id": "wisconsin_511",
+    "name": "Wisconsin511 events / cameras",
+    "category": "Mobility / transport",
+    "docs_url": "https://511wi.gov/developers/doc",
+    "terms_url": "https://511wi.gov/developers/doc",
+    "status": "implemented",
+    "key_required": true,
+    "credential_fields": [
+      {
+        "name": "api_key",
+        "label": "This state Developer API key",
+        "required": true,
+        "secret": true
+      }
+    ],
+    "free_tier": true,
+    "access": "Official registered state API",
+    "limitations": "Current selected agency roadway data, not all-road coverage or a historical footfall/traffic panel. Camera capture/publication clock is unknown; coordinates are camera location, not image georeferencing. Public still-image download is one explicit approved image, at most2MiB, without redirects/cookies. Local time strings are preserved without inventing UTC.",
+    "sample_params": {
+      "mode": "cameras",
+      "limit": 100
+    },
+    "coverage": "Wisconsin511 events / cameras; selected agency network only",
+    "history": "Current snapshots plus locally retained future receipts; no pre-existing historical camera archive",
+    "update_frequency": "Provider-controlled current snapshots",
+    "cost": "Free data access; provider terms and quotas apply",
+    "integration_notes": "Current primary developer resources document /api/v2/get/cameras and /api/v2/get/event with provider own key/format=json. Camera Id/Views and Unix-second event clocks are parsed explicitly. Ten calls/60seconds; approved registration may be required. Legacy /api/getcameras is not assumed. Fixture-tested awaiting user own key.",
+    "setup_required": true
+  },
+  {
+    "id": "new_york_511",
+    "name": "New York511 public cameras / events",
+    "category": "Mobility / transport",
+    "docs_url": "https://511ny.org/help/24",
+    "terms_url": "https://511ny.org/help/24",
+    "status": "implemented",
+    "key_required": false,
+    "credential_fields": [],
+    "free_tier": true,
+    "access": "Verified current official public CARS frontend data contract; separate approved NYSDOT feed program optional",
+    "limitations": "Current official SPA production configuration publishes a keyless CARS map-features data API. This is distinct from the separately approved NYSDOT TrafficEventsJSON/CameraInventoryXML/WinterJSON/SignsJSON program and the obsolete classic-key workflow. Public camera inventory includes multiple views; capture time is unknown, not camera.lastUpdated. API stability, usage/retention restrictions and permission remain provider-controlled. No historical image archive or full New York traffic-flow completeness is claimed.",
+    "sample_params": {
+      "mode": "cameras",
+      "limit": 100
+    },
+    "coverage": "Current returned New York public agency cameras/events, not all roads or historical coverage",
+    "history": "Current snapshots plus locally retained future receipts; no pre-existing historical camera archive",
+    "update_frequency": "Provider-controlled current snapshots",
+    "cost": "Free data access; provider terms and quotas apply",
+    "integration_notes": "Current official https://511ny.org/help/24 loads the published application whose production config (hosted at https://demo.511ny.org/configs/main.json?v=1.10.1) names api-511x-nysdot.carsprogram.org/cameras and /events; app.env is prod. No keys/cookies or demo/synthetic response is used. Native cameras/camera_image/events parse this explicit public contract; events defaults incidents and supports documented closures,winterDriving,construction,wazeReports categories. Only public.carsprogram.org/cameras/NYSDOT still paths and nyctmc.org/api/cameras/<uuid>/image are downloaded, not skyvdn HLS streams. Formal approved feeds: https://forms.gle/WPYCgnKgQ727muda9 ; weekly review and issued instructions, not a generic API key.",
+    "setup_required": true,
+    "access_request_url": "https://forms.gle/WPYCgnKgQ727muda9",
+    "access_request_optional": true
+  },
+  {
+    "id": "oregon_tripcheck",
+    "name": "Oregon public TripCheck camera mirror",
+    "category": "Mobility / transport",
+    "docs_url": "https://tripcheck.com/Pages/Frequently-Asked-Questions",
+    "terms_url": "https://tripcheck.com/Pages/Frequently-Asked-Questions",
+    "status": "implemented",
+    "key_required": false,
+    "credential_fields": [],
+    "free_tier": true,
+    "access": "Keyless official Oregon ArcGIS Online camera mirror; not authenticated TripCheck API",
+    "limitations": "Current selected agency roadway data, not all-road coverage or a historical footfall/traffic panel. Camera capture/publication clock is unknown; coordinates are camera location, not image georeferencing. Public still-image download is one explicit approved image, at most2MiB, without redirects/cookies. Local time strings are preserved without inventing UTC.",
+    "sample_params": {
+      "mode": "cameras",
+      "limit": 100
+    },
+    "coverage": "Oregon public TripCheck camera mirror; selected official public data only",
+    "history": "Current snapshots plus locally retained future receipts; no pre-existing historical camera archive",
+    "update_frequency": "Provider-controlled current snapshots",
+    "cost": "Free data access; provider terms and quotas apply",
+    "integration_notes": "cameras and camera_image use the public state ArcGIS layer. camera_id is its ObjectId. Original filename/cameraId/publishedImageId fields retained; only official TripCheck RoadCams paths are downloaded. Attribute ODOT per its FAQ. Mirror freshness is not a contractual realtime guarantee.",
+    "setup_required": true
+  },
+  {
+    "id": "austin_traffic",
+    "name": "Austin regional traffic incidents",
+    "category": "Mobility / transport",
+    "docs_url": "https://data.austintexas.gov/Transportation-and-Mobility/Real-Time-Traffic-Incident-Reports/dx9v-zd7x",
+    "terms_url": "https://data.austintexas.gov/Transportation-and-Mobility/Real-Time-Traffic-Incident-Reports/dx9v-zd7x",
+    "status": "implemented",
+    "key_required": false,
+    "credential_fields": [],
+    "free_tier": true,
+    "access": "Keyless City of Austin Socrata incident snapshot",
+    "limitations": "City of Austin regional incident records only, not statewide Texas traffic/cameras. Dataset includes archived reports; default status ACTIVE filters explicitly. Floating provider timestamps are retained without inventing timezone/publication availability. Dataset metadata has no explicit license ID; permitted-use confirmation and City attribution remain necessary.",
+    "sample_params": {
+      "mode": "events",
+      "status": "ACTIVE",
+      "limit": 100
+    },
+    "coverage": "Austin regional traffic incidents; selected official public data only",
+    "history": "Current snapshots plus locally retained future receipts; no pre-existing historical camera archive",
+    "update_frequency": "Provider-controlled current snapshots",
+    "cost": "Free data access; provider terms and quotas apply",
+    "integration_notes": "events supports status ACTIVE/ARCHIVED/ALL, limit/offset and bbox. Source publishes a nominal five-minute update cadence; raw status and provider timestamps remain visible. No images, private API or complete traffic-volume data are claimed.",
+    "setup_required": true
+  },
+  {
+    "id": "alaska_511",
+    "name": "Alaska official511 events / cameras",
+    "category": "Mobility / transport",
+    "docs_url": "https://511.alaska.gov/developers/doc",
+    "terms_url": "https://511.alaska.gov/developers/doc",
+    "status": "implemented",
+    "key_required": true,
+    "credential_fields": [
+      {
+        "name": "api_key",
+        "label": "This state Developer API key",
+        "required": true,
+        "secret": true
+      }
+    ],
+    "free_tier": true,
+    "access": "Official registered state API",
+    "limitations": "Current selected agency roadway data, not all-road coverage or a historical footfall/traffic panel. Camera capture/publication clock is unknown; coordinates are camera location, not image georeferencing. Public still-image download is one explicit approved image, at most2MiB, without redirects/cookies. Local time strings are preserved without inventing UTC.",
+    "sample_params": {
+      "mode": "cameras",
+      "limit": 100
+    },
+    "coverage": "Selected AK official agency network; no all-roads/camera completeness claim",
+    "history": "Current snapshots plus locally retained future receipts; no pre-existing historical camera archive",
+    "update_frequency": "Provider-controlled current snapshots",
+    "cost": "Free data access; provider terms and quotas apply",
+    "integration_notes": "Registered free Developer API key scoped only to this provider. Ten calls per60seconds; agency approval may be required. Exact documented v2 cameras, events JSON schemas are implemented and fixture tested; live validation awaits the user own key. Camera multiview selection requires view_id when ambiguous. Event Unix clocks remain separate from availability; restriction units are not invented.",
+    "setup_required": true
+  },
+  {
+    "id": "arizona_511",
+    "name": "Arizona official511 events / cameras",
+    "category": "Mobility / transport",
+    "docs_url": "https://www.az511.com/developers/doc",
+    "terms_url": "https://www.az511.com/developers/doc",
+    "status": "implemented",
+    "key_required": true,
+    "credential_fields": [
+      {
+        "name": "api_key",
+        "label": "This state Developer API key",
+        "required": true,
+        "secret": true
+      }
+    ],
+    "free_tier": true,
+    "access": "Official registered state API",
+    "limitations": "Current selected agency roadway data, not all-road coverage or a historical footfall/traffic panel. Camera capture/publication clock is unknown; coordinates are camera location, not image georeferencing. Public still-image download is one explicit approved image, at most2MiB, without redirects/cookies. Local time strings are preserved without inventing UTC.",
+    "sample_params": {
+      "mode": "cameras",
+      "limit": 100
+    },
+    "coverage": "Selected AZ official agency network; no all-roads/camera completeness claim",
+    "history": "Current snapshots plus locally retained future receipts; no pre-existing historical camera archive",
+    "update_frequency": "Provider-controlled current snapshots",
+    "cost": "Free data access; provider terms and quotas apply",
+    "integration_notes": "Registered free Developer API key scoped only to this provider. Ten calls per60seconds; agency approval may be required. Exact documented v2 cameras, events JSON schemas are implemented and fixture tested; live validation awaits the user own key. Camera multiview selection requires view_id when ambiguous. Event Unix clocks remain separate from availability; restriction units are not invented.",
+    "setup_required": true
+  },
+  {
+    "id": "idaho_511",
+    "name": "Idaho official511 events / cameras",
+    "category": "Mobility / transport",
+    "docs_url": "https://511.idaho.gov/developers/doc",
+    "terms_url": "https://511.idaho.gov/developers/doc",
+    "status": "implemented",
+    "key_required": true,
+    "credential_fields": [
+      {
+        "name": "api_key",
+        "label": "This state Developer API key",
+        "required": true,
+        "secret": true
+      }
+    ],
+    "free_tier": true,
+    "access": "Official registered state API",
+    "limitations": "Current selected agency roadway data, not all-road coverage or a historical footfall/traffic panel. Camera capture/publication clock is unknown; coordinates are camera location, not image georeferencing. Public still-image download is one explicit approved image, at most2MiB, without redirects/cookies. Local time strings are preserved without inventing UTC.",
+    "sample_params": {
+      "mode": "cameras",
+      "limit": 100
+    },
+    "coverage": "Selected ID official agency network; no all-roads/camera completeness claim",
+    "history": "Current snapshots plus locally retained future receipts; no pre-existing historical camera archive",
+    "update_frequency": "Provider-controlled current snapshots",
+    "cost": "Free data access; provider terms and quotas apply",
+    "integration_notes": "Registered free Developer API key scoped only to this provider. Ten calls per60seconds; agency approval may be required. Exact documented v2 events, cameras JSON schemas are implemented and fixture tested; live validation awaits the user own key. Camera multiview selection requires view_id when ambiguous. Event Unix clocks remain separate from availability; restriction units are not invented.",
+    "setup_required": true
+  },
+  {
+    "id": "nevada_511",
+    "name": "Nevada official511 events / cameras",
+    "category": "Mobility / transport",
+    "docs_url": "https://www.nvroads.com/developers/doc",
+    "terms_url": "https://www.nvroads.com/developers/doc",
+    "status": "implemented",
+    "key_required": true,
+    "credential_fields": [
+      {
+        "name": "api_key",
+        "label": "This state Developer API key",
+        "required": true,
+        "secret": true
+      }
+    ],
+    "free_tier": true,
+    "access": "Official registered state API",
+    "limitations": "Current selected agency roadway data, not all-road coverage or a historical footfall/traffic panel. Camera capture/publication clock is unknown; coordinates are camera location, not image georeferencing. Public still-image download is one explicit approved image, at most2MiB, without redirects/cookies. Local time strings are preserved without inventing UTC.",
+    "sample_params": {
+      "mode": "cameras",
+      "limit": 100
+    },
+    "coverage": "Selected NV official agency network; no all-roads/camera completeness claim",
+    "history": "Current snapshots plus locally retained future receipts; no pre-existing historical camera archive",
+    "update_frequency": "Provider-controlled current snapshots",
+    "cost": "Free data access; provider terms and quotas apply",
+    "integration_notes": "Registered free Developer API key scoped only to this provider. Ten calls per60seconds; agency approval may be required. Exact documented v2 cameras, events JSON schemas are implemented and fixture tested; live validation awaits the user own key. Camera multiview selection requires view_id when ambiguous. Event Unix clocks remain separate from availability; restriction units are not invented.",
+    "setup_required": true
+  },
+  {
+    "id": "connecticut_roads",
+    "name": "Connecticut official511 events",
+    "category": "Mobility / transport",
+    "docs_url": "https://ctroads.org/developers/doc",
+    "terms_url": "https://ctroads.org/developers/doc",
+    "status": "implemented",
+    "key_required": true,
+    "credential_fields": [
+      {
+        "name": "api_key",
+        "label": "This state Developer API key",
+        "required": true,
+        "secret": true
+      }
+    ],
+    "free_tier": true,
+    "access": "Official registered state API",
+    "limitations": "Current selected agency roadway data, not all-road coverage or a historical footfall/traffic panel. Camera capture/publication clock is unknown; coordinates are camera location, not image georeferencing. Public still-image download is one explicit approved image, at most2MiB, without redirects/cookies. Local time strings are preserved without inventing UTC.",
+    "sample_params": {
+      "mode": "events",
+      "limit": 100
+    },
+    "coverage": "Selected CT official agency network; no all-roads/camera completeness claim",
+    "history": "Current snapshots plus locally retained future receipts; no pre-existing historical camera archive",
+    "update_frequency": "Provider-controlled current snapshots",
+    "cost": "Free data access; provider terms and quotas apply",
+    "integration_notes": "Registered free Developer API key scoped only to this provider. Ten calls per60seconds; agency approval may be required. Exact documented v2 events JSON schemas are implemented and fixture tested; live validation awaits the user own key. Camera multiview selection requires view_id when ambiguous. Event Unix clocks remain separate from availability; restriction units are not invented.",
+    "setup_required": true
+  },
+  {
+    "id": "georgia_511",
+    "name": "Georgia official511 events / cameras",
+    "category": "Mobility / transport",
+    "docs_url": "https://511ga.org/developers/doc",
+    "terms_url": "https://511ga.org/developers/doc",
+    "status": "implemented",
+    "key_required": true,
+    "credential_fields": [
+      {
+        "name": "api_key",
+        "label": "This state Developer API key",
+        "required": true,
+        "secret": true
+      }
+    ],
+    "free_tier": true,
+    "access": "Official registered state API",
+    "limitations": "Current selected agency roadway data, not all-road coverage or a historical footfall/traffic panel. Camera capture/publication clock is unknown; coordinates are camera location, not image georeferencing. Public still-image download is one explicit approved image, at most2MiB, without redirects/cookies. Local time strings are preserved without inventing UTC.",
+    "sample_params": {
+      "mode": "cameras",
+      "limit": 100
+    },
+    "coverage": "Selected GA official agency network; no all-roads/camera completeness claim",
+    "history": "Current snapshots plus locally retained future receipts; no pre-existing historical camera archive",
+    "update_frequency": "Provider-controlled current snapshots",
+    "cost": "Free data access; provider terms and quotas apply",
+    "integration_notes": "Registered free Developer API key scoped only to this provider. Ten calls per60seconds; agency approval may be required. Exact documented v2 cameras, events JSON schemas are implemented and fixture tested; live validation awaits the user own key. Camera multiview selection requires view_id when ambiguous. Event Unix clocks remain separate from availability; restriction units are not invented.",
+    "setup_required": true
+  },
+  {
+    "id": "louisiana_511",
+    "name": "Louisiana official511 events / cameras",
+    "category": "Mobility / transport",
+    "docs_url": "https://511la.org/developers/doc",
+    "terms_url": "https://511la.org/developers/doc",
+    "status": "implemented",
+    "key_required": true,
+    "credential_fields": [
+      {
+        "name": "api_key",
+        "label": "This state Developer API key",
+        "required": true,
+        "secret": true
+      }
+    ],
+    "free_tier": true,
+    "access": "Official registered state API",
+    "limitations": "Current selected agency roadway data, not all-road coverage or a historical footfall/traffic panel. Camera capture/publication clock is unknown; coordinates are camera location, not image georeferencing. Public still-image download is one explicit approved image, at most2MiB, without redirects/cookies. Local time strings are preserved without inventing UTC.",
+    "sample_params": {
+      "mode": "cameras",
+      "limit": 100
+    },
+    "coverage": "Selected LA official agency network; no all-roads/camera completeness claim",
+    "history": "Current snapshots plus locally retained future receipts; no pre-existing historical camera archive",
+    "update_frequency": "Provider-controlled current snapshots",
+    "cost": "Free data access; provider terms and quotas apply",
+    "integration_notes": "Registered free Developer API key scoped only to this provider. Ten calls per60seconds; agency approval may be required. Exact documented v2 cameras, events JSON schemas are implemented and fixture tested; live validation awaits the user own key. Camera multiview selection requires view_id when ambiguous. Event Unix clocks remain separate from availability; restriction units are not invented.",
+    "setup_required": true
+  },
+  {
+    "id": "utah_traffic",
+    "name": "Utah official511 events / cameras",
+    "category": "Mobility / transport",
+    "docs_url": "https://udottraffic.utah.gov/developers/doc",
+    "terms_url": "https://udottraffic.utah.gov/developers/doc",
+    "status": "implemented",
+    "key_required": true,
+    "credential_fields": [
+      {
+        "name": "api_key",
+        "label": "This state Developer API key",
+        "required": true,
+        "secret": true
+      }
+    ],
+    "free_tier": true,
+    "access": "Official registered state API",
+    "limitations": "Current selected agency roadway data, not all-road coverage or a historical footfall/traffic panel. Camera capture/publication clock is unknown; coordinates are camera location, not image georeferencing. Public still-image download is one explicit approved image, at most2MiB, without redirects/cookies. Local time strings are preserved without inventing UTC.",
+    "sample_params": {
+      "mode": "cameras",
+      "limit": 100
+    },
+    "coverage": "Selected UT official agency network; no all-roads/camera completeness claim",
+    "history": "Current snapshots plus locally retained future receipts; no pre-existing historical camera archive",
+    "update_frequency": "Provider-controlled current snapshots",
+    "cost": "Free data access; provider terms and quotas apply",
+    "integration_notes": "Registered free Developer API key scoped only to this provider. Ten calls per60seconds; agency approval may be required. Exact documented v2 cameras, events JSON schemas are implemented and fixture tested; live validation awaits the user own key. Camera multiview selection requires view_id when ambiguous. Event Unix clocks remain separate from availability; restriction units are not invented.",
+    "setup_required": true
+  },
+  {
+    "id": "colorado_traffic",
+    "name": "Colorado public COtrip cameras / events",
+    "category": "Mobility / transport",
+    "docs_url": "https://www.cotrip.org/",
+    "terms_url": "https://www.cotrip.org/",
+    "status": "implemented",
+    "key_required": false,
+    "credential_fields": [],
+    "free_tier": true,
+    "access": "Keyless official COtrip frontend data contracts; separate legacy authenticated API not used",
+    "limitations": "The official frontend publishes map-features JSON, distinct from Traveliqv2 and legacy keyed COtrip APIs. Returned camera response contained1000 features; no documented total/paging was confirmed, so complete inventory is not claimed. Camera image-update metadata is provider-asserted, not independently verified capture/publication. Only fixed public cocam still-image paths are downloaded; HLS streams are retained as metadata, not fetched.",
+    "sample_params": {
+      "mode": "cameras",
+      "limit": 100
+    },
+    "coverage": "Current returned public Colorado agency camera/event subsets, not full-road or full-camera inventory",
+    "history": "Current snapshots plus locally retained future receipts; no pre-existing historical camera archive",
+    "update_frequency": "Provider-controlled current snapshots",
+    "cost": "Free data access; provider terms and quotas apply",
+    "integration_notes": "Official frontend config https://511.cotrip.org/configs/main.json?v=1.10.1 and published app JS define /cameras/map-features and /events/map-features. events accepts event_classification roadReports,roadClosures,roadWork,winterDriving,chainLaws,restrictions. Use camera_id and explicit view_id when multiple still views exist. Current app polling intervals are6minutes for cameras and1minute for events; retain source attribution and review provider terms.",
+    "setup_required": true
+  },
+  {
+    "id": "penndot_traffic",
+    "name": "PennDOT free RCRS event data",
+    "category": "Mobility / transport",
+    "docs_url": "https://www.pa.gov/agencies/penndot/programs-and-doing-business/online-services/developer-resources-documentation-api",
+    "terms_url": "https://www.pa.gov/agencies/penndot/programs-and-doing-business/online-services/developer-resources-documentation-api",
+    "status": "implemented",
+    "key_required": true,
+    "credential_fields": [
+      {
+        "name": "username",
+        "label": "Issued RCRS data-feed username",
+        "required": true,
+        "secret": false
+      },
+      {
+        "name": "password",
+        "label": "Issued RCRS data-feed password",
+        "required": true,
+        "secret": true
+      }
+    ],
+    "free_tier": true,
+    "access": "Explicitly free approved public/commercial/research event feed; HTTPS Basic credentials issued after request",
+    "limitations": "Public event-feed credentials require an approved request. Modes events/planned_events only, not the separate licensed camera/video partner program. Cleared events may remain30minutes. Provider timestamps have no documented timezone in examples; first-publication/UTC is not fabricated. From/to points approximate event location, not complete road geometry.",
+    "sample_params": {
+      "mode": "events",
+      "limit": 100
+    },
+    "coverage": "Pennsylvania RCRS live/planned roadway events; no camera/video API",
+    "history": "Current snapshots plus locally retained future receipts; no pre-existing historical camera archive",
+    "update_frequency": "Provider-controlled current snapshots",
+    "cost": "Free data access; provider terms and quotas apply",
+    "integration_notes": "Request event-feed credentials at https://paiedprod.powerappsportals.us/DataFeedRequestForm/ . Exact endpoints https://eventsdata.dot.pa.gov/liveEvents and /plannedEvents return Values arrays. Username/password go only in HTTPS Basic Authorization, never query strings or receipts. Nested fields and T/F strings retained. Raw UTF-8 response text retained with explicit original-encoding/BOM scope. Fixture-tested; live access awaits issued account. No API-key placeholder or paid video credential is requested.",
+    "setup_required": true
+  },
+  {
+    "id": "minnesota_511",
+    "name": "Minnesota approved CARS JSON events",
+    "category": "Mobility / transport",
+    "docs_url": "https://mn.carsprogram.org/carsapi_v1/console/",
+    "terms_url": "https://www.dot.state.mn.us/metro/developer.html",
+    "status": "implemented",
+    "key_required": true,
+    "credential_fields": [
+      {
+        "name": "username",
+        "label": "Issued Minnesota JSON feed username",
+        "required": true,
+        "secret": false
+      },
+      {
+        "name": "password",
+        "label": "Issued Minnesota JSON feed password",
+        "required": true,
+        "secret": true
+      }
+    ],
+    "free_tier": true,
+    "access": "Approved CARS HTTPS Basic JSON events, distinct from XML access; current agreement does not sell information but reserves future fees/limits",
+    "limitations": "Access requires agency/vendor approval and credentials authorizing this JSON endpoint. No camera route is inferred from XML or another state. Published ZonedDateTime object units are unspecified; clocks remain raw/unknown rather than guessing seconds or milliseconds. Future fees, limits or revocation are reserved by provider; permanently free/unlimited access is not promised. Paging headers are not retained by text transport, so final-page completion is unknown.",
+    "sample_params": {
+      "mode": "events",
+      "limit": 100,
+      "offset": 0
+    },
+    "coverage": "Selected Minnesota CARSEvent JSON pages; no camera method is published in this REST contract",
+    "history": "Current snapshots plus locally retained future receipts; no pre-existing historical camera archive",
+    "update_frequency": "Provider-controlled current snapshots",
+    "cost": "Free data access; provider terms and quotas apply",
+    "integration_notes": "Primary Swagger https://mn.carsprogram.org/carsapi_v1/console/carsapi-definition.json specifies GET /carsapi_v1/api/events, HTTP Basic, limit/offset and optional eventClassifications/routeDesignator. Vendor/agency request linked from official hub: https://docs.google.com/forms/d/e/1FAIpQLScnYcXUYMvsfsVw5pBs2l_oZCqczxaepFVlgEJAP4aP3aASjw/viewform . Request JSON REST event access explicitly; no automatic assumption that XML credentials authorize REST. CARSEvent event-id, GeoJSON geometry, full report text, details and clocks retained. Fixture tested; no authenticated data request made.",
+    "setup_required": true
+  }
+]

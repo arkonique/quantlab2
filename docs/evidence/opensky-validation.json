@@ -1,0 +1,22 @@
+{
+  "source_id": "opensky",
+  "checked_at": "2026-12-08T15:32:52.714208+00:00",
+  "status": "passed",
+  "count": 5,
+  "raw_hash": "28a9891e70342badd8c09c37485e28a4d01687223e0f14617b2cf5eac6583d0f",
+  "records_hash": "3458bf9171ce326ad1d2f2755df16ecce618c1c205d6e44f57f68078b83c7c8b",
+  "schema": "quantlab2.provider-validation.v1",
+  "query_scope": {
+    "authentication": "OAuth client-credentials exchange and authenticated states/all request",
+    "bbox": [
+      -79.8,
+      43.4,
+      -79.2,
+      44.0
+    ],
+    "limit": 5
+  },
+  "credential_values_included": false,
+  "provider_rows_included": false,
+  "validation_scope": "One bounded authenticated Toronto-area state-vector request passed through the connector and immutable store. This does not establish full historical/flight coverage or Trino access."
+}

@@ -1,0 +1,3 @@
+# Source receipts and vendor manifests bind exact bytes across checkouts.
+* -text
+web/vendor/** -whitespace

@@ -1,0 +1,49 @@
+[
+  {
+    "id": "barentswatch_ais",
+    "name": "BarentsWatch Norwegian open AIS",
+    "category": "Alternative data",
+    "plan_group": "F",
+    "status": "implemented",
+    "free_tier": true,
+    "key_required": true,
+    "setup_required": true,
+    "credential_fields": [
+      {
+        "name": "client_id",
+        "label": "BarentsWatch AIS full client ID",
+        "secret": true,
+        "required": true
+      },
+      {
+        "name": "client_secret",
+        "label": "BarentsWatch AIS client secret",
+        "secret": true,
+        "required": true
+      }
+    ],
+    "docs_url": "https://developer.barentswatch.no/docs/AIS/live-ais-api/",
+    "terms_url": "https://www.barentswatch.no/om/api-vilkar",
+    "access": "Official AIS-client self-registration and client_credentials scope=ais",
+    "cost": "Free open regional AIS with a registered AIS client; service and data-access limits apply",
+    "coverage": "Latest combined vessel/position/static reports; vessel-name search; selected24-hour or recent bounded tracks; MMSIs present in a small area/time interval; official open-coverage geometry.",
+    "history": "Last14 days only; area-presence requests at most7 days and500 square kilometres",
+    "update_frequency": "Latest available messages; explicit snapshots/queries, no automatic streams or polling",
+    "research_use": "Regional port/route activity, vessel presence and explicitly reviewed supply-chain exposures. Combine successive retained observations with market/economic data; no global cargo-manifest or firm-ownership inference.",
+    "measurement_clock": "Position msgtime, static msgtimeStatic, search timeStamp and actual retrieval remain distinct. No historical first-publication time is certified.",
+    "measurement_units": "Coordinates are reported decimal degrees; draught is explicitly tenths of metres,255 means25.5m or greater. SOG scale is not declared in the current API schema and remains reported/unconverted.",
+    "controls": "Account for region/vessel-size exclusions, AIS reception and stale/self-reported fields. Treat draught censoring/missing values, coordinate sentinels, IMO checksum and source message clocks explicitly. MMSI presence in an interval is not an exact arrival/departure timestamp or cargo quantity.",
+    "limitations": "Norwegian EEZ plus Svalbard/Jan Mayen protection zones, excluding fishing vessels under15m and leisure/sailing vessels under45m. No older-than14-day provider archive, full global fleet, verified ownership or historical publication certification. The8MiB response bound can require a smaller bbox/MMSI/time selection. limit/offset are local, not provider pagination.",
+    "integration_notes": "Register https://www.barentswatch.no/minside/ and choose an AIS-client (not the general API-client); use the complete client ID and secret. Tokens are obtained at the fixed official identity endpoint and kept in memory only. Modes latest(bbox XOR mmsis<=100, optional since within24h), search(query<=100 chars), track_24h(mmsi), tracks(mmsi,start,end,filter_satellite_positions), area_mmsis(bbox,start,end), open_area. Time ranges require timezone-qualified ISO timestamps within14-day retention. Latest bbox<=2500km²; area bbox<=500km²/7days. Current official OpenAPI server prefixes /live and /open are used, rather than stale examples without them. All six bounded actual authenticated Service-to-Store modes passed with the configured AIS client; dated counts, hashes and scope are recorded in docs/evidence/barentswatch-validation.json. This is regional snapshot validation, not continuous availability, every-vessel coverage or an older-history certificate.",
+    "sample_params": {
+      "mode": "latest",
+      "bbox": [
+        5.2,
+        60.3,
+        5.4,
+        60.5
+      ],
+      "limit": 100
+    }
+  }
+]

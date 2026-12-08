@@ -1,20 +1,215 @@
 {
-  "version": "1",
+  "version": "3",
   "estimated_minutes": {
-    "min": 120,
-    "max": 160
+    "min": 208,
+    "max": 278
   },
   "chapters": [
+    {
+      "id": "workflow-first",
+      "title": "Start in the node workspace",
+      "steps": [
+        {
+          "id": "canvas-orientation",
+          "title": "Workflow is the primary workspace",
+          "route": "workflow",
+          "minutes": 1,
+          "body": "Open Workflow. Node library groups sources by topic, analysis by discipline, and visualizations by type. Expand folders or search names and categories; star useful nodes for Favorites. Double-click empty canvas or choose Add node for quick search; arrows select, Enter inserts, Escape closes. Select a node to edit Inspector. Data, Chart, Runs and Project inspect retained outputs. Standard workflows do not require custom code."
+        },
+        {
+          "id": "canvas-explicit-actions",
+          "title": "Inspect before executing",
+          "route": "workflow",
+          "minutes": 0.5,
+          "body": "The tour navigates and explains. It does not add nodes, fetch providers, run models, build Docker, publish features, commit paper changes or place orders. Perform any exercise only after reviewing its inputs and permissions."
+        },
+        {
+          "id": "canvas-new-save",
+          "title": "Name a graph and save an unfinished draft",
+          "route": "workflow",
+          "minutes": 1,
+          "body": "Choose New, enter the graph name and write its hypothesis/rejection rule under Project. Prefix invented studies SIMULATED. Save keeps an immutable revision, including request values, wires and layout; a draft can be saved with incomplete inputs."
+        },
+        {
+          "id": "canvas-sources",
+          "title": "Add an actual source and configure its access",
+          "route": "workflow",
+          "minutes": 1,
+          "body": "Open Data sources in Node library, then browse a topic such as News & intelligence, Shipping & trade or Road traffic & mobility, or search for a provider. Read Coverage and limits, edit declared request controls, and use Connections / keys for credentials and sign-ins. Free sources can need free keys. A saved key is not evidence of current API access; only an explicit run fetches."
+        },
+        {
+          "id": "canvas-snapshots",
+          "title": "Choose frozen inputs",
+          "route": "workflow",
+          "minutes": 1,
+          "body": "Add Saved dataset and select its exact retained snapshot. Check raw/normalized identity, clocks, units and whether it is simulated. A source node requests fresh observations when run; a saved dataset node keeps its chosen input even when newer downloads exist."
+        },
+        {
+          "id": "canvas-files",
+          "title": "Import a retained file",
+          "route": "workflow",
+          "minutes": 1,
+          "body": "Use + Import research file for CSV, JSON, Parquet, PNG/JPEG/TIFF, UTF-8 text or PDF, up to 64 MiB. Exact original bytes are retained. Publication is unknown by default. Projects → Import file provides additional table typing/clock controls; opaque files need an explicit extraction step."
+        },
+        {
+          "id": "canvas-wires",
+          "title": "Connect Data without copying hashes",
+          "route": "workflow",
+          "minutes": 0.75,
+          "body": "Drag a Data output to a compatible dataset input. Visualization nodes accept one composite Data connection that supplies dataset and source hashes together. A wire cannot overwrite a non-null literal; clear it first. Check reports incompatible sockets and cycles."
+        },
+        {
+          "id": "canvas-prepare",
+          "title": "Select, filter, rename and aggregate through forms",
+          "route": "workflow",
+          "minutes": 1,
+          "body": "Choose Select fields, Filter records, Rename fields or Group / aggregate. Inspect the connected input fields, explicit comparison/grouping rules and output names. Preparation saves a derived snapshot and keeps its parents; missing values do not silently become zero."
+        },
+        {
+          "id": "canvas-labels",
+          "title": "Build lagged features and future labels",
+          "route": "workflow",
+          "minutes": 1,
+          "body": "Returns / labels and Lagged rolling feature have explicit direction, periods/window, grouping, lag and time fields. Keep generated availability and forward label-maturity companions. A future return is an outcome; it is not a feature available in its own decision row."
+        },
+        {
+          "id": "canvas-assertions",
+          "title": "Assert an entity or feature with evidence",
+          "route": "workflow",
+          "minutes": 1,
+          "body": "Assert entity / feature labels adds only declared text identities, feature names and units. Enter evidence, known-from and asserted availability or unknown. It cannot overwrite scientific numbers or source clocks. Later or unknown assertions remain ineligible for earlier decisions."
+        },
+        {
+          "id": "canvas-joins",
+          "title": "Combine source features without code",
+          "route": "workflow",
+          "minutes": 1,
+          "body": "Join by available time needs the same explicit entity key on both sides. Follow it with Rename fields to move features into a source-specific namespace before another join. Keep nested source/assertion clocks. Unknown publication and future economic observations do not enter an earlier decision."
+        },
+        {
+          "id": "canvas-documents",
+          "title": "Extract filing and document text",
+          "route": "workflow",
+          "minutes": 0.75,
+          "body": "Connect a retained document to Extract document text. Choose the page range and inspect document/page/span evidence. Built-in PDF extraction uses the fixed offline runtime; text and supported HTML use their declared parsers. Saving or opening the node never starts a build."
+        },
+        {
+          "id": "canvas-text-review",
+          "title": "Review news numbers and document counts",
+          "route": "workflow",
+          "minutes": 2,
+          "body": "Connect saved news or extracted documents to Text features / review. Choose top-level text fields, company aliases and counted terms. Run a preview explicitly, inspect sentences, units, currencies, ranges and entity/date evidence, then publish only selected reviewed features. Per-document counts are built in; a new preview never inherits approval."
+        },
+        {
+          "id": "canvas-imagery",
+          "title": "Inspect calibrated imagery and masks",
+          "route": "workflow",
+          "minutes": 1.5,
+          "body": "Spectral band summary reads retained numeric AOIs. NDVI + quality mask requires calibrated same-scene/grid Sentinel-2 B04/B08 and matching masks; optional SCL classes are explicit. Inspect valid/excluded pixels, units and clocks. A thumbnail or vegetation statistic is not a parking count or issuer revenue."
+        },
+        {
+          "id": "canvas-model-bind",
+          "title": "Connect a native model to saved observations",
+          "route": "workflow",
+          "minutes": 1.5,
+          "body": "Choose the model and Use a saved research dataset when supported. This removes conflicting hypothetical arrays. Connect Data and map decision, feature, target, availability and label-maturity fields. Factor fits need a qualified scoring cutoff; nested research uses chronological validation. Own later/unknown clocks remain enforced."
+        },
+        {
+          "id": "canvas-model-families",
+          "title": "Keep the right valuation and risk contract",
+          "route": "workflow",
+          "minutes": 0.75,
+          "body": "Stocks, ETFs, options, forex, futures and bonds do not share one input schema. Rates, FX and accepted option surfaces keep their explicit selections/parent identities. Inspect exercise, currency, multiplier, schedule, horizon and acceptance assumptions. Numerical pricing is not derivative brokerage ingestion or paper custody."
+        },
+        {
+          "id": "canvas-charts",
+          "title": "Add charts, maps, globes and retained pixels",
+          "route": "workflow",
+          "minutes": 1,
+          "body": "Open Visualizations in Node library: Tables, 2D plots, Financial charts, 3D plots, Maps & globes, Hierarchy & flows, or Images & rasters. Choose one of the 32 presets, connect Data and select typed mappings. Inspect Data and Chart outputs, samples/exclusions, masks and source hashes. Explorer also provides PNG/SVG/CSV/spec controls. A display sample does not change model inputs."
+        },
+        {
+          "id": "canvas-run",
+          "title": "Check and run an exact graph revision",
+          "route": "workflow",
+          "minutes": 1,
+          "body": "Choose Check, resolve required controls, then Save & run or Run graph. Inspect each saved step under Runs. A failed script, ineligible input or rejected native result stops dependent use. A successful calculation is not proof of a profitable hypothesis."
+        },
+        {
+          "id": "canvas-single-node",
+          "title": "Run prerequisites or reuse completed inputs",
+          "route": "workflow",
+          "minutes": 1,
+          "body": "Run node + inputs executes the selected node and its ancestors, including Fetch nodes. Use saved inputs runs only that node against verified completed predecessor outputs from a selected run of the same graph revision. Missing, failed or stale inputs reject; no prerequisite fetch is hidden."
+        },
+        {
+          "id": "canvas-prior-output",
+          "title": "Distinguish a saved result from edited controls",
+          "route": "workflow",
+          "minutes": 0.5,
+          "body": "Changing a source, model or mapping does not recalculate old output. Prior-revision results remain retained and are labelled. Save/run the changed recipe before interpreting its results. Reproduce verifies the frozen workflow without fetching newer data."
+        },
+        {
+          "id": "canvas-revisions",
+          "title": "Reopen, export and import graphs",
+          "route": "workflow",
+          "minutes": 1,
+          "body": "Saved graphs… reopens a recipe; Saved revision chooses its history. Revisions reject stale concurrent saves. Under •••, Export saved graph preserves its exact recipe/hash; Import graph verifies it. Dataset IDs need corresponding local inputs, and foreign project links are cleared. No credentials or source observations are copied."
+        },
+        {
+          "id": "canvas-projects",
+          "title": "Retain the hypothesis, variants and report",
+          "route": "workflow",
+          "minutes": 1,
+          "body": "Use Project to create/link a research project, then Open project / compare / report. Explicitly link the input/derived datasets, model variants, workflow and plots, and save the project revision. Comparison uses retained results; it does not silently refit them. Create project from graph links the selected retained workflow and its parents, with the exact run/revision in its label and notes. If the draft changed after execution, this evidence remains labelled prior output; it does not test the edited hypothesis."
+        },
+        {
+          "id": "canvas-cross-source",
+          "title": "A combined shipping, news, imagery and earnings study",
+          "route": "workflow",
+          "minutes": 1.5,
+          "body": "Use the workbook to prepare explicit activity, reviewed text, calibrated imagery statistics and actual financial facts. Join only eligible features to a declared later outcome. Upcoming earnings dates stay expected, mappings need evidence, and current revised/free history is not an as-issued information archive. A simulated successful fit is only an implementation exercise."
+        },
+        {
+          "id": "canvas-failures",
+          "title": "Treat data rejection as an informative outcome",
+          "route": "workflow",
+          "minutes": 0.75,
+          "body": "Exercise unknown publication, after-decision features, immature labels, insufficient observations and bad calibration conventions. Inspect the retained error and stopped nodes. Do not erase dependency clocks, fill missing measurements with zero or loosen acceptance solely to obtain a green result."
+        },
+        {
+          "id": "canvas-export-kinds",
+          "title": "Choose the right kind of export",
+          "route": "workflow",
+          "minutes": 1,
+          "body": "Recipe export preserves wiring; Download source/artifact preserves exact files; Export signals packages bounded saved targets; Export hypothesis translates only the supported SMA rule. Frozen signals do not extrapolate a model. Broker companions remain read-only/offline within their stated scope, with no live orders."
+        },
+        {
+          "id": "canvas-recurring",
+          "title": "Review a paused recurring study",
+          "route": "workflow",
+          "minutes": 1,
+          "body": "Projects → Recurring runs selects a saved code run, model or workflow and an optional exact project revision. Review configuration, save paused by default, Run once now, inspect the job, then explicitly Enable or Pause. Fresh provider data requires Fetch steps and the local worker must remain open."
+        },
+        {
+          "id": "canvas-optional-code",
+          "title": "Custom code is an optional extension",
+          "route": "workflow",
+          "minutes": 0.75,
+          "body": "Custom Python / SQL / C++ is for methods you choose to implement beyond the standard tools. Select only explicit data/assets. Built-in PDF/raster tools also use the pinned offline runtime when required. Build research runtime is an explicit action using existing Docker; no host fallback or automatic OS setup occurs."
+        }
+      ]
+    },
     {
       "id": "start",
       "title": "Install and set up",
       "steps": [
         {
           "id": "welcome",
-          "title": "Workspace and learning route",
-          "route": "overview",
+          "title": "Workflow and the complete learning route",
+          "route": "workflow",
           "minutes": 1,
-          "body": "Inspect the native-engine state, saved datasets and recent runs. This tour is guided inspection; it does not fetch data or execute models automatically. Open the User manual for the complete operating sequence."
+          "body": "Workflow is the primary node workspace. Sources, Projects and Explorer are adjacent tools; specialist workbenches remain under Tools. This complete tour inspects the installed features without executing providers, models, paper changes or orders. Reading time excludes practical data collection and model work."
         },
         {
           "id": "state",
@@ -29,6 +224,30 @@
           "route": "settings",
           "minutes": 2,
           "body": "Open the setup wizard and inspect source selection, required/free API keys, optional fields and the review step. Use provider registration links for your own keys. Saved secrets stay masked; do not put credentials into research examples."
+        },
+        {
+          "id": "traffic-credentials",
+          "title": "Add traffic credentials gradually",
+          "route": "settings",
+          "target": "#traffic-settings",
+          "minutes": 1,
+          "body": "Open Setup → Traffic feeds. Choose one supported state or province, enter its issued credentials and confirm permitted use. Other providers remain unconfigured. Blank saved fields retain their values; Clear entered values removes only unsaved text. PennDOT and Minnesota require issued data-feed credentials, not website passwords."
+        },
+        {
+          "id": "traffic-keyless-priorities",
+          "title": "California and New York need no API key",
+          "route": "settings",
+          "target": "#traffic-settings",
+          "minutes": 0.5,
+          "body": "The priority cards pin California Caltrans cameras and New York public cameras/events as No API key. Open source selects the existing adapter in Sources without making a request. Ontario has its own issued-key form. The keyless list and US coverage table describe selected agency feeds, not complete roads or a historical camera archive."
+        },
+        {
+          "id": "traffic-save-test",
+          "title": "Save locally, test explicitly",
+          "route": "settings",
+          "target": "#traffic-settings",
+          "minutes": 1,
+          "body": "Save credentials updates only the local encrypted connection. Test saved connection is a separate bounded provider request and retains validation evidence; it is never triggered by opening, editing or saving this section. Save or clear unsaved values before a test. The tour does not test any provider."
         },
         {
           "id": "local-only",
@@ -73,10 +292,10 @@
         },
         {
           "id": "imports",
-          "title": "Import reviewed CSV or JSON",
-          "route": "catalog",
+          "title": "Import generic retained files",
+          "route": "workflow",
           "minutes": 1,
-          "body": "Inspect import controls and required event_time/close fields. Preserve symbol, raw/adjusted basis and evidenced availability. An imported publication assertion is not independent provider transport verification; never invent a timestamp to make as-of selection pass."
+          "body": "Use + Import research file for generic tables, text/PDF or image assets. Exact bytes/hash remain retained; unknown publication is the default. Projects → Import file has additional typing/clock controls. The legacy import-csv terminal command is a separate price-table importer."
         },
         {
           "id": "quality",
@@ -102,15 +321,370 @@
       ]
     },
     {
+      "id": "research-workspace",
+      "title": "Projects and optional custom tools",
+      "steps": [
+        {
+          "id": "research-project",
+          "title": "Create a retained hypothesis project",
+          "route": "research",
+          "minutes": 1,
+          "body": "From Workflow → Project create/link the hypothesis, then Open project / compare / report. In Projects, choose New project, name the study and record its rejection rule. Graph recipes and project evidence have separate immutable revisions."
+        },
+        {
+          "id": "research-evidence",
+          "title": "Link frozen evidence",
+          "route": "research",
+          "minutes": 1,
+          "body": "In the project evidence tab, select a saved dataset, plot, script, workflow or model run and add its link. Save the project revision. Reopening checks the retained content and parent hashes; a link does not establish completeness or predictive validity."
+        },
+        {
+          "id": "research-revisions",
+          "title": "Reopen and revise",
+          "route": "research",
+          "minutes": 1,
+          "body": "Select a saved project. Choose a historical revision to inspect its original hypothesis and evidence. Historical revisions are read only. Return to latest before changing it. A stale edit is rejected so it cannot silently overwrite another window."
+        },
+        {
+          "id": "research-mapping",
+          "title": "Map places and brands to issuers",
+          "route": "research",
+          "minutes": 1,
+          "body": "Add an effective-dated brand, site, facility or asset mapping. Supply stable entity and issuer IDs. Effective-to is exclusive. A claimed publication time requires linked evidence and remains your assertion. Unknown publication is excluded from historical mapping queries."
+        },
+        {
+          "id": "research-preparation",
+          "title": "Prepare through nodes and structured settings",
+          "route": "workflow",
+          "minutes": 1,
+          "body": "Use Select fields, Filter records, Rename fields, Group / aggregate, Returns / labels, Lagged rolling feature, Assert entity / feature labels and Join by available time. Retain source clocks and chain joins with distinct feature namespaces; no custom script is required."
+        },
+        {
+          "id": "research-clocked-features",
+          "title": "Inspect feature and label clocks",
+          "route": "research",
+          "minutes": 1,
+          "body": "A forward return is a future label. Preserve its label-end and availability companions. Rolling features default to a one-row lag. Unknown or late publication cannot be repaired by relabeling the observation date. Reproduce a preparation before using it."
+        },
+        {
+          "id": "research-code-inputs",
+          "title": "Optional code: select explicit inputs",
+          "route": "research",
+          "minutes": 1,
+          "body": "Code is optional for standard workflows. If implementing your own method, select retained datasets and explicit file/image assets in Projects → Code. Only those inputs enter the offline job; choose compatible units and preserve their source identities."
+        },
+        {
+          "id": "research-runtime-setup",
+          "title": "Build the optional fixed scientific runtime",
+          "route": "research",
+          "minutes": 1,
+          "body": "Projects → Code shows actual runtime status and Build research runtime. Building is explicit and uses an existing Docker Linux engine. It enables built-in PDF/raster tools and optional Python/SQL/C++; QuantLab2 does not install Docker, change OS settings or execute a host fallback."
+        },
+        {
+          "id": "research-code-execution",
+          "title": "Optional custom Python, SQL and C++",
+          "route": "research",
+          "minutes": 1,
+          "body": "Inspect the exact code and selected inputs before an explicit run. Python includes statistical/ML/NLP/image/GIS libraries, SQL uses DuckDB and C++ uses the pinned toolchain. Artifacts are bounded and verified. Standard text, imagery, preparation and native model nodes do not require custom glue code."
+        },
+        {
+          "id": "research-publish",
+          "title": "Publish features and pictures",
+          "route": "research",
+          "minutes": 1,
+          "body": "Preview or download a successful run output. Publish a JSON/CSV table or image as a dataset. JSON retains scalar types; map CSV numeric columns explicitly. Publication time defaults to unknown. Choose user-asserted clocks only after reviewing the code and evidence; execution success does not certify causality."
+        },
+        {
+          "id": "research-native-test",
+          "title": "Test selected rows in C++",
+          "route": "research",
+          "minutes": 1,
+          "body": "Open Test signal. Select the saved table and one of factor, factor_model, nested_research, purged_cv or execution_backtest. Map feature, target, decision, publication and label-end fields. Supply controls only. Factor fits need an explicit scoring cutoff; nested research separates fitting and testing."
+        },
+        {
+          "id": "research-variants",
+          "title": "Compare variants",
+          "route": "research",
+          "minutes": 1,
+          "body": "Link every experiment to the project, save the revision and compare selected variants. Review their exact parameters, dataset identities, diagnostics and warnings together. Keep unsuccessful trials. Matching replay is a reproducibility check, not proof of an investment edge."
+        },
+        {
+          "id": "research-script-replay",
+          "title": "Reproduce code outputs",
+          "route": "research",
+          "minutes": 1,
+          "body": "Reproduce a successful saved script to run the same code and frozen inputs in its exact research image and recipe. Compare output bytes, metrics and logs. Missing historical runtime versions are reported explicitly. Random or time-dependent user code may not reproduce."
+        },
+        {
+          "id": "research-pipeline",
+          "title": "Connect repeatable graph steps",
+          "route": "workflow",
+          "minutes": 1,
+          "body": "A saved graph compiles typed connections into the existing workflow runner. Fetch, prepare, document/text/raster extraction, optional script/publish, native model and plot outputs retain their exact evidence. Twenty nodes are supported per graph; separate larger studies using saved intermediate datasets."
+        }
+      ]
+    },
+    {
+      "id": "visual-explorer",
+      "title": "Every chart, map and image view",
+      "steps": [
+        {
+          "id": "explorer-selection",
+          "title": "Inspect any saved dataset",
+          "route": "explorer",
+          "minutes": 1,
+          "body": "Open Explorer from a dataset. Choose normalized records or a retained raw collection, then map typed fields. Counts distinguish loaded, plotted, excluded and sampled rows. A chart samples for display, not for a model input."
+        },
+        {
+          "id": "explorer-area",
+          "title": "Area",
+          "route": "explorer",
+          "minutes": 0.5,
+          "body": "Map ordered x and numeric y. Review stacking and aggregation before interpreting the filled area."
+        },
+        {
+          "id": "explorer-bar",
+          "title": "Bar",
+          "route": "explorer",
+          "minutes": 0.5,
+          "body": "Map category x and numeric y. Select an explicit aggregation when several rows share a category."
+        },
+        {
+          "id": "explorer-box",
+          "title": "Box",
+          "route": "explorer",
+          "minutes": 0.5,
+          "body": "Choose a numeric value and optional grouping field. Compare distributions and inspect the underlying rows."
+        },
+        {
+          "id": "explorer-bubble",
+          "title": "Bubble",
+          "route": "explorer",
+          "minutes": 0.5,
+          "body": "Map numeric x and y, then a nonnegative size field. Check units before comparing marker areas."
+        },
+        {
+          "id": "explorer-candlestick",
+          "title": "Candlestick",
+          "route": "explorer",
+          "minutes": 0.5,
+          "body": "Map time, open, high, low and close. Add volume if present. Inspect negative-price linear scaling and exact bar timestamps."
+        },
+        {
+          "id": "explorer-choropleth",
+          "title": "Choropleth",
+          "route": "explorer",
+          "minutes": 0.5,
+          "body": "Map supported country identifiers and a numeric value. Unknown identifiers are excluded rather than assigned to another country."
+        },
+        {
+          "id": "explorer-contour",
+          "title": "Contour",
+          "route": "explorer",
+          "minutes": 0.5,
+          "body": "Map x, y and numeric z. Inspect grid coverage and aggregation; contour interpolation is visual."
+        },
+        {
+          "id": "explorer-correlation",
+          "title": "Correlation",
+          "route": "explorer",
+          "minutes": 0.5,
+          "body": "Select numeric fields and inspect pairwise usable samples. Correlation does not establish a trading rule."
+        },
+        {
+          "id": "explorer-donut",
+          "title": "Donut",
+          "route": "explorer",
+          "minutes": 0.5,
+          "body": "Map labels and nonnegative values. Check which rows contribute to the total."
+        },
+        {
+          "id": "explorer-globe",
+          "title": "Globe",
+          "route": "explorer",
+          "minutes": 0.5,
+          "body": "Map coordinates or retained geometry and rotate the globe. Zoom controls change scale; source selection and the saved specification determine the plotted observations."
+        },
+        {
+          "id": "explorer-heatmap",
+          "title": "Heatmap",
+          "route": "explorer",
+          "minutes": 0.5,
+          "body": "Map x, y and a numeric value. Choose an explicit aggregation for duplicate cells and inspect missing cells."
+        },
+        {
+          "id": "explorer-histogram",
+          "title": "Histogram",
+          "route": "explorer",
+          "minutes": 0.5,
+          "body": "Choose a numeric value and bin count. Inspect sample size and the effect of bin width."
+        },
+        {
+          "id": "explorer-histogram2d",
+          "title": "Histogram2D",
+          "route": "explorer",
+          "minutes": 0.5,
+          "body": "Choose numeric x and y and a bin count. Color represents observations in a bin, not a causal relationship."
+        },
+        {
+          "id": "explorer-image",
+          "title": "Image",
+          "route": "explorer",
+          "minutes": 0.5,
+          "body": "Choose a retained PNG/JPEG/TIFF asset from raw data. Inspect its byte identity and provenance; a webcam still is a dated snapshot."
+        },
+        {
+          "id": "explorer-line",
+          "title": "Line",
+          "route": "explorer",
+          "minutes": 0.5,
+          "body": "Map x to time or another ordered coordinate and y to a numeric value. Enable sorting only when it matches the meaning of the series."
+        },
+        {
+          "id": "explorer-map",
+          "title": "Map",
+          "route": "explorer",
+          "minutes": 0.5,
+          "body": "Map latitude/longitude or retained geometry. Inspect coordinates and source feature properties. The default map uses local assets and does not contact a tile service."
+        },
+        {
+          "id": "explorer-mesh3d",
+          "title": "Mesh3D",
+          "route": "explorer",
+          "minutes": 0.5,
+          "body": "Map numeric x, y and z for a mesh. A geometric surface does not establish an interpolated economic relationship."
+        },
+        {
+          "id": "explorer-ohlc",
+          "title": "Ohlc",
+          "route": "explorer",
+          "minutes": 0.5,
+          "body": "Map all four price fields and the event time. Verify price units, adjustment conventions and bar availability."
+        },
+        {
+          "id": "explorer-pie",
+          "title": "Pie",
+          "route": "explorer",
+          "minutes": 0.5,
+          "body": "Map labels and nonnegative values. Confirm aggregation and category totals before interpreting shares."
+        },
+        {
+          "id": "explorer-polar",
+          "title": "Polar",
+          "route": "explorer",
+          "minutes": 0.5,
+          "body": "Map angle/category and a numeric radial value. Verify angular units and the meaning of ordering."
+        },
+        {
+          "id": "explorer-raster",
+          "title": "Raster",
+          "route": "explorer",
+          "minutes": 0.5,
+          "body": "Choose retained GeoTIFF data. Select a band or RGB, scaling and pixel or georeferenced overlay mode. Review CRS, no-data and raw band units before deriving a feature."
+        },
+        {
+          "id": "explorer-sankey",
+          "title": "Sankey",
+          "route": "explorer",
+          "minutes": 0.5,
+          "body": "Map source, target and nonnegative flow value. Verify units and aggregation at each connection."
+        },
+        {
+          "id": "explorer-scatter",
+          "title": "Scatter",
+          "route": "explorer",
+          "minutes": 0.5,
+          "body": "Map numeric x and y; color or group can identify entities. Examine individual row values and missing-data exclusions."
+        },
+        {
+          "id": "explorer-scatter3d",
+          "title": "Scatter3D",
+          "route": "explorer",
+          "minutes": 0.5,
+          "body": "Map three numeric coordinates. Rotate the view and inspect axis units; perspective can hide overlapping points."
+        },
+        {
+          "id": "explorer-sunburst",
+          "title": "Sunburst",
+          "route": "explorer",
+          "minutes": 0.5,
+          "body": "Map the hierarchy and nonnegative values. Drill into categories and inspect source rows."
+        },
+        {
+          "id": "explorer-surface",
+          "title": "Surface",
+          "route": "explorer",
+          "minutes": 0.5,
+          "body": "Map numeric x, y and z on a complete grid. Rotate the surface and inspect missing-grid exclusions."
+        },
+        {
+          "id": "explorer-table",
+          "title": "Table",
+          "route": "explorer",
+          "minutes": 0.5,
+          "body": "Inspect rows and nested field paths before choosing axes. Review excluded rows and source clocks; a displayed row is not automatically historically eligible."
+        },
+        {
+          "id": "explorer-ternary",
+          "title": "Ternary",
+          "route": "explorer",
+          "minutes": 0.5,
+          "body": "Map three nonnegative components. Review normalization and missing or zero totals."
+        },
+        {
+          "id": "explorer-tracks",
+          "title": "Tracks",
+          "route": "explorer",
+          "minutes": 0.5,
+          "body": "Map coordinates, time and an entity group. Different entities remain separate tracks. A straight segment does not prove the actual intervening route."
+        },
+        {
+          "id": "explorer-treemap",
+          "title": "Treemap",
+          "route": "explorer",
+          "minutes": 0.5,
+          "body": "Map labels, parents and nonnegative values. Inspect hierarchy identifiers and parent-child consistency."
+        },
+        {
+          "id": "explorer-violin",
+          "title": "Violin",
+          "route": "explorer",
+          "minutes": 0.5,
+          "body": "Choose a numeric value and grouping field. Inspect sample size before interpreting the estimated density."
+        },
+        {
+          "id": "explorer-waterfall",
+          "title": "Waterfall",
+          "route": "explorer",
+          "minutes": 0.5,
+          "body": "Map labels and signed changes. Verify the order and whether the values represent changes or levels."
+        },
+        {
+          "id": "explorer-save",
+          "title": "Save and reopen a visualization",
+          "route": "explorer",
+          "minutes": 1,
+          "body": "Save plot retains a quantlab2.plot.v1 specification linked to exact source hashes. Reopen a saved plot to restore field mappings and options. Add it as evidence in a research project."
+        },
+        {
+          "id": "explorer-export",
+          "title": "Export a visualization",
+          "route": "explorer",
+          "minutes": 1,
+          "body": "Use the available PNG, SVG, CSV or specification export. Inspect the downloaded file. Some WebGL or raster views have different export support. CSV contains displayed data, not a provider completeness guarantee."
+        }
+      ]
+    },
+    {
       "id": "numerical",
       "title": "Run and retain research",
       "steps": [
         {
           "id": "contract",
-          "title": "Choose a model contract",
-          "route": "models",
+          "title": "Choose a native model contract",
+          "route": "workflow",
           "minutes": 1,
-          "body": "Select a model and load its complete hypothetical sample. Read allowed parameters and assumptions. All 58 current methods receive individual steps later; selecting a step loads a sample but does not run it."
+          "body": "Open Analysis in Node library and choose a discipline, or search for the method. Inspect its structured parameters and assumptions, then choose a supported saved-data binding or explicit inputs. Hypothetical samples are not observations. Every registered method still has its own reference step and complete contract."
         },
         {
           "id": "units",
@@ -292,17 +866,17 @@
         },
         {
           "id": "pipelines-scripts",
-          "title": "Pipelines and script boundaries",
-          "route": "experiments",
+          "title": "Graphs and optional script boundaries",
+          "route": "workflow",
           "minutes": 1,
-          "body": "Inspect retained workflow steps and failed convergence gates. Trusted local SDK scripts have your user privileges; bounded Docker scripts require their separate runtime. Exact source/engine identities remain part of replay."
+          "body": "Graph recipes compile the existing runner; no second executor or order system is added. Run node + inputs can fetch ancestors; Use saved inputs cannot. Optional custom code uses the isolated runtime, while standard form-based preparation and native methods use their declared implementations."
         },
         {
           "id": "portable-export",
-          "title": "Export the supported strategy subset",
+          "title": "Translate only the supported SMA subset",
           "route": "backtest",
           "minutes": 1,
-          "body": "Inspect the portable strategy specification and target manifest. Only supported retained backtests/specifications translate; arbitrary notes or every native model do not. Pine uses TradingView's simulator; broker-oriented exports remain GET-only signal/data examples."
+          "body": "Export hypothesis supports a verified single-series long/cash SMA receipt or explicit SMA rule. Read Pine/broker differences and the exact manifest. Other model logic is not automatically translated. Projects → Export signals separately packages already-saved targets for bounded replay."
         },
         {
           "id": "backup",
@@ -310,6 +884,20 @@
           "route": "operations",
           "minutes": 1,
           "body": "Create a new verified backup and test it in separate state. Credentials are bound to Windows identity/machine protection. Review Limitations before external use; iOS, order routing and unsupported derivative ledgers are not delivered capabilities."
+        },
+        {
+          "id": "frozen-signal-export",
+          "title": "Export already-saved signals without translating the model",
+          "route": "research",
+          "minutes": 1,
+          "body": "Projects → Export signals selects one saved table and explicit instrument/timeframe. Map effective time, known-at time and target weight, inspect the bounded frozen replay/manifest and download. Pine uses exact bar-close indicator/alerts; broker companions are offline review tools. No future signal or live order is generated."
+        },
+        {
+          "id": "research-recurring",
+          "title": "Create and inspect a paused recurring run",
+          "route": "research",
+          "minutes": 1,
+          "body": "Projects → Recurring runs: New schedule, choose saved code/model/workflow, interval/start/end and optional exact project revision. Review configuration and save paused unless deliberately enabled. Run once now, inspect latest job, then Enable/Pause. Missed slots are skipped; fresh data requires explicit Fetch steps."
         }
       ]
     },
@@ -319,45 +907,45 @@
       "steps": [
         {
           "id": "study-stocks",
-          "title": "Stocks: momentum null and costs",
-          "route": "backtest",
+          "title": "Stocks: news/price baseline and costs",
+          "route": "workflow",
           "minutes": 1.5,
-          "body": "Read the stock study in the Research manual. The runnable exercise uses 180 synthetic prices, rolling train/test windows and explicit 5bp commission plus 5bp slippage. Define the net benchmark, untouched holdout and falsification rule before replacing inputs."
+          "body": "Prespecify a lagged news/filing or momentum question. Use reviewed text features, price returns/labels, native exploratory and chronological validation branches, explicit costs and an untouched baseline. Current symbol/history and free-news coverage limitations remain; synthetic results do not establish an edge."
         },
         {
           "id": "study-options",
-          "title": "Options: exercise and uncertainty",
-          "route": "pricing",
+          "title": "Options: exercise, calibration and held-out quotes",
+          "route": "workflow",
           "minutes": 1.5,
-          "body": "Run the optional synthetic options exercise yourself to compare European/American values and supplied shocks. For a real study retain bid/ask, exercise, multiplier, carry and timestamps. Model differences inside spread/parameter uncertainty do not establish profit."
+          "body": "Use pricing/tree/Monte Carlo forms for a compatible contract, or a supported saved option-surface calibration and accepted parent. Preserve exercise, dividend, expiry, quote/spread and maturity scope. A model difference is not automatically a tradable mispricing or a derivative paper position."
         },
         {
           "id": "study-forex",
-          "title": "CAD reporting and FX mean-reversion exercise",
-          "route": "fx",
+          "title": "Forex: USD/CAD inference versus CAD reporting",
+          "route": "workflow",
           "minutes": 1.5,
-          "body": "Reconcile CAD reporting and fixed-holding FX attribution, then use only the training period for ADF and OU estimation on synthetic USD/CAD deviations. Score untouched fixed-origin forecasts against the declared random-walk benchmark. An ADF rejection or lower synthetic forecast error does not establish a profitable FX rule; real quotes, spread, carry, rolling costs and instrument permissions require separate evidence."
+          "body": "Use stationarity/OU forms on explicit training observations and keep a frozen holdout/baseline. Currencies performs separate CAD-pivot reporting and accounting attribution. Indicative rates, carry, executable spreads and historical publication clocks require their own evidence."
         },
         {
           "id": "study-futures",
-          "title": "Futures: forward option and hedge research",
-          "route": "models",
+          "title": "Futures: contract-specific activity and hedge study",
+          "route": "workflow",
           "minutes": 1.5,
-          "body": "The futures exercise demonstrates Black76 pricing, a price-change regression and assumed-impact schedule. It does not provide futures margin, contract rolls or delivery. Obtain contract-specific data and multipliers before testing any real hedge hypothesis."
+          "body": "Keep the exact expiry, multiplier, tick, settlement and roll convention. Test a prespecified activity/inventory feature against later contract outcomes, or inspect narrower Black76/hedge calculations. A continuous chart and cash/share paper ledger do not implement futures delivery or variation margin."
         },
         {
           "id": "study-bonds",
-          "title": "Bonds: cashflows and rate scenarios",
-          "route": "rates",
+          "title": "Bonds: cashflows, curves and shock reconciliation",
+          "route": "workflow",
           "minutes": 1.5,
-          "body": "The bond exercise compares explicit cashflow PV with an exact +100bp continuous-zero scenario. Check accrued, settlement times and DV01 units; a local linear approximation need not match a large shock. No custody/settlement book is inferred."
+          "body": "Enter actual settlement-relative times/cashflows and compatible discounting in the bond form. Compare fixed DV01/convexity shocks and independent clean/dirty conventions. Credit/optionality and missing curve/fixing coverage cannot be inferred from a risk-free toy valuation."
         },
         {
           "id": "study-etfs",
-          "title": "ETFs: delayed multi-asset rebalancing",
-          "route": "backtest",
+          "title": "ETFs: delayed allocation with explicit distributions and FX",
+          "route": "workflow",
           "minutes": 1.5,
-          "body": "The ETF exercise uses three synthetic paths, delayed periodic targets, costs and training-only covariance. Real fund data requires distributions/splits, inception and currency conventions. Compare an aligned net benchmark and try to falsify the untouched holdout effect."
+          "body": "Estimate covariance on training rows, retain delayed target weights/costs and compare a matched unseen benchmark. Preserve exact fund/listing, inception, distributions, price basis and FX. Use paper accounting only within its implemented long-only cash/share scope."
         }
       ]
     },
@@ -910,7 +1498,12 @@
       "id": "limitations",
       "title": "Readiness and limitations",
       "filename": "LIMITATIONS.md"
+    },
+    {
+      "id": "tutorial",
+      "title": "Tutorial workbook",
+      "filename": "TUTORIAL_WORKBOOK.md"
     }
   ],
-  "estimate_note": "Reading and navigation estimate. Model runs, data downloads and provider sign-ins can take longer. Pause and resume at any point."
+  "estimate_note": "Reading and navigation estimate for the full installed tour. Practical setup, provider registration, downloads and calculations take additional time; nothing is executed automatically."
 }

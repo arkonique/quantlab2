@@ -1,0 +1,788 @@
+{
+  "schema": "quantlab2.world-monitor-public-catalog.v1",
+  "source_repository": "https://github.com/koala73/worldmonitor",
+  "source_commit": "0b58846947fac50b48989ae3c14fb92d649ed27c",
+  "source_paths": [
+    "shared/bootstrap-tier-keys.js",
+    "api/_bootstrap-public-tier.js",
+    "src/services/bootstrap-prefetch.ts"
+  ],
+  "checked_at": "2026-12-08T15:48:15.371270+00:00",
+  "scope": "Explicit anonymous bootstrap GET shapes; no cookies, session minting or entitled REST calls.",
+  "datasets": [
+    {
+      "key": "ukmtoIncidents",
+      "tier": "on-demand",
+      "label": "Ukmto incidents",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "earthquakes",
+      "tier": "fast",
+      "label": "Earthquakes",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "outages",
+      "tier": "fast",
+      "label": "Outages",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "gridDisruptionClock",
+      "tier": "on-demand",
+      "label": "Grid disruption clock",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "serviceStatuses",
+      "tier": "fast",
+      "label": "Service statuses",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "ddosAttacks",
+      "tier": "fast",
+      "label": "Ddos attacks",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "trafficAnomalies",
+      "tier": "fast",
+      "label": "Traffic anomalies",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "marketQuotes",
+      "tier": "fast",
+      "label": "Market quotes",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "commodityQuotes",
+      "tier": "fast",
+      "label": "Commodity quotes",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "sectors",
+      "tier": "slow",
+      "label": "Sectors",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "etfFlows",
+      "tier": "slow",
+      "label": "Etf flows",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "macroSignals",
+      "tier": "fast",
+      "label": "Macro signals",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "bisPolicy",
+      "tier": "on-demand",
+      "label": "Bis policy",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "bisExchange",
+      "tier": "on-demand",
+      "label": "Bis exchange",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "bisCredit",
+      "tier": "on-demand",
+      "label": "Bis credit",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "bisDsr",
+      "tier": "on-demand",
+      "label": "Bis dsr",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "bisPropertyResidential",
+      "tier": "on-demand",
+      "label": "Bis property residential",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "bisPropertyCommercial",
+      "tier": "on-demand",
+      "label": "Bis property commercial",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "imfMacro",
+      "tier": "on-demand",
+      "label": "Imf macro",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "imfGrowth",
+      "tier": "on-demand",
+      "label": "Imf growth",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "imfLabor",
+      "tier": "on-demand",
+      "label": "Imf labor",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "imfExternal",
+      "tier": "on-demand",
+      "label": "Imf external",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "chinaMacro",
+      "tier": "on-demand",
+      "label": "China macro",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "chinaReleaseCalendar",
+      "tier": "on-demand",
+      "label": "China release calendar",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "chinaCorporateDisclosures",
+      "tier": "slow",
+      "label": "China corporate disclosures",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "chinaPolicyEvents",
+      "tier": "on-demand",
+      "label": "China policy events",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "chinaDecisionSignals",
+      "tier": "on-demand",
+      "label": "China decision signals",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "shippingRates",
+      "tier": "fast",
+      "label": "Shipping rates",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "chokepoints",
+      "tier": "fast",
+      "label": "Chokepoints",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "minerals",
+      "tier": "slow",
+      "label": "Minerals",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "giving",
+      "tier": "on-demand",
+      "label": "Giving",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "climateAnomalies",
+      "tier": "slow",
+      "label": "Climate anomalies",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "climateDisasters",
+      "tier": "slow",
+      "label": "Climate disasters",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "co2Monitoring",
+      "tier": "slow",
+      "label": "Co2 monitoring",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "oceanIce",
+      "tier": "slow",
+      "label": "Ocean ice",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "climateNews",
+      "tier": "on-demand",
+      "label": "Climate news",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "radiationWatch",
+      "tier": "slow",
+      "label": "Radiation watch",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "thermalEscalation",
+      "tier": "slow",
+      "label": "Thermal escalation",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "crossSourceSignals",
+      "tier": "slow",
+      "label": "Cross source signals",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "wildfires",
+      "tier": "slow",
+      "label": "Wildfires",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "cyberThreats",
+      "tier": "on-demand",
+      "label": "Cyber threats",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "techReadiness",
+      "tier": "on-demand",
+      "label": "Tech readiness",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "progressData",
+      "tier": "on-demand",
+      "label": "Progress data",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "renewableEnergy",
+      "tier": "on-demand",
+      "label": "Renewable energy",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "positiveGeoEvents",
+      "tier": "fast",
+      "label": "Positive geo events",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "theaterPosture",
+      "tier": "fast",
+      "label": "Theater posture",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "riskScores",
+      "tier": "fast",
+      "label": "Risk scores",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "naturalEvents",
+      "tier": "slow",
+      "label": "Natural events",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "flightDelays",
+      "tier": "on-demand",
+      "label": "Flight delays",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "insights",
+      "tier": "fast",
+      "label": "Insights",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "predictions",
+      "tier": "fast",
+      "label": "Predictions",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "cryptoQuotes",
+      "tier": "slow",
+      "label": "Crypto quotes",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "cryptoSectors",
+      "tier": "slow",
+      "label": "Crypto sectors",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "defiTokens",
+      "tier": "slow",
+      "label": "Defi tokens",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "aiTokens",
+      "tier": "slow",
+      "label": "Ai tokens",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "otherTokens",
+      "tier": "slow",
+      "label": "Other tokens",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "gulfQuotes",
+      "tier": "slow",
+      "label": "Gulf quotes",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "stablecoinMarkets",
+      "tier": "slow",
+      "label": "Stablecoin markets",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "unrestEvents",
+      "tier": "slow",
+      "label": "Unrest events",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "iranEvents",
+      "tier": "fast",
+      "label": "Iran events",
+      "live_status": "not_returned_by_tested_public_tier"
+    },
+    {
+      "key": "ucdpEvents",
+      "tier": "slow",
+      "label": "Ucdp events",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "temporalAnomalies",
+      "tier": "fast",
+      "label": "Temporal anomalies",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "weatherAlerts",
+      "tier": "fast",
+      "label": "Weather alerts",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "imdCycloneMarine",
+      "tier": "on-demand",
+      "label": "Imd cyclone marine",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "notamAirspace",
+      "tier": "on-demand",
+      "label": "Notam airspace",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "liveVideoResolved",
+      "tier": "on-demand",
+      "label": "Live video resolved",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "crossBorderArrivals",
+      "tier": "on-demand",
+      "label": "Cross border arrivals",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "idmcIduDisplacement",
+      "tier": "on-demand",
+      "label": "Idmc idu displacement",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "canadaRoads",
+      "tier": "on-demand",
+      "label": "Canada roads",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "albertaRoads",
+      "tier": "on-demand",
+      "label": "Alberta roads",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "manitobaRoads",
+      "tier": "on-demand",
+      "label": "Manitoba roads",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "torontoRoads",
+      "tier": "on-demand",
+      "label": "Toronto roads",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "bcOpen511",
+      "tier": "on-demand",
+      "label": "Bc open511",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "canadaAlerts",
+      "tier": "fast",
+      "label": "Canada alerts",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "spending",
+      "tier": "fast",
+      "label": "Spending",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "techEvents",
+      "tier": "slow",
+      "label": "Tech events",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "gdeltIntel",
+      "tier": "fast",
+      "label": "Gdelt intel",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "correlationCards",
+      "tier": "on-demand",
+      "label": "Correlation cards",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "crossStraitActivity",
+      "tier": "slow",
+      "label": "Cross strait activity",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "forecasts",
+      "tier": "on-demand",
+      "label": "Forecasts",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "securityAdvisories",
+      "tier": "slow",
+      "label": "Security advisories",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "customsRevenue",
+      "tier": "on-demand",
+      "label": "Customs revenue",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "sanctionsPressure",
+      "tier": "slow",
+      "label": "Sanctions pressure",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "consumerPricesOverview",
+      "tier": "on-demand",
+      "label": "Consumer prices overview",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "consumerPricesCategories",
+      "tier": "on-demand",
+      "label": "Consumer prices categories",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "consumerPricesMovers",
+      "tier": "on-demand",
+      "label": "Consumer prices movers",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "consumerPricesSpread",
+      "tier": "on-demand",
+      "label": "Consumer prices spread",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "groceryBasket",
+      "tier": "on-demand",
+      "label": "Grocery basket",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "bigmac",
+      "tier": "on-demand",
+      "label": "Bigmac",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "fuelPrices",
+      "tier": "on-demand",
+      "label": "Fuel prices",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "faoFoodPriceIndex",
+      "tier": "on-demand",
+      "label": "Fao food price index",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "nationalDebt",
+      "tier": "on-demand",
+      "label": "National debt",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "euGasStorage",
+      "tier": "slow",
+      "label": "Eu gas storage",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "eurostatCountryData",
+      "tier": "on-demand",
+      "label": "Eurostat country data",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "eurostatHousePrices",
+      "tier": "on-demand",
+      "label": "Eurostat house prices",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "eurostatGovDebtQ",
+      "tier": "on-demand",
+      "label": "Eurostat gov debt q",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "eurostatIndProd",
+      "tier": "on-demand",
+      "label": "Eurostat ind prod",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "fearGreedIndex",
+      "tier": "slow",
+      "label": "Fear greed index",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "hyperliquidFlow",
+      "tier": "on-demand",
+      "label": "Hyperliquid flow",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "crudeInventories",
+      "tier": "slow",
+      "label": "Crude inventories",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "natGasStorage",
+      "tier": "slow",
+      "label": "Nat gas storage",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "ecbFxRates",
+      "tier": "slow",
+      "label": "Ecb fx rates",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "cbrRates",
+      "tier": "on-demand",
+      "label": "Cbr rates",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "fxYoy",
+      "tier": "on-demand",
+      "label": "Fx yoy",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "sharedFxRates",
+      "tier": "on-demand",
+      "label": "Shared fx rates",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "euFsi",
+      "tier": "on-demand",
+      "label": "Eu fsi",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "shippingStress",
+      "tier": "fast",
+      "label": "Shipping stress",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "socialVelocity",
+      "tier": "fast",
+      "label": "Social velocity",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "pizzint",
+      "tier": "slow",
+      "label": "Pizzint",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "diseaseOutbreaks",
+      "tier": "slow",
+      "label": "Disease outbreaks",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "economicStress",
+      "tier": "slow",
+      "label": "Economic stress",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "electricityPrices",
+      "tier": "on-demand",
+      "label": "Electricity prices",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "jodiOil",
+      "tier": "on-demand",
+      "label": "Jodi oil",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "chokepointBaselines",
+      "tier": "on-demand",
+      "label": "Chokepoint baselines",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "portwatchChokepointsRef",
+      "tier": "on-demand",
+      "label": "Portwatch chokepoints ref",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "portwatchPortActivity",
+      "tier": "on-demand",
+      "label": "Portwatch port activity",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "oilStocksAnalysis",
+      "tier": "slow",
+      "label": "Oil stocks analysis",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "lngVulnerability",
+      "tier": "slow",
+      "label": "Lng vulnerability",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "sprPolicies",
+      "tier": "on-demand",
+      "label": "Spr policies",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "pipelinesGas",
+      "tier": "on-demand",
+      "label": "Pipelines gas",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "pipelinesOil",
+      "tier": "on-demand",
+      "label": "Pipelines oil",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "storageFacilities",
+      "tier": "on-demand",
+      "label": "Storage facilities",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "fuelShortages",
+      "tier": "slow",
+      "label": "Fuel shortages",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "energyDisruptions",
+      "tier": "on-demand",
+      "label": "Energy disruptions",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "energyCrisisPolicies",
+      "tier": "on-demand",
+      "label": "Energy crisis policies",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "aaiiSentiment",
+      "tier": "on-demand",
+      "label": "Aaii sentiment",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "breadthHistory",
+      "tier": "slow",
+      "label": "Breadth history",
+      "live_status": "public_response_verified"
+    },
+    {
+      "key": "marketCorrelationSeries",
+      "tier": "on-demand",
+      "label": "Market correlation series",
+      "live_status": "public_response_verified"
+    }
+  ],
+  "verification": {
+    "checked_at": "2026-12-08T16:00:34.443232+00:00",
+    "declared_keys": 128,
+    "public_groups_returned": 127,
+    "scope": "Response availability, not each upstream observation, freshness, completeness or historical entitlement"
+  }
+}

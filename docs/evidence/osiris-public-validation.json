@@ -1,0 +1,2409 @@
+{
+  "schema": "quantlab2.osiris-public-validation.v1",
+  "status": "passed",
+  "checked_at": "2026-12-08T16:49:43.260150+00:00",
+  "scope": "anonymous observational hosted data and retained application snapshots; no claim of every upstream route or independent measurement validation",
+  "source_repository": "https://github.com/simplifaisoul/osiris",
+  "reference_source_commit": "ad6ab87f2f91354e85913306d237d44a7d652c5b",
+  "reference_source_executed": false,
+  "hosted_code_version_verified": false,
+  "credentials_sent": false,
+  "cookies_sent": false,
+  "module_sha256": "25dd215abda49b271843609ace3c7fb456489d33b8a09cefbb6fb3ae28f3699a",
+  "public_selector_count": 24,
+  "verified_distinct_public_route_count": 23,
+  "initial_public_requests": [
+    {
+      "name": "current_home",
+      "url": "https://osirislive.app/",
+      "params": {},
+      "checked_at": "2026-12-08T16:36:12.996021+00:00",
+      "credentials_sent": false,
+      "cookies_sent": false,
+      "result": "transport_failed",
+      "error_type": "URLError",
+      "reason_type": "gaierror",
+      "reason_errno": 11001
+    },
+    {
+      "name": "current_earthquakes",
+      "url": "https://osirislive.app/api/earthquakes",
+      "params": {},
+      "checked_at": "2026-12-08T16:36:12.996178+00:00",
+      "credentials_sent": false,
+      "cookies_sent": false,
+      "result": "transport_failed",
+      "error_type": "URLError",
+      "reason_type": "gaierror",
+      "reason_errno": 11001
+    },
+    {
+      "name": "current_space_weather",
+      "url": "https://osirislive.app/api/space-weather",
+      "params": {},
+      "checked_at": "2026-12-08T16:36:12.996321+00:00",
+      "credentials_sent": false,
+      "cookies_sent": false,
+      "result": "transport_failed",
+      "error_type": "URLError",
+      "reason_type": "gaierror",
+      "reason_errno": 11001
+    },
+    {
+      "name": "legacy_home",
+      "url": "https://osirisai.live/",
+      "params": {},
+      "checked_at": "2026-12-08T16:36:13.037501+00:00",
+      "credentials_sent": false,
+      "cookies_sent": false,
+      "http_status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "bytes": 77575,
+      "sha256": "c71c4820fb3b8df581477af3098a1158497db48953e67915827eb7abf1dcfdb0",
+      "result": "not_json"
+    },
+    {
+      "name": "legacy_earthquakes",
+      "url": "https://osirisai.live/api/earthquakes",
+      "params": {},
+      "checked_at": "2026-12-08T16:36:13.037553+00:00",
+      "credentials_sent": false,
+      "cookies_sent": false,
+      "http_status": 200,
+      "content_type": "application/json",
+      "bytes": 10470,
+      "sha256": "9c42d4cffb6235693a12faeb992446ca2679858c3329f21f9b5a4675e45c36dd",
+      "result": "json",
+      "top_type": "dict",
+      "top_keys": [
+        "earthquakes",
+        "total",
+        "timestamp"
+      ],
+      "arrays": {
+        "earthquakes": 38
+      },
+      "provider_error": false
+    },
+    {
+      "name": "legacy_space_weather",
+      "url": "https://osirisai.live/api/space-weather",
+      "params": {},
+      "checked_at": "2026-12-08T16:36:13.037587+00:00",
+      "credentials_sent": false,
+      "cookies_sent": false,
+      "http_status": 200,
+      "content_type": "application/json",
+      "bytes": 292,
+      "sha256": "3d752bda7bdcdfec1b79b92e1fda69d60a8a8d44dd87813fea5351fe9e7f5861",
+      "result": "json",
+      "top_type": "dict",
+      "top_keys": [
+        "kp_index",
+        "kp_available",
+        "storm_level",
+        "storm_color",
+        "kp_timestamp",
+        "alerts",
+        "solar_flares",
+        "timestamp"
+      ],
+      "arrays": {
+        "alerts": 0,
+        "solar_flares": 1
+      },
+      "provider_error": false
+    },
+    {
+      "name": "weather",
+      "url": "https://osirisai.live/api/weather",
+      "params": {},
+      "checked_at": "2026-12-08T16:37:50.518463+00:00",
+      "credentials_sent": false,
+      "cookies_sent": false,
+      "http_status": 200,
+      "content_type": "application/json",
+      "bytes": 2435,
+      "sha256": "efbbac687226bd630a1aa72855f16bd7ffcac2c59a32a263cd67115796feb35e",
+      "result": "json",
+      "top_type": "dict",
+      "top_keys": [
+        "events",
+        "total",
+        "timestamp"
+      ],
+      "arrays": {
+        "events": 6
+      },
+      "provider_error": false
+    },
+    {
+      "name": "wind",
+      "url": "https://osirisai.live/api/wind",
+      "params": {},
+      "checked_at": "2026-12-08T16:37:50.518656+00:00",
+      "credentials_sent": false,
+      "cookies_sent": false,
+      "http_status": 200,
+      "content_type": "application/json",
+      "bytes": 1799,
+      "sha256": "f068eef1fc7006b55f1b777a1e59476695213eff0fb9d00b33d2fb9996147a53",
+      "result": "json",
+      "top_type": "dict",
+      "top_keys": [
+        "run",
+        "times"
+      ],
+      "arrays": {
+        "times": 65
+      },
+      "provider_error": false
+    },
+    {
+      "name": "satellites",
+      "url": "https://osirisai.live/api/satellites",
+      "params": {},
+      "checked_at": "2026-12-08T16:37:50.518831+00:00",
+      "credentials_sent": false,
+      "cookies_sent": false,
+      "http_status": 200,
+      "content_type": "application/json",
+      "bytes": 2705694,
+      "sha256": "e0fc8f4e15c16d949d52a4cd5b63e801ac22ab0f3c7bc4bb50ba48f2ceec8cbc",
+      "result": "json",
+      "top_type": "dict",
+      "top_keys": [
+        "satellites",
+        "total",
+        "category_counts",
+        "source",
+        "raw_count",
+        "timestamp"
+      ],
+      "arrays": {
+        "satellites": 18579
+      },
+      "provider_error": false
+    },
+    {
+      "name": "flights",
+      "url": "https://osirisai.live/api/flights",
+      "params": {},
+      "checked_at": "2026-12-08T16:37:50.642895+00:00",
+      "credentials_sent": false,
+      "cookies_sent": false,
+      "http_status": 200,
+      "content_type": "application/json",
+      "bytes": 3330996,
+      "sha256": "f17749b31a793719850ebe4e438b4d167e0434fd92af3763a9d613f523841b83",
+      "result": "json",
+      "top_type": "dict",
+      "top_keys": [
+        "commercial_flights",
+        "private_flights",
+        "private_jets",
+        "military_flights",
+        "gps_jamming",
+        "total",
+        "source",
+        "providers",
+        "timestamp"
+      ],
+      "arrays": {
+        "commercial_flights": 8194,
+        "private_flights": 3169,
+        "private_jets": 581,
+        "military_flights": 326,
+        "gps_jamming": 0
+      },
+      "provider_error": false
+    },
+    {
+      "name": "maritime",
+      "url": "https://osirisai.live/api/maritime",
+      "params": {},
+      "checked_at": "2026-12-08T16:37:50.708784+00:00",
+      "credentials_sent": false,
+      "cookies_sent": false,
+      "http_status": 200,
+      "content_type": "application/json",
+      "bytes": 13957,
+      "sha256": "0ec532fccf2847c04bad2e0eb5daa2c496b52ba76702e6802360cbebf78d5324",
+      "result": "json",
+      "top_type": "dict",
+      "top_keys": [
+        "ports",
+        "chokepoints",
+        "ships",
+        "total_ports",
+        "total_chokepoints",
+        "total_ships",
+        "timestamp"
+      ],
+      "arrays": {
+        "ports": 52,
+        "chokepoints": 10,
+        "ships": 0
+      },
+      "provider_error": false
+    },
+    {
+      "name": "news",
+      "url": "https://osirisai.live/api/news",
+      "params": {},
+      "checked_at": "2026-12-08T16:37:51.068072+00:00",
+      "credentials_sent": false,
+      "cookies_sent": false,
+      "http_status": 200,
+      "content_type": "application/json",
+      "bytes": 188460,
+      "sha256": "f1502f613cc491323f5eb0148c39139c7087f15e25e4c8eab5d8a3a10eaa2c11",
+      "result": "json",
+      "top_type": "dict",
+      "top_keys": [
+        "news",
+        "total",
+        "sources",
+        "timestamp"
+      ],
+      "arrays": {
+        "news": 107,
+        "sources": 18
+      },
+      "provider_error": false
+    },
+    {
+      "name": "gdelt",
+      "url": "https://osirisai.live/api/gdelt",
+      "params": {},
+      "checked_at": "2026-12-08T16:37:51.165021+00:00",
+      "credentials_sent": false,
+      "cookies_sent": false,
+      "http_status": 200,
+      "content_type": "application/json",
+      "bytes": 136563,
+      "sha256": "40da9d2b74ea7fb81c1a6082115a660a443ebd8d9e6243656ea310a2106dbf69",
+      "result": "json",
+      "top_type": "dict",
+      "top_keys": [
+        "events",
+        "total",
+        "timestamp",
+        "source"
+      ],
+      "arrays": {
+        "events": 164
+      },
+      "provider_error": false
+    },
+    {
+      "name": "gdelt-events",
+      "url": "https://osirisai.live/api/gdelt-events",
+      "params": {
+        "limit": 25
+      },
+      "checked_at": "2026-12-08T16:37:51.189915+00:00",
+      "credentials_sent": false,
+      "cookies_sent": false,
+      "http_status": 200,
+      "content_type": "application/json",
+      "bytes": 8955,
+      "sha256": "58cac420f343d97ffa956eddc085a01204c4c6e94bedb6c3ac764208db51e7fe",
+      "result": "json",
+      "top_type": "dict",
+      "top_keys": [
+        "events",
+        "total",
+        "scanned",
+        "window",
+        "source",
+        "timestamp"
+      ],
+      "arrays": {
+        "events": 25
+      },
+      "provider_error": false
+    },
+    {
+      "name": "markets",
+      "url": "https://osirisai.live/api/markets",
+      "params": {},
+      "checked_at": "2026-12-08T16:37:51.294138+00:00",
+      "credentials_sent": false,
+      "cookies_sent": false,
+      "http_status": 200,
+      "content_type": "application/json",
+      "bytes": 16733,
+      "sha256": "0e0fd5c63659bf7ef10a5a21ea7f7df41d83fb0a7a825287ddf7cacd35aefa59",
+      "result": "json",
+      "top_type": "dict",
+      "top_keys": [
+        "indices",
+        "stocks",
+        "oil",
+        "commodities",
+        "crypto",
+        "fx",
+        "scm_alerts",
+        "count",
+        "timestamp"
+      ],
+      "arrays": {
+        "scm_alerts": 0
+      },
+      "provider_error": false
+    },
+    {
+      "name": "crypto",
+      "url": "https://osirisai.live/api/crypto",
+      "params": {},
+      "checked_at": "2026-12-08T16:37:51.307722+00:00",
+      "credentials_sent": false,
+      "cookies_sent": false,
+      "http_status": 200,
+      "content_type": "application/json",
+      "bytes": 95,
+      "sha256": "daff43424cfbb19a9a6aad4fb2b668ce131e44c9d12e26a1d223913f4453282b",
+      "result": "json",
+      "top_type": "list",
+      "top_keys": null,
+      "arrays": {
+        "root": 3
+      },
+      "provider_error": null
+    },
+    {
+      "name": "cctv",
+      "url": "https://osirisai.live/api/cctv",
+      "params": {
+        "region": "uk"
+      },
+      "checked_at": "2026-12-08T16:37:51.418991+00:00",
+      "credentials_sent": false,
+      "cookies_sent": false,
+      "http_status": 200,
+      "content_type": "application/json",
+      "bytes": 200481,
+      "sha256": "898969f3f6cea41c402dcedba64ba863717dcc93ca611e267409f4fb16a14a35",
+      "result": "json",
+      "top_type": "dict",
+      "top_keys": [
+        "cameras",
+        "total",
+        "sources",
+        "regions",
+        "pendingRegions",
+        "timestamp"
+      ],
+      "arrays": {
+        "cameras": 889,
+        "regions": 1,
+        "pendingRegions": 0
+      },
+      "provider_error": false
+    },
+    {
+      "name": "frontlines",
+      "url": "https://osirisai.live/api/frontlines",
+      "params": {},
+      "checked_at": "2026-12-08T16:37:51.507507+00:00",
+      "credentials_sent": false,
+      "cookies_sent": false,
+      "http_status": 200,
+      "content_type": "application/json",
+      "bytes": 628603,
+      "sha256": "bb7f6d48b235338d9c9c062ba1aa011dba365d9de127194ad4af67e544fa0db0",
+      "result": "json",
+      "top_type": "dict",
+      "top_keys": [
+        "frontlines",
+        "timestamp"
+      ],
+      "arrays": {},
+      "provider_error": false
+    },
+    {
+      "name": "conflicts",
+      "url": "https://osirisai.live/api/conflicts",
+      "params": {},
+      "checked_at": "2026-12-08T16:37:51.606871+00:00",
+      "credentials_sent": false,
+      "cookies_sent": false,
+      "http_status": 200,
+      "content_type": "application/json",
+      "bytes": 4546,
+      "sha256": "b9d237ae40dbdb2025d54e518c1de26c542b94f4402e07d6402d0f519f0330e0",
+      "result": "json",
+      "top_type": "dict",
+      "top_keys": [
+        "zones",
+        "totalZones",
+        "totalHeadlines",
+        "activeWarzones",
+        "zoneSource",
+        "timestamp",
+        "sources",
+        "refreshInterval"
+      ],
+      "arrays": {
+        "zones": 15,
+        "sources": 3
+      },
+      "provider_error": false
+    },
+    {
+      "name": "transit",
+      "url": "https://osirisai.live/api/transit",
+      "params": {
+        "bbox": "-0.2,51.45,0,51.6"
+      },
+      "checked_at": "2026-12-08T16:37:51.616826+00:00",
+      "credentials_sent": false,
+      "cookies_sent": false,
+      "http_status": 200,
+      "content_type": "application/json",
+      "bytes": 470201,
+      "sha256": "f93845c011d33df6e2b975d4830edd6389c2f1daff3d24ef62e1cf3d0175381a",
+      "result": "json",
+      "top_type": "dict",
+      "top_keys": [
+        "vehicles",
+        "feeds",
+        "skippedFeeds",
+        "truncated",
+        "total",
+        "timestamp"
+      ],
+      "arrays": {
+        "vehicles": 2456,
+        "feeds": 1
+      },
+      "provider_error": false
+    },
+    {
+      "name": "infrastructure",
+      "url": "https://osirisai.live/api/infrastructure",
+      "params": {},
+      "checked_at": "2026-12-08T16:37:51.720788+00:00",
+      "credentials_sent": false,
+      "cookies_sent": false,
+      "http_status": 200,
+      "content_type": "application/json",
+      "bytes": 12622,
+      "sha256": "c6440b821f171e93f14c4ee782b69b6c207f5f754c26c7d0a90025d3ee59f055",
+      "result": "json",
+      "top_type": "dict",
+      "top_keys": [
+        "infrastructure",
+        "total",
+        "timestamp"
+      ],
+      "arrays": {
+        "infrastructure": 64
+      },
+      "provider_error": false
+    },
+    {
+      "name": "cyber-threats",
+      "url": "https://osirisai.live/api/cyber-threats",
+      "params": {},
+      "checked_at": "2026-12-08T16:37:51.823896+00:00",
+      "credentials_sent": false,
+      "cookies_sent": false,
+      "http_status": 200,
+      "content_type": "application/json",
+      "bytes": 2498,
+      "sha256": "5cd26428d6013d87b7d3caa10f027f9a7985da86faeb1efe432be6dbcdea547a",
+      "result": "json",
+      "top_type": "dict",
+      "top_keys": [
+        "threats",
+        "stats",
+        "timestamp"
+      ],
+      "arrays": {
+        "threats": 10
+      },
+      "provider_error": false
+    },
+    {
+      "name": "cyber-attacks",
+      "url": "https://osirisai.live/api/cyber-attacks",
+      "params": {},
+      "checked_at": "2026-12-08T16:37:51.836675+00:00",
+      "credentials_sent": false,
+      "cookies_sent": false,
+      "http_status": 200,
+      "content_type": "application/json",
+      "bytes": 44748,
+      "sha256": "c2949f382854fd572e2c4aa3f264a663d4a0eeb2ab9c946e0a9fa407e85cb156",
+      "result": "json",
+      "top_type": "dict",
+      "top_keys": [
+        "indicators",
+        "total",
+        "online",
+        "fetched_at",
+        "source",
+        "source_url",
+        "sources"
+      ],
+      "arrays": {
+        "indicators": 102,
+        "sources": 2
+      },
+      "provider_error": false
+    },
+    {
+      "name": "fires",
+      "url": "https://osirisai.live/api/fires",
+      "params": {},
+      "checked_at": "2026-12-08T16:37:51.959901+00:00",
+      "credentials_sent": false,
+      "cookies_sent": false,
+      "http_status": 200,
+      "content_type": "application/json",
+      "bytes": 312721,
+      "sha256": "29e9977f3b5ed0effbc0278e83a74b150edc32db0ad127ee1f97ccac7b28aee8",
+      "result": "json",
+      "top_type": "dict",
+      "top_keys": [
+        "fires",
+        "total",
+        "source",
+        "timestamp"
+      ],
+      "arrays": {
+        "fires": 1815
+      },
+      "provider_error": false
+    },
+    {
+      "name": "air-quality",
+      "url": "https://osirisai.live/api/air-quality",
+      "params": {},
+      "checked_at": "2026-12-08T16:37:51.969820+00:00",
+      "credentials_sent": false,
+      "cookies_sent": false,
+      "http_status": 200,
+      "content_type": "application/json",
+      "bytes": 64,
+      "sha256": "9c8a5ce2fbe0837109b56da4ed822c75f7a14385e4160bfca292d5b2175cd115",
+      "result": "json",
+      "top_type": "dict",
+      "top_keys": [
+        "stations",
+        "total",
+        "timestamp"
+      ],
+      "arrays": {
+        "stations": 0
+      },
+      "provider_error": false
+    },
+    {
+      "name": "country-risk",
+      "url": "https://osirisai.live/api/country-risk",
+      "params": {},
+      "checked_at": "2026-12-08T16:37:52.171792+00:00",
+      "credentials_sent": false,
+      "cookies_sent": false,
+      "http_status": 200,
+      "content_type": "application/json",
+      "bytes": 4101,
+      "sha256": "9139921b36ebf49e8c2f30beef159762898364781e1200f8d310d9d46d185014",
+      "result": "json",
+      "top_type": "dict",
+      "top_keys": [
+        "countries",
+        "methodology",
+        "exchanges",
+        "open_exchanges",
+        "total_exchanges",
+        "timestamp"
+      ],
+      "arrays": {
+        "countries": 20,
+        "exchanges": 12
+      },
+      "provider_error": false
+    },
+    {
+      "name": "rain",
+      "url": "https://osirisai.live/api/rain",
+      "params": {},
+      "checked_at": "2026-12-08T16:37:52.362844+00:00",
+      "credentials_sent": false,
+      "cookies_sent": false,
+      "http_status": 200,
+      "content_type": "application/json",
+      "bytes": 769,
+      "sha256": "5ab8ea69945962ff7751bbc26b622201f0c804ad62975f9d197e006f27190480",
+      "result": "json",
+      "top_type": "dict",
+      "top_keys": [
+        "host",
+        "frames"
+      ],
+      "arrays": {
+        "frames": 13
+      },
+      "provider_error": false
+    },
+    {
+      "name": "radar",
+      "url": "https://osirisai.live/api/radar",
+      "params": {},
+      "checked_at": "2026-12-08T16:37:52.539264+00:00",
+      "credentials_sent": false,
+      "cookies_sent": false,
+      "http_status": 200,
+      "content_type": "application/json",
+      "bytes": 4443,
+      "sha256": "5fe0960b746156cb6d17c1d100b6fd5b5dc5fa8c6d346a9cbdf3a02084f8b8a1",
+      "result": "json",
+      "top_type": "dict",
+      "top_keys": [
+        "outages",
+        "total",
+        "timestamp",
+        "source"
+      ],
+      "arrays": {
+        "outages": 24
+      },
+      "provider_error": false
+    },
+    {
+      "name": "wind-field",
+      "url": "https://osirisai.live/api/wind",
+      "params": {
+        "run": "2026-12-08T06:00:00.000Z",
+        "t": "2026-12-08T06:00:00.000Z"
+      },
+      "checked_at": "2026-12-08T16:39:13.391242+00:00",
+      "credentials_sent": false,
+      "cookies_sent": false,
+      "http_status": 200,
+      "content_type": "application/json",
+      "bytes": 441616,
+      "sha256": "88552c8307e50975ca9601865192ed6c43a8aed6b1eaf0e432ce61cf72694972",
+      "result": "json",
+      "top_type": "dict",
+      "top_keys": [
+        "refTime",
+        "ni",
+        "nj",
+        "la1",
+        "lo1",
+        "dx",
+        "dy",
+        "u",
+        "v"
+      ],
+      "arrays": {
+        "u": 65160,
+        "v": 65160
+      },
+      "provider_error": false
+    }
+  ],
+  "retained_payload_normalization": [
+    {
+      "dataset": "earthquakes",
+      "status": "passed",
+      "params": {
+        "mode": "public_snapshot",
+        "dataset": "earthquakes",
+        "limit": 10000
+      },
+      "provider_bytes": 10470,
+      "download_sha256": "9c42d4cffb6235693a12faeb992446ca2679858c3329f21f9b5a4675e45c36dd",
+      "normalized_rows": 38,
+      "selection": {
+        "provider_collection_rows": 38,
+        "matching_rows": 38,
+        "offset": 0,
+        "limit": 10000,
+        "returned_rows": 38,
+        "local_selection": true,
+        "bbox": null,
+        "next_offset": null,
+        "complete_provider_coverage_verified": false
+      },
+      "records_hash": "63d301c22407950538588ce9e454a138e7843e25baac3a489266ef5e5e2aa920",
+      "data_basis": "USGS occurrence observations"
+    },
+    {
+      "dataset": "weather",
+      "status": "passed",
+      "params": {
+        "mode": "public_snapshot",
+        "dataset": "weather",
+        "limit": 10000
+      },
+      "provider_bytes": 2435,
+      "download_sha256": "efbbac687226bd630a1aa72855f16bd7ffcac2c59a32a263cd67115796feb35e",
+      "normalized_rows": 6,
+      "selection": {
+        "provider_collection_rows": 6,
+        "matching_rows": 6,
+        "offset": 0,
+        "limit": 10000,
+        "returned_rows": 6,
+        "local_selection": true,
+        "bbox": null,
+        "next_offset": null,
+        "complete_provider_coverage_verified": false
+      },
+      "records_hash": "ef24611fba24bd98c19243657c88a532f96186bc7e4cf74f45535d56e7ae8202",
+      "data_basis": "NASA EONET / NWS / GDACS reported alerts"
+    },
+    {
+      "dataset": "wind_times",
+      "status": "passed",
+      "params": {
+        "mode": "public_snapshot",
+        "dataset": "wind_times",
+        "limit": 10000
+      },
+      "provider_bytes": 1799,
+      "download_sha256": "f068eef1fc7006b55f1b777a1e59476695213eff0fb9d00b33d2fb9996147a53",
+      "normalized_rows": 65,
+      "selection": {
+        "provider_collection_rows": 65,
+        "matching_rows": 65,
+        "offset": 0,
+        "limit": 10000,
+        "returned_rows": 65,
+        "local_selection": true,
+        "bbox": null,
+        "next_offset": null,
+        "complete_provider_coverage_verified": false
+      },
+      "records_hash": "1f95afb89d5523650d1b118d8231ac431921675936337fa7d520f3f8ba6f7845",
+      "data_basis": "NOAA GFS available forecast/reference times"
+    },
+    {
+      "dataset": "wind_field",
+      "status": "passed",
+      "params": {
+        "mode": "public_snapshot",
+        "dataset": "wind_field",
+        "limit": 10000,
+        "run": "2026-12-08T06:00:00.000Z",
+        "time": "2026-12-08T06:00:00.000Z"
+      },
+      "provider_bytes": 441616,
+      "download_sha256": "88552c8307e50975ca9601865192ed6c43a8aed6b1eaf0e432ce61cf72694972",
+      "normalized_rows": 1,
+      "selection": {
+        "provider_collection_rows": 1,
+        "matching_rows": 1,
+        "offset": 0,
+        "limit": 10000,
+        "returned_rows": 1,
+        "local_selection": true,
+        "bbox": null,
+        "next_offset": null,
+        "complete_provider_coverage_verified": false
+      },
+      "records_hash": "371cb104ce66ca836e801ce28e7b208ec89c0db4cbe462574a3a0a8a2fa66084",
+      "data_basis": "NOAA GFS model wind field, encoded tenths of m/s"
+    },
+    {
+      "dataset": "space_weather",
+      "status": "passed",
+      "params": {
+        "mode": "public_snapshot",
+        "dataset": "space_weather",
+        "limit": 10000
+      },
+      "provider_bytes": 292,
+      "download_sha256": "3d752bda7bdcdfec1b79b92e1fda69d60a8a8d44dd87813fea5351fe9e7f5861",
+      "normalized_rows": 2,
+      "selection": {
+        "provider_collection_rows": 2,
+        "matching_rows": 2,
+        "offset": 0,
+        "limit": 10000,
+        "returned_rows": 2,
+        "local_selection": true,
+        "bbox": null,
+        "next_offset": null,
+        "complete_provider_coverage_verified": false
+      },
+      "records_hash": "91c7bf32641772196f4d26c459b5521838b226f16c3959f05b2f476eb68b98ba",
+      "data_basis": "NOAA SWPC measurements and alerts; provider storm label is derived"
+    },
+    {
+      "dataset": "satellites",
+      "status": "passed",
+      "params": {
+        "mode": "public_snapshot",
+        "dataset": "satellites",
+        "limit": 10000
+      },
+      "provider_bytes": 2705694,
+      "download_sha256": "e0fc8f4e15c16d949d52a4cd5b63e801ac22ab0f3c7bc4bb50ba48f2ceec8cbc",
+      "normalized_rows": 10000,
+      "selection": {
+        "provider_collection_rows": 18579,
+        "matching_rows": 18579,
+        "offset": 0,
+        "limit": 10000,
+        "returned_rows": 10000,
+        "local_selection": true,
+        "bbox": null,
+        "next_offset": 10000,
+        "complete_provider_coverage_verified": false
+      },
+      "records_hash": "ad3261bc887e15b5a25fa0fa863e4a87a23c1175ae49a6a897cbeb8f2770b1de",
+      "data_basis": "Propagated TLE positions and keyword mission labels; not observed locations"
+    },
+    {
+      "dataset": "flights",
+      "status": "passed",
+      "params": {
+        "mode": "public_snapshot",
+        "dataset": "flights",
+        "limit": 10000
+      },
+      "provider_bytes": 3330996,
+      "download_sha256": "f17749b31a793719850ebe4e438b4d167e0434fd92af3763a9d613f523841b83",
+      "normalized_rows": 10000,
+      "selection": {
+        "provider_collection_rows": 12270,
+        "matching_rows": 12270,
+        "offset": 0,
+        "limit": 10000,
+        "returned_rows": 10000,
+        "local_selection": true,
+        "bbox": null,
+        "next_offset": 10000,
+        "complete_provider_coverage_verified": false
+      },
+      "records_hash": "21f54dc29fd9ece757b4430038118d9796d7c60659dc157bf5e2794acb9e01ec",
+      "data_basis": "Hosted aircraft reports; categories can overlap; jamming is an inferred label"
+    },
+    {
+      "dataset": "maritime",
+      "status": "passed",
+      "params": {
+        "mode": "public_snapshot",
+        "dataset": "maritime",
+        "limit": 10000
+      },
+      "provider_bytes": 13957,
+      "download_sha256": "0ec532fccf2847c04bad2e0eb5daa2c496b52ba76702e6802360cbebf78d5324",
+      "normalized_rows": 62,
+      "selection": {
+        "provider_collection_rows": 62,
+        "matching_rows": 62,
+        "offset": 0,
+        "limit": 10000,
+        "returned_rows": 62,
+        "local_selection": true,
+        "bbox": null,
+        "next_offset": null,
+        "complete_provider_coverage_verified": false
+      },
+      "records_hash": "f9dc3e6906c62aab826ebcd5fbc2ed22eecf619ea8c9d0d1096901341c5fbd9c",
+      "data_basis": "Curated port/chokepoint reference plus optional hosted vessel reports; congestion is not independently measured"
+    },
+    {
+      "dataset": "news",
+      "status": "passed",
+      "params": {
+        "mode": "public_snapshot",
+        "dataset": "news",
+        "limit": 10000
+      },
+      "provider_bytes": 188460,
+      "download_sha256": "f1502f613cc491323f5eb0148c39139c7087f15e25e4c8eab5d8a3a10eaa2c11",
+      "normalized_rows": 107,
+      "selection": {
+        "provider_collection_rows": 107,
+        "matching_rows": 107,
+        "offset": 0,
+        "limit": 10000,
+        "returned_rows": 107,
+        "local_selection": true,
+        "bbox": null,
+        "next_offset": null,
+        "complete_provider_coverage_verified": false
+      },
+      "records_hash": "1f3e8af47c3ea8a2c7d2f0d24bd4f7d36cc613d27a670159d947088a6351840f",
+      "data_basis": "Secondary reported news/text; editorial lean and keyword risk/location labels are not measurements"
+    },
+    {
+      "dataset": "disasters",
+      "status": "passed",
+      "params": {
+        "mode": "public_snapshot",
+        "dataset": "disasters",
+        "limit": 10000
+      },
+      "provider_bytes": 136563,
+      "download_sha256": "40da9d2b74ea7fb81c1a6082115a660a443ebd8d9e6243656ea310a2106dbf69",
+      "normalized_rows": 164,
+      "selection": {
+        "provider_collection_rows": 164,
+        "matching_rows": 164,
+        "offset": 0,
+        "limit": 10000,
+        "returned_rows": 164,
+        "local_selection": true,
+        "bbox": null,
+        "next_offset": null,
+        "complete_provider_coverage_verified": false
+      },
+      "records_hash": "16c979a942e7af1eed2e7f6bd5a943e5290b53977553982037bdcb48200b4c29",
+      "data_basis": "GDACS disaster alerts; this route is not GDELT"
+    },
+    {
+      "dataset": "gdelt_events",
+      "status": "passed",
+      "params": {
+        "mode": "public_snapshot",
+        "dataset": "gdelt_events",
+        "limit": 10000
+      },
+      "provider_bytes": 8955,
+      "download_sha256": "58cac420f343d97ffa956eddc085a01204c4c6e94bedb6c3ac764208db51e7fe",
+      "normalized_rows": 25,
+      "selection": {
+        "provider_collection_rows": 25,
+        "matching_rows": 25,
+        "offset": 0,
+        "limit": 10000,
+        "returned_rows": 25,
+        "local_selection": true,
+        "bbox": null,
+        "next_offset": null,
+        "complete_provider_coverage_verified": false
+      },
+      "records_hash": "1a4835d8453c935a70c2ed269c16c1da8b168971655abb9997becfe6a2f50d21",
+      "data_basis": "GDELT coded news events and geocoded mentions, not verified incidents"
+    },
+    {
+      "dataset": "markets",
+      "status": "passed",
+      "params": {
+        "mode": "public_snapshot",
+        "dataset": "markets",
+        "limit": 10000
+      },
+      "provider_bytes": 16733,
+      "download_sha256": "0e0fd5c63659bf7ef10a5a21ea7f7df41d83fb0a7a825287ddf7cacd35aefa59",
+      "normalized_rows": 33,
+      "selection": {
+        "provider_collection_rows": 33,
+        "matching_rows": 33,
+        "offset": 0,
+        "limit": 10000,
+        "returned_rows": 33,
+        "local_selection": true,
+        "bbox": null,
+        "next_offset": null,
+        "complete_provider_coverage_verified": false
+      },
+      "records_hash": "7050f841bec35946a0bf0b0d4cebaabee1223df0a9992d2d54e0137d8ab99412",
+      "data_basis": "Secondary Yahoo quotes; instrument units/contract identity are not inferred"
+    },
+    {
+      "dataset": "crypto",
+      "status": "passed",
+      "params": {
+        "mode": "public_snapshot",
+        "dataset": "crypto",
+        "limit": 10000
+      },
+      "provider_bytes": 95,
+      "download_sha256": "daff43424cfbb19a9a6aad4fb2b668ce131e44c9d12e26a1d223913f4453282b",
+      "normalized_rows": 3,
+      "selection": {
+        "provider_collection_rows": 3,
+        "matching_rows": 3,
+        "offset": 0,
+        "limit": 10000,
+        "returned_rows": 3,
+        "local_selection": true,
+        "bbox": null,
+        "next_offset": null,
+        "complete_provider_coverage_verified": false
+      },
+      "records_hash": "e5d4bafa4c4d256b26082d48190b494d1c527615c3673075ac8e97908caabd9d",
+      "data_basis": "Secondary CoinGecko USD price snapshot; quote time may be undisclosed"
+    },
+    {
+      "dataset": "cctv",
+      "status": "passed",
+      "params": {
+        "mode": "public_snapshot",
+        "dataset": "cctv",
+        "limit": 10000,
+        "region": "uk"
+      },
+      "provider_bytes": 200481,
+      "download_sha256": "898969f3f6cea41c402dcedba64ba863717dcc93ca611e267409f4fb16a14a35",
+      "normalized_rows": 889,
+      "selection": {
+        "provider_collection_rows": 889,
+        "matching_rows": 889,
+        "offset": 0,
+        "limit": 10000,
+        "returned_rows": 889,
+        "local_selection": true,
+        "bbox": null,
+        "next_offset": null,
+        "complete_provider_coverage_verified": false
+      },
+      "records_hash": "a50e5df629d056d9ad729265ce9861fc7fe6441b1ce76f2ffa6802bdeb63e950",
+      "data_basis": "Public camera inventory/URLs, not retained image pixels or a verified capture time"
+    },
+    {
+      "dataset": "frontlines",
+      "status": "passed",
+      "params": {
+        "mode": "public_snapshot",
+        "dataset": "frontlines",
+        "limit": 10000
+      },
+      "provider_bytes": 628603,
+      "download_sha256": "bb7f6d48b235338d9c9c062ba1aa011dba365d9de127194ad4af67e544fa0db0",
+      "normalized_rows": 525,
+      "selection": {
+        "provider_collection_rows": 525,
+        "matching_rows": 525,
+        "offset": 0,
+        "limit": 10000,
+        "returned_rows": 525,
+        "local_selection": true,
+        "bbox": null,
+        "next_offset": null,
+        "complete_provider_coverage_verified": false
+      },
+      "records_hash": "81aaaed378548a8dc9cf39750f8006b88514cf4deccd7c5fb17a12b40a143daa",
+      "data_basis": "DeepState published territorial map; not independently verified conflict events"
+    },
+    {
+      "dataset": "conflicts",
+      "status": "passed",
+      "params": {
+        "mode": "public_snapshot",
+        "dataset": "conflicts",
+        "limit": 10000
+      },
+      "provider_bytes": 4546,
+      "download_sha256": "b9d237ae40dbdb2025d54e518c1de26c542b94f4402e07d6402d0f519f0330e0",
+      "normalized_rows": 15,
+      "selection": {
+        "provider_collection_rows": 15,
+        "matching_rows": 15,
+        "offset": 0,
+        "limit": 10000,
+        "returned_rows": 15,
+        "local_selection": true,
+        "bbox": null,
+        "next_offset": null,
+        "complete_provider_coverage_verified": false
+      },
+      "records_hash": "8d62449edbb0fa76c8e2fcad9c7c93cd9ecf2f1b4665e76d54f5a663b22389cb",
+      "data_basis": "Curated conflict zones/severity with headline enrichment; not measured risk"
+    },
+    {
+      "dataset": "transit",
+      "status": "passed",
+      "params": {
+        "mode": "public_snapshot",
+        "dataset": "transit",
+        "limit": 10000,
+        "bbox": [
+          -0.2,
+          51.45,
+          0,
+          51.6
+        ]
+      },
+      "provider_bytes": 470201,
+      "download_sha256": "f93845c011d33df6e2b975d4830edd6389c2f1daff3d24ef62e1cf3d0175381a",
+      "normalized_rows": 2456,
+      "selection": {
+        "provider_collection_rows": 2456,
+        "matching_rows": 2456,
+        "offset": 0,
+        "limit": 10000,
+        "returned_rows": 2456,
+        "local_selection": true,
+        "bbox": [
+          -0.2,
+          51.45,
+          0,
+          51.6
+        ],
+        "next_offset": null,
+        "complete_provider_coverage_verified": false
+      },
+      "records_hash": "5930338b12339162a5220ada5d7901233c96ea6750495bc89851034083592c5e",
+      "data_basis": "Operator GTFS-Realtime vehicle reports in an explicit bounding box"
+    },
+    {
+      "dataset": "infrastructure",
+      "status": "passed",
+      "params": {
+        "mode": "public_snapshot",
+        "dataset": "infrastructure",
+        "limit": 10000
+      },
+      "provider_bytes": 12622,
+      "download_sha256": "c6440b821f171e93f14c4ee782b69b6c207f5f754c26c7d0a90025d3ee59f055",
+      "normalized_rows": 64,
+      "selection": {
+        "provider_collection_rows": 64,
+        "matching_rows": 64,
+        "offset": 0,
+        "limit": 10000,
+        "returned_rows": 64,
+        "local_selection": true,
+        "bbox": null,
+        "next_offset": null,
+        "complete_provider_coverage_verified": false
+      },
+      "records_hash": "a761d3cc0d2120b27a9b59797b78623c8cd5df1659919d4247e79074be406ef8",
+      "data_basis": "Curated facility reference and heuristic seismic status; not measured operating availability"
+    },
+    {
+      "dataset": "cyber_threats",
+      "status": "passed",
+      "params": {
+        "mode": "public_snapshot",
+        "dataset": "cyber_threats",
+        "limit": 10000
+      },
+      "provider_bytes": 2498,
+      "download_sha256": "5cd26428d6013d87b7d3caa10f027f9a7985da86faeb1efe432be6dbcdea547a",
+      "normalized_rows": 10,
+      "selection": {
+        "provider_collection_rows": 10,
+        "matching_rows": 10,
+        "offset": 0,
+        "limit": 10000,
+        "returned_rows": 10,
+        "local_selection": true,
+        "bbox": null,
+        "next_offset": null,
+        "complete_provider_coverage_verified": false
+      },
+      "records_hash": "a8b2eb9c63681fadc8b5e2bbce60f824cd71b0f80fc4a8bb81dfdf245f2e17d5",
+      "data_basis": "CISA known-exploited vulnerabilities; Osiris assigns severity/aggregate threat labels"
+    },
+    {
+      "dataset": "cyber_indicators",
+      "status": "passed",
+      "params": {
+        "mode": "public_snapshot",
+        "dataset": "cyber_indicators",
+        "limit": 10000
+      },
+      "provider_bytes": 44748,
+      "download_sha256": "c2949f382854fd572e2c4aa3f264a663d4a0eeb2ab9c946e0a9fa407e85cb156",
+      "normalized_rows": 102,
+      "selection": {
+        "provider_collection_rows": 102,
+        "matching_rows": 102,
+        "offset": 0,
+        "limit": 10000,
+        "returned_rows": 102,
+        "local_selection": true,
+        "bbox": null,
+        "next_offset": null,
+        "complete_provider_coverage_verified": false
+      },
+      "records_hash": "30153156eda7b2ce7fe0161977e506d2c99df45edab38490aac71535146c1ce0",
+      "data_basis": "Published C2 indicators; not probes, active scans or confirmed attacks on named firms"
+    },
+    {
+      "dataset": "fires",
+      "status": "passed",
+      "params": {
+        "mode": "public_snapshot",
+        "dataset": "fires",
+        "limit": 10000
+      },
+      "provider_bytes": 312721,
+      "download_sha256": "29e9977f3b5ed0effbc0278e83a74b150edc32db0ad127ee1f97ccac7b28aee8",
+      "normalized_rows": 1815,
+      "selection": {
+        "provider_collection_rows": 1815,
+        "matching_rows": 1815,
+        "offset": 0,
+        "limit": 10000,
+        "returned_rows": 1815,
+        "local_selection": true,
+        "bbox": null,
+        "next_offset": null,
+        "complete_provider_coverage_verified": false
+      },
+      "records_hash": "8c710069ffec3b9699f1bceed10d76e1eae23f8c2d0c6ba8ede886fb103c2c88",
+      "data_basis": "NASA FIRMS detections plus EONET volcano references; invented volcano measurements are suppressed"
+    },
+    {
+      "dataset": "country_risk",
+      "status": "passed",
+      "params": {
+        "mode": "public_snapshot",
+        "dataset": "country_risk",
+        "limit": 10000
+      },
+      "provider_bytes": 4101,
+      "download_sha256": "9139921b36ebf49e8c2f30beef159762898364781e1200f8d310d9d46d185014",
+      "normalized_rows": 32,
+      "selection": {
+        "provider_collection_rows": 32,
+        "matching_rows": 32,
+        "offset": 0,
+        "limit": 10000,
+        "returned_rows": 32,
+        "local_selection": true,
+        "bbox": null,
+        "next_offset": null,
+        "complete_provider_coverage_verified": false
+      },
+      "records_hash": "a2809f89fdb8330becf2225a48a526ef49e785812655a4d30c01da49a59dc6fe",
+      "data_basis": "Editorial baseline/heuristic risk and simplified exchange schedules, not calibrated probabilities or holiday calendars"
+    },
+    {
+      "dataset": "rain_frames",
+      "status": "passed",
+      "params": {
+        "mode": "public_snapshot",
+        "dataset": "rain_frames",
+        "limit": 10000
+      },
+      "provider_bytes": 769,
+      "download_sha256": "5ab8ea69945962ff7751bbc26b622201f0c804ad62975f9d197e006f27190480",
+      "normalized_rows": 13,
+      "selection": {
+        "provider_collection_rows": 13,
+        "matching_rows": 13,
+        "offset": 0,
+        "limit": 10000,
+        "returned_rows": 13,
+        "local_selection": true,
+        "bbox": null,
+        "next_offset": null,
+        "complete_provider_coverage_verified": false
+      },
+      "records_hash": "4e7c9ab87c5cf31ef1a99c6580116e8a54086bdf57332ad7cb5a673957bd7b45",
+      "data_basis": "RainViewer frame references; image tiles are not fetched"
+    },
+    {
+      "dataset": "internet_outages",
+      "status": "passed",
+      "params": {
+        "mode": "public_snapshot",
+        "dataset": "internet_outages",
+        "limit": 10000
+      },
+      "provider_bytes": 4443,
+      "download_sha256": "5fe0960b746156cb6d17c1d100b6fd5b5dc5fa8c6d346a9cbdf3a02084f8b8a1",
+      "normalized_rows": 24,
+      "selection": {
+        "provider_collection_rows": 24,
+        "matching_rows": 24,
+        "offset": 0,
+        "limit": 10000,
+        "returned_rows": 24,
+        "local_selection": true,
+        "bbox": null,
+        "next_offset": null,
+        "complete_provider_coverage_verified": false
+      },
+      "records_hash": "a5b33afb63c1819c40a1ba872251cb5aabc990ef071498717733c04be65b9352",
+      "data_basis": "IODA inferred connectivity disruptions; not independently confirmed physical outages"
+    }
+  ],
+  "application_checks": [
+    {
+      "dataset": "earthquakes",
+      "status": "passed",
+      "params": {
+        "mode": "public_snapshot",
+        "dataset": "earthquakes",
+        "limit": 100
+      },
+      "rows": 37,
+      "raw_hash": "441268f4477c49da481deb402dbbfe58c2f085464ac0ba3e72c123226ff2d0a9",
+      "records_hash": "4185fd60f3894c5e8c41c518db48a23b913c4c7c0fa3263c1eff2f2fc355cc80",
+      "selection": {
+        "provider_collection_rows": 37,
+        "matching_rows": 37,
+        "offset": 0,
+        "limit": 100,
+        "returned_rows": 37,
+        "local_selection": true,
+        "bbox": null,
+        "next_offset": null,
+        "complete_provider_coverage_verified": false
+      },
+      "module_sha256": "25dd215abda49b271843609ace3c7fb456489d33b8a09cefbb6fb3ae28f3699a"
+    },
+    {
+      "dataset": "weather",
+      "status": "passed",
+      "params": {
+        "mode": "public_snapshot",
+        "dataset": "weather",
+        "limit": 100
+      },
+      "rows": 6,
+      "raw_hash": "f381fbfc5c2eadaeeda6857f5cc6e05eb6ba82a9c17a2dce710477d9378f2609",
+      "records_hash": "fa15c09401fe5dc811e1cfebdf3699c104553dc7e5848966f1e5fa993e427189",
+      "selection": {
+        "provider_collection_rows": 6,
+        "matching_rows": 6,
+        "offset": 0,
+        "limit": 100,
+        "returned_rows": 6,
+        "local_selection": true,
+        "bbox": null,
+        "next_offset": null,
+        "complete_provider_coverage_verified": false
+      },
+      "module_sha256": "25dd215abda49b271843609ace3c7fb456489d33b8a09cefbb6fb3ae28f3699a"
+    },
+    {
+      "dataset": "wind_times",
+      "status": "passed",
+      "params": {
+        "mode": "public_snapshot",
+        "dataset": "wind_times",
+        "limit": 100
+      },
+      "rows": 65,
+      "raw_hash": "1e7da388efc5828608d02d4bf8ccb67ef9fbb650da8825c245f47025446136dd",
+      "records_hash": "739dd4979fdc78b25ede1a11369252e1460323799854d4d0e97011b2b55b6b18",
+      "selection": {
+        "provider_collection_rows": 65,
+        "matching_rows": 65,
+        "offset": 0,
+        "limit": 100,
+        "returned_rows": 65,
+        "local_selection": true,
+        "bbox": null,
+        "next_offset": null,
+        "complete_provider_coverage_verified": false
+      },
+      "module_sha256": "25dd215abda49b271843609ace3c7fb456489d33b8a09cefbb6fb3ae28f3699a"
+    },
+    {
+      "dataset": "wind_field",
+      "status": "passed",
+      "params": {
+        "mode": "public_snapshot",
+        "dataset": "wind_field",
+        "limit": 100,
+        "run": "2026-12-08T06:00:00.000Z",
+        "time": "2026-12-08T06:00:00.000Z"
+      },
+      "rows": 1,
+      "raw_hash": "a8c3756e53a8e9ea6972e1c8572d36f43b8952a7bc09be323e503796dd0fbb79",
+      "records_hash": "4e4040e2cf09daa8679693998948c95f6e44f1fa1b8f79a445572c7ad83396ab",
+      "selection": {
+        "provider_collection_rows": 1,
+        "matching_rows": 1,
+        "offset": 0,
+        "limit": 100,
+        "returned_rows": 1,
+        "local_selection": true,
+        "bbox": null,
+        "next_offset": null,
+        "complete_provider_coverage_verified": false
+      },
+      "module_sha256": "25dd215abda49b271843609ace3c7fb456489d33b8a09cefbb6fb3ae28f3699a"
+    },
+    {
+      "dataset": "space_weather",
+      "status": "passed",
+      "params": {
+        "mode": "public_snapshot",
+        "dataset": "space_weather",
+        "limit": 100
+      },
+      "rows": 2,
+      "raw_hash": "a23ea7936f4d5c5bce5723a505e8003a7ef0b3ac9ee7c2bb1dd7cdac6046f032",
+      "records_hash": "1a6704b1397f70d36cd6d5c4442768c5d52a6057bfe894185a9095e765d8022d",
+      "selection": {
+        "provider_collection_rows": 2,
+        "matching_rows": 2,
+        "offset": 0,
+        "limit": 100,
+        "returned_rows": 2,
+        "local_selection": true,
+        "bbox": null,
+        "next_offset": null,
+        "complete_provider_coverage_verified": false
+      },
+      "module_sha256": "25dd215abda49b271843609ace3c7fb456489d33b8a09cefbb6fb3ae28f3699a"
+    },
+    {
+      "dataset": "satellites",
+      "status": "passed",
+      "params": {
+        "mode": "public_snapshot",
+        "dataset": "satellites",
+        "limit": 100
+      },
+      "rows": 100,
+      "raw_hash": "e0043f4089774b026a82be8aa74466078e62d6bea46990ec3b3d5ae769184d5b",
+      "records_hash": "0efac4626eb8f1d5631f93f1e708298ff4f91e135a9b0a7084af5ec7bee9beff",
+      "selection": {
+        "provider_collection_rows": 18579,
+        "matching_rows": 18579,
+        "offset": 0,
+        "limit": 100,
+        "returned_rows": 100,
+        "local_selection": true,
+        "bbox": null,
+        "next_offset": 100,
+        "complete_provider_coverage_verified": false
+      },
+      "module_sha256": "25dd215abda49b271843609ace3c7fb456489d33b8a09cefbb6fb3ae28f3699a"
+    },
+    {
+      "dataset": "flights",
+      "status": "passed",
+      "params": {
+        "mode": "public_snapshot",
+        "dataset": "flights",
+        "limit": 100
+      },
+      "rows": 100,
+      "raw_hash": "ce970cbb741a35f342f6d3d6391bf710d7137e35f9ce92f5af83ecf8a1986759",
+      "records_hash": "86787add3c097c4f22f6bd13937dd3f19680f229c6b62ab6cf76532f019f5879",
+      "selection": {
+        "provider_collection_rows": 12404,
+        "matching_rows": 12404,
+        "offset": 0,
+        "limit": 100,
+        "returned_rows": 100,
+        "local_selection": true,
+        "bbox": null,
+        "next_offset": 100,
+        "complete_provider_coverage_verified": false
+      },
+      "module_sha256": "25dd215abda49b271843609ace3c7fb456489d33b8a09cefbb6fb3ae28f3699a"
+    },
+    {
+      "dataset": "maritime",
+      "status": "passed",
+      "params": {
+        "mode": "public_snapshot",
+        "dataset": "maritime",
+        "limit": 100
+      },
+      "rows": 62,
+      "raw_hash": "756abeedb80f6dacac1ddce3d27b05d0ebcb7980062d9a4ae581c47ac08379cd",
+      "records_hash": "148f274247439c43b050fe535e98628c7b58287120206dee37f7461adaf1e4e9",
+      "selection": {
+        "provider_collection_rows": 62,
+        "matching_rows": 62,
+        "offset": 0,
+        "limit": 100,
+        "returned_rows": 62,
+        "local_selection": true,
+        "bbox": null,
+        "next_offset": null,
+        "complete_provider_coverage_verified": false
+      },
+      "module_sha256": "25dd215abda49b271843609ace3c7fb456489d33b8a09cefbb6fb3ae28f3699a"
+    },
+    {
+      "dataset": "news",
+      "status": "passed",
+      "params": {
+        "mode": "public_snapshot",
+        "dataset": "news",
+        "limit": 100
+      },
+      "rows": 100,
+      "raw_hash": "6ccd4b8ed161962497716f945c34bf7324c827f2f90fd84dbef3575c1e9a77f2",
+      "records_hash": "598525f3a5c9b5263d3df4b51659621ad5834e913464df228a268123d0d7f2f8",
+      "selection": {
+        "provider_collection_rows": 107,
+        "matching_rows": 107,
+        "offset": 0,
+        "limit": 100,
+        "returned_rows": 100,
+        "local_selection": true,
+        "bbox": null,
+        "next_offset": 100,
+        "complete_provider_coverage_verified": false
+      },
+      "module_sha256": "25dd215abda49b271843609ace3c7fb456489d33b8a09cefbb6fb3ae28f3699a"
+    },
+    {
+      "dataset": "disasters",
+      "status": "passed",
+      "params": {
+        "mode": "public_snapshot",
+        "dataset": "disasters",
+        "limit": 100
+      },
+      "rows": 100,
+      "raw_hash": "4caacdfd934cd2071bbd7dc59cd87312603c9e7c50e1a9b25294a7aac0e289d6",
+      "records_hash": "2d209b82ff9edb6c76ede720b1a957930203578b9a6018bf63dac7a037d6cf1e",
+      "selection": {
+        "provider_collection_rows": 164,
+        "matching_rows": 164,
+        "offset": 0,
+        "limit": 100,
+        "returned_rows": 100,
+        "local_selection": true,
+        "bbox": null,
+        "next_offset": 100,
+        "complete_provider_coverage_verified": false
+      },
+      "module_sha256": "25dd215abda49b271843609ace3c7fb456489d33b8a09cefbb6fb3ae28f3699a"
+    },
+    {
+      "dataset": "gdelt_events",
+      "status": "passed",
+      "params": {
+        "mode": "public_snapshot",
+        "dataset": "gdelt_events",
+        "limit": 100
+      },
+      "rows": 100,
+      "raw_hash": "26c4ae286fd9fe9201ac3bc1bfe316f74b6f967f1d9645a6a1edec1b0a22fdda",
+      "records_hash": "2742883a751ef8b020145b6ae0e4070b9b6639f56bb82fb6483e55091b112080",
+      "selection": {
+        "provider_collection_rows": 600,
+        "matching_rows": 600,
+        "offset": 0,
+        "limit": 100,
+        "returned_rows": 100,
+        "local_selection": true,
+        "bbox": null,
+        "next_offset": 100,
+        "complete_provider_coverage_verified": false
+      },
+      "module_sha256": "25dd215abda49b271843609ace3c7fb456489d33b8a09cefbb6fb3ae28f3699a"
+    },
+    {
+      "dataset": "markets",
+      "status": "passed",
+      "params": {
+        "mode": "public_snapshot",
+        "dataset": "markets",
+        "limit": 100
+      },
+      "rows": 33,
+      "raw_hash": "88f56ae01b02368ac00c913c93863ffffe87944ca02ef00ec215d6f2512b23d8",
+      "records_hash": "34272fa54331662147ea7f62feef8a25201e5529a87ffeeb55cd55fa0a8b8a60",
+      "selection": {
+        "provider_collection_rows": 33,
+        "matching_rows": 33,
+        "offset": 0,
+        "limit": 100,
+        "returned_rows": 33,
+        "local_selection": true,
+        "bbox": null,
+        "next_offset": null,
+        "complete_provider_coverage_verified": false
+      },
+      "module_sha256": "25dd215abda49b271843609ace3c7fb456489d33b8a09cefbb6fb3ae28f3699a"
+    },
+    {
+      "dataset": "crypto",
+      "status": "passed",
+      "params": {
+        "mode": "public_snapshot",
+        "dataset": "crypto",
+        "limit": 100
+      },
+      "rows": 3,
+      "raw_hash": "5b13994bc217fe9afe96fc67fc5868342f974b7e362742ae142a7f39cb61004a",
+      "records_hash": "1292d7ac1bc140c115ba94188c241ebe4712f4ba6b9f2cec96f1ded10449d072",
+      "selection": {
+        "provider_collection_rows": 3,
+        "matching_rows": 3,
+        "offset": 0,
+        "limit": 100,
+        "returned_rows": 3,
+        "local_selection": true,
+        "bbox": null,
+        "next_offset": null,
+        "complete_provider_coverage_verified": false
+      },
+      "module_sha256": "25dd215abda49b271843609ace3c7fb456489d33b8a09cefbb6fb3ae28f3699a"
+    },
+    {
+      "dataset": "cctv",
+      "status": "passed",
+      "params": {
+        "mode": "public_snapshot",
+        "dataset": "cctv",
+        "limit": 100,
+        "region": "uk"
+      },
+      "rows": 100,
+      "raw_hash": "1352b59ab06a14c255334a560ff02f70b811c53351f3b4c9094e975956c2d15d",
+      "records_hash": "94defa53cc0bedc29ebf02543c9799660518be3030d2f772f98ed600ca9284b2",
+      "selection": {
+        "provider_collection_rows": 889,
+        "matching_rows": 889,
+        "offset": 0,
+        "limit": 100,
+        "returned_rows": 100,
+        "local_selection": true,
+        "bbox": null,
+        "next_offset": 100,
+        "complete_provider_coverage_verified": false
+      },
+      "module_sha256": "25dd215abda49b271843609ace3c7fb456489d33b8a09cefbb6fb3ae28f3699a"
+    },
+    {
+      "dataset": "frontlines",
+      "status": "passed",
+      "params": {
+        "mode": "public_snapshot",
+        "dataset": "frontlines",
+        "limit": 100
+      },
+      "rows": 100,
+      "raw_hash": "ef2307da778c274c5a8d969ca655037d89e7e57880f718109ef7616d23aa2521",
+      "records_hash": "832f026d525dca9557884f7cbb084b30fcc3b7b059497b64931704560a1a3192",
+      "selection": {
+        "provider_collection_rows": 525,
+        "matching_rows": 525,
+        "offset": 0,
+        "limit": 100,
+        "returned_rows": 100,
+        "local_selection": true,
+        "bbox": null,
+        "next_offset": 100,
+        "complete_provider_coverage_verified": false
+      },
+      "module_sha256": "25dd215abda49b271843609ace3c7fb456489d33b8a09cefbb6fb3ae28f3699a"
+    },
+    {
+      "dataset": "conflicts",
+      "status": "passed",
+      "params": {
+        "mode": "public_snapshot",
+        "dataset": "conflicts",
+        "limit": 100
+      },
+      "rows": 15,
+      "raw_hash": "3e9d8519f0a8a5cd06464ca86186ae312cf036c2cd8a3b890d91a5142a976616",
+      "records_hash": "dd0abe2b1187c972556fdacac72e98441f29cf9dd512a590b6080029ad7c3f55",
+      "selection": {
+        "provider_collection_rows": 15,
+        "matching_rows": 15,
+        "offset": 0,
+        "limit": 100,
+        "returned_rows": 15,
+        "local_selection": true,
+        "bbox": null,
+        "next_offset": null,
+        "complete_provider_coverage_verified": false
+      },
+      "module_sha256": "25dd215abda49b271843609ace3c7fb456489d33b8a09cefbb6fb3ae28f3699a"
+    },
+    {
+      "dataset": "transit",
+      "status": "passed",
+      "params": {
+        "mode": "public_snapshot",
+        "dataset": "transit",
+        "limit": 100,
+        "bbox": [
+          -0.2,
+          51.45,
+          0,
+          51.6
+        ]
+      },
+      "rows": 100,
+      "raw_hash": "869b2d36db654e09cd452a69854e4d45050cf8e5b8d31dacc38546f30ffd944c",
+      "records_hash": "543df6bfc111a8997f10955a1699e6dd6f521aade0cd14ea17925a44318fa864",
+      "selection": {
+        "provider_collection_rows": 2469,
+        "matching_rows": 2469,
+        "offset": 0,
+        "limit": 100,
+        "returned_rows": 100,
+        "local_selection": true,
+        "bbox": [
+          -0.2,
+          51.45,
+          0,
+          51.6
+        ],
+        "next_offset": 100,
+        "complete_provider_coverage_verified": false
+      },
+      "module_sha256": "25dd215abda49b271843609ace3c7fb456489d33b8a09cefbb6fb3ae28f3699a"
+    },
+    {
+      "dataset": "infrastructure",
+      "status": "passed",
+      "params": {
+        "mode": "public_snapshot",
+        "dataset": "infrastructure",
+        "limit": 100
+      },
+      "rows": 64,
+      "raw_hash": "e03825340c1493355674708cfa28fd9ac95c486712ea13aab51fa37b2f52b55c",
+      "records_hash": "21730621af24e00f136a8067f67942d8a8e0b18af327dfd88a9c0d6088d39e10",
+      "selection": {
+        "provider_collection_rows": 64,
+        "matching_rows": 64,
+        "offset": 0,
+        "limit": 100,
+        "returned_rows": 64,
+        "local_selection": true,
+        "bbox": null,
+        "next_offset": null,
+        "complete_provider_coverage_verified": false
+      },
+      "module_sha256": "25dd215abda49b271843609ace3c7fb456489d33b8a09cefbb6fb3ae28f3699a"
+    },
+    {
+      "dataset": "cyber_threats",
+      "status": "passed",
+      "params": {
+        "mode": "public_snapshot",
+        "dataset": "cyber_threats",
+        "limit": 100
+      },
+      "rows": 10,
+      "raw_hash": "a12cbd7addbf45e54eda909575fe643eb44ff39744d08b95f90e2d3c4324363f",
+      "records_hash": "db9d33bfb723ffe8b95ac6e5079de084efb827d4310d41b7a886c077ed49512a",
+      "selection": {
+        "provider_collection_rows": 10,
+        "matching_rows": 10,
+        "offset": 0,
+        "limit": 100,
+        "returned_rows": 10,
+        "local_selection": true,
+        "bbox": null,
+        "next_offset": null,
+        "complete_provider_coverage_verified": false
+      },
+      "module_sha256": "25dd215abda49b271843609ace3c7fb456489d33b8a09cefbb6fb3ae28f3699a"
+    },
+    {
+      "dataset": "cyber_indicators",
+      "status": "passed",
+      "params": {
+        "mode": "public_snapshot",
+        "dataset": "cyber_indicators",
+        "limit": 100
+      },
+      "rows": 100,
+      "raw_hash": "9d52874c2357683856b9692caef1d733584c5843e83d5288b455efced0a6f5eb",
+      "records_hash": "099a4300731e0f44bd015ce1fec0f51bf0cf953d74701d15cbce76d6441c11d0",
+      "selection": {
+        "provider_collection_rows": 102,
+        "matching_rows": 102,
+        "offset": 0,
+        "limit": 100,
+        "returned_rows": 100,
+        "local_selection": true,
+        "bbox": null,
+        "next_offset": 100,
+        "complete_provider_coverage_verified": false
+      },
+      "module_sha256": "25dd215abda49b271843609ace3c7fb456489d33b8a09cefbb6fb3ae28f3699a"
+    },
+    {
+      "dataset": "fires",
+      "status": "passed",
+      "params": {
+        "mode": "public_snapshot",
+        "dataset": "fires",
+        "limit": 100
+      },
+      "rows": 100,
+      "raw_hash": "662f8015b1417f4f609932935661c0678e84facecdb9805924878e123d1ea109",
+      "records_hash": "9d0a8c55be93ca95b9477f11e366f1181d37cc61193c50afbdfbbb8d9abe14d1",
+      "selection": {
+        "provider_collection_rows": 1815,
+        "matching_rows": 1815,
+        "offset": 0,
+        "limit": 100,
+        "returned_rows": 100,
+        "local_selection": true,
+        "bbox": null,
+        "next_offset": 100,
+        "complete_provider_coverage_verified": false
+      },
+      "module_sha256": "25dd215abda49b271843609ace3c7fb456489d33b8a09cefbb6fb3ae28f3699a"
+    },
+    {
+      "dataset": "country_risk",
+      "status": "passed",
+      "params": {
+        "mode": "public_snapshot",
+        "dataset": "country_risk",
+        "limit": 100
+      },
+      "rows": 32,
+      "raw_hash": "2ff013d71bb13f8f34bd01877aab9c2603665a86485cf7173fc8ed7f06c20c97",
+      "records_hash": "59d2efa71b84c6a7460fd7b7e46f0b4312c1730633422f49e9c3b8ece9685828",
+      "selection": {
+        "provider_collection_rows": 32,
+        "matching_rows": 32,
+        "offset": 0,
+        "limit": 100,
+        "returned_rows": 32,
+        "local_selection": true,
+        "bbox": null,
+        "next_offset": null,
+        "complete_provider_coverage_verified": false
+      },
+      "module_sha256": "25dd215abda49b271843609ace3c7fb456489d33b8a09cefbb6fb3ae28f3699a"
+    },
+    {
+      "dataset": "rain_frames",
+      "status": "passed",
+      "params": {
+        "mode": "public_snapshot",
+        "dataset": "rain_frames",
+        "limit": 100
+      },
+      "rows": 13,
+      "raw_hash": "c4680721cccd764f21d6bb57a8958fd6ba1fc14805a66a331f48628b5f1f51d1",
+      "records_hash": "c32123c1cc0ed84ad2720998db5b0b6f4f95c483eb226ec56c46c870bae6d464",
+      "selection": {
+        "provider_collection_rows": 13,
+        "matching_rows": 13,
+        "offset": 0,
+        "limit": 100,
+        "returned_rows": 13,
+        "local_selection": true,
+        "bbox": null,
+        "next_offset": null,
+        "complete_provider_coverage_verified": false
+      },
+      "module_sha256": "25dd215abda49b271843609ace3c7fb456489d33b8a09cefbb6fb3ae28f3699a"
+    },
+    {
+      "dataset": "internet_outages",
+      "status": "passed",
+      "params": {
+        "mode": "public_snapshot",
+        "dataset": "internet_outages",
+        "limit": 100
+      },
+      "rows": 24,
+      "raw_hash": "33bd5134a7f185a5ab48e6de75a032c88614bce2cc6fbf8a2f82aacb1b174333",
+      "records_hash": "3467d9ad21f8af21627bdfefcda1220a616701250cd0f96049f42f0f649ea1f7",
+      "selection": {
+        "provider_collection_rows": 24,
+        "matching_rows": 24,
+        "offset": 0,
+        "limit": 100,
+        "returned_rows": 24,
+        "local_selection": true,
+        "bbox": null,
+        "next_offset": null,
+        "complete_provider_coverage_verified": false
+      },
+      "module_sha256": "25dd215abda49b271843609ace3c7fb456489d33b8a09cefbb6fb3ae28f3699a"
+    }
+  ],
+  "source_route_disposition": [
+    {
+      "route": "/api/ai/analyze",
+      "disposition": "not_requested_non_GET",
+      "source_sha256": "fbdcbd96e7b651d5b11fbac680e1bed66993e1837498056283852531aadef07a"
+    },
+    {
+      "route": "/api/ai/briefing",
+      "disposition": "not_requested_non_GET",
+      "source_sha256": "4d4e8a8ed26a76eb1dee236c131cd85c95b24a6a2517a8aca34fb81287d43140"
+    },
+    {
+      "route": "/api/ai/overview",
+      "disposition": "not_requested_non_GET",
+      "source_sha256": "5cc9a6a9b9668736f7f556d1312fb7c16fe497b2e0b1b68ca7ea360ea20d43bf"
+    },
+    {
+      "route": "/api/air-quality",
+      "disposition": "returned_empty_no_usable_data_verified",
+      "source_sha256": "f95209216e0f80f8fd02cfc48289b97960f93ac42507a37cbe58f57e57b6eb20"
+    },
+    {
+      "route": "/api/aircraft",
+      "disposition": "not_requested_additional_parameterized_or_plumbing_route",
+      "source_sha256": "7e04765d2687783a39345aeed97deed3b7ac890d25d0dba8c19335a4b0178b23"
+    },
+    {
+      "route": "/api/aircraft/live",
+      "disposition": "not_requested_additional_parameterized_or_plumbing_route",
+      "source_sha256": "596287c44089d7a8420e3f305dd3f691f0840811a9e8073b1be98c6ea8c5c99a"
+    },
+    {
+      "route": "/api/arcgis",
+      "disposition": "not_requested_additional_parameterized_or_plumbing_route",
+      "source_sha256": "84f76695624866a32e38ffacb35a955085d841117ea3cc3647452af30fdbc6bd"
+    },
+    {
+      "route": "/api/basemap/[...path]",
+      "disposition": "not_requested_additional_parameterized_or_plumbing_route",
+      "source_sha256": "bcf0b32a6a0e2714ff71da4e697d3bcab01d342d5000930293317474df72f308"
+    },
+    {
+      "route": "/api/cctv",
+      "disposition": "verified_hosted_public_data_or_explicit_reference",
+      "source_sha256": "f60186fa6a02b090ec6062b2832dce95d697f7648804864cf230867939b3e44e"
+    },
+    {
+      "route": "/api/cctv/andorra",
+      "disposition": "not_requested_additional_parameterized_or_plumbing_route",
+      "source_sha256": "40cd00cff5f566c94dd38edc31b70278db1cefc4fde2cc5e8783dcbe09fea04d"
+    },
+    {
+      "route": "/api/cctv/budapest/picture",
+      "disposition": "not_requested_additional_parameterized_or_plumbing_route",
+      "source_sha256": "c65d45162bfbf8ad170455936c0e42c66c82ea018d358f6b40da669078b5fa74"
+    },
+    {
+      "route": "/api/cctv/estonia",
+      "disposition": "not_requested_additional_parameterized_or_plumbing_route",
+      "source_sha256": "97d5dd533bf3e182041233275020be4591f55c8644339d1672ef1652472e2e4d"
+    },
+    {
+      "route": "/api/cctv/frame",
+      "disposition": "not_requested_active_or_user_scoped",
+      "source_sha256": "9b9f5d00aa745cd467f74aa599f315fbf8830ba9fedea1248997f89ebff0869e"
+    },
+    {
+      "route": "/api/cctv/japan-roads",
+      "disposition": "not_requested_additional_parameterized_or_plumbing_route",
+      "source_sha256": "5c2ff0f92489dfb084badb571ba18837156762e44ae27dacf61d79486ec30891"
+    },
+    {
+      "route": "/api/cctv/proxy",
+      "disposition": "not_requested_active_or_user_scoped",
+      "source_sha256": "df3f4299d04a77c400315150b435666c19a6c92e3914dd50d86e5b39cb1b5a74"
+    },
+    {
+      "route": "/api/cctv/resolve",
+      "disposition": "not_requested_additional_parameterized_or_plumbing_route",
+      "source_sha256": "1f4720770d2516ecae19081652b450dee191f2aedb0c960a4ee74083e9b1c5ea"
+    },
+    {
+      "route": "/api/cctv/scotland/picture",
+      "disposition": "not_requested_additional_parameterized_or_plumbing_route",
+      "source_sha256": "b050b11ae0c3348565470a86f9bc460ead1ae873c215b3537974a5267fc16bc7"
+    },
+    {
+      "route": "/api/cctv/singapore",
+      "disposition": "not_requested_additional_parameterized_or_plumbing_route",
+      "source_sha256": "9c9eff59f4634651c26304533693fad7d7574634c1ee829a6c8dd917726e00e0"
+    },
+    {
+      "route": "/api/cctv/stream",
+      "disposition": "not_requested_active_or_user_scoped",
+      "source_sha256": "842690017e6dbc3702731c0db795b10fbf82fdefd05adb638456ca984b62c73c"
+    },
+    {
+      "route": "/api/cctv/stream-status",
+      "disposition": "not_requested_active_or_user_scoped",
+      "source_sha256": "f007f6274c31e549e17ab4d62ad2fd2352a980e2ca414a7e01ee075d97b96adb"
+    },
+    {
+      "route": "/api/cctv/texas/snapshot",
+      "disposition": "not_requested_additional_parameterized_or_plumbing_route",
+      "source_sha256": "2b07268b5553e61cf105d6642e1588236a797f6a03961fe1b9cfd527ab523279"
+    },
+    {
+      "route": "/api/chain/daily",
+      "disposition": "not_requested_additional_parameterized_or_plumbing_route",
+      "source_sha256": "0dba87d923a17a0df6771bdd50d577d52e3e8b50de60113533387638aca57146"
+    },
+    {
+      "route": "/api/cloudflare-radar",
+      "disposition": "not_requested_additional_parameterized_or_plumbing_route",
+      "source_sha256": "875ce3d62eed8ab736baa0d87ecb52962858db75675cd0606dd2abdb44051125"
+    },
+    {
+      "route": "/api/conflicts",
+      "disposition": "verified_hosted_public_data_or_explicit_reference",
+      "source_sha256": "ce4f4d8b21fd72b8909d90f24045ba4cb06b493e254de6b70332c882d8b31345"
+    },
+    {
+      "route": "/api/country-risk",
+      "disposition": "verified_hosted_public_data_or_explicit_reference",
+      "source_sha256": "32dac80beb103c0fe8987d6b45b44c40e4e49b6e008ce0f658e3867b0167c031"
+    },
+    {
+      "route": "/api/crypto",
+      "disposition": "verified_hosted_public_data_or_explicit_reference",
+      "source_sha256": "1da64e47c6806f082e2a994fccb0663d2a0d206b7c63c78491563ae212ce587c"
+    },
+    {
+      "route": "/api/cyber-attacks",
+      "disposition": "verified_hosted_public_data_or_explicit_reference",
+      "source_sha256": "ffc86cdd20745ae9cdc3dfd54039e515ba1505f94940c8e9aaf96d0ad1b818d8"
+    },
+    {
+      "route": "/api/cyber-threats",
+      "disposition": "verified_hosted_public_data_or_explicit_reference",
+      "source_sha256": "cd8a6b823cf555444555d2c98660fdc63460871607b08abbbb36ea3eb0e847bb"
+    },
+    {
+      "route": "/api/directions",
+      "disposition": "not_requested_additional_parameterized_or_plumbing_route",
+      "source_sha256": "9f271a9ad29586e3f2bf12271aad5459c5feea69b19a095d08496bcd938bbf38"
+    },
+    {
+      "route": "/api/earthquakes",
+      "disposition": "verified_hosted_public_data_or_explicit_reference",
+      "source_sha256": "42f58988ba95d96d92b5464381880306d2fdfb7c52947f51f1ed8dd1a10be302"
+    },
+    {
+      "route": "/api/entity/expand",
+      "disposition": "not_requested_additional_parameterized_or_plumbing_route",
+      "source_sha256": "d055803341dadeeea0e5c286ff27b25c0a29e1fd2800e37ed6131c9f013f9e1c"
+    },
+    {
+      "route": "/api/fires",
+      "disposition": "verified_hosted_public_data_or_explicit_reference",
+      "source_sha256": "e6f7986825acbe886f958a37a14f4d076dd5a49a1c1d3bb95d9c7841c022815b"
+    },
+    {
+      "route": "/api/flight-route",
+      "disposition": "not_requested_additional_parameterized_or_plumbing_route",
+      "source_sha256": "36050fcbe7df461ecf9404fc63557daab044c73de4b6734a567c38cf5114eb49"
+    },
+    {
+      "route": "/api/flights",
+      "disposition": "verified_hosted_public_data_or_explicit_reference",
+      "source_sha256": "30b5c4683a174929797d7ff62265fc3bbf0390cb28b13f5fe552a10fd472ebf0"
+    },
+    {
+      "route": "/api/frontlines",
+      "disposition": "verified_hosted_public_data_or_explicit_reference",
+      "source_sha256": "d64da1cc545930357c58ea6124d9bfad9a2134e16c6167dbb67624f44e2ce5af"
+    },
+    {
+      "route": "/api/gdelt",
+      "disposition": "verified_hosted_public_data_or_explicit_reference",
+      "source_sha256": "1850633c79d25a83bb3b5ab4ed424c339437d75dd9d7e258c80c4fa7a2dd37fb"
+    },
+    {
+      "route": "/api/gdelt-events",
+      "disposition": "verified_hosted_public_data_or_explicit_reference",
+      "source_sha256": "9a9358e0817698797665e41c5746db671d102da4919088f49fbce31f07598e12"
+    },
+    {
+      "route": "/api/geo",
+      "disposition": "not_requested_additional_parameterized_or_plumbing_route",
+      "source_sha256": "a3df7aa22181db4ea060785d888ca66c1f17f30495a94581d3814a15eef8be75"
+    },
+    {
+      "route": "/api/geosearch",
+      "disposition": "not_requested_additional_parameterized_or_plumbing_route",
+      "source_sha256": "d2ec228baa538849098d3d7b01f01247f239c87a9190ea54ac9ed410c9a05a1a"
+    },
+    {
+      "route": "/api/geosearch/shared",
+      "disposition": "not_requested_additional_parameterized_or_plumbing_route",
+      "source_sha256": "586929f977cc0761b22bdd635e4e6a9d01d1d04cc8a11e67ffb13d92f15a6b40"
+    },
+    {
+      "route": "/api/github-webhook",
+      "disposition": "not_requested_non_GET",
+      "source_sha256": "de00e936bf1f920a451b66d4f6c0731f36cd54742aa180b2edd4e432a881cca0"
+    },
+    {
+      "route": "/api/health",
+      "disposition": "not_requested_additional_parameterized_or_plumbing_route",
+      "source_sha256": "43ca47c67e1abba11ce8d0cc5b6a60bb67ea6f569497fbfa443430919e9d3536"
+    },
+    {
+      "route": "/api/infrastructure",
+      "disposition": "verified_hosted_public_data_or_explicit_reference",
+      "source_sha256": "6d529c5dc790ac12959b567bc7e41995efe7f4d489dd008e9117c09baad1021d"
+    },
+    {
+      "route": "/api/live-news",
+      "disposition": "not_requested_additional_parameterized_or_plumbing_route",
+      "source_sha256": "61f7fb6e67a46142919ab6be7e9433cbb760bc3c392b7283d31283dd5cf76da4"
+    },
+    {
+      "route": "/api/malware",
+      "disposition": "not_requested_additional_parameterized_or_plumbing_route",
+      "source_sha256": "8890802cc2fdd3def5246dfd7b79e3488f2264f425759a88f962689c6ec8f2d1"
+    },
+    {
+      "route": "/api/malware/stream",
+      "disposition": "not_requested_active_or_user_scoped",
+      "source_sha256": "1f257fdfbfa3941910970dd0b06341a5d0f17bec60754d16f46f286161ad407a"
+    },
+    {
+      "route": "/api/maritime",
+      "disposition": "verified_hosted_public_data_or_explicit_reference",
+      "source_sha256": "9e887fb11cd36ed049e0fa2a93b3c54bb7aa392e17b6022d85ae3da39604cf4e"
+    },
+    {
+      "route": "/api/markets",
+      "disposition": "verified_hosted_public_data_or_explicit_reference",
+      "source_sha256": "2269d7c04b7681cb858770bdd975dc062cbb97e03cfc9ff7796ea72973c723a5"
+    },
+    {
+      "route": "/api/markets/history",
+      "disposition": "not_requested_additional_parameterized_or_plumbing_route",
+      "source_sha256": "9de994a2831dc9a786d79a1ba469907389c05ea1aebe58aabbdd473493285435"
+    },
+    {
+      "route": "/api/mcp",
+      "disposition": "not_requested_additional_parameterized_or_plumbing_route",
+      "source_sha256": "6504c5430d3a8296b222bf663c593c18e8f7540f2712a39a44863270cf3be3ff"
+    },
+    {
+      "route": "/api/news",
+      "disposition": "verified_hosted_public_data_or_explicit_reference",
+      "source_sha256": "20e6293b92654a4954c4c09019c2c8bf1ae4ec00f9e14510072c4e3510a55344"
+    },
+    {
+      "route": "/api/oi",
+      "disposition": "not_requested_additional_parameterized_or_plumbing_route",
+      "source_sha256": "a4684e231609d8ab6e78f43c73b1444eb2ee8811606db72afeace60ac0451c80"
+    },
+    {
+      "route": "/api/oi/assist",
+      "disposition": "not_requested_non_GET",
+      "source_sha256": "05f69b5e4e03e5962556a3cb7b6ff4b2aa4c266405430a7e1132b2b6b5a5b7a6"
+    },
+    {
+      "route": "/api/oi/identify",
+      "disposition": "not_requested_non_GET",
+      "source_sha256": "4494415332ce1a99bbcd42afe5e77c4b56ac42a74550c660ef5092c07e70ad87"
+    },
+    {
+      "route": "/api/oi/models",
+      "disposition": "not_requested_non_GET",
+      "source_sha256": "b408074d84cc16a79ca0706d8b8bc22ca4fcb5ea4c0a059a38f34994920e1718"
+    },
+    {
+      "route": "/api/oi/runs",
+      "disposition": "not_requested_non_GET",
+      "source_sha256": "8a571fa8d65ba33004d695143a2d3a14481727f691ac58aa276f86ece49c889a"
+    },
+    {
+      "route": "/api/oi/runs/[id]",
+      "disposition": "not_requested_additional_parameterized_or_plumbing_route",
+      "source_sha256": "8722908b43f847dae754bca7727dee6d8e2302262716053a91e790ded977cd2b"
+    },
+    {
+      "route": "/api/oi/runs/[id]/ask",
+      "disposition": "not_requested_non_GET",
+      "source_sha256": "89303cf3efca651aef198296135cf4ab5c1875d5396b32fcf3f8c67040309c37"
+    },
+    {
+      "route": "/api/oi/runs/[id]/events",
+      "disposition": "not_requested_additional_parameterized_or_plumbing_route",
+      "source_sha256": "083a8901cd415ee7c815277e0513bd0d6cca8d3de40672c807e303810d377b2e"
+    },
+    {
+      "route": "/api/oi/runs/[id]/inject",
+      "disposition": "not_requested_non_GET",
+      "source_sha256": "d0ca7c305aa03a6bc31810908893e22b487750310a7cc0c02d186c50488e2ff2"
+    },
+    {
+      "route": "/api/oi/trending",
+      "disposition": "not_requested_additional_parameterized_or_plumbing_route",
+      "source_sha256": "417892d3fdc216bdbfddab419f0bf90c664266b6c80c7e19f6a9e21ad75bdb86"
+    },
+    {
+      "route": "/api/osint/bgp",
+      "disposition": "not_requested_active_or_user_scoped",
+      "source_sha256": "faa1a8563c66538421141fedb4b80f802622d9fe861400ff428f397a349d93ef"
+    },
+    {
+      "route": "/api/osint/certs",
+      "disposition": "not_requested_active_or_user_scoped",
+      "source_sha256": "5668897f9b3c4ddf0f81b0e383ec83e67fab5297323295b41aa999c262f6f041"
+    },
+    {
+      "route": "/api/osint/crypto",
+      "disposition": "not_requested_active_or_user_scoped",
+      "source_sha256": "59923770cc55d5a9d665afd14666fafa2e1fe81942f5811a86261a0e9df62b6f"
+    },
+    {
+      "route": "/api/osint/cve",
+      "disposition": "not_requested_active_or_user_scoped",
+      "source_sha256": "916e867c464daad6273204248951e67cb1663af09a8c558e2b37068559af4ed4"
+    },
+    {
+      "route": "/api/osint/dns",
+      "disposition": "not_requested_active_or_user_scoped",
+      "source_sha256": "925ddc1d7698d210dfc9a6c55b0e7d0aa5194da75c2e5df841cdcf6c00026a6f"
+    },
+    {
+      "route": "/api/osint/fingerprint",
+      "disposition": "not_requested_active_or_user_scoped",
+      "source_sha256": "f91e8455745252a760a5607dc9f3a10ad09b3f7634bfd9a447bd011a0d9404eb"
+    },
+    {
+      "route": "/api/osint/github",
+      "disposition": "not_requested_active_or_user_scoped",
+      "source_sha256": "597ba02caac6cf51776e9d99a3c0140d857bb4cfcb87a711acad674f136cca13"
+    },
+    {
+      "route": "/api/osint/hudsonrock",
+      "disposition": "not_requested_active_or_user_scoped",
+      "source_sha256": "820de8c3e4ab89069c9b76d21bc4526407ab9eb651a94714b408fde3aed0bc5b"
+    },
+    {
+      "route": "/api/osint/ip",
+      "disposition": "not_requested_active_or_user_scoped",
+      "source_sha256": "577d510d19eb61375c792ec58155ca90cada2b4ae213b7503252da7bfff2922a"
+    },
+    {
+      "route": "/api/osint/leaks",
+      "disposition": "not_requested_active_or_user_scoped",
+      "source_sha256": "73cad65b24e19e2c637365accd288386caf117216715a6dc636490ca923f66df"
+    },
+    {
+      "route": "/api/osint/mac",
+      "disposition": "not_requested_active_or_user_scoped",
+      "source_sha256": "df43def8b9cb18c9949ea4f011b792cbe4b68dcb34b23251c126aa8daf732164"
+    },
+    {
+      "route": "/api/osint/phone",
+      "disposition": "not_requested_active_or_user_scoped",
+      "source_sha256": "5213008057401beca621d2c5ffaa8ff55cd6a1918afeb3501d1cd803d36ec182"
+    },
+    {
+      "route": "/api/osint/portscan",
+      "disposition": "not_requested_active_or_user_scoped",
+      "source_sha256": "49ff3eaae9443fa517ea00f059975a733f02e3f4d3ffd53432a52117e6e05480"
+    },
+    {
+      "route": "/api/osint/sanctions",
+      "disposition": "not_requested_active_or_user_scoped",
+      "source_sha256": "58cd56bdde6e61d1d4fe72fdf546eb27c7d0bc71fe52963b6608a5883bb1980a"
+    },
+    {
+      "route": "/api/osint/shodan",
+      "disposition": "not_requested_active_or_user_scoped",
+      "source_sha256": "f9efcbfaae67e38316e69dad03486abe57021a55896c1332a1943b126f2bbefc"
+    },
+    {
+      "route": "/api/osint/sweep",
+      "disposition": "not_requested_active_or_user_scoped",
+      "source_sha256": "a14258c6cca85822b756d747306dbabcb4e19873a9843e41653c1c896ecb3492"
+    },
+    {
+      "route": "/api/osint/threats",
+      "disposition": "not_requested_active_or_user_scoped",
+      "source_sha256": "a4dbaec2f6ef59c11b3a10564d6624d061637a3e7d24a23a712461e968082db9"
+    },
+    {
+      "route": "/api/osint/username",
+      "disposition": "not_requested_active_or_user_scoped",
+      "source_sha256": "8141e56aad7de3d3318d2f33535d79b54df94bee0b074228384e7ede59543bc6"
+    },
+    {
+      "route": "/api/osint/whois",
+      "disposition": "not_requested_active_or_user_scoped",
+      "source_sha256": "7968ec122e81d01a86c5879beedcb24bb0f68e6000300bb6ae315ad40111eacc"
+    },
+    {
+      "route": "/api/proxy-tiles",
+      "disposition": "not_requested_active_or_user_scoped",
+      "source_sha256": "6fd1e11fb51d920223e5b0dcbdf5672933b40eb5921c8b2aa48056719860ae31"
+    },
+    {
+      "route": "/api/radar",
+      "disposition": "verified_hosted_public_data_or_explicit_reference",
+      "source_sha256": "a65da92c6090056860a736ee00a9cd4e9f1b634ea853ef22a80b8ecec40ebd7c"
+    },
+    {
+      "route": "/api/rain",
+      "disposition": "verified_hosted_public_data_or_explicit_reference",
+      "source_sha256": "d16b0c120cc7372cb7074818f139c518575f9eb803cbef35a87c06a7830e653f"
+    },
+    {
+      "route": "/api/region-dossier",
+      "disposition": "not_requested_additional_parameterized_or_plumbing_route",
+      "source_sha256": "9ff10de352101230e242b65cb59eff800fa1ff10594e875366c1cbbacc836ec3"
+    },
+    {
+      "route": "/api/satellites",
+      "disposition": "verified_hosted_public_data_or_explicit_reference",
+      "source_sha256": "eaa050945b8fafcf8c752d9651efc0a3164d9200fa0a5953bfac1175c514d085"
+    },
+    {
+      "route": "/api/satellites/orbit",
+      "disposition": "not_requested_additional_parameterized_or_plumbing_route",
+      "source_sha256": "4149209b20ab9e54ce07152c7d5167221ec1c55c539284af849a5033aaf8d65d"
+    },
+    {
+      "route": "/api/scanner",
+      "disposition": "not_requested_active_or_user_scoped",
+      "source_sha256": "7fc1b44fad92297762c40c1e0edb5dd8af0d95cd72cfb7f36e2c92f7f28ea045"
+    },
+    {
+      "route": "/api/scm-suppliers",
+      "disposition": "not_requested_additional_parameterized_or_plumbing_route",
+      "source_sha256": "4701771363870718e67916b2c38bc88d0503752fc99619a6014b8ecb9f24f518"
+    },
+    {
+      "route": "/api/sdk/ingest",
+      "disposition": "not_requested_active_or_user_scoped",
+      "source_sha256": "88e0ac5a2bef6ba6e94655e4af798a228cf5ab21f5ffdc48f86ea2b0f7fd41c0"
+    },
+    {
+      "route": "/api/sdk/stream",
+      "disposition": "not_requested_active_or_user_scoped",
+      "source_sha256": "1463d10d082b692783fd8b696d589b61694b45b2ffc11d02fbbf87a5ae4a0d26"
+    },
+    {
+      "route": "/api/sentinel",
+      "disposition": "not_requested_additional_parameterized_or_plumbing_route",
+      "source_sha256": "c8d4571b0d66f0e926bfb5d4dcfcadd25f545908a1af9b1f9fc83e4581b0d68d"
+    },
+    {
+      "route": "/api/space-weather",
+      "disposition": "verified_hosted_public_data_or_explicit_reference",
+      "source_sha256": "a794529059c4a940293c12b1b45c8f60427b5ccc8fa8df9ec1be3f647b4cc8ec"
+    },
+    {
+      "route": "/api/stats",
+      "disposition": "not_requested_additional_parameterized_or_plumbing_route",
+      "source_sha256": "b4807efec785e15a1d7b6eafd346f650e7c55ca6416ef3e694dc856e7dbedffb"
+    },
+    {
+      "route": "/api/transit",
+      "disposition": "verified_hosted_public_data_or_explicit_reference",
+      "source_sha256": "2d99c45c2e95c812be1add25314055b573b942fb7658e3522b243f67341177c5"
+    },
+    {
+      "route": "/api/weather",
+      "disposition": "verified_hosted_public_data_or_explicit_reference",
+      "source_sha256": "63377b28d54407250f60f0324a7d891fcf518f8d3b06c8793c38ed9e00779a78"
+    },
+    {
+      "route": "/api/wind",
+      "disposition": "verified_hosted_public_data_or_explicit_reference",
+      "source_sha256": "6650664a3ab98cb1c136b313638354fcadb3e1d748394cd788e2841ef8ae475d"
+    }
+  ],
+  "limitations": [
+    "Current README host failed DNS here; the separately documented official legacy host succeeded over verified HTTPS.",
+    "Some returned fields are curated, modeled or heuristic; known invented measurement/status fields are suppressed in normalized records and retained only in raw evidence.",
+    "CCTV validation covers one UK inventory region; no linked image/stream/tile was fetched. Maritime returned no live vessels.",
+    "Observation/reference/forecast periods do not certify historical publication or immutable older values.",
+    "The remaining routes are explicitly not verified; no active OSINT scan, AI, account action or browser-cookie workaround was used.",
+    "No observation payloads, credentials, private dataset IDs or personal paths are included."
+  ]
+}

@@ -1,0 +1,9 @@
+[
+  {
+    "id": "nasdaq_data_link",
+    "name": "Nasdaq Data Link tables / time series",
+    "sample_params": {"mode": "table", "table": "SHARADAR/SEP", "filters": {"ticker": "AAPL", "date": "2018-09-04"}, "limit": 5},
+    "limitations": "The free account key accesses eligible datasets and limited provider samples; it does not unlock paid products or full histories. The default is a dated SHARADAR SEP sample, not current consolidated prices or a historical security master. Legacy time-series dataset requests remain available where the product still serves them; old examples can be discontinued.",
+    "integration_notes": "mode=table requires an explicit DATABASE/TABLE, bounded filters and optional selected columns; provider column schema and pagination cursor are retained. Free sample eligibility and paid entitlements are checked by Nasdaq. No subscription is purchased. Legacy dataset=DATABASE/SERIES requests retain their original path. Historical publication time is unknown."
+  }
+]

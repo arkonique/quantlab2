@@ -63,6 +63,8 @@ def inventory(service):
     if not isinstance(selected, list):
         selected = [name for name in connections if name in catalog and catalog[name].get("status") in {"implemented", "configurable"}]
     selected = [name for name in selected if isinstance(name, str) and name in catalog]
+    if service.store.setting("ibkr_enabled", True) is False:
+        selected = [name for name in selected if name != "ibkr_gateway"]
     rows = []
     for source_id, source in catalog.items():
         connection = connections.get(source_id)
@@ -70,6 +72,7 @@ def inventory(service):
         saved = sorted(name for name, value in credentials.items() if isinstance(value, str) and value.strip())
         fields = [{"name": field["name"], "label": field.get("label", field["name"]),
                    "secret": field.get("secret", True), "required": bool(field.get("required")),
+                   **{key: field[key] for key in ("required_for_api", "required_for_modes") if key in field},
                    "saved": field["name"] in saved} for field in source.get("credential_fields", [])]
         missing = [field["name"] for field in fields if field["required"] and not field["saved"]]
         auth_error = False
@@ -186,6 +189,7 @@ def update(service, body):
         state.update(saved_source_ids=list(saved), updated_at=utcnow())
         service.store.set_setting(STATE_SETTING, state)
     state.update(in_progress=False, completed_at=utcnow(), updated_at=utcnow())
+    service.store.set_setting("ibkr_enabled", "ibkr_gateway" in selected)
     _write_state(service.store, state, True)
     service.store.audit("setup_wizard.completed", {"source_ids": selected, "local_only": local_only})
     return {**inventory(service), "saved_source_ids": saved, "partial_save": False}

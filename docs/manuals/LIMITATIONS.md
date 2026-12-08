@@ -6,16 +6,43 @@ tracks E1–E6: repaired implementation defects and explicitly accepted coverage
 model limits remain distinct. No new confirmed implementation defect is asserted
 by this manual.
 
-## What is ready
+## Implemented scope
 
-The desktop, web dashboard, terminal and SDK expose the same retained research
-state. The registered numerical methods, source bindings, archive/replay,
+The desktop, browser, terminal and SDK expose the same retained research state.
+**Workflow** is the primary node workspace; its final candidate/browser/release
+checks are recorded in [RELEASE_ACCEPTANCE.md](../RELEASE_ACCEPTANCE.md).
+The registered numerical methods, source bindings, archive/replay,
 cash/share paper accounting, paged history, planning and local monitoring can be
 used within their documented contracts. Synthetic examples verify calculations
 and workflow behavior. Passing software tests does not establish a profitable
 strategy, complete source history or independent institutional approval.
 
+## Node-workflow boundaries
+
+- A saved graph retains its controls, wires, layout and revision. **Check** checks
+  wiring/required controls; it does not test provider permission, source clocks
+  or mathematical acceptance. Graphs have at most 20 nodes/200 edges.
+- **Run graph** and **Run node + inputs** can explicitly fetch sources through
+  their ancestors. **Use saved inputs** requires verified completed outputs from
+  the same saved graph revision and executes only the selected node. Importing a
+  graph does not import its datasets, keys, runtime or original project.
+- **Node outputs** and **Saved runs…** identify the run/revision actually shown.
+  Earlier results do not become outputs of an unsaved edit. A failed node stops
+  downstream work; an integrity failure rejects the exact damaged read while
+  listings can retain healthy objects and mark the damaged one unreadable.
+- **Models** includes all registered families. Only the five declared
+  statistical/execution research methods use `research_selection`; other methods
+  keep their own explicit parameters and supported specialized bindings. A
+  diagram does not make incompatible units, instruments or model inputs valid.
+
 ## Data boundaries that still matter
+
+Research preparation and custom code create new frozen data; they do not repair
+unobserved publication history. The preparation receipt records local creation
+separately from retained source clocks. A matching replay verifies saved bytes
+and computations, not the economic accuracy or causal validity of an authored
+feature. Simulated parents remain labelled simulated through preparation and
+publication.
 
 | Boundary | Actual consequence | Supported response |
 |---|---|---|
@@ -35,8 +62,12 @@ and each live catalog entry supply the exact source/model distinction.
 
 ## Product and execution boundaries
 
-The IBKR adapter reads stock contract definitions, snapshots and bars through a
-locally authenticated Gateway. Actual end-to-end validation covered IBM's
+The optional IBKR adapter reads stock contract definitions, snapshots and bars
+through a locally authenticated **Client Portal Gateway**, distinct from
+IB Gateway/TWS. It needs its own local runtime/session, explicit TLS pin and
+manual login/MFA; an account alone is not an OAuth integration. Disabled IBKR is
+not started or probed. No certificate-store, Registry, autorun or Windows-service
+change is authorized by this connection. Actual end-to-end validation covered IBM's
 selected listing, a delayed quote and daily bars. Other symbols, permissions,
 data subscriptions, products and sessions require their own checks. It does not
 read account balances/positions or place orders. An IBKR account alone does not
@@ -60,7 +91,9 @@ or creation/redemption mechanics automatically.
 
 Questrade documents account/market-data access for personal applications, with
 trade placement described for partner developers. A provider's exposed endpoint
-does not make it an implemented QuantLab2 broker integration.
+does not make it an implemented QuantLab2 broker integration. Generated Questrade
+and IBKR standalone companions review retained signals; they make no broker
+requests or orders and do not connect an account automatically.
 [Questrade getting started](https://www.questrade.com/api/documentation/getting-started).
 
 Pine Script v6 is TradingView's hosted language. A supported exported strategy
@@ -95,8 +128,56 @@ it is not execution of QuantLab2's C++ engine inside Pine.
 - Credit/rates/full-revaluation methods do not establish ISDA certification,
   legal netting, collateral/XVA, cross-currency basis or regulatory capital approval.
 
-The complete assumptions are carried by each of the 58 registered method
+The complete assumptions are carried by each installed registered method
 contracts; use the reference appendix rather than inferring scope from a name.
+
+## Research runtime and study boundaries
+
+- Python, SQL and custom C++ execution needs an existing Docker Linux engine
+  and an explicitly built optional image. Code can be saved without it. Jobs
+  have no network access, receive only selected inputs, and have no host-code
+  fallback. Third-party pretrained NLP corpora/models and optional GPU execution
+  are not supplied by the image merely because a library is installed.
+- JSON/CSV/image artifact validation checks structure, byte bounds and hashes;
+  it does not certify an object detector, label quality, accounting interpretation
+  or economic feature. CSV numeric/boolean types require an explicit mapping.
+  Default publication is unknown; reviewed author timestamps are still assertions.
+- Built-in HTML/plain-text and digital PDF extraction retain original bytes,
+  hashes, source/page identity and extracted Unicode spans. PDF work needs the
+  optional offline runtime; encrypted PDFs reject and scanned pages have no OCR.
+  Lexical/numeric previews are not trained sentiment, issuer ownership or audited
+  accounting interpretation. **Publish … reviewed selections** binds an exact
+  reviewed preview; recurring new text requires a new human review.
+- Roadwork reports, public camera stills, annual HPMS AADT, aircraft positions,
+  airport disruptions, monthly national transport activity and port calls are
+  different measures. They cannot be substituted for complete live traffic,
+  passenger/freight totals, inventory or issuer revenues. Coverage and units stay
+  with the source, and adjacent road-section AADTs cannot simply be summed.
+- Satellite catalog search returns metadata. Retained preview or approved image
+  downloads provide pixels, but a scene footprint is not a verified preview
+  transform. Coarse public imagery does not establish individual parking-lot
+  vehicle counts. Resolution, cloud masks, georeferencing and labelled accuracy
+  need separate checks; no pretrained Target-specific detector is supplied.
+- Built-in spectral summaries/NDVI operate on supported retained AOIs, with
+  explicit calibration/grid/mask and valid-pixel rules. Stored DN and rendered
+  previews are not reflectance. Unknown source publication stays unknown after
+  summarization; NDVI is not a facility activity or stock-return predictor.
+- Project brand/site/facility-to-issuer mappings are user-curated, effective-dated
+  and evidence-linked. They do not rewrite security identity or prove historical
+  knowledge. Model comparison does not rank candidates as investment advice.
+- **Assert entity / feature labels** (`set_fields`) is add-only text assignment
+  with evidence and declared knowledge/publication clocks, not an ownership
+  lookup or expression engine. It cannot change source clocks/scientific values.
+  Later or unknown assertions remain ineligible for earlier joins/model inputs;
+  selecting, renaming or aggregating cannot erase that constraint. Chained
+  as-of joins and renamed feature objects still require actual eligible rows.
+- Downloading retained source/input manifests/artifacts, exporting frozen signal
+  replay and translating strategy logic are separate operations. The portable
+  strategy translator supports its declared long/cash SMA rule only. Frozen
+  signal exports replay saved weights/alerts and do not translate their producing
+  model. Lossless arbitrary-hypothesis/Pine translation and live broker orders are
+  not supplied. See the [research manual](RESEARCH_MANUAL.md) and
+  [export examples](../../examples/exports/README.md).
 
 ## Operations and assurance
 
@@ -105,6 +186,15 @@ Fetching providers is separate. Reproducing a run verifies computation from its
 retained artifacts; it does not prove independent model approval, hardware
 availability, source correctness or future performance. A source ingestion
 observation is dated evidence, not a promise of current uptime or full coverage.
+
+Recurring runs use an explicit saved workflow/code receipt or request and are
+paused by default. They run while the local service/worker is active, skip missed
+slots and prevent overlapping occurrences; this is not an installed OS service or
+an exchange-calendar/DST scheduler. Pause/cancel affects future dispatch; queued
+jobs have their own cancellation and retained attempts. Setup requests keys and
+session requirements for selected sources, including free keys and declared
+user-added feeds. A saved key or earlier successful check does not establish
+current data access; no unattended sign-in/MFA is implied.
 
 The Eris replacement transport remains unvalidated as a maintenance continuity
 risk. That statement does not establish that the retained/current endpoint is

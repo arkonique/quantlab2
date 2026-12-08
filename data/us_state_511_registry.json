@@ -1,0 +1,226 @@
+{
+  "schema": "quantlab2.us-state-511-registry.v1",
+  "providers": [
+    {
+      "source_id": "alaska_511",
+      "state_codes": [
+        "AK"
+      ],
+      "docs_url": "https://511.alaska.gov/developers/doc",
+      "registration_url": "https://511.alaska.gov/my511/register",
+      "schema": "traveliq_v2",
+      "endpoints": {
+        "cameras": "https://511.alaska.gov/api/v2/get/cameras",
+        "events": "https://511.alaska.gov/api/v2/get/event"
+      },
+      "image_hosts": [
+        "511.alaska.gov"
+      ],
+      "image_path_pattern": "/map/Cctv/<view-id>",
+      "credential_field": "api_key",
+      "credential_scope": "This provider only; never use another state API key",
+      "requests_per_60_seconds": 10,
+      "status": "implemented_fixture_tested_awaiting_own_provider_key",
+      "access": "Public state developer key request with registration/agency approval; no paid trial is used",
+      "clock_contract": "Event Reported/LastUpdated/StartDate/PlannedEndDate are documented Unix seconds; not first-publication proof",
+      "docs_checked_date": "2026-12-08",
+      "image_host_policy": "Production official origins only; staging hosts shown in some documentation examples are not approved."
+    },
+    {
+      "source_id": "arizona_511",
+      "state_codes": [
+        "AZ"
+      ],
+      "docs_url": "https://www.az511.com/developers/doc",
+      "registration_url": "https://www.az511.com/my511/register",
+      "schema": "traveliq_v2",
+      "endpoints": {
+        "cameras": "https://az511.com/api/v2/get/cameras",
+        "events": "https://az511.com/api/v2/get/event"
+      },
+      "image_hosts": [
+        "az511.com"
+      ],
+      "image_path_pattern": "/map/Cctv/<view-id>",
+      "credential_field": "api_key",
+      "credential_scope": "This provider only; never use another state API key",
+      "requests_per_60_seconds": 10,
+      "status": "implemented_fixture_tested_awaiting_own_provider_key",
+      "access": "Public state developer key request with registration/agency approval; no paid trial is used",
+      "clock_contract": "Event Reported/LastUpdated/StartDate/PlannedEndDate are documented Unix seconds; not first-publication proof",
+      "docs_checked_date": "2026-12-08",
+      "image_host_policy": "Production official origins only; staging hosts shown in some documentation examples are not approved."
+    },
+    {
+      "source_id": "idaho_511",
+      "state_codes": [
+        "ID"
+      ],
+      "docs_url": "https://511.idaho.gov/developers/doc",
+      "registration_url": "https://511.idaho.gov/my511/register",
+      "schema": "traveliq_v2",
+      "endpoints": {
+        "events": "https://511.idaho.gov/api/v2/get/event",
+        "cameras": "https://511.idaho.gov/api/v2/get/cameras"
+      },
+      "image_hosts": [
+        "511.idaho.gov"
+      ],
+      "image_path_pattern": "/map/Cctv/<view-id>",
+      "credential_field": "api_key",
+      "credential_scope": "This provider only; never use another state API key",
+      "requests_per_60_seconds": 10,
+      "status": "implemented_fixture_tested_awaiting_own_provider_key",
+      "access": "Public state developer key request with registration/agency approval; no paid trial is used",
+      "clock_contract": "Event Reported/LastUpdated/StartDate/PlannedEndDate are documented Unix seconds; not first-publication proof",
+      "docs_checked_date": "2026-12-08",
+      "image_host_policy": "Production official origins only; staging hosts shown in some documentation examples are not approved."
+    },
+    {
+      "source_id": "nevada_511",
+      "state_codes": [
+        "NV"
+      ],
+      "docs_url": "https://www.nvroads.com/developers/doc",
+      "registration_url": "https://www.nvroads.com/my511/register",
+      "schema": "traveliq_v2",
+      "endpoints": {
+        "cameras": "https://www.nvroads.com/api/v2/get/cameras",
+        "events": "https://www.nvroads.com/api/v2/get/event"
+      },
+      "image_hosts": [
+        "www.nvroads.com"
+      ],
+      "image_path_pattern": "/map/Cctv/<view-id>",
+      "credential_field": "api_key",
+      "credential_scope": "This provider only; never use another state API key",
+      "requests_per_60_seconds": 10,
+      "status": "implemented_fixture_tested_awaiting_own_provider_key",
+      "access": "Public state developer key request with registration/agency approval; no paid trial is used",
+      "clock_contract": "Event Reported/LastUpdated/StartDate/PlannedEndDate are documented Unix seconds; not first-publication proof",
+      "docs_checked_date": "2026-12-08",
+      "image_host_policy": "Production official origins only; staging hosts shown in some documentation examples are not approved."
+    },
+    {
+      "source_id": "connecticut_roads",
+      "state_codes": [
+        "CT"
+      ],
+      "docs_url": "https://ctroads.org/developers/doc",
+      "registration_url": "https://ctroads.org/my511/register",
+      "schema": "traveliq_v2",
+      "endpoints": {
+        "events": "https://ctroads.org/api/v2/get/event"
+      },
+      "image_hosts": [],
+      "image_path_pattern": "/map/Cctv/<view-id>",
+      "credential_field": "api_key",
+      "credential_scope": "This provider only; never use another state API key",
+      "requests_per_60_seconds": 10,
+      "status": "implemented_fixture_tested_awaiting_own_provider_key",
+      "access": "Public state developer key request with registration/agency approval; no paid trial is used",
+      "clock_contract": "Event Reported/LastUpdated/StartDate/PlannedEndDate are documented Unix seconds; not first-publication proof",
+      "docs_checked_date": "2026-12-08"
+    },
+    {
+      "source_id": "georgia_511",
+      "state_codes": [
+        "GA"
+      ],
+      "docs_url": "https://511ga.org/developers/doc",
+      "registration_url": "https://511ga.org/my511/register",
+      "schema": "traveliq_v2",
+      "endpoints": {
+        "cameras": "https://511ga.org/api/v2/get/cameras",
+        "events": "https://511ga.org/api/v2/get/event"
+      },
+      "image_hosts": [
+        "511ga.org"
+      ],
+      "image_path_pattern": "/map/Cctv/<view-id>",
+      "credential_field": "api_key",
+      "credential_scope": "This provider only; never use another state API key",
+      "requests_per_60_seconds": 10,
+      "status": "implemented_fixture_tested_awaiting_own_provider_key",
+      "access": "Public state developer key request with registration/agency approval; no paid trial is used",
+      "clock_contract": "Event Reported/LastUpdated/StartDate/PlannedEndDate are documented Unix seconds; not first-publication proof",
+      "docs_checked_date": "2026-12-08",
+      "image_host_policy": "Production official origins only; staging hosts shown in some documentation examples are not approved."
+    },
+    {
+      "source_id": "louisiana_511",
+      "state_codes": [
+        "LA"
+      ],
+      "docs_url": "https://511la.org/developers/doc",
+      "registration_url": "https://511la.org/my511/register",
+      "schema": "traveliq_v2",
+      "endpoints": {
+        "cameras": "https://511la.org/api/v2/get/cameras",
+        "events": "https://511la.org/api/v2/get/event"
+      },
+      "image_hosts": [
+        "511la.org"
+      ],
+      "image_path_pattern": "/map/Cctv/<view-id>",
+      "credential_field": "api_key",
+      "credential_scope": "This provider only; never use another state API key",
+      "requests_per_60_seconds": 10,
+      "status": "implemented_fixture_tested_awaiting_own_provider_key",
+      "access": "Public state developer key request with registration/agency approval; no paid trial is used",
+      "clock_contract": "Event Reported/LastUpdated/StartDate/PlannedEndDate are documented Unix seconds; not first-publication proof",
+      "docs_checked_date": "2026-12-08",
+      "image_host_policy": "Production official origins only; staging hosts shown in some documentation examples are not approved."
+    },
+    {
+      "source_id": "utah_traffic",
+      "state_codes": [
+        "UT"
+      ],
+      "docs_url": "https://udottraffic.utah.gov/developers/doc",
+      "registration_url": "https://udottraffic.utah.gov/my511/register",
+      "schema": "traveliq_v2",
+      "endpoints": {
+        "cameras": "https://www.udottraffic.utah.gov/api/v2/get/cameras",
+        "events": "https://www.udottraffic.utah.gov/api/v2/get/event"
+      },
+      "image_hosts": [
+        "www.udottraffic.utah.gov"
+      ],
+      "image_path_pattern": "/map/Cctv/<view-id>",
+      "credential_field": "api_key",
+      "credential_scope": "This provider only; never use another state API key",
+      "requests_per_60_seconds": 10,
+      "status": "implemented_fixture_tested_awaiting_own_provider_key",
+      "access": "Public state developer key request with registration/agency approval; no paid trial is used",
+      "clock_contract": "Event Reported/LastUpdated/StartDate/PlannedEndDate are documented Unix seconds; not first-publication proof",
+      "docs_checked_date": "2026-12-08",
+      "image_host_policy": "Production official origins only; staging hosts shown in some documentation examples are not approved."
+    },
+    {
+      "source_id": "wisconsin_511",
+      "state_codes": [
+        "WI"
+      ],
+      "docs_url": "https://511wi.gov/developers/doc",
+      "registration_url": "https://511wi.gov/my511/register",
+      "schema": "traveliq_v2",
+      "endpoints": {
+        "cameras": "https://511wi.gov/api/v2/get/cameras",
+        "events": "https://511wi.gov/api/v2/get/event"
+      },
+      "image_hosts": [
+        "511wi.gov"
+      ],
+      "image_path_pattern": "/map/Cctv/<view-id>",
+      "credential_field": "api_key",
+      "credential_scope": "This provider only; never use another state API key",
+      "requests_per_60_seconds": 10,
+      "status": "implemented_fixture_tested_awaiting_own_provider_key",
+      "access": "Public state developer key request with registration/agency approval; no paid trial is used",
+      "clock_contract": "Event Reported/LastUpdated/StartDate/PlannedEndDate are documented Unix seconds; not first-publication proof",
+      "docs_checked_date": "2026-12-08",
+      "image_host_policy": "Production official origins only; staging hosts shown in some documentation examples are not approved."
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "schema": "quantlab2.ibkr-runtime.v1",
+  "platform": "windows-x64",
+  "gateway": {
+    "url": "https://download2.interactivebrokers.com/portal/clientportal.gw.zip",
+    "sha256": "2f2d380b2f9424520ff5f9c11fe45e82ef39459329ac056258a3274bea6f76f9",
+    "filename": "clientportal.gw.zip",
+    "max_download_bytes": 33554432
+  },
+  "java": {
+    "version": "17.0.21.1+2",
+    "url": "https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.21.1%2B2/OpenJDK17U-jre_x64_windows_hotspot_17.0.21.1_2.zip",
+    "sha256": "739d8f2fd286dc2736d55cc8c9260980baefd275ad48cda242335bb0f08e0795",
+    "filename": "temurin17-jre-windows-x64.zip",
+    "root": "jdk-17.0.21.1+2-jre",
+    "max_download_bytes": 100663296
+  },
+  "documentation": {
+    "gateway": "https://www.interactivebrokers.com/docs/web-api/authentication/cpgw/installation-authentication",
+    "java": "https://adoptium.net/installation/archives"
+  },
+  "tls": {
+    "trust_scope": "Certificate SHA256 pin only; Windows/browser trust is unchanged",
+    "certificate_authority": false,
+    "extended_key_usage": "serverAuth",
+    "subject_alternative_names": ["localhost", "127.0.0.1"]
+  },
+  "network_scope": "Gateway IPv4 access allowlist contains only 127.0.0.1; the vendor has no documented listener-host setting. QuantLab2 connects only to numeric 127.0.0.1."
+}

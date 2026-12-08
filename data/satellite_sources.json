@@ -1,0 +1,37 @@
+[
+  {
+    "id": "planetary_computer", "name": "Planetary Computer spectral scenes / AOI data", "category": "Satellite / geospatial", "plan_group": "F",
+    "status": "implemented", "free_tier": true, "key_required": false, "setup_required": false, "credential_fields": [],
+    "source": "Microsoft public STAC and Data API; scene-linked Sentinel product calibration metadata",
+    "research_use": "Acquire reproducible, georeferenced spectral observations and quality masks for environmental, agriculture, infrastructure, energy or other research. Scene identity, sampling grid and calibrated versus stored values remain explicit.",
+    "docs_url": "https://planetarycomputer.microsoft.com/api/data/v1/openapi.json", "terms_url": "https://planetarycomputer.microsoft.com/terms",
+    "access": "Public STAC metadata and server-side bounded numeric GeoTIFF cutouts", "cost": "Public service, subject to Microsoft/provider terms and availability; no paid assets or user API key",
+    "coverage": "Public Planetary Computer collections/scenes; selected single-band numeric data assets (including Sentinel-2 red/NIR and scene classification) within explicit AOIs.",
+    "history": "Collection-specific archive; scene searches bounded to 366 days/page. AOIs identify one exact immutable scene.",
+    "update_frequency": "Collection/acquisition-dependent", "limitations": "Full scenes are not downloaded. Requested dimensions/resampling can differ from native resolution. The final band is a validity mask; cloud/shadow screening remains separate. Numeric source DN is not automatically physical reflectance. Calibration=reflectance currently requires one Sentinel-2 L2A spectral band with verified scene-linked XML quantification and offset. No car counts, inferred ownership or historical publication clocks.",
+    "integration_notes": "Modes collections, search, item, aoi. Search: collection, bbox=[W,S,E,N], start/end, max_cloud_cover, limit. AOI: collection, item_id, assets=[1..4 single-band data assets], bbox, width/height16..1024, resampling nearest|bilinear|average, calibration none|reflectance. Calibrated requests use one band and metadata-derived server expression, without a display stretch. Pixel estimate capped at6MiB plus TIFF overhead; response8MiB. Reduce dimensions/bands rather than disabling caps. Public metadata read signing stays in memory and is never retained.",
+    "sample_params": {"mode": "search", "collection": "sentinel-2-l2a", "bbox": [-79.4, 43.6, -79.3, 43.7], "start": "2024-06-01", "end": "2024-08-01", "max_cloud_cover": 10, "limit": 5}
+  },
+  {
+    "id": "nasa_cmr", "name": "NASA CMR science collections / granules", "category": "Satellite / geospatial", "plan_group": "F",
+    "status": "implemented", "free_tier": true, "key_required": false, "setup_required": false, "credential_fields": [],
+    "source": "NASA Common Metadata Repository public UMM JSON search",
+    "research_use": "Find and identify actual science granules, temporal/composite periods, spatial extents, instruments/platforms, access conditions, file metadata and checksums before selecting acquisition or analysis inputs.",
+    "docs_url": "https://cmr.earthdata.nasa.gov/search/site/docs/search/api.html", "terms_url": "https://www.earthdata.nasa.gov/data/use-policy",
+    "access": "Official public structured collection/granule metadata API", "cost": "Public metadata search is free; actual science-file access conditions vary",
+    "coverage": "NASA/provider CMR collections and granules with full UMM metadata, concept/revision identities, science/platform/instrument metadata, spatial/time extents and original file references.",
+    "history": "Dataset-specific archive; up to100 results/page and explicit page index. Granule date window max366days; collection temporal search up to100years.",
+    "update_frequency": "Provider metadata ingest/revisions", "limitations": "This source returns real searchable metadata and references, not downloaded granule pixels. Some file links require free Earthdata Login or separate provider access. Collection coverage is not an individual observation, and composite periods/revision clocks are not exact first-release history.",
+    "integration_notes": "mode=collections|granules; keyword, short_name, version, provider, concept_id, platform, instrument, processing_level_id, bbox, start/end, limit and page. Granules require collection_concept_id/short_name/concept_id/provider, with optional granule_ur, cloud_cover=[min,max], day_night_flag. Original UMM metadata retained; no returned URL is automatically followed.",
+    "sample_params": {"mode": "collections", "short_name": "MOD13Q1", "version": "061", "limit": 5}
+  },
+  {
+    "id": "nasa_earthdata",
+    "source": "NASA GIBS official WMS capabilities and declared layer/time/AOI rendered map service",
+    "research_use": "Inspect georeferenced MODIS/VIIRS and other rendered observations, temporal coverage and night-light context; locate corresponding science data through CMR when physical measurements are needed.",
+    "coverage": "Legacy GIBS layers/image modes plus validated gibs_layers/gibs_image modes with styles, time intervals, explicit output grid and retained render provenance.",
+    "limitations": "GIBS PNG colors are rendered browse products, not calibrated spectral bands or radiance arrays. WMS requested date may describe composites rather than each contributing acquisition. No unrequested nearest-date fallback, object counting or inferred historical publication.",
+    "integration_notes": "Existing layers/image modes remain available. New gibs_layers: query, limit1..250, offset. New gibs_image: exact layer from capabilities, explicit published date when time-dependent, bbox=[W,S,E,N], width/height16..1024, optional declared style. Time-step/gaps validated from current capabilities; PNG dimensions verified. Georeferencing labelled as the WMS output-grid contract, not invented native granule metadata.",
+    "sample_params": {"mode": "gibs_layers", "query": "DayNightBand", "limit": 10}
+  }
+]

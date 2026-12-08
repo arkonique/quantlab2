@@ -311,5 +311,7 @@ def sources(store):
         selected["explicit_check_superseded"] = bool(check and use_ingestion)
         if not use_ingestion:
             selected["basis"] = "explicit_provider_check"
+        if source_id == "ibkr_gateway" and store.setting("ibkr_enabled", True) is False:
+            selected.update(status="disabled", enabled=False, basis="disabled_by_user")
         result.append(selected)
     return result

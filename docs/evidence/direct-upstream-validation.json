@@ -1,0 +1,217 @@
+{
+  "schema": "quantlab2.provider-validation.v1",
+  "checked_at": "2026-12-08T16:31:44.663940+00:00",
+  "scope": "Bounded real setup, connector and immutable store queries; each case has its own original timestamp. No full provider/history claim.",
+  "sources": [
+    "celestrak",
+    "cisa_kev",
+    "noaa_space_weather",
+    "openaq",
+    "openstreetmap"
+  ],
+  "cases": [
+    {
+      "source_id": "openaq",
+      "params": {
+        "mode": "locations",
+        "country": "CA",
+        "limit": 2
+      },
+      "checked_at": "2026-12-08T16:18:43.720972+00:00",
+      "status": "passed",
+      "count": 2,
+      "raw_hash": "e8c19c8523f9d68803da181d8d0aa9b084ca9f1c1c191905bf14ad3f9b196500",
+      "records_hash": "18e1ccb388c8e786b3ded6e7c78619c3c54c21536c8f58d30d456c2bbf8cfea6"
+    },
+    {
+      "source_id": "openaq",
+      "params": {
+        "mode": "latest",
+        "location_id": 285,
+        "limit": 2
+      },
+      "checked_at": "2026-12-08T16:18:44.236775+00:00",
+      "status": "passed",
+      "count": 2,
+      "raw_hash": "2371cda40bc800f3618fd27f1f702fa3c0aaec6913726780cf7e6d81a275a4b9",
+      "records_hash": "325b9f9aae1841ed9ffc0aefd273b5514fc8f5392794325cf32c254edc9c0727"
+    },
+    {
+      "source_id": "openaq",
+      "params": {
+        "mode": "sensors",
+        "location_id": 285,
+        "limit": 2
+      },
+      "checked_at": "2026-12-08T16:18:44.602817+00:00",
+      "status": "passed",
+      "count": 2,
+      "raw_hash": "18ce51fe13bfe59cd45c1844ece416815ba74842d6eabc6303cdb5746e79f97b",
+      "records_hash": "d146d6fa0b7037cf5ceb367a600c768d9613d50f38403606e9dae9ca2fc969e6"
+    },
+    {
+      "source_id": "openaq",
+      "params": {
+        "mode": "measurements",
+        "sensor_id": 473,
+        "start": "2024-01-01",
+        "end": "2024-01-02",
+        "limit": 2
+      },
+      "checked_at": "2026-12-08T16:18:44.974413+00:00",
+      "status": "passed",
+      "count": 2,
+      "raw_hash": "5c36bac4a2ee43c8dbed0edebde5afc19d17445c37e19f6b412282a304e6e6d5",
+      "records_hash": "dfee740412b91266373060757ea562c699356515af0b573ea0e1b8b760c6c135"
+    },
+    {
+      "source_id": "celestrak",
+      "params": {
+        "norad_id": 25544,
+        "limit": 2
+      },
+      "checked_at": "2026-12-08T16:18:45.332028+00:00",
+      "status": "passed",
+      "count": 1,
+      "raw_hash": "895bd49ad731aaab30fd65f8564f71e49dac49ca5270c95492240cbc481348c9",
+      "records_hash": "f0a55b05206503af11580bddeba904f756f56713c8e5cd107a13749ed78da553"
+    },
+    {
+      "source_id": "noaa_space_weather",
+      "params": {
+        "product": "kp_1m",
+        "limit": 2
+      },
+      "checked_at": "2026-12-08T16:20:21.443249+00:00",
+      "status": "passed",
+      "count": 2,
+      "raw_hash": "d3babc61321bc5256fb636a6af6ac8e5b9338102e7f212f3e26ce8b42fbe2f72",
+      "records_hash": "36bad3d3e9d13abc6a70080703f0e9e85895fa5b8106af740b07eef61554a44b"
+    },
+    {
+      "source_id": "noaa_space_weather",
+      "params": {
+        "product": "solar_wind_plasma",
+        "limit": 2
+      },
+      "checked_at": "2026-12-08T16:20:22.868992+00:00",
+      "status": "passed",
+      "count": 2,
+      "raw_hash": "6881cb5576638399c6df275dc54825c7fac905268ed0651919bef387dace8dc2",
+      "records_hash": "7b72f3a12cd90452a269d5bf87db623eddfa0d64e2c5f904623594d44e500543"
+    },
+    {
+      "source_id": "noaa_space_weather",
+      "params": {
+        "product": "alerts",
+        "limit": 2
+      },
+      "checked_at": "2026-12-08T16:20:22.207063+00:00",
+      "status": "passed",
+      "count": 2,
+      "raw_hash": "8087340c1b7e5d54e35ff6834939de1a0d2ddbe46490ee629d5d0ecd35026132",
+      "records_hash": "0eb0e03d9510bc8c9ff604ba84f5dfed31a9aa86fc978cbdde2e4b97abdb31c7"
+    },
+    {
+      "source_id": "cisa_kev",
+      "params": {
+        "vendor": "Microsoft",
+        "limit": 2
+      },
+      "checked_at": "2026-12-08T16:18:48.390291+00:00",
+      "status": "passed",
+      "count": 2,
+      "raw_hash": "1e4120b831c06e51a9525cfd6a6d5c9f3303642e7e0c8c4e988d90ec003e0d36",
+      "records_hash": "17e7b6b067088443395d5e5cd4fd9f4829de76aa838416ffef285676598d7461"
+    },
+    {
+      "source_id": "noaa_space_weather",
+      "params": {
+        "product": "kp_3h",
+        "limit": 2
+      },
+      "checked_at": "2026-12-08T16:20:21.714639+00:00",
+      "status": "passed",
+      "count": 2,
+      "raw_hash": "0ceabf6f34d1ca6967fc418a35fecbe853ba3feb69795248df81e544955df3ef",
+      "records_hash": "67c3827afbacf5e780d4c16122bc428fa1bbd8d8c87bb008a9a6e2c8df16a0b9"
+    },
+    {
+      "source_id": "noaa_space_weather",
+      "params": {
+        "product": "kp_forecast",
+        "limit": 2
+      },
+      "checked_at": "2026-12-08T16:20:21.971917+00:00",
+      "status": "passed",
+      "count": 2,
+      "raw_hash": "cbb23822d921d0915dbc69a1197399f28427ea6f110c7f5c4075e5c6ff97e7a6",
+      "records_hash": "f45578b5003029de8141402f3f4bb63ccf59bf01e4a1e411a6d48243a796199a"
+    },
+    {
+      "source_id": "noaa_space_weather",
+      "params": {
+        "product": "xray_flares",
+        "limit": 2
+      },
+      "checked_at": "2026-12-08T16:20:22.464809+00:00",
+      "status": "passed",
+      "count": 1,
+      "raw_hash": "bcc79bd652c37addf8a7cdb153ea1e4d456df4f02ea85e3ae37b41683aee1211",
+      "records_hash": "734cb8e211a8adb6284eb3eea6342e333f5edccf8f28cb5bec5ae23933eee4f7"
+    },
+    {
+      "source_id": "noaa_space_weather",
+      "params": {
+        "product": "solar_wind_magnetic",
+        "limit": 2
+      },
+      "checked_at": "2026-12-08T16:20:23.363397+00:00",
+      "status": "passed",
+      "count": 2,
+      "raw_hash": "722c468d6df5c3352cd452a96587d8e6321e0b95871bc9b43ada1b5d8f1ff1bb",
+      "records_hash": "16e17ccb6ae9247abcdcc4ccba788662e17dbfe0d4cb3fd2b094a3b46115203e"
+    },
+    {
+      "source_id": "openstreetmap",
+      "params": {
+        "bbox": [
+          -79.45,
+          43.6,
+          -79.3,
+          43.75
+        ],
+        "tags": {
+          "shop": "supermarket"
+        },
+        "limit": 2,
+        "instance": "north_america"
+      },
+      "checked_at": "2026-12-08T16:20:23.774637+00:00",
+      "status": "passed",
+      "count": 2,
+      "raw_hash": "c1faf6c6865f63ab2e9815fca4c05faa8c647afa7bd8997fa3eed5bc8bac7c18",
+      "records_hash": "d1951a367f29aa9d0aa50a3b3b00628023a5f497589ff7e8cb7715e134b7b83c"
+    },
+    {
+      "source_id": "noaa_space_weather",
+      "params": {
+        "product": "xray_flux",
+        "limit": 2
+      },
+      "fetched_at": "2026-12-08T16:28:59.213651+00:00",
+      "status": "passed",
+      "count": 2,
+      "raw_hash": "044d3cd6d17439001d11bc6918fbf84074f54f0a02d3b7d455b1bef867d061fb",
+      "records_hash": "ecd872447bac7494a48bfa4d6e383f5f99a54afd969ab4232f018c1b985f5519"
+    }
+  ],
+  "source_module_sha256": "7955e51c22c335826e84bd125ef55123a8753dbb40111132a71def53dfd9c4d4",
+  "credential_values_included": false,
+  "provider_rows_included": false,
+  "provider_access_notes": [
+    "OSM North America regional endpoint passed; global Private.coffee returned an upstream database error on the checked date.",
+    "Current NOAA directory paths replaced two obsolete Osiris paths. One transient malformed X-ray response was rejected, and a subsequent valid response passed."
+  ],
+  "receipt_hash": "430c9d4137400d2dda3e6d65f97825d08dd436b394a32b4d6f67a2f4e9f796f2"
+}

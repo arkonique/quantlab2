@@ -31,7 +31,12 @@ class ConnectorTests(unittest.TestCase):
             self.assertIn(source['status'],('implemented','configurable','manual','candidate'))
             self.assertTrue(source['docs_url'].startswith('https://'))
             for field in source['credential_fields']:
-                self.assertEqual(set(field),{'name','label','required','secret'})
+                self.assertTrue({'name','label','required','secret'} <= set(field))
+                self.assertFalse(set(field)-{'name','label','required','secret','required_for_api','required_for_modes'})
+                if 'required_for_api' in field:self.assertIs(type(field['required_for_api']),bool)
+                if 'required_for_modes' in field:
+                    self.assertIsInstance(field['required_for_modes'],list)
+                    self.assertTrue(all(isinstance(mode,str) and mode for mode in field['required_for_modes']))
 
     def test_observation_date_is_not_publication(self):
         result,_=self.fetch('bank_of_canada',{'observations':[{'d':'2026-11-30','FXUSDCAD':{'v':'1.4'}}]})
@@ -90,7 +95,7 @@ class ConnectorTests(unittest.TestCase):
 
     def test_manual_candidate_and_unknown_are_not_fake_adapters(self):
         with patch.object(c,'_request') as transport:
-            for source in ('stooq','sedar_plus','world_monitor','osiris_ai','crucix_live','missing'):
+            for source in ('planet','maxar','x_api','broker_apis','missing'):
                 with self.subTest(source=source),self.assertRaises(c.ConnectorError):c.fetch(source)
             transport.assert_not_called()
 
@@ -130,9 +135,20 @@ class ConnectorTests(unittest.TestCase):
             'clinicaltrials':{'studies':[{'protocolSection':{'identificationModule':{'nctId':'NCT1','briefTitle':'Test'},'statusModule':{'overallStatus':'RECRUITING','lastUpdatePostDateStruct':{'date':'2026-01-01'}}}}]},
             'openfda':{'results':[]},'federal_register':{'results':[]},'usaspending':{'results':[]},'noaa':{'results':[]},'tfl':[],'bluesky':{'posts':[]},'ontario_511':[]}
         implemented={x['id'] for x in c.catalog() if x['status']=='implemented'}
-        self.assertEqual(set(fixtures),implemented)
+        delegated={'marine_cadastre','imf_portwatch','global_fishing_watch','yahoo_finance','stooq','sec_archive','aqr','occ','finra','issuer_rss','indeed_hiring_lab','copernicus','landsat','nasa_earthdata','municipal_open_data','uspto','opensky','sedar_plus','issuer_ir','product_reviews','google_trends','crucix_live','world_monitor','osiris_ai','statcan','canadabuys','adsb_lol','faa_nas_status','aviation_weather','bts_transportation','us_wzdx','caltrans','iowa_511','wsdot','wisconsin_511','new_york_511'}
+        from quantlab.us_traffic_data import SOURCE_IDS as us_traffic_ids
+        delegated.update(us_traffic_ids)
+        delegated.add('us_road_activity')
+        # These families exercise their provider schemas in dedicated suites.
+        delegated.update({'news_rss','guardian','usgs_earthquakes','usgs_water','nasa_eonet','noaa_ndbc',
+            'noaa_nhc','nws_alerts','nasa_firms','open_meteo','openaq','celestrak','noaa_space_weather',
+            'cisa_kev','openstreetmap','safecast','gdacs','ofac_sdn','reliefweb','usda_fas','un_comtrade',
+            'planetary_computer','nasa_cmr','public_file','public_arcgis','barentswatch_ais'})
+        self.assertEqual(set(fixtures),implemented-delegated)
         for source,raw in fixtures.items():
-            with self.subTest(source=source):self.fetch(source,raw)
+            params={'mode':'doc','query':'inflation','limit':10} if source=='gdelt' else None
+            if source=='nasdaq_data_link':params={'dataset':'FRED/GDP','limit':5}
+            with self.subTest(source=source):self.fetch(source,raw,params)
 
 
 if __name__=='__main__':unittest.main()

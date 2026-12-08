@@ -1,4 +1,4 @@
-"""Bounded HTTPS data adapters. No embedded keys and no website scraping.
+"""Bounded data adapters with declared public/API/import access and no embedded keys.
 
 This module owns transport/normalization, not storage or entitlement decisions.
 An observation date is NEVER silently treated as its publication date.
@@ -28,7 +28,25 @@ class ConnectorError(ValueError):
 
 
 def catalog():
-    return json.loads(CATALOG_PATH.read_text(encoding="utf-8"))
+    rows = json.loads(CATALOG_PATH.read_text(encoding="utf-8"))
+    by_id = {row["id"]: row for row in rows}
+    for filename in ("free_market_sources.json", "free_geospatial_sources.json", "free_export_sources.json", "free_public_sources.json", "transport_sources.json", "gdelt_sources.json", "world_monitor_sources.json", "flight_sources.json", "us_transport_sources.json", "nasdaq_sources.json", "us_road_activity_sources.json", "news_sources.json", "environmental_sources.json", "crucix_sources.json", "upstream_sources.json", "public_context_sources.json", "agricultural_trade_sources.json", "satellite_sources.json", "osiris_sources.json", "document_sources.json", "public_file_sources.json", "arcgis_sources.json", "barentswatch_sources.json", "public_activity_sources.json", "crypto_market_sources.json"):
+        path = CATALOG_PATH.parent / filename
+        if path.is_file():
+            for row in json.loads(path.read_text(encoding="utf-8")):
+                by_id[row["id"]] = {**by_id.get(row["id"], {}), **row}
+    shipping_overlay = CATALOG_PATH.parent / "global_shipping_sources.json"
+    if shipping_overlay.is_file():
+        for row in json.loads(shipping_overlay.read_text(encoding="utf-8")):
+            by_id[row["id"]] = {**by_id.get(row["id"], {}), **row}
+    caltrans_overlay = CATALOG_PATH.parent / "caltrans_sources.json"
+    if caltrans_overlay.is_file():
+        for row in json.loads(caltrans_overlay.read_text(encoding="utf-8")):
+            by_id[row["id"]] = {**by_id.get(row["id"], {}), **row}
+    public_world = CATALOG_PATH.parent / "world_monitor_public.json"
+    if public_world.is_file() and "world_monitor" in by_id:
+        by_id["world_monitor"]["public_datasets"] = json.loads(public_world.read_text(encoding="utf-8"))["datasets"]
+    return list(by_id.values())
 
 
 def _utc():
@@ -305,7 +323,8 @@ def _build(source, p, c):
         if p.get("page_token"): q["pageToken"] = str(p["page_token"])[:2000]
     elif source == "openfda":
         url = "https://api.fda.gov/drug/enforcement.json"
-        q = {"limit": _limit(p, 100, 1000), "api_key": c["api_key"]}
+        q = {"limit": _limit(p, 100, 1000)}
+        if c.get("api_key"): q["api_key"] = c["api_key"]
         if p.get("search"): q["search"] = str(p["search"])[:500]
     elif source == "federal_register":
         url = "https://www.federalregister.gov/api/v1/documents.json"
@@ -480,7 +499,7 @@ def fetch(source_id: str, params: dict | None = None, credentials: dict | None =
     params, credentials = params or {}, credentials or {}
     if not isinstance(params, dict) or not isinstance(credentials, dict): raise ConnectorError("Parameters and credentials must be objects")
     if any(not isinstance(v, str) or len(v) > 4096 for v in credentials.values()): raise ConnectorError("Credential fields must be strings of at most 4096 characters")
-    if len(json.dumps(params, allow_nan=False)) > 16384: raise ConnectorError("Query parameters are too large")
+    if len(json.dumps(params, allow_nan=False)) > MAX_BYTES: raise ConnectorError("Query parameters exceed the 8 MiB limit")
     source = next((s for s in catalog() if s["id"] == source_id), None)
     if not source: raise ConnectorError("Unknown source")
     if source["status"] not in ("implemented", "configurable"): raise ConnectorError("This source requires manual import or access review; see the catalog instructions")
@@ -489,6 +508,106 @@ def fetch(source_id: str, params: dict | None = None, credentials: dict | None =
         if field["secret"] and credentials.get(field["name"]) and len(credentials[field["name"]]) < 3:
             raise ConnectorError(f"{field['label']} must contain at least 3 characters")
     if any("\r" in str(v) or "\n" in str(v) for v in credentials.values()): raise ConnectorError("Credentials cannot contain line breaks")
+    if source_id == "gdelt" and params.get("mode") == "bulk_events":
+        from .gdelt_data import fetch as fetch_gdelt
+        return fetch_gdelt(source_id, params, credentials)
+    if (source_id == "openfda" and "mode" in params) or (source_id == "github" and params.get("mode") not in (None, "releases")):
+        from .public_activity_data import fetch as fetch_public_activity
+        return fetch_public_activity(source_id, params, credentials)
+    if (source_id in {"binance", "kraken", "coinbase"} and params.get("mode") in {"trades", "quote", "order_book"}) or (source_id == "defillama" and params.get("mode") in {"stablecoins", "fees", "yield_history"}):
+        from .crypto_market_data import fetch as fetch_crypto_market
+        return fetch_crypto_market(source_id, params, credentials)
+    if source_id in {"binance", "kraken", "coinbase"} and params.get("mode") not in (None, "candles", "ohlc"):
+        raise ConnectorError("Choose candles, trades, quote or order_book for this exchange")
+    if source_id == "defillama" and params.get("mode") not in (None, "tvl"):
+        raise ConnectorError("Choose tvl, stablecoins, fees or yield_history for DeFiLlama")
+    if source_id in {"news_rss", "guardian"}:
+        from .news_data import fetch as fetch_news
+        return fetch_news(source_id, params, credentials)
+    if source_id == "public_file":
+        from .public_files import fetch as fetch_public_file
+        return fetch_public_file(source_id, params, credentials)
+    if source_id == "public_arcgis":
+        from .arcgis_data import fetch as fetch_arcgis
+        return fetch_arcgis(source_id, params, credentials)
+    if source_id == "barentswatch_ais":
+        from .barentswatch_data import fetch as fetch_barentswatch
+        return fetch_barentswatch(source_id, params, credentials)
+    if source_id == "caltrans" and params.get("mode") in ("lane_closures", "travel_times"):
+        from .caltrans_data import fetch as fetch_caltrans
+        return fetch_caltrans(source_id, params, credentials)
+    if source_id in {"imf_portwatch", "global_fishing_watch"} and params.get("mode") is not None:
+        from .global_shipping_data import GFW_MODES, PORTWATCH_MODES, fetch as fetch_shipping
+        modes = PORTWATCH_MODES if source_id == "imf_portwatch" else GFW_MODES
+        if not isinstance(params["mode"], str) or params["mode"] not in modes:
+            raise ConnectorError("Choose a documented global shipping mode: " + ", ".join(sorted(modes)))
+        return fetch_shipping(source_id, params, credentials)
+    if (source_id == "sec_archive" and params.get("mode") in {"filings", "filing_text", "document"}) or (source_id == "issuer_ir" and params.get("mode") == "document"):
+        from .document_data import fetch as fetch_document
+        return fetch_document(source_id, params, credentials)
+    if source_id == "crucix_live" and params.get("mode") == "public_dashboard":
+        from .crucix_data import fetch as fetch_crucix
+        return fetch_crucix(source_id, params, credentials)
+    if source_id == "osiris_ai" and params.get("mode") == "public_snapshot":
+        from .osiris_data import fetch as fetch_osiris
+        return fetch_osiris(source_id, params, credentials)
+    if source_id in {"openaq", "celestrak", "noaa_space_weather", "cisa_kev", "openstreetmap"}:
+        from .upstream_data import fetch as fetch_upstream
+        return fetch_upstream(source_id, params, credentials)
+    if source_id in {"safecast", "gdacs", "ofac_sdn", "reliefweb"}:
+        from .public_context_data import fetch as fetch_public_context
+        return fetch_public_context(source_id, params, credentials)
+    if source_id == "usda_fas":
+        from .agricultural_trade import fetch as fetch_agricultural_trade
+        return fetch_agricultural_trade(source_id, params, credentials)
+    if source_id == "un_comtrade":
+        from .global_trade import fetch as fetch_global_trade
+        return fetch_global_trade(source_id, params, credentials)
+    if source_id in {"planetary_computer", "nasa_cmr"} or (source_id == "nasa_earthdata" and params.get("mode") in {"gibs_layers", "gibs_image"}):
+        from .satellite_data import fetch as fetch_satellite
+        return fetch_satellite(source_id, params, credentials)
+    if source_id in {"usgs_earthquakes", "usgs_water", "nasa_eonet", "noaa_ndbc", "noaa_nhc", "nws_alerts", "nasa_firms", "open_meteo"}:
+        from .environmental_data import fetch as fetch_environmental
+        return fetch_environmental(source_id, params, credentials)
+    if source_id == "world_monitor" and params.get("mode") in {"public_weather", "public_snapshot"}:
+        from .world_monitor_data import fetch as fetch_world_weather
+        return fetch_world_weather(source_id, params, credentials)
+    if source_id == "nasdaq_data_link":
+        if "mode" not in params and "dataset" not in params:
+            if "table" in params:
+                params = {"mode":"table", **params}
+            elif not set(params)-{"limit"}:
+                params = {**source["sample_params"], **params}
+            else:
+                raise ConnectorError("Choose an explicit Nasdaq table or legacy dataset")
+        if params.get("mode") == "table":
+            from .nasdaq_data import fetch as fetch_nasdaq
+            return fetch_nasdaq(source_id, params, credentials)
+        if "mode" in params:
+            raise ConnectorError("Choose table mode or an explicit legacy dataset without mode")
+    if source_id in {"tfl", "ontario_511"} and params.get("mode") in {"cameras", "camera_image"}:
+        from .transport_data import fetch as fetch_transport
+        return fetch_transport(source_id, params, credentials)
+    if source_id == "alpha_vantage":
+        from .free_market_data import supports, fetch as fetch_market
+        if supports(source_id, params):
+            return fetch_market(source_id, params, credentials)
+    from .us_traffic_data import SOURCE_IDS as us_traffic_ids
+    adapters = {
+        "shipping_data": {"marine_cadastre", "imf_portwatch", "global_fishing_watch"},
+        "free_market_data": {"yahoo_finance", "stooq", "sec_archive", "aqr", "occ", "finra", "issuer_rss", "indeed_hiring_lab"},
+        "free_geospatial_data": {"copernicus", "landsat", "nasa_earthdata", "municipal_open_data", "uspto", "opensky"},
+        "free_export_data": {"sedar_plus", "issuer_ir", "product_reviews", "google_trends", "crucix_live", "world_monitor", "osiris_ai"},
+        "free_public_data": {"statcan", "canadabuys"},
+        "flight_data": {"adsb_lol", "faa_nas_status", "aviation_weather", "bts_transportation"},
+        "us_traffic_data": us_traffic_ids,
+        "us_road_activity": {"us_road_activity"},
+    }
+    for module, identifiers in adapters.items():
+        if source_id in identifiers:
+            from importlib import import_module
+            return import_module("." + module, __package__).fetch(source_id, params, credentials)
+    if len(json.dumps(params, allow_nan=False)) > 16384: raise ConnectorError("Query parameters are too large")
     url, query, headers, body, kind = _build(source_id, params, credentials)
     raw_text = _request(url, query, headers, body, text=True)
     try:

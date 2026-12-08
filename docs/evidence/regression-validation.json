@@ -1,0 +1,43 @@
+{
+  "schema": "quantlab2.regression-validation.v1",
+  "status": "passed",
+  "checked_at": "2026-12-08T20:37:56.637207+00:00",
+  "tests_discovered": 1892,
+  "tests_skipped": 13,
+  "failures": 0,
+  "errors": 0,
+  "elapsed_seconds": 219.632,
+  "frontend": {
+    "tests": 42,
+    "passed": 42,
+    "failed": 0,
+    "skipped": 0,
+    "log_sha256": "b764327649f56bf15e40adb12db7d73453fca1c9506de26b403efaa397783f17",
+    "scope": "Existing workflow tests plus complete node-library coverage, visualization presets, search/favorites and viewport-pan regression"
+  },
+  "command": "python -m unittest discover -s tests",
+  "platform": "Windows x64; normal Windows filesystem access",
+  "log_sha256": "0467e930607cd4069aa83b6c43dc9be9feba61f51a4dd085c6fb90bd78a3926b",
+  "bound_files": {
+    "tests/test_research_graph_api.py": "29eb381206848353c2b96db8a3fbefcdfd8e6b2c895257e01bf8b02d2c83618c",
+    "quantlab/store.py": "3f9c88068e4a941a8b451133a3a0282851e84f9fe5378cfe7419c2d4770d9758",
+    "web/app.js": "d9ecab013783e1f1d265f7e75298362012d15d385cacfd79023ead8482728e9f",
+    "web/styles.css": "f1b6fb37840375203cfd94e33823ad8e54cb1692fbdef44205af8945f17122ee",
+    "web/workflow.js": "4f69d4963192efe977cb189e8112a4ba3b480684ff04b2c2f696da2916adf554",
+    "web/workflow.css": "1791e39611539bf5c6f03054a0985215ffee0ae029806f1ec53264bd34653eac",
+    "ui/workflow/src/index.jsx": "1a6f8c5f2cd7a1d9b60558e1c81126c078bd8bd686acec7e91bcd8127e890114",
+    "ui/workflow/src/library.js": "427bd6f9c87539ada9a15c0eb327991ab504c1db5f4424e3fde1becc2d8a561f",
+    "ui/workflow/src/library.jsx": "6ac75e771b91d7ead7781f3665b82bf938069147da114c5ecb25184026c20bc9",
+    "ui/workflow/src/model.js": "ec41a1e2d66f9083b159ec32a9589b4183b95cb13349969c40d12563ef266287",
+    "data/learning.json": "7ecd5998e5368d65cac8288bca0a39607bf53b0af1917b3909408b63c022abe9",
+    "scripts/package_release.py": "7d8392942eb8828b9c83a9a5dc561c3fcf4825e400de5bde8f997cd4289c2134"
+  },
+  "limits": [
+    "The 13 gated or unavailable-environment tests were skipped, not passed. Separate actual scientific-container and operator evidence is recorded independently.",
+    "The restricted runner denied hard-link creation; the accepted run used normal Windows filesystem access without changing OS settings.",
+    "One graph-security test was corrected to send header-only early-rejection probes and retain unexpected transport errors as failures; application authentication behavior was unchanged."
+  ],
+  "os_settings_changed": false,
+  "provider_live_coverage_claimed": false,
+  "receipt_hash": "488e4813777d32253b9769b89d2a365294ad2beb3368b5eeea4d883911b636d0"
+}

@@ -2,6 +2,7 @@ build/
 /releases/
 .quantlab/
 __pycache__/
+node_modules/
 *.pyc
 .venv/
 .validation-deps/
@@ -25,3 +26,6 @@ QuantLab2.api-config.json
 *.pdb
 *.ilk
 *.lib
+/QuantLab2.keys.md
+/tmp/pdfs/
+/docs/manuals/pdf/

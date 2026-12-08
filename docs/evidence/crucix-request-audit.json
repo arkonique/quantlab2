@@ -1,0 +1,562 @@
+{
+  "schema": "quantlab2.crucix-request-audit.v1",
+  "status": "passed_with_access_boundaries",
+  "source_repository": "https://github.com/calesthio/Crucix",
+  "source_commit": "3db7068817e0c815df353fa0f19657c85142789d",
+  "source_default_branch": "master",
+  "source_tree_truncated": false,
+  "audited_source_files": [
+    {
+      "path": "LICENSE",
+      "sha256": "0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0",
+      "bytes": 34523
+    },
+    {
+      "path": "README.md",
+      "sha256": "da6e7a51186c1c72b876c5751f96a46c5ea15e6d89fd34dfa10ae06f8d7f9005",
+      "bytes": 29331
+    },
+    {
+      "path": "apis/briefing.mjs",
+      "sha256": "b001aa7ddeed082a787d69e6f5f837e0a0b8c65064b125cbfd92f49e96e56b18",
+      "bytes": 5854
+    },
+    {
+      "path": "apis/save-briefing.mjs",
+      "sha256": "63f3f238e3d15c13b6f196811d156dc54639087b798b67856ab8d360a96770a8",
+      "bytes": 793
+    },
+    {
+      "path": "apis/sources/acled.mjs",
+      "sha256": "4564465b9a89435b7476d7e1e289838caa8e7b1f4bfa25f3a97d43d37afc8765",
+      "bytes": 10716
+    },
+    {
+      "path": "apis/sources/adsb.mjs",
+      "sha256": "d9e95cb88d76dabc29bdf5ec1edebf789440a85876fd217dd843ac05614350a8",
+      "bytes": 10703
+    },
+    {
+      "path": "apis/sources/bls.mjs",
+      "sha256": "0f37edd41caef848331aae248951f81cb947c95017ab41ee5ac5070fe4fdc77d",
+      "bytes": 5469
+    },
+    {
+      "path": "apis/sources/bluesky.mjs",
+      "sha256": "046a8018621d9905e326c122c0a20595adc31afbd5171afe583276c6fe0eff53",
+      "bytes": 2344
+    },
+    {
+      "path": "apis/sources/cisa-kev.mjs",
+      "sha256": "b0e80650f91fbaa3c9529c7770c0a790c4868776bdb42d8f70b6e2b563b5c76f",
+      "bytes": 4151
+    },
+    {
+      "path": "apis/sources/cloudflare-radar.mjs",
+      "sha256": "610375c84e803f8d6c18a689073bcaf652fdcea58f372504cea561da1e112b45",
+      "bytes": 7378
+    },
+    {
+      "path": "apis/sources/comtrade.mjs",
+      "sha256": "30b4e1992810073f5716eb5531d6791e1d4d3806d894c6fa7380d22ca919cd69",
+      "bytes": 6208
+    },
+    {
+      "path": "apis/sources/eia.mjs",
+      "sha256": "94a3ef99fe3ed52a259a0f25b0fdc64225fb184adeb0ada2659bb44e63d19598",
+      "bytes": 5319
+    },
+    {
+      "path": "apis/sources/epa.mjs",
+      "sha256": "9d957dd17cbfde6c82a2dcd8a658ef52ae495dacdb019fc0187a82b7e083a47a",
+      "bytes": 7439
+    },
+    {
+      "path": "apis/sources/firms.mjs",
+      "sha256": "b9d2b0dbe25110db186fec263097d560ad7f386bc3364e39a40b2c9b0153fa68",
+      "bytes": 4987
+    },
+    {
+      "path": "apis/sources/fred.mjs",
+      "sha256": "eddf08b3ef387c2ddc1d35e867925286297fbe44227d45f502a385ed86d6cf3a",
+      "bytes": 3633
+    },
+    {
+      "path": "apis/sources/gdelt.mjs",
+      "sha256": "645330a48b8feb0e2acd3412e4d0e4d1f4ee3599d8e45254456b3aa447571782",
+      "bytes": 4365
+    },
+    {
+      "path": "apis/sources/gscpi.mjs",
+      "sha256": "cf7437a6db88792c8072678547ca6939dbb47d2a937bd53ac5f6aaa5a2b1a556",
+      "bytes": 5332
+    },
+    {
+      "path": "apis/sources/kiwisdr.mjs",
+      "sha256": "d57c20d0fac73cc91ee134c066bb20f0237737bc5a81a51d9a212f2aa0bb1916",
+      "bytes": 11073
+    },
+    {
+      "path": "apis/sources/noaa.mjs",
+      "sha256": "3763fbb00ef80910a8f30d49e8eea3913d3351d1c4509c9507e150f857784495",
+      "bytes": 3453
+    },
+    {
+      "path": "apis/sources/ofac.mjs",
+      "sha256": "ab6ef3ad335e3d3f23d0f58e1ba1da4de15d66acc3695eed3159d5d97a6f1fc2",
+      "bytes": 4473
+    },
+    {
+      "path": "apis/sources/opensanctions.mjs",
+      "sha256": "578e859eb075678f6140315c2370236f9fd7647a65f980749783752d77b13b9b",
+      "bytes": 3128
+    },
+    {
+      "path": "apis/sources/opensky.mjs",
+      "sha256": "19ebbcf6ce6ff7127ec4f9d749dc5ab27c5ae2e167f871fdd11602cc7b0eac93",
+      "bytes": 4339
+    },
+    {
+      "path": "apis/sources/patents.mjs",
+      "sha256": "7b343c07e382987c6da236bbf7fb13f73600a8295bcfbfd26981d7136ee6b40d",
+      "bytes": 6016
+    },
+    {
+      "path": "apis/sources/reddit.mjs",
+      "sha256": "4f68574641074dcebdf9cad50ba74c4051e30a51d3e5091dde64da7f0157ed9b",
+      "bytes": 3221
+    },
+    {
+      "path": "apis/sources/reliefweb.mjs",
+      "sha256": "b4c54961f8d18b162647a84d1861aa1ec5dc2f19bf8f32e64dac98ac3a07a98b",
+      "bytes": 4720
+    },
+    {
+      "path": "apis/sources/safecast.mjs",
+      "sha256": "c9be40f481841b20470130a8360ab6646f63cd0b2f668cb78b0bc37d8f718e32",
+      "bytes": 2839
+    },
+    {
+      "path": "apis/sources/ships.mjs",
+      "sha256": "89c4f6fdc7e095d15019b5b49ff21959a870e75c72f9189f279b9a17b6b71879",
+      "bytes": 2862
+    },
+    {
+      "path": "apis/sources/space.mjs",
+      "sha256": "28201b4808860338f5d616e98207b65b5660cb0e872bf7dbe066495ad96e4ce2",
+      "bytes": 5817
+    },
+    {
+      "path": "apis/sources/telegram.mjs",
+      "sha256": "8f12eb7de7eb5956ac6e509916defb7eaf9852f69a1524c4fc662e429f6f5030",
+      "bytes": 15548
+    },
+    {
+      "path": "apis/sources/treasury.mjs",
+      "sha256": "c051051da78339819db1277fdf7713e513e41491c0399bade843e09698e28d11",
+      "bytes": 2541
+    },
+    {
+      "path": "apis/sources/usaspending.mjs",
+      "sha256": "5a6655970a8457941aec4e06d989c6aff5a0041c45f61a5971b14d78867812de",
+      "bytes": 3609
+    },
+    {
+      "path": "apis/sources/who.mjs",
+      "sha256": "81999d5b6393a19843af81cf797c7b0152357ad912aad2c04249f4e32a476a08",
+      "bytes": 3075
+    },
+    {
+      "path": "apis/sources/yfinance.mjs",
+      "sha256": "faa8883f055617660f7ee7765fe2b6ce65ba5ca91a01652eec1407973cc5a6d8",
+      "bytes": 3789
+    },
+    {
+      "path": "apis/utils/env.mjs",
+      "sha256": "7e0a5524232fd422c5d4aef4ff60bf8530e56d618ef3a08fef5e7ba10e17f3d3",
+      "bytes": 1225
+    },
+    {
+      "path": "apis/utils/fetch.mjs",
+      "sha256": "f1f27cdc335285c8dc2725ac9edac15f5adebc0f80eec9c96ae00be375a12398",
+      "bytes": 1389
+    },
+    {
+      "path": "package.json",
+      "sha256": "a5b3fb0d3595c5b3ed45acd61b710c5f9f4f7ddef6a523a84400310393db38d2",
+      "bytes": 949
+    },
+    {
+      "path": "server.mjs",
+      "sha256": "849164f8a0c2b74da8e5236dadf97248cad1b3df492e61584b501a294e25a9cf",
+      "bytes": 20364
+    }
+  ],
+  "source_execution": false,
+  "public_credentials_used": false,
+  "public_requests": [
+    {
+      "url": "https://www.crucix.live/",
+      "status": "passed",
+      "response_kind": "html_with_published_inline_json",
+      "bytes": 158944,
+      "sha256": "1ebcf7a7a8a1b79a449a47cbf1f0d779e98729a6d63a655e18ca8a3b76bc992b"
+    },
+    {
+      "url": "https://www.crucix.live/api/data",
+      "status": "failed",
+      "safe_error": "Provider returned HTTP 404; check access, entitlement and query parameters",
+      "route_scope": "declared self-hosted route; hosted availability checked separately"
+    },
+    {
+      "url": "https://www.crucix.live/api/health",
+      "status": "failed",
+      "safe_error": "Provider returned HTTP 404; check access, entitlement and query parameters",
+      "route_scope": "declared self-hosted route; hosted availability checked separately"
+    }
+  ],
+  "public_snapshot": {
+    "generated_at_reported": "2026-12-08T15:06:50.263000+00:00",
+    "version_reported": "2.0.0",
+    "top_level_groups": [
+      "acled",
+      "air",
+      "airMeta",
+      "bls",
+      "chokepoints",
+      "defense",
+      "delta",
+      "energy",
+      "epa",
+      "fred",
+      "gdelt",
+      "gscpi",
+      "health",
+      "ideas",
+      "ideasSource",
+      "markets",
+      "meta",
+      "metals",
+      "news",
+      "newsFeed",
+      "noaa",
+      "nuke",
+      "nukeSignals",
+      "sdr",
+      "space",
+      "tSignals",
+      "tg",
+      "thermal",
+      "treasury",
+      "who"
+    ],
+    "data_group_count": 29,
+    "provider_reported_sweep": {
+      "version": "2.0.0",
+      "timestamp": "2026-12-08T15:06:50.263Z",
+      "totalDurationMs": 30025,
+      "sourcesQueried": 29,
+      "sourcesOk": 28,
+      "sourcesFailed": 1
+    },
+    "historical_publication_clock": "unknown",
+    "underlying_provider_origin_verified": false
+  },
+  "integration": {
+    "source_id": "crucix_live",
+    "native_mode": "public_dashboard",
+    "fixed_url": "https://www.crucix.live/",
+    "import_mode": "separate raw crucix/sources sweep import",
+    "transport_fallback": false,
+    "code_execution": false,
+    "upstream_requests": false,
+    "source_limit_bytes": 2097152,
+    "normalized_limit_groups": 100
+  },
+  "upstream_endpoint_facts": [
+    {
+      "file": "apis/briefing.mjs",
+      "urls": [],
+      "environment_names": [
+        "BLS_API_KEY",
+        "EIA_API_KEY",
+        "FRED_API_KEY"
+      ]
+    },
+    {
+      "file": "apis/save-briefing.mjs",
+      "urls": [],
+      "environment_names": []
+    },
+    {
+      "file": "apis/sources/acled.mjs",
+      "urls": [
+        "https://acleddata.com/api/acled/read",
+        "https://acleddata.com/oauth/token",
+        "https://acleddata.com/user/login,",
+        "https://acleddata.com/user/login?_format=json",
+        "https://acleddata.com/user/register"
+      ],
+      "environment_names": [
+        "ACLED_EMAIL",
+        "ACLED_PASSWORD"
+      ]
+    },
+    {
+      "file": "apis/sources/adsb.mjs",
+      "urls": [
+        "https://adsbexchange-com1.p.rapidapi.com/v2",
+        "https://globe.adsbexchange.com/data/aircraft.json",
+        "https://globe.adsbexchange.com/data/traces",
+        "https://rapidapi.com/adsbexchange/api/adsbexchange-com1"
+      ],
+      "environment_names": [
+        "ADSB_API_KEY",
+        "RAPIDAPI_KEY"
+      ]
+    },
+    {
+      "file": "apis/sources/bls.mjs",
+      "urls": [
+        "https://api.bls.gov/publicAPI/v1/timeseries/data/",
+        "https://api.bls.gov/publicAPI/v2/timeseries/data/"
+      ],
+      "environment_names": [
+        "BLS_API_KEY"
+      ]
+    },
+    {
+      "file": "apis/sources/bluesky.mjs",
+      "urls": [
+        "https://public.api.bsky.app/xrpc"
+      ],
+      "environment_names": []
+    },
+    {
+      "file": "apis/sources/cisa-kev.mjs",
+      "urls": [
+        "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json"
+      ],
+      "environment_names": []
+    },
+    {
+      "file": "apis/sources/cloudflare-radar.mjs",
+      "urls": [
+        "https://api.cloudflare.com/client/v4/radar",
+        "https://dash.cloudflare.com/profile/api-tokens"
+      ],
+      "environment_names": [
+        "CLOUDFLARE_API_TOKEN"
+      ]
+    },
+    {
+      "file": "apis/sources/comtrade.mjs",
+      "urls": [
+        "https://comtradeapi.un.org/public/v1"
+      ],
+      "environment_names": []
+    },
+    {
+      "file": "apis/sources/eia.mjs",
+      "urls": [
+        "https://api.eia.gov/v2",
+        "https://www.eia.gov/opendata/register.php"
+      ],
+      "environment_names": [
+        "EIA_API_KEY"
+      ]
+    },
+    {
+      "file": "apis/sources/epa.mjs",
+      "urls": [
+        "https://enviro.epa.gov/enviro/efservice"
+      ],
+      "environment_names": []
+    },
+    {
+      "file": "apis/sources/firms.mjs",
+      "urls": [
+        "https://firms.modaps.eosdis.nasa.gov/api/area/",
+        "https://firms.modaps.eosdis.nasa.gov/api/area/csv"
+      ],
+      "environment_names": [
+        "FIRMS_MAP_KEY"
+      ]
+    },
+    {
+      "file": "apis/sources/fred.mjs",
+      "urls": [
+        "https://api.stlouisfed.org/fred",
+        "https://fred.stlouisfed.org/docs/api/api_key.html"
+      ],
+      "environment_names": [
+        "FRED_API_KEY"
+      ]
+    },
+    {
+      "file": "apis/sources/gdelt.mjs",
+      "urls": [
+        "https://api.gdeltproject.org/api/v2"
+      ],
+      "environment_names": []
+    },
+    {
+      "file": "apis/sources/gscpi.mjs",
+      "urls": [
+        "https://www.newyorkfed.org/medialibrary/research/interactives/data/gscpi/gscpi_interactive_data.csv"
+      ],
+      "environment_names": []
+    },
+    {
+      "file": "apis/sources/kiwisdr.mjs",
+      "urls": [
+        "https://www.receiverbook.de/map?type=kiwisdr"
+      ],
+      "environment_names": []
+    },
+    {
+      "file": "apis/sources/noaa.mjs",
+      "urls": [
+        "https://api.weather.gov"
+      ],
+      "environment_names": []
+    },
+    {
+      "file": "apis/sources/ofac.mjs",
+      "urls": [
+        "https://sanctionslistservice.ofac.treas.gov/api/PublicationPreview/exports"
+      ],
+      "environment_names": []
+    },
+    {
+      "file": "apis/sources/opensanctions.mjs",
+      "urls": [
+        "https://api.opensanctions.org"
+      ],
+      "environment_names": []
+    },
+    {
+      "file": "apis/sources/opensky.mjs",
+      "urls": [
+        "https://opensky-network.org/api"
+      ],
+      "environment_names": []
+    },
+    {
+      "file": "apis/sources/patents.mjs",
+      "urls": [
+        "https://search.patentsview.org/api/v1",
+        "https://search.patentsview.org/api/v1/patent/"
+      ],
+      "environment_names": []
+    },
+    {
+      "file": "apis/sources/reddit.mjs",
+      "urls": [
+        "https://oauth.reddit.com/r/${subreddit}/hot?limit=${limit}&raw_json=1",
+        "https://www.reddit.com/api/v1/access_token",
+        "https://www.reddit.com/prefs/apps/",
+        "https://www.reddit.com/r/${subreddit}/hot.json?limit=${limit}&raw_json=1"
+      ],
+      "environment_names": [
+        "REDDIT_CLIENT_ID",
+        "REDDIT_CLIENT_SECRET"
+      ]
+    },
+    {
+      "file": "apis/sources/reliefweb.mjs",
+      "urls": [
+        "https://api.reliefweb.int/v1",
+        "https://apidoc.reliefweb.int/parameters#appname",
+        "https://data.humdata.org/api/3/action",
+        "https://data.humdata.org/dataset/${pkg.name}",
+        "https://reliefweb.int${r.fields.url_alias}"
+      ],
+      "environment_names": [
+        "RELIEFWEB_APPNAME"
+      ]
+    },
+    {
+      "file": "apis/sources/safecast.mjs",
+      "urls": [
+        "https://api.safecast.org"
+      ],
+      "environment_names": []
+    },
+    {
+      "file": "apis/sources/ships.mjs",
+      "urls": [],
+      "environment_names": [
+        "AISSTREAM_API_KEY"
+      ]
+    },
+    {
+      "file": "apis/sources/space.mjs",
+      "urls": [
+        "https://celestrak.org"
+      ],
+      "environment_names": []
+    },
+    {
+      "file": "apis/sources/telegram.mjs",
+      "urls": [
+        "https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}",
+        "https://t.me/s/${channelId}",
+        "https://t.me/s/channel)",
+        "https://t.me/s/{channel}",
+        "https://t.me/s/{id}"
+      ],
+      "environment_names": [
+        "TELEGRAM_BOT_TOKEN",
+        "TELEGRAM_CHANNELS"
+      ]
+    },
+    {
+      "file": "apis/sources/treasury.mjs",
+      "urls": [
+        "https://api.fiscaldata.treasury.gov/services/api/fiscal_service"
+      ],
+      "environment_names": []
+    },
+    {
+      "file": "apis/sources/usaspending.mjs",
+      "urls": [
+        "https://api.usaspending.gov/api/v2"
+      ],
+      "environment_names": []
+    },
+    {
+      "file": "apis/sources/who.mjs",
+      "urls": [
+        "https://ghoapi.azureedge.net/api",
+        "https://www.who.int/api/news/diseaseoutbreaknews",
+        "https://www.who.int/emergencies/disease-outbreak-news${item.ItemDefaultUrl}"
+      ],
+      "environment_names": []
+    },
+    {
+      "file": "apis/sources/yfinance.mjs",
+      "urls": [
+        "https://query1.finance.yahoo.com/v8/finance/chart"
+      ],
+      "environment_names": []
+    },
+    {
+      "file": "apis/utils/env.mjs",
+      "urls": [],
+      "environment_names": []
+    },
+    {
+      "file": "apis/utils/fetch.mjs",
+      "urls": [],
+      "environment_names": []
+    }
+  ],
+  "limitations": [
+    "Static endpoint/credential declarations are not independently verified downstream API access.",
+    "Public dashboard aggregation is secondary context, not original provider publication or an historical archive.",
+    "Public HTML access does not imply a blanket underlying-content license.",
+    "Only endpoint/schema facts and a new bounded parser are used; upstream AGPL application code is not copied into shipping code."
+  ],
+  "receipt_hash": "070777da8f63502c2c8973a8724269487cee3650b8c5f641cf9709e963378e65"
+}

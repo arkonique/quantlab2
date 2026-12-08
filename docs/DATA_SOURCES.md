@@ -1,6 +1,15 @@
-# Current live validation in 0.3
+# Data-source guides and historical validation
 
-The current catalog has 75 entries, including five new typed/reference adapters.
+The fixed [original-plan coverage](DATA_SOURCE_COVERAGE.md) and
+[implementation audit](SOURCE_IMPLEMENTATION_AUDIT.md) describe the current
+source boundary. [Traffic feeds setup](TRAFFIC_SETUP.md) collects optional
+state/provincial credentials gradually; California and New York's current native
+paths are keyless. See [California roadway data](CALIFORNIA_TRAFFIC.md) and
+[global shipping data](GLOBAL_SHIPPING.md) for the expanded contracts and limits.
+
+## Historical validation snapshot: version 0.3
+
+At version 0.3 the catalog had 75 entries, including five new typed/reference adapters.
 See [LIVE_VALIDATION.md](LIVE_VALIDATION.md) for actual queries, counts, blockers
 and timestamps. FRED, ALFRED, Census, BEA and SEC have been checked using the
 user-configured credentials/identity. API keys and local `.env` files are excluded
@@ -40,7 +49,9 @@ Keys are passed only to their provider request and are redacted from returned re
 | Official statistics | `bls`, `bea`, `census`, `eia`, `usda_nass`, `cftc`, `ecb` | BLS series; BEA NIPA table; Census ACS one-year state tables; EIA daily value datasets; USDA national commodity/year; CFTC disaggregated futures-only reports; ECB EXR CSV series |
 | News / software | `gdelt`, `github`, `npm`, `bluesky` | GDELT last-day article-link discovery; public GitHub releases; previous-month npm download totals; public Bluesky post search |
 | Public records | `clinicaltrials`, `openfda`, `federal_register`, `usaspending` | Trial search; drug enforcement reports; Federal Register document metadata; federal contract-award search |
-| Weather / transport | `noaa`, `tfl`, `ontario_511` | NOAA CDO GHCND station observations; current TfL road disruptions; current Ontario 511 roadway events |
+| Weather / transport | `noaa`, `tfl`, `ontario_511` | NOAA CDO GHCND station observations; TfL/Ontario road events, public camera metadata and supported still images |
+| US roads | `us_wzdx`, `caltrans`, `iowa_511`, `wsdot`, `wisconsin_511`, `new_york_511` | Official work-zone registry/selected feeds; selected state events/cameras. The coverage view enumerates50states+DC and marks missing/keyed scopes. No complete nationwide traffic/camera coverage is implied. |
+| Aviation / transport activity | `adsb_lol`, `opensky`, `faa_nas_status`, `aviation_weather`, `bts_transportation` | Public aircraft positions; US airport disruptions; worldwide selected-station METAR/TAF; national historical passenger/cargo and other transport series. See [flight-data guide](FLIGHT_DATA.md). |
 
 Use each entry's `sample_params` as a starting point. Example symbols, years and dataset identifiers are examples, not a promise of provider entitlement or current publication availability. Change them to match the source and your research question. `limit` bounds output for endpoints that support it. World Bank exposes `page`; ClinicalTrials exposes `page_token`. Some bounded first-page adapters report that more pages exist but do not automatically traverse all history.
 
@@ -64,13 +75,48 @@ Enter the actual key in the connection's `api_key` credential field, not inside 
 
 Transport accepts HTTPS on port 443 only. Redirects and proxy forwarding are disabled. Destination addresses must be public; DNS results are validated again at connection time, and the selected numeric address is pinned while TLS verifies the original hostname. These controls prevent the generic adapter from accessing local/private services or following a redirect to them. Normal provider requests have a 20-second socket timeout, an 8 MiB response cap and a single bounded retry for a short HTTP 429 cooldown. Larger cooldowns and authentication/access errors are returned for explicit handling rather than bypassed.
 
-## Manual entries and candidates
+## Live adapters, file imports and access limits
 
-Manual entries include Yahoo/yfinance, Stooq, SEDAR+, issuer documents/RSS, AQR downloads, OCC reports, FINRA products, Indeed Hiring Lab datasets, product/review feeds, Copernicus, Landsat, NASA imagery, municipal portals, Marine Cadastre AIS, CanadaBuys and USPTO. Import permitted files or configure a documented, authorized REST endpoint. This release does not contain website scrapers, CAPTCHA bypasses, form-specific SEC ownership parsers, OAuth broker gateways or raster-processing pipelines. Stooq in particular may gate automated CSV downloads; use official permitted downloads and import them.
+The [source coverage audit](DATA_SOURCE_COVERAGE.md) maps the original plan to exact implemented modes. Native adapters now include bounded Yahoo/Stooq requests, issuer RSS/Atom, FINRA Public aggregates, OCC reports, Indeed Hiring Lab, STAC satellite search and permitted asset retrieval, municipal endpoints, CanadaBuys and USPTO metadata. Stooq and other providers may reject a particular automated request; a connector does not guarantee provider access. FINRA Public aggregates do not include all licensed security-level TRACE products.
 
-Named BYO paid/access-controlled entries include EarningsCalendar.net, Reddit, X, Planet, Maxar, Airbus, Global Fishing Watch, OpenSky, Placer.ai, Consumer Edge, Similarweb and broker APIs. Their contracts, accounts and optional custom configuration are not bundled subscriptions. Commercial access can differ from academic/noncommercial access.
+SEDAR+ search results, AQR files, product/review observations, Marine Cadastre AIS, Google Trends and authorized Crucix/Osiris snapshots have explicit file-import contracts. An import contract requires the user's file and does not imply a continuously fetched feed. The research workspace also retains arbitrary supported files for user-authored processing; its isolated runtime includes image/raster and statistical libraries.
 
-Crucix Live, World Monitor, Osiris AI and Google Trends remain candidates. A working public website alone does not establish a reusable, stable, licensed data API. Their catalog presence does not imply an implemented fetch adapter.
+World Monitor has verified anonymous fast/slow/on-demand bootstrap routes that returned 127 public groups, plus its compatible weather mode, country-risk JSON import and separate optional paid REST mode. Crucix supports an explicit public-page JSON snapshot as well as raw-sweep imports. The [intelligence-source audit](INTELLIGENCE_DATA_SOURCES.md) distinguishes these working interfaces from static request candidates. OpenSky supports anonymous current positions or a complete OAuth client pair; authenticated positions were verified separately from its approval-only Trino historical database. Global Fishing Watch has its own token and permitted API scope.
+
+Additional tools provide [public ArcGIS discovery and queries](ARCGIS_DATA.md),
+[exact public-file retrieval](PUBLIC_FILES.md), [calibrated satellite AOIs and
+science catalogs](SATELLITE_DATA.md), [world news](NEWS_DATA.md),
+[agricultural trade](AGRICULTURAL_TRADE.md) and [UN Comtrade](GLOBAL_TRADE.md).
+[Document extraction](DOCUMENT_DATA.md) connects retained filings, issuer
+documents and PDF pages to [built-in numeric/text features](TEXT_FEATURES.md).
+These data paths have stated bounds; they do not imply that every remote dataset
+or provider product has been validated.
+
+Existing providers also expose their declared
+[earnings-calendar](EARNINGS_CALENDAR.md), [FDA/repository](PUBLIC_ACTIVITY_DATA.md)
+and [crypto market/DeFi](CRYPTO_MARKET_DATA.md) modes. Built-in
+[raster summaries and NDVI](RASTER_FEATURES.md) operate on retained numeric
+satellite bands. These additions are product modes and research tools, not extra
+providers counted under new names.
+
+Paid or account-controlled providers such as Reddit, X, Planet, Maxar, Airbus,
+Placer.ai, Consumer Edge and Similarweb are named in the original plan. Their
+accounts and product entitlements are not bundled subscriptions, and their
+provider-specific adapters are not implemented. Permitted user files and the
+separate configurable REST tool remain available within their stated formats.
+EarningsCalendar.net access has not been established. Website pages, catalog
+entries and saved credentials alone are not evidence of a successful request.
+
+Named providers with no executable adapter are now excluded from working Sources
+and setup counts. They remain explicit unmet requirements in the
+[implementation audit](SOURCE_IMPLEMENTATION_AUDIT.md). This does not exclude a
+subject area: working broad news feeds, typed imports and user-configured REST
+sources remain available.
+
+Additional working data contracts cover [environmental observations](ENVIRONMENTAL_DATA.md),
+[direct public context](PUBLIC_CONTEXT_DATA.md), [agricultural supply and trade](AGRICULTURAL_TRADE.md),
+[global trade](GLOBAL_TRADE.md), [news and article text](NEWS_DATA.md), and the
+direct upstream examples in the [intelligence-source audit](INTELLIGENCE_DATA_SOURCES.md).
 
 ## Point-in-time integrity
 

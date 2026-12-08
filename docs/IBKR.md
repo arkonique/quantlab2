@@ -6,10 +6,12 @@ QuantLab2 connects to **IBKR Client Portal Gateway**, the Java application for
 IBKR's Web API. This is a different application from **IB Gateway** or **Trader
 Workstation (TWS)** used by the TWS API.
 
-The QuantLab2 installer does **not** bundle Java or Client Portal Gateway, install
-them, or start the Gateway. Saving this connection stores its port/TLS settings;
-it does not establish that the Gateway is installed, running or authenticated.
-An unreachable local page requires Gateway setup before a sign-in can occur.
+IBKR is optional. The Windows installer can download Client Portal Gateway and
+a private Java runtime, prepare its local certificate and enable the connection.
+The option is unchecked on a new installation. Leaving IBKR disabled suppresses
+its startup checks and sign-in reminders, including for an older saved connection.
+Its settings are retained. Saving port/TLS fields alone does not establish that
+a Gateway is running or that IBKR has authenticated you.
 
 The local sign-in URL is intentional: IBKR's Gateway login page normally runs at
 `https://localhost:5000`. It exists only while Client Portal Gateway is running
@@ -23,7 +25,65 @@ Gateway. Your account permissions and existing market-data entitlements control
 what IBKR returns. The adapter cannot create subscriptions, place trades, read
 positions or balances, or log in for you.
 
-## Local setup
+## Optional managed installation
+
+Select **Use IBKR** in the Windows installer to install the managed component.
+It downloads the official Gateway and a checksum-pinned Temurin Java 17 runtime
+into `<state-directory>/ibkr-gateway/`. It does not change your system Java.
+Setup generates a private localhost server certificate and configures its exact
+SHA256 fingerprint for QuantLab2's Python connection. It does not modify a
+Windows certificate store, Registry settings, services, scheduled tasks or
+autorun entries. The Gateway starts with the QuantLab2 workspace process only.
+No administrator account is needed. See [certificate scope](#tls-certificate).
+
+On a reinstall, **Keep existing IBKR choice** preserves the current enablement
+and credentials. To change that choice, uncheck **Keep existing IBKR choice**:
+select **Use IBKR** to install/enable it, or leave **Use IBKR** unchecked to
+disable it. Disabling does not erase the saved connection or remove your keys.
+
+The command-line choices are explicit:
+
+| Installer option | Result |
+| --- | --- |
+| `-InstallIBKR` / `--ibkr install` | Download/configure the managed Gateway and enable IBKR |
+| `-SkipIBKR` / `--ibkr disabled` | Disable IBKR; retain its saved connection and credentials |
+| No PowerShell switch / `--ibkr keep` | Preserve the existing choice; a new installation stays disabled |
+
+`-InstallIBKR` and `-SkipIBKR` cannot be combined. PowerShell switches belong to
+`Install-QuantLab2.ps1`; `--ibkr` belongs to `scripts/install_user.py`. Quiet
+upgrades default to `keep`. For example:
+
+```powershell
+.\Install-QuantLab2.ps1 -Quiet -InstallIBKR
+.\Install-QuantLab2.ps1 -Quiet -SkipIBKR
+```
+
+The downloads require internet access. A failed Gateway download or private
+certificate setup is reported as an installation failure; application files and saved
+keys remain available for retry. Review the installer result, correct the
+reported download/certificate issue and rerun with **Use IBKR** selected.
+
+At workspace startup, QuantLab2 starts its managed Gateway when IBKR is enabled
+and the managed configuration is valid. Its request allowlist permits
+`127.0.0.1`. It does not terminate another broker process. Clearing
+**Setup → Use IBKR** prevents future starts and checks; it does not kill a
+Gateway that is already running. It also does not sign in, renew authentication or take over an
+existing broker session.
+
+Open the local Gateway page when the checklist offers **Open Gateway sign-in**.
+The browser may warn about its private localhost certificate. Review the
+certificate and decide whether to continue yourself; QuantLab2 does not bypass
+that warning or add OS trust. Complete IBKR login/MFA yourself. **Recheck** refreshes supported session
+status. An authenticated SSO session still requires brokerage-session
+initialization and market-data permissions for the relevant endpoints.
+
+## Use an external Gateway
+
+You can use an existing Client Portal Gateway instead of the managed component.
+Select **Setup → Use IBKR**, start your external Gateway yourself and configure
+the matching port and TLS trust or independently verified certificate pin.
+Enabling the connection does not download a managed runtime; rerun the installer
+with **Use IBKR** selected if you want that runtime.
 
 1. Follow IBKR's [Gateway installation and authentication instructions](https://www.interactivebrokers.com/docs/web-api/authentication/cpgw/installation-authentication).
    Install Java from its [official website](https://www.java.com/) if needed and
@@ -46,7 +106,7 @@ IBKR requires same-machine login and API calls; see its
 [Gateway limitations](https://www.interactivebrokers.com/docs/web-api/authentication/cpgw/limitations-of-the-client-portal-gateway).
 Its [Gateway FAQ](https://www.interactivebrokers.com/docs/web-api/authentication/cpgw/client-portal-gateway-faq)
 requires daily interactive reauthentication and does not support automated
-login. QuantLab2 does not launch, authenticate, renew or compete for a session.
+login. Managed process startup does not automate those authentication steps.
 
 ## OAuth scope
 
@@ -65,10 +125,18 @@ QuantLab2 does not currently provide that integration.
 
 ## TLS certificate
 
-Default TLS mode verifies the certificate using the operating system's trust
-roots and the hostname `localhost`. The Gateway's bundled certificate normally
-requires additional local trust configuration. Either install an appropriate
-trusted localhost certificate, or explicitly verify and save that Gateway
+The managed installation generates a unique self-signed **server leaf**
+certificate with `CA:false`, `serverAuth` and localhost/`127.0.0.1` identities.
+It imports nothing into Windows certificate stores and creates no Registry
+settings, system service, scheduled task or autorun entry.
+The Gateway uses its private generated key rather than IBKR's shared demo key.
+`certificate.der` and `managed.json` are retained under the private
+`ibkr-gateway` runtime directory. QuantLab2 checks the configured exact
+certificate fingerprint when making its Gateway requests.
+
+For an external Gateway, default TLS mode verifies the certificate using the
+operating system's existing trust roots and the hostname `localhost`; it does
+not add trust. For a private certificate, explicitly verify and save that Gateway
 certificate's SHA256 fingerprint in the optional `tls_certificate_sha256` setup
 field. The field is exactly 64 hexadecimal characters, without separators.
 
@@ -92,9 +160,14 @@ redirect target or arbitrary API path cannot be supplied.
 
 ## Reading connection status
 
-- **Unavailable:** Client Portal Gateway cannot be reached. Install or start it,
-  or check its configured port. This does not distinguish an absent installation
-  from a stopped process.
+When **Use IBKR** is off, the connection checklist omits IBKR and Operations
+shows its current state as disabled. Older validation and ingestion receipts
+remain dated evidence. Completing the source wizard without selecting IBKR also
+turns it off while retaining its saved connection.
+
+- **Unavailable:** the enabled Client Portal Gateway cannot be reached. Check
+  its managed installation, start an external Gateway, or review its port.
+  This does not distinguish an absent installation from a stopped process.
 - **Setup required:** review the port, certificate trust or independently verified
   pin. A running Gateway with an untrusted certificate is not ready for API checks.
 - **Sign in:** the Gateway responded that local SSO login is required. Open its
@@ -116,7 +189,8 @@ installation, running process, stored certificate or entitlement guarantee for
 a new QuantLab2 installation. [Validation receipt](evidence/ibkr-validation.json).
 
 The private development folder `build/ibkr-local` and its restart helper are not
-release contents. The [initial readiness receipt](evidence/ibkr-readiness.json)
+release contents; the optional managed installer uses the separate per-user
+runtime described above. The [initial readiness receipt](evidence/ibkr-readiness.json)
 predates that login. Real-time entitlement, all-instrument coverage and current
 bar finalization are not inferred. [Session-start checks](SESSION_START.md).
 

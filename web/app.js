@@ -5,8 +5,10 @@
   const escape = x => String(x ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const pretty = x => JSON.stringify(x, null, 2);
   const list = (value, keys = []) => Array.isArray(value) ? value : keys.reduce((found, k) => found || (Array.isArray(value?.[k]) ? value[k] : null), null) || [];
-  const state = {health: {}, catalog: [], connections: [], datasets: [], experiments: [], methods: [], setup: false, prices: [], activeSource: null, pricing: 'pricing', risk:'risk',sessionSetup:null};
-  const names = {overview:'Workspace', models:'Models', surface:'Volatility', rates:'Rates', catalog:'Data', pricing:'Options', risk:'Portfolio risk', backtest:'Backtest', paper:'Paper portfolios',planning:'Portfolio planner',fx:'Currencies',monitoring:'Monitoring',experiments:'Runs', settings:'Setup',operations:'Operations',security:'Securities'};
+  const state = {health: {}, catalog: [], connections: [], datasets: [], experiments: [], methods: [], setup: false, prices: [], activeSource: null, pricing: 'pricing', risk:'risk',sessionSetup:null,ibkrGateway:{enabled:false,managed:false}};
+  // Keep source selection in memory when saving a connection refreshes the page.
+  const catalogFilters={search:'',section:'',status:'ready',access:'free'};
+  const names = {workflow:'Workflow',overview:'Workspace', research:'Research projects', models:'Models', surface:'Volatility', rates:'Rates', catalog:'Data', explorer:'Data explorer', pricing:'Options', risk:'Portfolio risk', backtest:'Backtest', paper:'Paper portfolios',planning:'Portfolio planner',fx:'Currencies',monitoring:'Monitoring',experiments:'Runs', settings:'Setup',operations:'Operations',security:'Securities'};
   const methodNames = {pricing:'Black–Scholes',binomial:'Binomial tree',monte_carlo:'Monte Carlo',implied_vol:'Implied volatility',risk:'Historical risk',portfolio:'Portfolio construction',backtest:'Moving-average backtest',factor:'Factor regression',event_study:'Event study',walk_forward:'Walk-forward validation'};
   let toastTimer, sessionSetupRequested=false, sessionSetupBusy=false, sessionSetupFinished=Promise.resolve(), sessionConnectionsSignature='';
   let setupWizard=null, setupWizardRequested=false, setupWizardOpening=false;
@@ -15,10 +17,61 @@
   const sid = source => source.id || source.source_id;
   const sname = source => source.name || source.title || sid(source);
   const sourceById = id => state.catalog.find(s => sid(s) === id);
-  const connected = id => state.connections.some(c => (c.source_id || c.id) === id);
+  const connected = id => state.connections.some(c => (c.source_id || c.id) === id&&c.enabled!==false);
   const status = source => source.status || 'candidate';
   const implemented = source => ['implemented','available','ready'].includes(status(source));
   const fetchable = source => implemented(source) || (sid(source)==='custom_rest' && status(source)==='configurable');
+  const sourceGroups = [
+    ['A','Market prices and instrument reference'],['B','Earnings, filings and fundamentals'],
+    ['C','Economics, rates and commodities'],['D','Derivatives, positioning and fixed income'],
+    ['E','News, social, web attention and software'],['F','Satellite, weather, mobility and transport'],
+    ['G','Public records, procurement, health and regulation'],['H','Alternative-data discovery'],['I','Bring your own provider']
+  ];
+  function sourceGroup(source){
+    if(sourceGroups.some(([id])=>id===source.plan_group))return source.plan_group;
+    const id=sid(source),category=String(source.category||'').toLowerCase();
+    if(['crucix_live','world_monitor','osiris_ai'].includes(id))return 'H';
+    if(id==='custom_rest')return 'I';
+    if(['sec_edgar','sec_archive','sec_companyfacts','sedar_plus','issuer_ir','finnhub','earnings_calendar'].includes(id))return 'B';
+    if(['occ','finra','deribit_options'].includes(id)||/options|credit|derivatives/.test(category))return 'D';
+    if(['google_trends','issuer_rss','indeed_hiring_lab','product_reviews','gdelt','github','npm','bluesky','reddit','x_api'].includes(id))return 'E';
+    if(/satellite|geospatial|weather|climate|mobility|transport|shipping|vessels|footfall|card spending|web \/ app/.test(category))return 'F';
+    if(/procurement|health|regulation|patent/.test(category))return 'G';
+    if(id==='aqr'||/macro|rates|energy|agriculture|commodity|positioning/.test(category))return 'C';
+    return 'A';
+  }
+  function sourceAccess(source){
+    if(!fetchable(source))return 'unavailable';
+    if(sid(source)==='custom_rest')return 'byo';
+    const file=source.file_import||sourceById(sid(source))?.file_import;
+    if(!file)return 'api';
+    const importsOnly=['sedar_plus','aqr','product_reviews','google_trends','crucix_live','marine_cadastre'];
+    return file.import_only===true||importsOnly.includes(sid(source))?'file':'both';
+  }
+  const accessNames={api:'API / download',file:'File import',both:'API / download + file',byo:'BYO REST setup',unavailable:'Manual / candidate'};
+  function sourceCounts(sources){
+    const counts={api:0,file:0,both:0,byo:0,unavailable:0};sources.forEach(source=>counts[sourceAccess(source)]++);
+    return Object.entries(counts).filter(([,count])=>count).map(([kind,count])=>count+' '+accessNames[kind].toLowerCase()).join(' · ');
+  }
+  function credentialHelp(source,field,saved){
+    if(saved)return 'Saved · leave blank to keep.';
+    if(sid(source)==='world_monitor'&&field.name==='api_key')return 'Paid hosted API only. Authorized JSON imports need no key.';
+    if(sid(source)==='finra'){
+      if(field.name==='client_id')return 'Free Public credential for the Treasury API; use with its client secret.';
+      if(field.name==='client_secret')return 'Use with the client ID, or leave blank when using an access token or files.';
+      if(field.name==='access_token')return 'Alternative to the client ID/secret; expires. CSV and short-volume files need no key.';
+    }
+    if(field.required_for_api||field.required_for_modes?.length||sid(source)==='uspto'&&field.name==='api_key')return 'Required for API access; file import needs no key.';
+    if(field.name==='user_agent')return 'Application name and contact email, for example QuantLab2 you@example.com.';
+    if(field.name==='tls_certificate_sha256')return 'SHA-256 pin for the local Gateway certificate; managed setup supplies it.';
+    if(field.name==='port'&&sid(source)==='ibkr_gateway')return 'Local Client Portal Gateway port. Managed setup supplies this.';
+    return field.required?'Required for this selected connection.':'Optional for this connection; leave blank when unused.';
+  }
+  function credentialScope(source,field){
+    if(sid(source)==='world_monitor'&&field.name==='api_key')return 'paid API only';
+    if(field.required_for_api||field.required_for_modes?.length||sid(source)==='uspto'&&field.name==='api_key'||sid(source)==='finra')return 'API access';
+    return field.required?'':'optional';
+  }
   const chip = (text, type = '') => `<span class="chip ${type}">${escape(text)}</span>`;
   const empty = (title, body, action = '') => `<div class="empty-state"><span>${escape(title)}</span>${action}</div>`;
   const button = (text, attrs = '', cls = '') => `<button class="button ${cls}" ${attrs}>${text}</button>`;
@@ -43,8 +96,9 @@
     state.health=health.value;
     if(methods.status==='fulfilled'){state.methods=list(methods.value,['methods','items']);state.methods.forEach(m=>methodNames[m.id]=m.name);}
     $('.workspace-label .version').textContent='v'+(state.health.version||'0.2');
+    $('.footer-version').textContent='v'+(state.health.version||'');
     if(catalog.status==='fulfilled')state.catalog=list(catalog.value,['catalog','sources','items']);
-    if(connections.status==='fulfilled'){state.connections=list(connections.value,['connections','items']);state.setup=!!connections.value.setup_complete;}
+    if(connections.status==='fulfilled'){state.connections=list(connections.value,['connections','items']);state.setup=!!connections.value.setup_complete;state.ibkrGateway=connections.value.ibkr_gateway||{enabled:connected('ibkr_gateway'),managed:false};}
     if(datasets.status==='fulfilled')state.datasets=list(datasets.value,['datasets','items']);
     if(experiments.status==='fulfilled')state.experiments=list(experiments.value,['experiments','items']);
     responses.slice(1).forEach(r=>{if(r.status==='rejected')toast(r.reason.message,true);});
@@ -96,15 +150,15 @@
   function captureWizardInputs(){
     if(!setupWizard)return;
     if(setupWizard.page==='keys'){
-      const source=wizardKeySources()[setupWizard.keyIndex];if(!source)return;
-      const values=wizardCredentialValues(source);$$('[data-wizard-credential]',$('#wizard-content')).forEach(input=>{values[input.dataset.wizardCredential]=input.value;});
-      if(source.id==='ibkr_gateway'){
-        const port=values.port?.trim(),auth=wizardAuth(source);
-        if(port&&/^[0-9]{1,5}$/.test(port)&&Number(port)>=1&&Number(port)<=65535)setupWizard.auth[source.id]={...auth,auth_kind:'browser_session',session_login_url:`https://localhost:${Number(port)}`};
-      }
-      if($('#wizard-auth-kind')){
-        const kind=$('#wizard-auth-kind').value;
-        setupWizard.auth[source.id]=kind==='browser_session'?{auth_kind:kind,session_login_url:$('#wizard-login-url').value.trim(),manual_instructions:$('#wizard-login-instructions').value.trim()}:{auth_kind:'none'};
+      for(const source of wizardKeySources()){
+        const panel=$$('[data-wizard-provider]',$('#wizard-content')).find(node=>node.dataset.wizardProvider===source.id);if(!panel)continue;
+        const values=wizardCredentialValues(source);$$('[data-wizard-credential]',panel).forEach(input=>{values[input.dataset.wizardCredential]=input.value;});
+        if(source.id==='ibkr_gateway'){
+          const port=values.port?.trim(),auth=wizardAuth(source);
+          if(port&&/^[0-9]{1,5}$/.test(port)&&Number(port)>=1&&Number(port)<=65535)setupWizard.auth[source.id]={...auth,auth_kind:'browser_session',session_login_url:`https://localhost:${Number(port)}`};
+        }
+        const signIn=$('[data-wizard-auth-kind]',panel);
+        if(signIn)setupWizard.auth[source.id]=signIn.value==='browser_session'?{auth_kind:'browser_session',session_login_url:$('[data-wizard-login-url]',panel).value.trim(),manual_instructions:$('[data-wizard-login-instructions]',panel).value.trim()}:{auth_kind:'none'};
       }
     }
     if($('#wizard-entitlement'))setupWizard.entitled=$('#wizard-entitlement').checked;
@@ -117,7 +171,7 @@
     $('#wizard-close').disabled=wizard.busy;
     if(wizard.page==='sources')renderWizardSources();else if(wizard.page==='keys')renderWizardKeys();else renderWizardReview();
     const actions=$('#wizard-actions');actions.innerHTML=`${button(state.setup?'Cancel':'Set up later','type="button" id="wizard-cancel"','ghost')}${wizard.page!=='sources'?button('Back','type="button" id="wizard-back"','ghost'):''}${button(wizard.page==='review'?'Finish setup':'Continue','type="submit" id="wizard-next"','primary')}`;
-    $('#wizard-cancel').addEventListener('click',closeSetupWizard);$('#wizard-back')?.addEventListener('click',()=>{captureWizardInputs();if(wizard.page==='review'){const keys=wizardKeySources();wizard.page=keys.length?'keys':'sources';wizard.keyIndex=Math.max(0,keys.length-1);}else if(wizard.keyIndex>0)wizard.keyIndex--;else wizard.page='sources';renderSetupWizard();});
+    $('#wizard-cancel').addEventListener('click',closeSetupWizard);$('#wizard-back')?.addEventListener('click',()=>{captureWizardInputs();wizard.page=wizard.page==='review'&&wizardKeySources().length?'keys':'sources';renderSetupWizard();});
     if(wizard.page==='sources')updateWizardSelectionCount();
   }
   function updateWizardSelectionCount(){
@@ -127,28 +181,35 @@
   }
   function renderWizardSources(){
     const wizard=setupWizard,existing=(wizard.inventory.sources||[]).some(source=>source.configured);
-    $('#wizard-content').innerHTML=`<div class="wizard-step-heading"><h3>Choose data sources</h3><span id="wizard-selection-count" class="small-text"></span></div><details class="wizard-config-import"><summary>Import API config</summary><div class="form-grid"><div class="field"><label for="wizard-config-file">API config JSON</label><input id="wizard-config-file" type="file" accept=".json,application/json"></div><div class="field"><label for="wizard-env-file">Referenced .env file · optional</label><input id="wizard-env-file" type="file" accept=".env,.txt,text/plain"></div></div><p class="small-text muted">Choose the matching private .env file when the config references environment variables.</p>${button('Import and save config','type="button" id="wizard-import-config"','ghost small')}</details><div class="wizard-source-controls"><input id="wizard-source-search" type="search" aria-label="Search setup sources" placeholder="Search sources" value="${escape(wizard.search)}"><select id="wizard-access" aria-label="Source access"><option value="free">Free sources</option><option value="byo">BYO / paid sources</option><option value="all">All sources</option></select>${button('Select shown','type="button" id="wizard-select-shown"','ghost small')}</div><div id="wizard-source-list" class="wizard-source-list"></div><label class="check-label wizard-local-choice"><input id="wizard-local-only" type="checkbox"${wizard.localOnly?' checked':''}><span>${existing?'Keep existing sources; skip provider setup':'Use local data only'}</span></label>${existing?'<p class="small-text muted">Existing connections stay saved and enabled.</p>':''}`;
-    $('#wizard-access').value=wizard.access;
+    $('#wizard-content').innerHTML=`<div class="wizard-step-heading"><h3>Choose data sources</h3><span id="wizard-selection-count" class="small-text"></span></div><details class="wizard-config-import"><summary>Import API config</summary><div class="form-grid"><div class="field"><label for="wizard-config-file">API config JSON</label><input id="wizard-config-file" type="file" accept=".json,application/json"></div><div class="field"><label for="wizard-env-file">Referenced .env file · optional</label><input id="wizard-env-file" type="file" accept=".env,.txt,text/plain"></div></div><p class="small-text muted">Choose the matching private .env file when the config references environment variables.</p>${button('Import and save config','type="button" id="wizard-import-config"','ghost small')}</details><div class="filter-bar"><label for="wizard-section">Plan section</label><select id="wizard-section"><option value="">All sections</option>${sourceGroups.map(([id,title])=>`<option value="${id}">${id} · ${escape(title)}</option>`).join('')}</select></div><div class="wizard-source-controls"><input id="wizard-source-search" type="search" aria-label="Search setup sources" placeholder="Search sources" value="${escape(wizard.search)}"><select id="wizard-access" aria-label="Source access"><option value="free">Free sources</option><option value="byo">BYO / paid sources</option><option value="all">All sources</option></select>${button('Select shown','type="button" id="wizard-select-shown"','ghost small')}</div><div id="wizard-source-list" class="wizard-source-list"></div><label class="check-label wizard-local-choice"><input id="wizard-local-only" type="checkbox"${wizard.localOnly?' checked':''}><span>${existing?'Keep existing sources; skip provider setup':'Use local data only'}</span></label>${existing?'<p class="small-text muted">Existing connections stay saved and enabled.</p>':''}`;
+    $('#wizard-access').value=wizard.access;$('#wizard-section').value=wizard.section||'';
     const draw=()=>{
-      const search=wizard.search.toLowerCase(),shown=(wizard.inventory.sources||[]).filter(source=>(!search||[source.name,source.category,source.id].some(value=>String(value||'').toLowerCase().includes(search)))&&(wizard.access==='all'||(wizard.access==='free'?source.free_tier!==false:source.free_tier===false)));
-      $('#wizard-source-list').innerHTML=shown.map(source=>{
+      const search=wizard.search.toLowerCase(),shown=(wizard.inventory.sources||[]).filter(source=>(!search||[source.name,source.category,source.id,sourceGroups.find(([id])=>id===sourceGroup(source))?.[1]].some(value=>String(value||'').toLowerCase().includes(search)))&&(!wizard.section||sourceGroup(source)===wizard.section)&&(wizard.access==='all'||(wizard.access==='free'?source.free_tier!==false:source.free_tier===false)));
+      const option=source=>{
         const fields=source.credential_fields||[],required=fields.filter(field=>field.required).length;
-        const access=source.free_tier===false?'BYO / paid':'Free',requirement=!source.selectable?'Manual / unavailable':source.id==='ibkr_gateway'?'Local Gateway':required?'Key / identity required':fields.length?'Optional key / settings':'No key';
-        return `<label class="wizard-source-option${source.selectable?'':' unavailable'}"><input type="checkbox" data-wizard-source="${escape(source.id)}"${wizard.selected.has(source.id)?' checked':''}${source.selectable?'':' disabled'}><span><strong>${escape(source.name)}</strong><small>${escape(source.category||'Data')} · ${escape(requirement)}</small></span>${chip(access,'neutral')}</label>`;
-      }).join('')||'<p class="small-text muted">No matching sources.</p>';
+        const access=source.free_tier===false?'BYO / paid':'Free path',requirement=!source.selectable?'No native integration':source.id==='ibkr_gateway'?'Local Gateway':required?'Key / identity required':fields.length?'Optional key / settings':'No key';
+        return `<label class="wizard-source-option${source.selectable?'':' unavailable'}"><input type="checkbox" data-wizard-source="${escape(source.id)}"${wizard.selected.has(source.id)?' checked':''}${source.selectable?'':' disabled'}><span><strong>${escape(source.name)}</strong><small>${escape(accessNames[sourceAccess(source)])} · ${escape(requirement)}</small></span>${chip(access,'neutral')}</label>`;
+      };
+      $('#wizard-source-list').innerHTML=sourceGroups.map(([id,title])=>{const rows=shown.filter(source=>sourceGroup(source)===id);return rows.length?`<div class="wizard-step-heading"><h4>${id} · ${escape(title)}</h4><span class="small-text muted">${rows.length}</span></div>${rows.map(option).join('')}`:'';}).join('')||'<p class="small-text muted">No matching sources.</p>';
       $$('[data-wizard-source]',$('#wizard-source-list')).forEach(input=>input.addEventListener('change',()=>{const id=input.dataset.wizardSource;if(input.checked){wizard.selected.add(id);wizard.localOnly=false;$('#wizard-local-only').checked=false;}else{wizard.selected.delete(id);delete wizard.values[id];delete wizard.auth[id];}wizard.entitled=wizardExistingEntitled();updateWizardSelectionCount();}));
       $('#wizard-select-shown').onclick=()=>{shown.filter(source=>source.selectable).forEach(source=>wizard.selected.add(source.id));wizard.localOnly=false;wizard.entitled=wizardExistingEntitled();$('#wizard-local-only').checked=false;draw();updateWizardSelectionCount();};
     };
-    $('#wizard-source-search').addEventListener('input',event=>{wizard.search=event.target.value;draw();});$('#wizard-access').addEventListener('change',event=>{wizard.access=event.target.value;draw();});
+    $('#wizard-source-search').addEventListener('input',event=>{wizard.search=event.target.value;draw();});$('#wizard-access').addEventListener('change',event=>{wizard.access=event.target.value;draw();});$('#wizard-section').addEventListener('change',event=>{wizard.section=event.target.value;draw();});
     $('#wizard-local-only').addEventListener('change',event=>{wizard.localOnly=event.target.checked;if(wizard.localOnly){wizard.selected.clear();wizard.values={};wizard.auth={};}draw();updateWizardSelectionCount();});$('#wizard-import-config').addEventListener('click',importWizardConfig);draw();
   }
   function renderWizardKeys(){
-    const wizard=setupWizard,source=wizardKeySources()[wizard.keyIndex],fields=source.credential_fields||[],values=wizardCredentialValues(source),auth=wizardAuth(source);
-    $('#wizard-content').innerHTML=`<div class="wizard-step-heading"><div><h3>${escape(source.name)}</h3><p class="small-text muted">${wizard.keyIndex+1} of ${wizardKeySources().length} connections with keys or settings</p></div>${chip(source.free_tier===false?'BYO / paid':'Free','neutral')}</div><div class="wizard-provider-links">${source.docs_url?`<a href="${safeURL(source.docs_url)}" target="_blank" rel="noopener noreferrer">Get key / provider setup ↗</a>`:''}${source.terms_url?`<a href="${safeURL(source.terms_url)}" target="_blank" rel="noopener noreferrer">Provider terms ↗</a>`:''}</div>${source.credentials_unavailable?'<p class="error-box">Saved keys cannot be read in this Windows profile. Enter the required fields again.</p>':''}<div class="form-grid">${fields.map((f,index)=>{const saved=wizardHasSavedField(source,f);return `<div class="field"><label for="wizard-credential-${index}">${escape(f.label||f.name)}${!f.required?' <span class="muted">· optional</span>':''}</label><input id="wizard-credential-${index}" type="${f.secret===false?'text':'password'}" data-wizard-credential="${escape(f.name)}" autocomplete="off"${f.required&&!saved?' required':''}${saved?' placeholder="Saved · leave blank to keep"':''}><small>${saved?'Saved value will be retained.':f.required?'Required for this selected source.':'Leave blank if not needed.'}</small></div>`;}).join('')}</div>${source.id==='ibkr_gateway'?'<p class="small-text">Requires a separately installed IBKR Client Portal Gateway running on this computer. Sign in there with your IBKR login and MFA; this connector does not use a registered OAuth app or API key.</p>':`<details class="wizard-session-settings"${source.id==='custom_rest'||auth.auth_kind==='browser_session'?' open':''}><summary>Session sign-in</summary>${select('wizard-auth-kind','Sign-in requirement',[['none','Saved key or public access'],['browser_session','Browser sign-in each session']])}${field('wizard-login-url','Provider sign-in URL','','url','autocomplete="off" maxlength="2048" pattern="https://.+"')}${area('wizard-login-instructions','Sign-in instructions','')}</details>`}${source.limitations?`<details class="wizard-provider-reference"><summary>Coverage and access</summary><p class="small-text">${escape(source.limitations)}</p></details>`:''}`;
-    $$('[data-wizard-credential]',$('#wizard-content')).forEach(input=>{input.value=values[input.dataset.wizardCredential]||'';});
-    if($('#wizard-auth-kind')){
-      $('#wizard-auth-kind').value=auth.auth_kind||'none';$('#wizard-login-url').value=auth.session_login_url||'';$('#wizard-login-instructions').value=auth.manual_instructions||'';$('#wizard-login-instructions').maxLength=2000;
-      const sync=()=>{const enabled=$('#wizard-auth-kind').value==='browser_session';$('#wizard-login-url').disabled=!enabled;$('#wizard-login-url').required=enabled;$('#wizard-login-instructions').disabled=!enabled;};$('#wizard-auth-kind').addEventListener('change',sync);sync();
+    const sources=wizardKeySources();
+    $('#wizard-content').innerHTML=`<div class="wizard-step-heading"><h3>Keys and connection settings</h3><span class="small-text">${sources.length} selected connections</span></div><p class="small-text muted">Complete this batch once. Saved keys stay in place; unselected sources are not configured.</p>`+sources.map((source,index)=>{
+      const auth=wizardAuth(source),fields=source.credential_fields||[],session=source.id==='custom_rest'||auth.auth_kind==='browser_session';
+      return `<section data-wizard-provider="${escape(source.id)}"><div class="divider"></div><div class="wizard-step-heading"><h3>${escape(source.name)}</h3>${chip(source.free_tier===false?'BYO / paid':'Free','neutral')}</div><div class="wizard-provider-links">${source.docs_url?`<a href="${safeURL(source.docs_url)}" target="_blank" rel="noopener noreferrer">Provider setup / registration ↗</a>`:''}${source.terms_url?`<a href="${safeURL(source.terms_url)}" target="_blank" rel="noopener noreferrer">Terms ↗</a>`:''}</div>${source.credentials_unavailable?'<p class="error-box">Saved keys cannot be read in this Windows profile. Enter required fields again.</p>':''}<div class="form-grid">${fields.map((f,column)=>{const saved=wizardHasSavedField(source,f),id=`wizard-credential-${index}-${column}`;return `<div class="field"><label for="${id}">${escape(f.label||f.name)}${credentialScope(source,f)?` <span class="muted">· ${escape(credentialScope(source,f))}</span>`:''}</label><input id="${id}" type="${f.secret===false?'text':'password'}" data-wizard-credential="${escape(f.name)}" autocomplete="off" maxlength="4096"${f.required&&!saved?' required':''}${saved?' placeholder="Saved · leave blank to keep"':''}><small>${escape(credentialHelp(source,f,saved))}</small></div>`;}).join('')}</div>${source.id==='ibkr_gateway'?'<p class="small-text">Optional Gateway setup is in the Windows installer. Local browser certificate verification, IBKR login and MFA stay manual; no API key is needed.</p>':session?`<details class="wizard-session-settings" open><summary>Session sign-in</summary><div class="field"><label for="wizard-auth-${index}">Sign-in requirement</label><select id="wizard-auth-${index}" data-wizard-auth-kind><option value="none">Saved key or public access</option><option value="browser_session">Browser sign-in each session</option></select></div>${field('wizard-login-'+index,'Provider sign-in URL','','url','data-wizard-login-url autocomplete="off" maxlength="2048" pattern="https://.+"')}<div class="field"><label for="wizard-instructions-${index}">Sign-in instructions</label><textarea id="wizard-instructions-${index}" data-wizard-login-instructions maxlength="2000"></textarea></div></details>`:''}${source.limitations?`<details class="wizard-provider-reference"><summary>Coverage and access</summary><p class="small-text">${escape(source.limitations)}</p></details>`:''}</section>`;
+    }).join('');
+    for(const source of sources){
+      const panel=$$('[data-wizard-provider]',$('#wizard-content')).find(node=>node.dataset.wizardProvider===source.id),values=wizardCredentialValues(source),auth=wizardAuth(source);
+      $$('[data-wizard-credential]',panel).forEach(input=>{input.value=values[input.dataset.wizardCredential]||'';});
+      const kind=$('[data-wizard-auth-kind]',panel);if(!kind)continue;
+      const login=$('[data-wizard-login-url]',panel),instructions=$('[data-wizard-login-instructions]',panel);
+      kind.value=auth.auth_kind||'none';login.value=auth.session_login_url||'';instructions.value=auth.manual_instructions||'';
+      const sync=()=>{const enabled=kind.value==='browser_session';login.disabled=!enabled;login.required=enabled;instructions.disabled=!enabled;};kind.addEventListener('change',sync);sync();
     }
   }
   function renderWizardReview(){
@@ -194,11 +255,11 @@
       renderSetupWizard();return;
     }
     if(wizard.page==='keys'){
-      const source=wizardKeySources()[wizard.keyIndex],auth=wizard.auth[source.id];
-      if(auth?.auth_kind==='browser_session'){
-        try{const u=new URL(auth.session_login_url);if(u.protocol!=='https:'||u.username||u.password||u.search||u.hash)throw Error();}catch{wizardError('Use a provider HTTPS login page without credentials, query tokens or fragments.');return;}
+      for(const source of wizardKeySources()){
+        const auth=wizard.auth[source.id];if(auth?.auth_kind!=='browser_session')continue;
+        try{const u=new URL(auth.session_login_url);if(u.protocol!=='https:'||u.username||u.password||u.search||u.hash)throw Error();}catch{wizardError(source.name+': use an HTTPS login page without credentials, query tokens or fragments.');return;}
       }
-      if(wizard.keyIndex+1<wizardKeySources().length)wizard.keyIndex++;else wizard.page='review';renderSetupWizard();return;
+      wizard.page='review';renderSetupWizard();return;
     }
     const connections=wizardSources().map(source=>{const values=wizard.values[source.id]||{},credentials={};for(const f of source.credential_fields||[]){const value=values[f.name];if(typeof value==='string'&&value.trim())credentials[f.name]=value.trim();}return {source_id:source.id,credentials,...(source.credentials_unavailable?{preserve_credentials:false}:{}),...(wizard.auth[source.id]?{session_auth:wizard.auth[source.id]}:{})};});
     const body={action:'save',source_ids:[...wizard.selected],connections,local_only:wizard.localOnly,...(!wizard.localOnly?{entitlement:{personal_use:true,storage:true,display:true,redistribution:false}}:{})};
@@ -224,7 +285,7 @@
     const labels={ready:'Configured',session_ready:ibkr?'SSO signed in':'Session checked',manual_confirmed:'Confirmed by you',missing_credentials:'Key required',needs_setup:'Setup required',needs_signin:'Sign in',not_checked:'Not checked',unavailable:'Unavailable',session_unknown:'Unverified'};
     const gatewayLabels={unavailable:'Gateway unreachable',needs_setup:'Gateway settings / TLS',missing_credentials:'Gateway settings missing',not_checked:'Gateway not checked',session_unknown:'SSO unverified',needs_signin:'Sign in to Gateway'};
     const gatewayInstructions={
-      unavailable:'Start the separately installed IBKR Client Portal Gateway on this computer, then check it again.',
+      unavailable:'The Gateway is not reachable. Review its installation and port, then check it again.',
       needs_setup:'Review the Gateway port and saved connection settings. Use a trusted certificate or an independently verified SHA256 pin.',
       missing_credentials:'Complete the missing Gateway settings before checking the connection.',
       not_checked:'Check the local Gateway before opening its sign-in page.',
@@ -296,16 +357,27 @@
     const clock=new Date(),today=Date.UTC(clock.getFullYear(),clock.getMonth(),clock.getDate());
     const stale=typeof lastFixing==='string'&&Number.isFinite(Date.parse(lastFixing))&&(today-Date.parse(lastFixing+'T00:00:00Z'))/86400000>7;
     const freshness=lastFixing?`<div class="small-text">Fixings through ${escape(lastFixing)} ${stale?chip('Stale','warning'):''}</div>`:'';
-    return `<tr><td><strong>${escape(sname(source))}</strong><div class="small-text muted">${escape(source.category||'Data')}</div>${freshness}<details class="source-reference"><summary>Coverage / terms</summary><p>${escape(source.limitations||source.description||source.coverage||'See provider documentation.')}</p>${source.validation_status?`<p>${escape(source.validation_status)}</p>`:''}${source.terms_url?`<a href="${safeURL(source.terms_url)}" target="_blank" rel="noopener noreferrer">Provider terms</a>`:''}</details></td><td>${chip(source.free_tier===false?'BYO / paid':'Free','neutral')}${source.key_required?'<div class="small-text muted">Key required</div>':'<div class="small-text muted">No key</div>'}</td><td>${chip(isConnected?'Connected':ready?'Adapter ready':status(source),isConnected?'':ready?'neutral':'warning')}</td><td class="row-actions">${button(isConnected?'Connection':'Set up','data-connect="'+escape(id)+'"','ghost small')}${canFetch?button('Fetch','data-fetch="'+escape(id)+'"','small primary'):''}${source.docs_url?`<a href="${safeURL(source.docs_url)}" target="_blank" rel="noopener noreferrer">Docs</a>`:''}</td></tr>`;
+    const kind=sourceAccess(source),fields=source.credential_fields||[],needsSetup=fields.some(field=>field.required),requestName=kind==='file'?'Import file':kind==='both'?'Fetch / import':'Fetch';
+    return `<tr data-source-id="${escape(id)}"><td><strong>${escape(sname(source))}</strong><div class="small-text muted">${escape(accessNames[kind])}</div>${freshness}<details class="source-reference"><summary>Coverage / setup</summary>${source.coverage?`<p>${escape(source.coverage)}</p>`:''}<p>${escape(source.limitations||source.description||'See provider documentation.')}</p>${source.history?`<p><strong>History:</strong> ${escape(source.history)}</p>`:''}${source.integration_notes?`<p>${escape(source.integration_notes)}</p>`:''}${source.sample_params&&Object.keys(source.sample_params).length?`<details><summary>Example parameters</summary><pre class="result-json">${escape(pretty(source.sample_params))}</pre></details>`:''}${source.validation_status?`<p>${escape(source.validation_status)}</p>`:''}${source.terms_url?`<a href="${safeURL(source.terms_url)}" target="_blank" rel="noopener noreferrer">Provider terms</a>`:''}</details></td><td>${chip(source.free_tier===false?'BYO / paid':'Free path','neutral')}<div class="small-text muted">${needsSetup?'Key / identity required':fields.length?'Optional key / settings':'No key'}</div></td><td>${chip(isConnected?'Configured':canFetch?'Adapter ready':status(source),isConnected?'':canFetch?'neutral':'warning')}</td><td class="row-actions">${canFetch?`${button(isConnected?'Connection':'Set up','data-connect="'+escape(id)+'"','ghost small')}${button(requestName,'data-fetch="'+escape(id)+'"','small primary')}`:button('BYO REST setup','data-byo="'+escape(id)+'"','ghost small')}${source.docs_url?`<a href="${safeURL(source.docs_url)}" target="_blank" rel="noopener noreferrer">Docs</a>`:''}</td></tr>`;
   }
   function safeURL(url){try{const u=new URL(url);return ['https:','http:'].includes(u.protocol)?escape(u.href):'#';}catch{return '#';}}
   function catalog() {
     $('#workspace').innerHTML=heading('Data','',`<div class="form-actions">${button('Import CSV','id="import-csv"','ghost')}<a href="#settings" class="button ghost">Connections</a></div>`)+
-      `<div class="filter-bar"><input id="source-search" type="search" aria-label="Search sources" placeholder="Source or coverage"><select id="category-filter" aria-label="Filter data category"><option value="">All categories</option>${[...new Set(state.catalog.map(s=>s.category||'Other'))].sort().map(c=>`<option>${escape(c)}</option>`).join('')}</select><select id="status-filter" aria-label="Filter implementation status"><option value="ready">Implemented</option><option value="connected">Connected</option><option value="">All statuses</option><option value="other">Manual / candidates</option></select><select id="access-filter" aria-label="Filter source access"><option value="free">Free sources</option><option value="">All access</option><option value="paid">BYO / paid</option></select><span id="source-count" class="filter-count"></span></div><section class="panel table-wrap"><table class="source-table"><thead><tr><th>Source</th><th>Access</th><th>Status</th><th>Actions</th></tr></thead><tbody id="source-results"></tbody></table></section><div id="fetch-panel"></div>`;
-    const filter=()=>{const q=$('#source-search').value.toLowerCase(),cat=$('#category-filter').value,st=$('#status-filter').value,access=$('#access-filter').value;const filtered=state.catalog.filter(s=>(!q||JSON.stringify([sname(s),s.category,s.description,s.coverage,s.limitations]).toLowerCase().includes(q))&&(!cat||(s.category||'Other')===cat)&&(!st||(st==='ready'?implemented(s):st==='connected'?connected(sid(s)):!implemented(s)))&&(!access||(access==='free'?s.free_tier!==false:s.free_tier===false)));$('#source-results').innerHTML=filtered.map(sourceCard).join('')||'<tr><td colspan="4" class="muted">No matching sources.</td></tr>';$('#source-count').textContent=filtered.length+' sources';wireSources();};
-    for(const id of ['source-search','category-filter','status-filter','access-filter'])$('#'+id).addEventListener(id==='source-search'?'input':'change',filter);$('#import-csv').addEventListener('click',openImport);filter();
+      `<div class="filter-bar"><input id="source-search" type="search" aria-label="Search sources" placeholder="Source, field or coverage"><select id="category-filter" aria-label="Filter original plan section"><option value="">All plan sections</option>${sourceGroups.map(([id,title])=>`<option value="${id}">${id} · ${escape(title)}</option>`).join('')}</select><select id="status-filter" aria-label="Filter implementation status"><option value="ready">Available adapters</option><option value="connected">Configured</option><option value="">All statuses</option><option value="other">Manual / candidates</option></select><select id="access-filter" aria-label="Filter source access"><option value="free">Free paths</option><option value="">All access</option><option value="paid">BYO / paid</option></select><span id="source-count" class="filter-count"></span></div><section class="panel table-wrap"><table class="source-table"><thead><tr><th>Source</th><th>Access</th><th>Status</th><th>Actions</th></tr></thead><tbody id="source-results"></tbody></table></section><div id="fetch-panel"></div>`;
+    const filter=()=>{
+      const q=$('#source-search').value.toLowerCase(),group=$('#category-filter').value,st=$('#status-filter').value,access=$('#access-filter').value;
+      Object.assign(catalogFilters,{search:$('#source-search').value,section:group,status:st,access});
+      const filtered=state.catalog.filter(source=>(!q||JSON.stringify([sname(source),source.id,source.category,source.description,source.coverage,source.limitations,source.sample_params]).toLowerCase().includes(q))&&(!group||sourceGroup(source)===group)&&(!st||(st==='ready'?fetchable(source):st==='connected'?connected(sid(source)):!fetchable(source)))&&(!access||(access==='free'?source.free_tier!==false:source.free_tier===false)));
+      $('#source-results').innerHTML=sourceGroups.map(([id,title])=>{const rows=filtered.filter(source=>sourceGroup(source)===id);return rows.length?`<tr><th colspan="4" scope="rowgroup"><h3>${id} · ${escape(title)}</h3><div class="small-text muted">${escape(sourceCounts(rows))}</div></th></tr>${rows.map(sourceCard).join('')}`:'';}).join('')||'<tr><td colspan="4" class="muted">No matching sources.</td></tr>';
+      $('#source-count').textContent=filtered.length+' sources · '+sourceCounts(filtered);wireSources();
+    };
+    for(const [id,key] of [['source-search','search'],['category-filter','section'],['status-filter','status'],['access-filter','access']]){$('#'+id).value=catalogFilters[key];$('#'+id).addEventListener(id==='source-search'?'input':'change',filter);}$('#import-csv').addEventListener('click',openImport);filter();
   }
-  function wireSources(){ $$('[data-connect]').forEach(el=>el.addEventListener('click',()=>openConnection(el.dataset.connect)));$$('[data-fetch]').forEach(el=>el.addEventListener('click',()=>openFetch(el.dataset.fetch))); }
+  function wireSources(root=document){
+    for(const [attribute,action] of [['connect',id=>openConnection(id)],['fetch',id=>openFetch(id)],['byo',()=>openConnection('custom_rest')]]){
+      $$('[data-'+attribute+']',root).forEach(control=>{if(control.dataset.sourceWired)return;control.dataset.sourceWired='true';control.addEventListener('click',()=>action(control.dataset[attribute]));});
+    }
+  }
   function openImport(){
     $('#fetch-panel').innerHTML=`<section class="panel" style="margin-top:22px"><div class="panel-heading"><h2>Import a CSV snapshot</h2>${chip('USER-SUPPLIED','neutral')}</div><form id="import-form" class="panel-body"><details class="method-reference"><summary>Method reference</summary><p class="method-description">Columns: event_time, close; optional available_at requires a timezone. Maximum 5 MiB.</p></details><div class="form-grid">${field('import-name','Snapshot name','My price observations','text','required')}<div class="field"><label for="import-file">CSV file (optional)</label><input id="import-file" type="file" accept=".csv,text/csv"></div>${area('import-data','CSV observations','event_time,close,available_at\n','Paste your own observations, or choose a CSV file. Maximum file size: 5 MiB.')}</div><div class="form-actions">${button('Import and version','type="submit"','primary')}</div><div id="import-result" class="fetch-result"></div></form></section>`;
     $('#fetch-panel').scrollIntoView({behavior:'smooth',block:'start'});
@@ -314,12 +386,13 @@
   }
   function openConnection(id) {
     const source=sourceById(id);if(!source)return;
+    if(!fetchable(source)){openConnection('custom_rest');toast('No native adapter for this provider. Configure a documented, authorized BYO REST endpoint.');return;}
     state.activeSource=source;state.activeConnection=state.connections.find(c=>c.source_id===id)||null;
     $('#connection-title').textContent=sname(source);
     const fields=source.credential_fields||[];
     const saved=state.activeConnection,session=saved?.session_auth||{},browserSession=session.auth_kind==='browser_session';
-    const authEditor=id==='ibkr_gateway'?'<p class="small-text muted">Install and start the IBKR Client Portal Gateway separately on this computer. Sign in there with your IBKR login and MFA; this connector does not use a registered OAuth app or API key.</p>':`<details class="connection-session-settings"${browserSession||id==='custom_rest'?' open':''}><summary>Session sign-in</summary>${select('connection-auth-kind','Sign-in requirement',[['none','Saved key or public access'],['browser_session','Browser sign-in each session']])}${field('connection-login-url','Provider sign-in URL',session.session_login_url||'','url','maxlength="2048" pattern="https://.+" autocomplete="off"')}${area('connection-login-instructions','Sign-in instructions',session.manual_instructions||'')}</details>`;
-    $('#connection-content').innerHTML=`<details class="method-reference"><summary>Coverage & terms</summary><p class="method-description">${escape(source.limitations||source.description||'Review provider terms before connecting.')}</p></details>${!fetchable(source)?`<div class="notice warning">${escape(status(source))}: credentials can be saved, but this source has no ingestion adapter yet.</div>`:''}${fields.length?fields.map(f=>{if(typeof f==='string')f={name:f,label:f,required:true,secret:true};const stored=saved?.credential_names?.includes(f.name);return field('cred-'+f.name,f.label||f.name,'',f.secret===false?'text':'password',`autocomplete="off" ${f.required&&!stored?'required':''}${stored?' placeholder="Saved · leave blank to keep"':''} data-credential="${escape(f.name)}"`);}).join(''):`<div class="notice">No API key is needed for this public endpoint.</div>`}<p class="small-text muted">Keys are encrypted locally.${saved?' Blank fields retain saved values.':''}</p>${authEditor}<div class="divider"></div><label class="check-label"><input name="personal_use" type="checkbox" required${saved?.entitlement?.personal_use?' checked':''}><span>Permitted for my research use.</span></label><label class="check-label"><input name="storage" type="checkbox" required${saved?.entitlement?.storage?' checked':''}><span>Local storage permitted.</span></label><label class="check-label"><input name="display" type="checkbox" required${saved?.entitlement?.display?' checked':''}><span>Personal display permitted.</span></label><p class="small-text muted">Redistribution is disabled. ${source.terms_url?`<a href="${safeURL(source.terms_url)}" target="_blank" rel="noopener noreferrer">Review provider terms</a>`:''}</p><div id="connection-error"></div>`;
+    const authEditor=id==='ibkr_gateway'?'<p class="small-text muted">Select IBKR in the Windows installer to install and automatically start its Gateway. Complete login and MFA in its local page; no API key is needed.</p>':`<details class="connection-session-settings"${browserSession||id==='custom_rest'?' open':''}><summary>Session sign-in</summary>${select('connection-auth-kind','Sign-in requirement',[['none','Saved key or public access'],['browser_session','Browser sign-in each session']])}${field('connection-login-url','Provider sign-in URL',session.session_login_url||'','url','maxlength="2048" pattern="https://.+" autocomplete="off"')}${area('connection-login-instructions','Sign-in instructions',session.manual_instructions||'')}</details>`;
+    $('#connection-content').innerHTML=`<details class="method-reference"><summary>Coverage & terms</summary><p class="method-description">${escape(source.limitations||source.description||'Review provider terms before connecting.')}</p></details>${fields.length?fields.map(f=>{if(typeof f==='string')f={name:f,label:f,required:true,secret:true};const stored=saved?.credential_names?.includes(f.name);return field('cred-'+f.name,f.label||f.name,'',f.secret===false?'text':'password',`autocomplete="off" ${f.required&&!stored?'required':''}${stored?' placeholder="Saved · leave blank to keep"':''} data-credential="${escape(f.name)}"`)+`<p class="small-text muted">${escape(credentialHelp(source,f,stored))}</p>`;}).join(''):`<p class="small-text muted">This connection has no credential fields.</p>`}<p class="small-text muted">Keys are encrypted locally.${saved?' Blank fields retain saved values.':''}</p>${authEditor}<div class="divider"></div><label class="check-label"><input name="personal_use" type="checkbox" required${saved?.entitlement?.personal_use?' checked':''}><span>Permitted for my research use.</span></label><label class="check-label"><input name="storage" type="checkbox" required${saved?.entitlement?.storage?' checked':''}><span>Local storage permitted.</span></label><label class="check-label"><input name="display" type="checkbox" required${saved?.entitlement?.display?' checked':''}><span>Personal display permitted.</span></label><p class="small-text muted">Redistribution is disabled. ${source.terms_url?`<a href="${safeURL(source.terms_url)}" target="_blank" rel="noopener noreferrer">Review provider terms</a>`:''}</p><div id="connection-error"></div>`;
     if($('#connection-auth-kind')){const select=$('#connection-auth-kind');select.value=browserSession?'browser_session':'none';$('#connection-login-instructions').maxLength=2000;const sync=()=>{const enabled=select.value==='browser_session';$('#connection-login-url').disabled=!enabled;$('#connection-login-url').required=enabled;$('#connection-login-instructions').disabled=!enabled;};select.addEventListener('change',sync);sync();}
     $('#connection-dialog').showModal();
   }
@@ -331,12 +404,84 @@
   });
   function closeDialog(){$('#connection-dialog').close();$('#connection-content').innerHTML='';}
   $('#close-dialog').addEventListener('click',closeDialog);$('#cancel-dialog').addEventListener('click',closeDialog);$('#connection-dialog').addEventListener('cancel',()=>{$('#connection-content').innerHTML='';});
-  function openFetch(id){const source=sourceById(id);if(!source)return;if(!$('#fetch-panel')){location.hash='catalog';setTimeout(()=>openFetch(id),0);return;}const params=source.sample_params||source.default_params||{};$('#fetch-panel').innerHTML=`<section class="panel" style="margin-top:22px"><div class="panel-heading"><h2>Fetch · ${escape(sname(source))}</h2>${chip('VERSIONED SNAPSHOT','neutral')}</div><form id="fetch-form" class="panel-body"><details class="method-reference"><summary>Method reference</summary><p class="method-description">Request uses the saved provider connection.</p></details>${area('fetch-parameters','Request parameters',pretty(params))}<div class="form-actions">${button('Fetch and store snapshot','type="submit"','primary')}<span class="small-text muted">Uses your saved source connection.</span></div><div id="fetch-result" class="fetch-result"></div></form></section>`;$('#fetch-panel').scrollIntoView({behavior:'smooth',block:'start'});$('#fetch-form').addEventListener('submit',async e=>{e.preventDefault();const btn=$('#fetch-form button');btn.disabled=true;try{const result=await api('/api/data/fetch',{source_id:id,params:JSON.parse($('#fetch-parameters').value)});$('#fetch-result').innerHTML=`<details><summary>Saved snapshot</summary><pre class="result-json">${escape(pretty(result))}</pre></details>`;await refresh(false);toast('Data snapshot stored.');}catch(err){$('#fetch-result').innerHTML=`<div class="error-box">${escape(err.message)}</div>`;}finally{btn.disabled=false;}});}
+  function sourceFileImport(source){
+    const config=source.file_import;
+    if(!config||!['csv_text','xml_text','json_text','xlsx_base64'].includes(config.parameter)||typeof config.mode!=='string')return null;
+    const size=Number(config.max_bytes||4*1024*1024);
+    return {...config,max_bytes:Number.isSafeInteger(size)&&size>0?Math.min(size,8*1024*1024):4*1024*1024};
+  }
+  async function readSourceFile(file,config){
+    if(!file||file.size>config.max_bytes)throw Error('Choose a file of at most '+format(config.max_bytes/1024/1024)+' MiB.');
+    const extensions=String(config.accept||'').split(',').map(value=>value.trim().toLowerCase()).filter(value=>value.startsWith('.'));
+    if(extensions.length&&!extensions.some(extension=>file.name.toLowerCase().endsWith(extension)))throw Error('Choose a supported file: '+extensions.join(', ')+'.');
+    if(config.parameter==='xlsx_base64'){
+      const bytes=new Uint8Array(await file.arrayBuffer());if(bytes.byteLength>config.max_bytes)throw Error('The selected file exceeds the import limit.');
+      let binary='';for(let offset=0;offset<bytes.length;offset+=16384)binary+=String.fromCharCode(...bytes.subarray(offset,offset+16384));
+      return btoa(binary);
+    }
+    const text=await file.text();if(new TextEncoder().encode(text).byteLength>config.max_bytes)throw Error('The selected file exceeds the text import limit.');
+    if(text.includes('\0'))throw Error('Choose a text export for this source; binary files are not supported by this import.');
+    return text;
+  }
+  function openFetch(id){
+    const source=sourceById(id);if(!source||!fetchable(source))return;
+    if(!$('#fetch-panel')){location.hash='catalog';setTimeout(()=>openFetch(id),0);return;}
+    const sample={...(source.sample_params||source.default_params||{})},file=sourceFileImport(source),kind=sourceAccess(source),onlyFile=kind==='file';
+    const defaultFile=!!file&&(onlyFile||sample.mode===file.mode),apiMode=sample.mode!==file?.mode?sample.mode:({issuer_ir:'feed',issuer_rss:'sec_xbrl',world_monitor:'api',osiris_ai:'api'}[id]||file?.api_mode);
+    const payloadFields=['csv_text','xml_text','json_text','xlsx_base64'];payloadFields.forEach(key=>delete sample[key]);
+    $('#fetch-panel').innerHTML=`<section class="panel" style="margin-top:22px"><div class="panel-heading"><h2>${escape(sname(source))}</h2>${chip(accessNames[kind],'neutral')}</div><form id="fetch-form" class="panel-body">${file?`<div class="field"><label for="fetch-input-mode">Input</label><select id="fetch-input-mode">${!onlyFile?'<option value="api">API / provider download</option>':''}<option value="file">Import provider file</option></select></div><div id="fetch-file-fields"><div class="field"><label for="fetch-provider-file">Provider export · up to ${format(file.max_bytes/1024/1024)} MiB</label><input id="fetch-provider-file" type="file" accept="${escape(file.accept||'')}"><small id="fetch-file-status">File contents stay out of the parameter preview.</small></div>${button('Clear file','id="fetch-clear-file" type="button"','ghost small')}</div>`:''}${!connected(id)?`<p class="small-text">Configure permitted storage and display before ingestion. ${button('Configure source','data-connect="'+escape(id)+'" type="button"','ghost small')}</p>`:''}<div class="wizard-provider-links">${source.docs_url?`<a href="${safeURL(source.docs_url)}" target="_blank" rel="noopener noreferrer">Provider documentation ↗</a>`:''}${source.terms_url?`<a href="${safeURL(source.terms_url)}" target="_blank" rel="noopener noreferrer">Terms ↗</a>`:''}</div>${area('fetch-parameters','Parameters (file contents are added on submit)',pretty(sample))}${file?.required_params?.length?`<p class="small-text">Required import settings: ${escape(file.required_params.join(', '))}.</p>`:''}${source.integration_notes?`<details><summary>Fields and examples</summary><p class="small-text">${escape(source.integration_notes)}</p></details>`:''}${source.limitations?`<details><summary>Coverage and access limits</summary><p class="small-text">${escape(source.limitations)}</p></details>`:''}<div class="form-actions">${button(defaultFile?'Import and store snapshot':'Fetch and store snapshot','id="fetch-submit" type="submit"','primary')}<span class="small-text muted" id="fetch-mode-note"></span></div><div id="fetch-result" class="fetch-result" role="status"></div></form></section>`;
+    const form=$('#fetch-form'),parameters=$('#fetch-parameters'),output=$('#fetch-result'),submit=$('#fetch-submit'),mode=$('#fetch-input-mode'),picker=$('#fetch-provider-file');
+    let imported=null,reading=false,busy=false,fileVersion=0;
+    const active=()=>form.isConnected;
+    const error=message=>{if(active())output.innerHTML=`<div class="error-box">${escape(message)}</div>`;};
+    const readParams=()=>{const value=JSON.parse(parameters.value);if(!value||typeof value!=='object'||Array.isArray(value))throw Error('Parameters must be a JSON object.');return value;};
+    const syncMode=(updateParameters=false)=>{
+      const importing=mode?.value==='file';
+      if(file){$('#fetch-file-fields').hidden=!importing;picker.disabled=!importing||busy;}
+      submit.textContent=importing?'Import and store snapshot':'Fetch and store snapshot';submit.disabled=busy||reading;
+      $('#fetch-mode-note').textContent=importing?'Validates the selected export; no provider download.':'Uses the saved provider connection.';
+      if(updateParameters)try{const value=readParams();payloadFields.forEach(key=>delete value[key]);if(importing)value.mode=file.mode;else if(apiMode)value.mode=apiMode;else delete value.mode;parameters.value=pretty(value);}catch{}
+    };
+    const clearFile=()=>{fileVersion++;imported=null;reading=false;if(picker)picker.value='';if($('#fetch-file-status'))$('#fetch-file-status').textContent='File contents stay out of the parameter preview.';};
+    if(file){
+      mode.value=defaultFile?'file':'api';
+      mode.addEventListener('change',()=>{clearFile();syncMode(true);});
+      $('#fetch-clear-file').addEventListener('click',()=>{clearFile();syncMode();});
+      picker.addEventListener('change',async()=>{
+        const selected=picker.files[0],version=++fileVersion;imported=null;if(!selected){syncMode();return;}
+        reading=true;submit.disabled=true;output.textContent='';
+        try{const content=await readSourceFile(selected,file);if(!active()||version!==fileVersion)return;imported={content,name:selected.name,size:selected.size};mode.value='file';syncMode(true);$('#fetch-file-status').textContent=selected.name+' · '+format(selected.size/1024)+' KiB · ready';}
+        catch(problem){if(active()&&version===fileVersion){clearFile();error(problem.message);}}
+        finally{if(active()&&version===fileVersion){reading=false;syncMode();}else if(active()&&!picker.files[0]){reading=false;syncMode();}}
+      });
+    }
+    syncMode(true);wireSources(form);$('#fetch-panel').scrollIntoView({behavior:'smooth',block:'start'});
+    form.addEventListener('submit',async event=>{
+      event.preventDefault();if(busy||reading)return;
+      try{
+        const params=readParams(),importing=mode?.value==='file';
+        if(importing){if(!imported)throw Error('Choose a provider export file first.');for(const key of file.required_params||[])if(!params[key])throw Error('Set the required import parameter: '+key+'.');payloadFields.forEach(key=>delete params[key]);params.mode=file.mode;params[file.parameter]=imported.content;}
+        else payloadFields.forEach(key=>delete params[key]);
+        const body={source_id:id,params};if(new TextEncoder().encode(JSON.stringify(body)).byteLength>8*1024*1024)throw Error('The encoded request exceeds 8 MiB; choose a smaller export.');
+        busy=true;$$('button,input,select,textarea',form).forEach(control=>control.disabled=true);output.textContent=importing?'Importing…':'Fetching…';
+        const result=await api('/api/data/fetch',body);if(!active())return;
+        clearFile();output.innerHTML=`<details open><summary>Saved snapshot</summary><pre class="result-json">${escape(pretty(result))}</pre></details>`;await refresh(false);toast(importing?'Provider export imported.':'Data snapshot stored.');
+      }catch(problem){error(problem.message);}
+      finally{if(active()){busy=false;$$('button,input,select,textarea',form).forEach(control=>control.disabled=false);syncMode();}}
+    });
+  }
   function settings(){
-    const keySources=state.catalog.filter(s=>(s.credential_fields||[]).length>0);
-    $('#workspace').innerHTML=heading('Setup','',`<div class="form-actions">${button('Connection checks','id="settings-session-check"','ghost')}${button('Setup wizard','id="settings-wizard"','primary')}</div>`)+
-      `<section class="panel"><div class="panel-heading"><h2>Provider connections</h2><a href="#catalog">All sources</a></div><div class="table-wrap"><table><thead><tr><th>Provider</th><th>Access</th><th>Connection</th><th></th></tr></thead><tbody>${keySources.map(s=>`<tr><td><strong>${escape(sname(s))}</strong><div class="small-text muted">${escape(status(s))}</div></td><td>${chip(s.free_tier===false?'Optional BYO / paid':'Free key / identity','neutral')}</td><td>${chip(connected(sid(s))?'Saved':'Not configured',connected(sid(s))?'':'neutral')}</td><td>${button(connected(sid(s))?'Update':'Add key',`data-connect="${escape(sid(s))}"`,'small ghost')}</td></tr>`).join('')}</tbody></table></div></section>`+
+    const keySources=state.catalog.filter(source=>fetchable(source)&&(source.credential_fields||[]).length>0).sort((a,b)=>sourceGroup(a).localeCompare(sourceGroup(b))||sname(a).localeCompare(sname(b)));
+    const keyRows=sourceGroups.map(([group,title])=>{const sources=keySources.filter(source=>sourceGroup(source)===group);return sources.length?`<tr><th colspan="4" scope="rowgroup">${group} · ${escape(title)}</th></tr>${sources.map(source=>`<tr><td><strong>${escape(sname(source))}</strong><div class="small-text muted">${escape(accessNames[sourceAccess(source)])}</div></td><td>${chip(source.free_tier===false?'BYO / paid':source.key_required?'Free key / identity':'Optional key / settings','neutral')}</td><td>${chip(sid(source)==='ibkr_gateway'&&!state.ibkrGateway?.enabled?'Off':connected(sid(source))?'Saved':'Not configured',connected(sid(source))?'':'neutral')}</td><td>${button(connected(sid(source))?'Update':'Set up',`data-connect="${escape(sid(source))}"`,'small ghost')}</td></tr>`).join('')}`:'';}).join('');
+    const ibkr=state.ibkrGateway||{enabled:false,managed:false};
+    $('#workspace').innerHTML=heading('Setup','',`<div class="form-actions">${button('Traffic feeds','id="settings-traffic"','ghost')}${button('Connection checks','id="settings-session-check"','ghost')}${button('Setup wizard','id="settings-wizard"','primary')}</div>`)+
+      `<section class="panel"><div class="panel-heading"><h2>IBKR</h2>${chip(ibkr.enabled?'Enabled':'Off','neutral')}</div><div class="panel-body"><label class="check-label"><input id="settings-ibkr-enabled" type="checkbox"${ibkr.enabled?' checked':''}><span>Use IBKR</span></label><p class="small-text muted">${ibkr.managed?'The installed Gateway starts with QuantLab2 when enabled. Complete IBKR login and MFA in its local page.':'To install the Gateway and private Java runtime, run the Windows installer and select IBKR.'}</p>${!ibkr.enabled?'<p class="small-text">IBKR startup and sign-in checks are off. Saved credentials are retained.</p>':''}</div></section>`+
+      `<section id="traffic-settings" class="panel"></section>`+
+      `<section class="panel"><div class="panel-heading"><h2>Provider keys and settings</h2><a href="#catalog">All sources</a></div><div class="table-wrap"><table><thead><tr><th>Provider</th><th>Access</th><th>Connection</th><th></th></tr></thead><tbody>${keyRows}</tbody></table></div></section>`+
       `<details><summary>Saved connections · ${state.connections.length}</summary><div class="panel-body">${state.connections.map(c=>`<div class="check-row"><strong>${escape(sname(sourceById(c.source_id)||c))}</strong><span class="muted">${when(c.updated_at||c.created_at)}</span></div>`).join('')||'No saved connections.'}</div></details><details><summary>Credential storage</summary><p>Keys stay in the local encrypted vault. Enter keys in the masked connection form. Each connection records your permitted storage and display use.</p></details>`;
+    $('#settings-ibkr-enabled').addEventListener('change',async event=>{const checkbox=event.currentTarget;checkbox.disabled=true;try{await api('/api/ibkr-gateway',{enabled:checkbox.checked});await refresh(true,false);await loadSessionSetup({probe:true,prompt:false});}catch(error){checkbox.checked=!checkbox.checked;toast(error.message,true);}finally{if(checkbox.isConnected)checkbox.disabled=false;}});
+    window.QuantLabTrafficSetup?.mount($('#traffic-settings'),{catalog:state.catalog,onSaved:()=>refresh(false,false)});
+    $('#settings-traffic').addEventListener('click',()=>$('#traffic-settings').scrollIntoView({behavior:'smooth',block:'start'}));
     wireSources();$('#settings-session-check').addEventListener('click',()=>{renderSessionSetup();if(!$('#setup-wizard-dialog')?.open)$('#session-setup-dialog').showModal();loadSessionSetup({probe:true}).catch(()=>{});});$('#settings-wizard').addEventListener('click',()=>openSetupWizard().catch(error=>toast(error.message,true)));
   }
   const optionFields=()=>`${field('spot','Spot price',100,'number','step="any" min="0.000001" required')}${field('strike','Strike price',100,'number','step="any" min="0.000001" required')}${field('rate','Risk-free rate (decimal)',.05,'number','step="any" required')}${field('dividend','Continuous dividend yield',0,'number','step="any" required')}${field('volatility','Volatility (decimal)',.2,'number','step="any" min="0" required')}${field('maturity','Maturity (years)',1,'number','step="any" min="0" required')}${select('option','Option type',[['call','Call'],['put','Put']])}`;
@@ -386,9 +531,10 @@
     let series=result.equity_curve||result.equity||result.wealth||result.car||[];if(!Array.isArray(series))series=[];
     const binding=experiment.data_binding||{},scenario=/hypothetical|simulated/i.test(experiment.hypothesis||'');
     const receipt=Object.fromEntries(Object.entries(experiment).filter(([k])=>k!=='result'&&k!=='params'));
-    $('#research-result').innerHTML=`<div class="badge-row">${chip(failed?'Rejected':'Saved',failed?'danger':'')}${chip(methodNames[experiment.method]||experiment.method||'Result','neutral')}${binding.currency?chip(binding.currency,'neutral'):''}${scenario?chip('Hypothetical','warning'):''}<span class="small-text muted">${escape((experiment.id||'').slice(0,14))} · ${when(experiment.created_at)}</span></div>${failed?'<div class="error-box">Acceptance failed. Review numerical diagnostics before using this result.</div>':''}${alerts.map(w=>`<div class="notice warning">${escape(w)}</div>`).join('')}${scalar.length?`<div class="result-grid">${scalar.map(([k,v])=>`<div class="result-cell"><label>${escape(k.replaceAll('_',' '))}</label><strong>${format(v)}</strong></div>`).join('')}</div>`:''}${series.length?chart(series,result.car?'Cumulative abnormal return':'Portfolio equity'):''}<details><summary>Numerical output</summary><pre class="result-json">${escape(pretty(result))}</pre></details><details><summary>Assumptions & receipt${warnings.length?' · '+warnings.length+' notes':''}</summary>${warnings.length?'<ul>'+warnings.map(w=>'<li>'+escape(w)+'</li>').join('')+'</ul>':''}<pre class="result-json">${escape(pretty(receipt))}</pre></details>${experiment.id?`<div class="form-actions">${button('Verify replay','id="reproduce-run"','ghost small')}<span id="reproduce-status" class="small-text muted"></span></div>`:''}`;
+    $('#research-result').innerHTML=`<div class="badge-row">${chip(failed?'Rejected':'Saved',failed?'danger':'')}${chip(methodNames[experiment.method]||experiment.method||'Result','neutral')}${binding.currency?chip(binding.currency,'neutral'):''}${scenario?chip('Hypothetical','warning'):''}<span class="small-text muted">${escape((experiment.id||'').slice(0,14))} · ${when(experiment.created_at)}</span></div>${failed?'<div class="error-box">Acceptance failed. Review numerical diagnostics before using this result.</div>':''}${alerts.map(w=>`<div class="notice warning">${escape(w)}</div>`).join('')}${scalar.length?`<div class="result-grid">${scalar.map(([k,v])=>`<div class="result-cell"><label>${escape(k.replaceAll('_',' '))}</label><strong>${format(v)}</strong></div>`).join('')}</div>`:''}${series.length?chart(series,result.car?'Cumulative abnormal return':'Portfolio equity'):''}<details><summary>Inputs / parameters</summary><pre class="result-json">${escape(pretty(experiment.params??{}))}</pre></details><details><summary>Numerical output</summary><pre class="result-json">${escape(pretty(result))}</pre></details><details><summary>Assumptions & receipt${warnings.length?' · '+warnings.length+' notes':''}</summary>${warnings.length?'<ul>'+warnings.map(w=>'<li>'+escape(w)+'</li>').join('')+'</ul>':''}<pre class="result-json">${escape(pretty(receipt))}</pre></details>${experiment.id?`<div class="form-actions">${button('Verify replay','id="reproduce-run"','ghost small')}<span id="reproduce-status" class="small-text muted"></span></div>`:''}`;
     $('#reproduce-run')?.addEventListener('click',async event=>{event.currentTarget.disabled=true;try{const receipt=await api('/api/research/reproduce',{id:experiment.id});$('#reproduce-status').textContent=receipt.matches?'Replay matches.':'Replay mismatch.';if(!receipt.matches)toast('Replay mismatch.',true);}catch(error){$('#reproduce-status').textContent=error.message;}finally{event.target.disabled=false;}});
     window.QuantLabExports?.attach(experiment,$('#research-result'));
+    window.QuantLabResearch?.attach(experiment,$('#research-result'));
   }
   function experimentTable(items){return `<div class="table-wrap"><table><thead><tr><th>EXPERIMENT</th><th>METHOD</th><th>CREATED</th><th>STATUS</th></tr></thead><tbody>${items.map(x=>`<tr><td><button class="table-link" data-experiment="${escape(x.id||x.experiment_id)}">${escape((x.id||x.experiment_id||'Run').slice(0,14))}</button></td><td>${escape(methodNames[x.method]||x.method)}</td><td class="mono muted">${when(x.created_at)}</td><td>${chip(x.status||'SAVED')}</td></tr>`).join('')}</tbody></table></div>`;}
   function datasetTable(items){return `<div class="table-wrap"><table><thead><tr><th>SOURCE / SNAPSHOT</th><th>OBSERVATIONS</th><th>RECEIVED</th><th>PROVENANCE</th></tr></thead><tbody>${items.map(d=>`<tr><td>${escape(d.name||d.source_id||d.id)}<div class="mono muted small-text">${escape((d.id||d.dataset_id||'').slice(0,16))}</div></td><td class="mono">${format(d.count??d.row_count??d.record_count??'—')}</td><td class="mono muted">${when(d.fetched_at||d.created_at)}</td><td>${chip(d.simulated||d.source_id==='simulated'?'SIMULATED':'STORED',d.simulated||d.source_id==='simulated'?'warning':'neutral')}</td></tr>`).join('')}</tbody></table></div>`;}
@@ -900,9 +1046,12 @@
     $('#history-resolve-form').addEventListener('submit',async event=>{event.preventDefault();const submit=$('button[type=submit]',event.currentTarget);submit.disabled=true;try{const body={view_id:$('#history-resolve-view').value,events_id:$('#history-resolve-events').value};const symbols=$('#history-resolve-symbols').value.split(',').map(s=>s.trim()).filter(Boolean);if(symbols.length)body.symbols=symbols;const receipt=await api('/api/security-master/resolve',body);selected=receipt.id;offset=0;$('#history-report-section').value='rows';await refresh();await resolveChoices();await load();$('#history-resolve-status').textContent='Identity overlay saved. Inspect unresolved aliases and trading restrictions before use.';}catch(e){$('#history-resolve-status').textContent=e.message;}finally{submit.disabled=false;}});
     refresh().then(resolveChoices).catch(e=>toast(e.message,true));
   }
-  function route(){const view=location.hash.slice(1)||'overview';const resolved=names[view]?view:'overview';if(state.activeView!==resolved){window.scrollTo(0,0);$('#workspace').scrollTop=0;requestAnimationFrame(()=>window.scrollTo(0,0));state.activeView=resolved;}$('#breadcrumb').textContent=names[resolved];$$('nav a[data-view]').forEach(a=>a.classList.toggle('active',a.dataset.view===resolved));({overview,models,surface,rates:ratesWorkbench,catalog,settings,pricing,risk,backtest,paper,planning,fx,monitoring,experiments,operations,security})[resolved]();window.QuantLabTour?.onNavigation();}
-  $('nav a[data-view="models"]')?.insertAdjacentHTML('afterend','<a href="#surface" data-view="surface"><span class="nav-icon">∿</span> Volatility</a>');
-  $('nav a[data-view="surface"]')?.insertAdjacentHTML('afterend','<a href="#rates" data-view="rates"><span class="nav-icon">⌇</span> Rates & conventions</a>');
+  function research(){window.QuantLabResearch?.mount($('#workspace'),{datasets:state.datasets,experiments:state.experiments,methods:state.methods});}
+  function explorer(){window.QuantLabExplorer?.mount($('#workspace'),{datasets:state.datasets});}
+  function workflow(){window.QuantLabWorkflow?.mount($('#workspace'),{catalog:state.catalog,connections:state.connections,datasets:state.datasets,experiments:state.experiments,methods:state.methods});}
+  function route(){const view=location.hash.slice(1)||'workflow';const resolved=names[view]?view:'workflow';window.QuantLabWorkflow?.dispose();window.QuantLabExplorer?.dispose();window.QuantLabResearch?.dispose();window.QuantLabTrafficSetup?.dispose();document.body.classList.toggle('workflow-mode',resolved==='workflow');if(state.activeView!==resolved){window.scrollTo(0,0);$('#workspace').scrollTop=0;requestAnimationFrame(()=>window.scrollTo(0,0));state.activeView=resolved;}$('#breadcrumb').textContent=names[resolved];$$('nav a[data-view]').forEach(a=>{a.classList.toggle('active',a.dataset.view===resolved);if(a.dataset.view===resolved){const group=a.closest('details');if(group)group.open=true;}});({workflow,overview,research,models,surface,rates:ratesWorkbench,catalog,explorer,settings,pricing,risk,backtest,paper,planning,fx,monitoring,experiments,operations,security})[resolved]();window.QuantLabTour?.onNavigation();}
+  $('nav a[data-view="models"]')?.insertAdjacentHTML('afterend','<a href="#surface" data-view="surface"><svg class="nav-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ql-icon-surface"></use></svg> Volatility</a>');
+  $('nav a[data-view="surface"]')?.insertAdjacentHTML('afterend','<a href="#rates" data-view="rates"><svg class="nav-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ql-icon-rates"></use></svg> Rates & conventions</a>');
   $('#refresh').addEventListener('click',()=>refresh().catch(e=>toast(e.message,true)));
   window.addEventListener('hashchange',route);
   let tourOperation=0;
@@ -914,6 +1063,12 @@
     openSource:async id=>{const version=++tourOperation,source=sourceById(id);if(!source)return false;await tourNavigate('catalog');if(version!==tourOperation||!$('#source-search'))return false;for(const selector of ['#category-filter','#status-filter','#access-filter'])$(selector).value='';$('#source-search').value=sname(source);$('#source-search').dispatchEvent(new Event('input',{bubbles:true}));return true;},
     openSetup:()=>openSetupWizard(),
     openExport:receiptId=>window.QuantLabExports?.open(receiptId),
+    refreshData:()=>refresh(false,false),
+    openProject:id=>window.QuantLabResearch?.openProject(id),
+    openScript:id=>window.QuantLabResearch?.openScript(id),
+    openGraph:id=>window.QuantLabWorkflow?.openGraph(id),
+    openDataset:id=>window.QuantLabExplorer?.open(id),
+    openPlot:id=>window.QuantLabExplorer?.openPlot(id),
     showExperiment
   });
   function clock(){ $('#clock').textContent=new Date().toISOString().slice(11,19)+' UTC'; }clock();setInterval(clock,1000);

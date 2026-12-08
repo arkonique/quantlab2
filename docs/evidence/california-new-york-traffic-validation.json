@@ -1,0 +1,928 @@
+{
+  "schema": "quantlab2.california-new-york-traffic-validation.v1",
+  "status": "partial",
+  "checked_at": "2026-12-08T19:26:52.934806+00:00",
+  "checks": [
+    {
+      "source_id": "caltrans",
+      "params": {
+        "mode": "cameras",
+        "district": 1,
+        "limit": 1000
+      },
+      "status": "passed",
+      "normalized_rows": 149,
+      "provider_matching_records": 149,
+      "raw_hash": "364cdc445ca871c8888d42b8a65f474cdcc86fff38164e2b0ce84d42257e9a17",
+      "records_hash": "69bc1ea29a74eafae1bb1fd7a6c0566184310cd7868eb99e6557f7abd9e359c8",
+      "checked_at": "2026-12-08T19:06:54.614093+00:00",
+      "publication_unknown": true,
+      "module_hashes": {
+        "connectors.py": "4055279bccfa63bf9eeb67006f05cf6abefceef49dbebf24e11b4b29f6c7ffbd",
+        "us_traffic_data.py": "caa349e7163a5616e7306fc410077d0c16684724919d5d43f79d6c94379a5883",
+        "us_traffic_registry.json": "29fe2f5c8376b878460feb5b0c4ce08ac97311fdd8ff0e89293298e54ad19295",
+        "free_geospatial_data.py": "5991b3acd2a5dd4cd72dbafd538f523ef8bb5fdff5de8609e0e396b983767ca5",
+        "us_state_511_registry.json": "16e7981eeb1596a04cdee570268a81aaf679c7bb863cbd281423b0a15d252410"
+      }
+    },
+    {
+      "source_id": "caltrans",
+      "params": {
+        "mode": "cameras",
+        "district": 2,
+        "limit": 1000
+      },
+      "status": "passed",
+      "normalized_rows": 91,
+      "provider_matching_records": 91,
+      "raw_hash": "28796276c8f16b7ea93d7f14261f49a88fc1ceeb0e8e4fd6a8a1229d0043cac1",
+      "records_hash": "473befc3fdc1c0ffbb722bcce349ecefaa4d56de15a3158f0c18a5b9438a3f58",
+      "checked_at": "2026-12-08T19:06:56.358423+00:00",
+      "publication_unknown": true,
+      "module_hashes": {
+        "connectors.py": "4055279bccfa63bf9eeb67006f05cf6abefceef49dbebf24e11b4b29f6c7ffbd",
+        "us_traffic_data.py": "caa349e7163a5616e7306fc410077d0c16684724919d5d43f79d6c94379a5883",
+        "us_traffic_registry.json": "29fe2f5c8376b878460feb5b0c4ce08ac97311fdd8ff0e89293298e54ad19295",
+        "free_geospatial_data.py": "5991b3acd2a5dd4cd72dbafd538f523ef8bb5fdff5de8609e0e396b983767ca5",
+        "us_state_511_registry.json": "16e7981eeb1596a04cdee570268a81aaf679c7bb863cbd281423b0a15d252410"
+      }
+    },
+    {
+      "source_id": "caltrans",
+      "params": {
+        "mode": "cameras",
+        "district": 3,
+        "limit": 1000
+      },
+      "status": "passed",
+      "normalized_rows": 274,
+      "provider_matching_records": 274,
+      "raw_hash": "7c3e47b08d961cb34e98a20496d1bda98b96861024e99b90494f9466c70af2f1",
+      "records_hash": "9f8eb165c55684edab4868309e58ff1f9760af0db5492390c8ce4365373ecd88",
+      "checked_at": "2026-12-08T19:06:58.320792+00:00",
+      "publication_unknown": true,
+      "module_hashes": {
+        "connectors.py": "4055279bccfa63bf9eeb67006f05cf6abefceef49dbebf24e11b4b29f6c7ffbd",
+        "us_traffic_data.py": "caa349e7163a5616e7306fc410077d0c16684724919d5d43f79d6c94379a5883",
+        "us_traffic_registry.json": "29fe2f5c8376b878460feb5b0c4ce08ac97311fdd8ff0e89293298e54ad19295",
+        "free_geospatial_data.py": "5991b3acd2a5dd4cd72dbafd538f523ef8bb5fdff5de8609e0e396b983767ca5",
+        "us_state_511_registry.json": "16e7981eeb1596a04cdee570268a81aaf679c7bb863cbd281423b0a15d252410"
+      }
+    },
+    {
+      "source_id": "caltrans",
+      "params": {
+        "mode": "cameras",
+        "district": 4,
+        "limit": 1000
+      },
+      "status": "passed",
+      "normalized_rows": 779,
+      "provider_matching_records": 779,
+      "raw_hash": "436f060b5fecc3c3794071979bb0c4e1dd3a33cb3c564d85dc7669e0cc746d20",
+      "records_hash": "837c03fa56d67d8c4c58acbceed32e18588363a292b0126d41905fe183f8a537",
+      "checked_at": "2026-12-08T19:07:03.315932+00:00",
+      "publication_unknown": true,
+      "module_hashes": {
+        "connectors.py": "4055279bccfa63bf9eeb67006f05cf6abefceef49dbebf24e11b4b29f6c7ffbd",
+        "us_traffic_data.py": "caa349e7163a5616e7306fc410077d0c16684724919d5d43f79d6c94379a5883",
+        "us_traffic_registry.json": "29fe2f5c8376b878460feb5b0c4ce08ac97311fdd8ff0e89293298e54ad19295",
+        "free_geospatial_data.py": "5991b3acd2a5dd4cd72dbafd538f523ef8bb5fdff5de8609e0e396b983767ca5",
+        "us_state_511_registry.json": "16e7981eeb1596a04cdee570268a81aaf679c7bb863cbd281423b0a15d252410"
+      }
+    },
+    {
+      "source_id": "caltrans",
+      "params": {
+        "mode": "cameras",
+        "district": 5,
+        "limit": 1000
+      },
+      "status": "passed",
+      "normalized_rows": 181,
+      "provider_matching_records": 181,
+      "raw_hash": "aae56946aa13db8c58c0d8090c4e04b3ee0ccdf5cc8aafe353289e0909aca9db",
+      "records_hash": "9077c84b552f6917577fd03b71dfedfdb927f096af861a43b11eb9c279e0cdf6",
+      "checked_at": "2026-12-08T19:07:05.605861+00:00",
+      "publication_unknown": true,
+      "module_hashes": {
+        "connectors.py": "4055279bccfa63bf9eeb67006f05cf6abefceef49dbebf24e11b4b29f6c7ffbd",
+        "us_traffic_data.py": "caa349e7163a5616e7306fc410077d0c16684724919d5d43f79d6c94379a5883",
+        "us_traffic_registry.json": "29fe2f5c8376b878460feb5b0c4ce08ac97311fdd8ff0e89293298e54ad19295",
+        "free_geospatial_data.py": "5991b3acd2a5dd4cd72dbafd538f523ef8bb5fdff5de8609e0e396b983767ca5",
+        "us_state_511_registry.json": "16e7981eeb1596a04cdee570268a81aaf679c7bb863cbd281423b0a15d252410"
+      }
+    },
+    {
+      "source_id": "caltrans",
+      "params": {
+        "mode": "cameras",
+        "district": 6,
+        "limit": 1000
+      },
+      "status": "passed",
+      "normalized_rows": 126,
+      "provider_matching_records": 126,
+      "raw_hash": "ce7a76e30534683bd414ace5cd2a59b43ce66cce4a296c505bdf81793a2d74bf",
+      "records_hash": "369c26f4b9210c9e964889773d1469fffe34e134b3baf0039b8fa1c2821a1186",
+      "checked_at": "2026-12-08T19:07:07.206404+00:00",
+      "publication_unknown": true,
+      "module_hashes": {
+        "connectors.py": "4055279bccfa63bf9eeb67006f05cf6abefceef49dbebf24e11b4b29f6c7ffbd",
+        "us_traffic_data.py": "caa349e7163a5616e7306fc410077d0c16684724919d5d43f79d6c94379a5883",
+        "us_traffic_registry.json": "29fe2f5c8376b878460feb5b0c4ce08ac97311fdd8ff0e89293298e54ad19295",
+        "free_geospatial_data.py": "5991b3acd2a5dd4cd72dbafd538f523ef8bb5fdff5de8609e0e396b983767ca5",
+        "us_state_511_registry.json": "16e7981eeb1596a04cdee570268a81aaf679c7bb863cbd281423b0a15d252410"
+      }
+    },
+    {
+      "source_id": "caltrans",
+      "params": {
+        "mode": "cameras",
+        "district": 7,
+        "limit": 1000
+      },
+      "status": "passed",
+      "normalized_rows": 597,
+      "provider_matching_records": 597,
+      "raw_hash": "89e99b79ffe89e76a1fa2528581c926eb95941b1800c7b2e9b36c5d2066d2704",
+      "records_hash": "4992c03844ea6d62e1690da793747ccb700be57f7f2095f8a9f3d1a52f47fc05",
+      "checked_at": "2026-12-08T19:07:10.891797+00:00",
+      "publication_unknown": true,
+      "module_hashes": {
+        "connectors.py": "4055279bccfa63bf9eeb67006f05cf6abefceef49dbebf24e11b4b29f6c7ffbd",
+        "us_traffic_data.py": "caa349e7163a5616e7306fc410077d0c16684724919d5d43f79d6c94379a5883",
+        "us_traffic_registry.json": "29fe2f5c8376b878460feb5b0c4ce08ac97311fdd8ff0e89293298e54ad19295",
+        "free_geospatial_data.py": "5991b3acd2a5dd4cd72dbafd538f523ef8bb5fdff5de8609e0e396b983767ca5",
+        "us_state_511_registry.json": "16e7981eeb1596a04cdee570268a81aaf679c7bb863cbd281423b0a15d252410"
+      }
+    },
+    {
+      "source_id": "caltrans",
+      "params": {
+        "mode": "cameras",
+        "district": 8,
+        "limit": 1000
+      },
+      "status": "passed",
+      "normalized_rows": 504,
+      "provider_matching_records": 504,
+      "raw_hash": "15961d0236ab0cde84517db13ad8ddc7afc61e34dafa91afd910f779c4582119",
+      "records_hash": "a21cdf8f6c3e2a93d6a7adb5b09a9cfbe6ba5633b93ce0bc2e0181d70961f34a",
+      "checked_at": "2026-12-08T19:07:14.825192+00:00",
+      "publication_unknown": true,
+      "module_hashes": {
+        "connectors.py": "4055279bccfa63bf9eeb67006f05cf6abefceef49dbebf24e11b4b29f6c7ffbd",
+        "us_traffic_data.py": "caa349e7163a5616e7306fc410077d0c16684724919d5d43f79d6c94379a5883",
+        "us_traffic_registry.json": "29fe2f5c8376b878460feb5b0c4ce08ac97311fdd8ff0e89293298e54ad19295",
+        "free_geospatial_data.py": "5991b3acd2a5dd4cd72dbafd538f523ef8bb5fdff5de8609e0e396b983767ca5",
+        "us_state_511_registry.json": "16e7981eeb1596a04cdee570268a81aaf679c7bb863cbd281423b0a15d252410"
+      }
+    },
+    {
+      "source_id": "caltrans",
+      "params": {
+        "mode": "cameras",
+        "district": 9,
+        "limit": 1000
+      },
+      "status": "passed",
+      "normalized_rows": 23,
+      "provider_matching_records": 23,
+      "raw_hash": "8e90f5b2a83466bac4103a31c18baf68a092831eeaa956634ce2d64b81a7b6e6",
+      "records_hash": "872b16d8578525793d02a6dc4f27e16295550815ae42626d2f65b0e7815c9224",
+      "checked_at": "2026-12-08T19:07:15.774235+00:00",
+      "publication_unknown": true,
+      "module_hashes": {
+        "connectors.py": "4055279bccfa63bf9eeb67006f05cf6abefceef49dbebf24e11b4b29f6c7ffbd",
+        "us_traffic_data.py": "caa349e7163a5616e7306fc410077d0c16684724919d5d43f79d6c94379a5883",
+        "us_traffic_registry.json": "29fe2f5c8376b878460feb5b0c4ce08ac97311fdd8ff0e89293298e54ad19295",
+        "free_geospatial_data.py": "5991b3acd2a5dd4cd72dbafd538f523ef8bb5fdff5de8609e0e396b983767ca5",
+        "us_state_511_registry.json": "16e7981eeb1596a04cdee570268a81aaf679c7bb863cbd281423b0a15d252410"
+      }
+    },
+    {
+      "source_id": "caltrans",
+      "params": {
+        "mode": "cameras",
+        "district": 10,
+        "limit": 1000
+      },
+      "status": "passed",
+      "normalized_rows": 156,
+      "provider_matching_records": 156,
+      "raw_hash": "2c55aff40173b9a7ebc1aa71d801babf20402cc30ed16f203911cf7b4dbe7902",
+      "records_hash": "da436d14f4b7cdc49c2c76c57331e83357ed67b84dd8394ed3532d618f44268c",
+      "checked_at": "2026-12-08T19:07:17.832662+00:00",
+      "publication_unknown": true,
+      "module_hashes": {
+        "connectors.py": "4055279bccfa63bf9eeb67006f05cf6abefceef49dbebf24e11b4b29f6c7ffbd",
+        "us_traffic_data.py": "caa349e7163a5616e7306fc410077d0c16684724919d5d43f79d6c94379a5883",
+        "us_traffic_registry.json": "29fe2f5c8376b878460feb5b0c4ce08ac97311fdd8ff0e89293298e54ad19295",
+        "free_geospatial_data.py": "5991b3acd2a5dd4cd72dbafd538f523ef8bb5fdff5de8609e0e396b983767ca5",
+        "us_state_511_registry.json": "16e7981eeb1596a04cdee570268a81aaf679c7bb863cbd281423b0a15d252410"
+      }
+    },
+    {
+      "source_id": "caltrans",
+      "params": {
+        "mode": "cameras",
+        "district": 11,
+        "limit": 1000
+      },
+      "status": "passed",
+      "normalized_rows": 324,
+      "provider_matching_records": 324,
+      "raw_hash": "5b37334238fcced1b89950e7df3eacc900dfca4195df8d78394826f78ef0d9a6",
+      "records_hash": "b2150a44edd728481b553aa1faacda5b83d5d52c9253bfef7bb43b427b33aaeb",
+      "checked_at": "2026-12-08T19:07:19.990876+00:00",
+      "publication_unknown": true,
+      "module_hashes": {
+        "connectors.py": "4055279bccfa63bf9eeb67006f05cf6abefceef49dbebf24e11b4b29f6c7ffbd",
+        "us_traffic_data.py": "caa349e7163a5616e7306fc410077d0c16684724919d5d43f79d6c94379a5883",
+        "us_traffic_registry.json": "29fe2f5c8376b878460feb5b0c4ce08ac97311fdd8ff0e89293298e54ad19295",
+        "free_geospatial_data.py": "5991b3acd2a5dd4cd72dbafd538f523ef8bb5fdff5de8609e0e396b983767ca5",
+        "us_state_511_registry.json": "16e7981eeb1596a04cdee570268a81aaf679c7bb863cbd281423b0a15d252410"
+      }
+    },
+    {
+      "source_id": "caltrans",
+      "params": {
+        "mode": "cameras",
+        "district": 12,
+        "limit": 1000
+      },
+      "status": "passed",
+      "normalized_rows": 420,
+      "provider_matching_records": 420,
+      "raw_hash": "074218f072680429ef0acb615a3595ed816ae8c5f0b57fdd76d78a3b20064405",
+      "records_hash": "db41dffe37fa00c9317ec364060f2b0b672963376da482602520a1ca4f00981e",
+      "checked_at": "2026-12-08T19:07:23.832242+00:00",
+      "publication_unknown": true,
+      "module_hashes": {
+        "connectors.py": "4055279bccfa63bf9eeb67006f05cf6abefceef49dbebf24e11b4b29f6c7ffbd",
+        "us_traffic_data.py": "caa349e7163a5616e7306fc410077d0c16684724919d5d43f79d6c94379a5883",
+        "us_traffic_registry.json": "29fe2f5c8376b878460feb5b0c4ce08ac97311fdd8ff0e89293298e54ad19295",
+        "free_geospatial_data.py": "5991b3acd2a5dd4cd72dbafd538f523ef8bb5fdff5de8609e0e396b983767ca5",
+        "us_state_511_registry.json": "16e7981eeb1596a04cdee570268a81aaf679c7bb863cbd281423b0a15d252410"
+      }
+    },
+    {
+      "source_id": "caltrans",
+      "params": {
+        "mode": "camera_image",
+        "district": 3,
+        "camera_id": "d3:1"
+      },
+      "status": "passed",
+      "normalized_rows": 1,
+      "provider_matching_records": 274,
+      "raw_hash": "9e82efae0f85adc73b003d963674b97b0a6d410c24d2f5818601e78045cf4af5",
+      "records_hash": "a30293b6f688eb5d53146445f5912e862471bb3603b42c0d289770c351d3d07e",
+      "checked_at": "2026-12-08T19:07:25.869382+00:00",
+      "publication_unknown": true,
+      "module_hashes": {
+        "connectors.py": "4055279bccfa63bf9eeb67006f05cf6abefceef49dbebf24e11b4b29f6c7ffbd",
+        "us_traffic_data.py": "caa349e7163a5616e7306fc410077d0c16684724919d5d43f79d6c94379a5883",
+        "us_traffic_registry.json": "29fe2f5c8376b878460feb5b0c4ce08ac97311fdd8ff0e89293298e54ad19295",
+        "free_geospatial_data.py": "5991b3acd2a5dd4cd72dbafd538f523ef8bb5fdff5de8609e0e396b983767ca5",
+        "us_state_511_registry.json": "16e7981eeb1596a04cdee570268a81aaf679c7bb863cbd281423b0a15d252410"
+      },
+      "bytes": 12869,
+      "image_sha256": "9a1cbbdce4c8c0f67b94fe1ee8a63bd57a1defd272bbd6bb1389e0ca1852fc25",
+      "media_type": "image/jpeg"
+    },
+    {
+      "source_id": "new_york_511",
+      "params": {
+        "mode": "cameras",
+        "limit": 1000
+      },
+      "status": "passed",
+      "normalized_rows": 1000,
+      "provider_matching_records": 2920,
+      "raw_hash": "e44761869cf0be99bdcdbb071b2f9b12bc170df65529bb73812180b252175163",
+      "records_hash": "125c3078ce3b0048e8a71aa08a45f7519b3ac894c6530267ad1b7542f97ac67e",
+      "checked_at": "2026-12-08T19:07:26.853784+00:00",
+      "publication_unknown": true,
+      "module_hashes": {
+        "connectors.py": "4055279bccfa63bf9eeb67006f05cf6abefceef49dbebf24e11b4b29f6c7ffbd",
+        "us_traffic_data.py": "caa349e7163a5616e7306fc410077d0c16684724919d5d43f79d6c94379a5883",
+        "us_traffic_registry.json": "29fe2f5c8376b878460feb5b0c4ce08ac97311fdd8ff0e89293298e54ad19295",
+        "free_geospatial_data.py": "5991b3acd2a5dd4cd72dbafd538f523ef8bb5fdff5de8609e0e396b983767ca5",
+        "us_state_511_registry.json": "16e7981eeb1596a04cdee570268a81aaf679c7bb863cbd281423b0a15d252410"
+      }
+    },
+    {
+      "source_id": "new_york_511",
+      "params": {
+        "mode": "events",
+        "event_classification": "incidents",
+        "limit": 1000
+      },
+      "status": "passed",
+      "normalized_rows": 10,
+      "provider_matching_records": 10,
+      "raw_hash": "f9324ed621d2d5cc2e912337b3898f7053a6f81d2621def39d785c1816a4bfd2",
+      "records_hash": "aeb520f48a03d29ceffc366b97ef01bdf72e829bfdfe03ea865757a56618ef23",
+      "checked_at": "2026-12-08T19:07:27.401974+00:00",
+      "publication_unknown": true,
+      "module_hashes": {
+        "connectors.py": "4055279bccfa63bf9eeb67006f05cf6abefceef49dbebf24e11b4b29f6c7ffbd",
+        "us_traffic_data.py": "caa349e7163a5616e7306fc410077d0c16684724919d5d43f79d6c94379a5883",
+        "us_traffic_registry.json": "29fe2f5c8376b878460feb5b0c4ce08ac97311fdd8ff0e89293298e54ad19295",
+        "free_geospatial_data.py": "5991b3acd2a5dd4cd72dbafd538f523ef8bb5fdff5de8609e0e396b983767ca5",
+        "us_state_511_registry.json": "16e7981eeb1596a04cdee570268a81aaf679c7bb863cbd281423b0a15d252410"
+      }
+    },
+    {
+      "source_id": "new_york_511",
+      "params": {
+        "mode": "events",
+        "event_classification": "construction",
+        "limit": 1000
+      },
+      "status": "passed",
+      "normalized_rows": 1000,
+      "provider_matching_records": 1351,
+      "raw_hash": "8e2245e281daf5324f06ea74b1fda07744475af42d8e507ff337ad0f41b1418a",
+      "records_hash": "550c3b221c4da66ef9ce52930e59c6a81c770c6acfe61b7fa0ddea69f2e93016",
+      "checked_at": "2026-12-08T19:07:30.612239+00:00",
+      "publication_unknown": true,
+      "module_hashes": {
+        "connectors.py": "4055279bccfa63bf9eeb67006f05cf6abefceef49dbebf24e11b4b29f6c7ffbd",
+        "us_traffic_data.py": "caa349e7163a5616e7306fc410077d0c16684724919d5d43f79d6c94379a5883",
+        "us_traffic_registry.json": "29fe2f5c8376b878460feb5b0c4ce08ac97311fdd8ff0e89293298e54ad19295",
+        "free_geospatial_data.py": "5991b3acd2a5dd4cd72dbafd538f523ef8bb5fdff5de8609e0e396b983767ca5",
+        "us_state_511_registry.json": "16e7981eeb1596a04cdee570268a81aaf679c7bb863cbd281423b0a15d252410"
+      }
+    },
+    {
+      "source_id": "new_york_511",
+      "params": {
+        "mode": "events",
+        "event_classification": "closures",
+        "limit": 1000
+      },
+      "status": "passed",
+      "normalized_rows": 246,
+      "provider_matching_records": 246,
+      "raw_hash": "191520ffa0df4e17b59a82472d9461a57d3de9b5e46b3b54b3e113da83bec226",
+      "records_hash": "ceb9987f0a0945e5f47e25c5acfea221e38eb7ce66bbc1848590f6cd43ba553a",
+      "checked_at": "2026-12-08T19:07:35.115461+00:00",
+      "publication_unknown": true,
+      "module_hashes": {
+        "connectors.py": "4055279bccfa63bf9eeb67006f05cf6abefceef49dbebf24e11b4b29f6c7ffbd",
+        "us_traffic_data.py": "caa349e7163a5616e7306fc410077d0c16684724919d5d43f79d6c94379a5883",
+        "us_traffic_registry.json": "29fe2f5c8376b878460feb5b0c4ce08ac97311fdd8ff0e89293298e54ad19295",
+        "free_geospatial_data.py": "5991b3acd2a5dd4cd72dbafd538f523ef8bb5fdff5de8609e0e396b983767ca5",
+        "us_state_511_registry.json": "16e7981eeb1596a04cdee570268a81aaf679c7bb863cbd281423b0a15d252410"
+      }
+    },
+    {
+      "source_id": "new_york_511",
+      "params": {
+        "mode": "camera_image",
+        "camera_id": "20930"
+      },
+      "status": "failed",
+      "error_type": "ConnectorError",
+      "message": "Provider could not be reached; no observations were accepted",
+      "image_origin": "https://nyctmc.org"
+    },
+    {
+      "source_id": "new_york_511",
+      "params": {
+        "mode": "camera_image",
+        "camera_id": "34172",
+        "view_id": "aed9f0b088e4d3da294da86d09d5eb427bf573dd96e7db6be743710e0baa2901"
+      },
+      "status": "passed",
+      "normalized_rows": 1,
+      "provider_matching_records": 2920,
+      "raw_hash": "26090eed539320271d7aa26033afd6de6024162fd78296929e3d74dac9a986c8",
+      "records_hash": "b9bf7d45e1d99cbb023134a393969accfe84fecff1a1e0b5058c230476299523",
+      "checked_at": "2026-12-08T19:10:26.333295+00:00",
+      "publication_unknown": true,
+      "module_hashes": {
+        "connectors.py": "4055279bccfa63bf9eeb67006f05cf6abefceef49dbebf24e11b4b29f6c7ffbd",
+        "us_traffic_data.py": "caa349e7163a5616e7306fc410077d0c16684724919d5d43f79d6c94379a5883",
+        "us_traffic_registry.json": "29fe2f5c8376b878460feb5b0c4ce08ac97311fdd8ff0e89293298e54ad19295",
+        "free_geospatial_data.py": "5991b3acd2a5dd4cd72dbafd538f523ef8bb5fdff5de8609e0e396b983767ca5",
+        "us_state_511_registry.json": "16e7981eeb1596a04cdee570268a81aaf679c7bb863cbd281423b0a15d252410"
+      },
+      "bytes": 92856,
+      "image_sha256": "5ce42fc1e52aad40a35fd2a1360da128f2d4a8858b88f2cd488edb6ee9538fa4",
+      "media_type": "image/jpeg",
+      "image_origin": "https://public.carsprogram.org",
+      "selection_basis": "Different real camera/view selected from exact retained official inventory; failed camera URL was not rewritten"
+    }
+  ],
+  "service_to_store": true,
+  "credentials_used": false,
+  "os_settings_changed": false,
+  "scope": "Current public agency responses:12Caltransdistrict camera inventories, NYreturnedcamera subset and incident/construction/closure categories; one approved still per state if returned.",
+  "limitations": [
+    "State-highway/participating-agency devices, not all roads, every camera or complete traffic volume.",
+    "NYpublic map API does not document total/paging; returned inventory is a subset, not certified statewide completeness.",
+    "Camera catalog updated times do not establish image capture/publication; known_from is retrieval and available_at unknown.",
+    "Snapshots are current retained samples, not a historical image archive or continuous uptime guarantee.",
+    "A returned nyctmc.org camera still was unreachable during this check; a distinct retained official public.carsprogram.org camera was checked separately. No host rewrite, proxy or TLS bypass was used."
+  ],
+  "caltrans_closures_travel": {
+    "schema": "quantlab2.caltrans-closures-travel-validation.v1",
+    "status": "passed",
+    "checked_at": "2026-12-08T19:26:52.934806+00:00",
+    "service_to_store": true,
+    "queries": [
+      {
+        "source_id": "caltrans",
+        "mode": "lane_closures",
+        "district": 1,
+        "status": "passed",
+        "selected_rows": 462,
+        "provider_source_rows": 462,
+        "records_hash": "8e190bae6e47fc7e2a8cbd315be6f670a4101958994e474c7aa512dd2f34925b",
+        "raw_hash": "fa8bd2059f31362fd067069ca1b4f617b3fe5e6953aaccb59805573f73edce7d",
+        "checked_at": "2026-12-08T19:15:34.275206+00:00",
+        "source_event_time_min": "2026-12-08T19:08:02Z",
+        "source_event_time_max": "2026-12-08T19:08:02Z",
+        "publication_unknown": true,
+        "module_hashes": {
+          "connectors.py": "79f83f692af9ffe63bc04fd7931cda30f20b3c58cd7a1ef9c2b19b0fd6c716b6",
+          "caltrans_data.py": "1113a954553c246bbaa49ca16c12ae161be5bf1676c53ef0bb7fe540feaa1689"
+        },
+        "age_notes": {},
+        "observation_scope": "Record creation/modification age does not by itself establish closure-feed staleness; planned/actual clocks retained separately"
+      },
+      {
+        "source_id": "caltrans",
+        "mode": "lane_closures",
+        "district": 2,
+        "status": "passed",
+        "selected_rows": 127,
+        "provider_source_rows": 127,
+        "records_hash": "050316a82a58920ce54785cbfb002dc5ee4ab05a704e7d076603db369826871e",
+        "raw_hash": "2408b7713ae08fd1f23cb593588e76a43da8e6720c3a023b44cd86d894b988fc",
+        "checked_at": "2026-12-08T19:15:35.903832+00:00",
+        "source_event_time_min": "2026-12-08T19:13:01Z",
+        "source_event_time_max": "2026-12-08T19:13:01Z",
+        "publication_unknown": true,
+        "module_hashes": {
+          "connectors.py": "79f83f692af9ffe63bc04fd7931cda30f20b3c58cd7a1ef9c2b19b0fd6c716b6",
+          "caltrans_data.py": "1113a954553c246bbaa49ca16c12ae161be5bf1676c53ef0bb7fe540feaa1689"
+        },
+        "age_notes": {},
+        "observation_scope": "Record creation/modification age does not by itself establish closure-feed staleness; planned/actual clocks retained separately"
+      },
+      {
+        "source_id": "caltrans",
+        "mode": "lane_closures",
+        "district": 3,
+        "status": "passed",
+        "selected_rows": 782,
+        "provider_source_rows": 782,
+        "records_hash": "468e5f33088cd824bb30f37ac1c011b98f22299718ab86adf162c9b52a146aaa",
+        "raw_hash": "9afec22dc69b9771c818477988388ab99adc86c32b29d7b07a8acd0977349f5a",
+        "checked_at": "2026-12-08T19:15:41.858324+00:00",
+        "source_event_time_min": "2026-12-08T19:08:02Z",
+        "source_event_time_max": "2026-12-08T19:08:02Z",
+        "publication_unknown": true,
+        "module_hashes": {
+          "connectors.py": "79f83f692af9ffe63bc04fd7931cda30f20b3c58cd7a1ef9c2b19b0fd6c716b6",
+          "caltrans_data.py": "1113a954553c246bbaa49ca16c12ae161be5bf1676c53ef0bb7fe540feaa1689"
+        },
+        "age_notes": {},
+        "observation_scope": "Record creation/modification age does not by itself establish closure-feed staleness; planned/actual clocks retained separately"
+      },
+      {
+        "source_id": "caltrans",
+        "mode": "lane_closures",
+        "district": 4,
+        "status": "passed",
+        "selected_rows": 1000,
+        "provider_source_rows": 1248,
+        "records_hash": "6bf28792ae002c5ed55653a5e2910c0c6b108ea8b32a292ca7052b1f40c89c62",
+        "raw_hash": "51d52b51446ef82edfee8aa14c4c2ea656998ab92a77c6aafad7d297327ab8fb",
+        "checked_at": "2026-12-08T19:15:48.026856+00:00",
+        "source_event_time_min": "2026-12-08T18:48:03Z",
+        "source_event_time_max": "2026-12-08T18:48:03Z",
+        "publication_unknown": true,
+        "module_hashes": {
+          "connectors.py": "79f83f692af9ffe63bc04fd7931cda30f20b3c58cd7a1ef9c2b19b0fd6c716b6",
+          "caltrans_data.py": "1113a954553c246bbaa49ca16c12ae161be5bf1676c53ef0bb7fe540feaa1689"
+        },
+        "age_notes": {},
+        "observation_scope": "Record creation/modification age does not by itself establish closure-feed staleness; planned/actual clocks retained separately"
+      },
+      {
+        "source_id": "caltrans",
+        "mode": "lane_closures",
+        "district": 5,
+        "status": "passed",
+        "selected_rows": 704,
+        "provider_source_rows": 704,
+        "records_hash": "5f9813774c8a74570e41d040d48790ceb51a43de20263d8bd45f420d52ebebf3",
+        "raw_hash": "bdc4d6629343ae98242fcda99482d180b31b161ec19a960b3a23b79c0d51ced1",
+        "checked_at": "2026-12-08T19:15:54.433370+00:00",
+        "source_event_time_min": "2026-12-08T19:08:03Z",
+        "source_event_time_max": "2026-12-08T19:08:03Z",
+        "publication_unknown": true,
+        "module_hashes": {
+          "connectors.py": "79f83f692af9ffe63bc04fd7931cda30f20b3c58cd7a1ef9c2b19b0fd6c716b6",
+          "caltrans_data.py": "1113a954553c246bbaa49ca16c12ae161be5bf1676c53ef0bb7fe540feaa1689"
+        },
+        "age_notes": {},
+        "observation_scope": "Record creation/modification age does not by itself establish closure-feed staleness; planned/actual clocks retained separately"
+      },
+      {
+        "source_id": "caltrans",
+        "mode": "lane_closures",
+        "district": 6,
+        "status": "passed",
+        "selected_rows": 498,
+        "provider_source_rows": 498,
+        "records_hash": "03b5a5dca9c826180c27b3ed9d6593098f46c773a8c77c21f6a3ccd8a5ce0e64",
+        "raw_hash": "ca8ffc18d06da3f76918e01fd9584ecfbf7d670a2d692df168adf1235abf5352",
+        "checked_at": "2026-12-08T19:15:58.492959+00:00",
+        "source_event_time_min": "2026-12-08T19:08:04Z",
+        "source_event_time_max": "2026-12-08T19:08:04Z",
+        "publication_unknown": true,
+        "module_hashes": {
+          "connectors.py": "79f83f692af9ffe63bc04fd7931cda30f20b3c58cd7a1ef9c2b19b0fd6c716b6",
+          "caltrans_data.py": "1113a954553c246bbaa49ca16c12ae161be5bf1676c53ef0bb7fe540feaa1689"
+        },
+        "age_notes": {},
+        "observation_scope": "Record creation/modification age does not by itself establish closure-feed staleness; planned/actual clocks retained separately"
+      },
+      {
+        "source_id": "caltrans",
+        "mode": "lane_closures",
+        "district": 8,
+        "status": "passed",
+        "selected_rows": 1000,
+        "provider_source_rows": 1528,
+        "records_hash": "63c733bd1c1318250c45e41fef569221fea54ad8f86d3da97cf19fb5fa9bde9e",
+        "raw_hash": "6a806ea2d8d9142974699504d2dcdf578944117f1034594ddbd9a94004eb4bba",
+        "checked_at": "2026-12-08T19:16:06.258894+00:00",
+        "source_event_time_min": "2026-12-08T19:08:04Z",
+        "source_event_time_max": "2026-12-08T19:08:04Z",
+        "publication_unknown": true,
+        "module_hashes": {
+          "connectors.py": "79f83f692af9ffe63bc04fd7931cda30f20b3c58cd7a1ef9c2b19b0fd6c716b6",
+          "caltrans_data.py": "1113a954553c246bbaa49ca16c12ae161be5bf1676c53ef0bb7fe540feaa1689"
+        },
+        "age_notes": {},
+        "observation_scope": "Record creation/modification age does not by itself establish closure-feed staleness; planned/actual clocks retained separately"
+      },
+      {
+        "source_id": "caltrans",
+        "mode": "lane_closures",
+        "district": 9,
+        "status": "passed",
+        "selected_rows": 87,
+        "provider_source_rows": 87,
+        "records_hash": "1cd5c983b4f998861bbda54882352b31698681b4008083eaeafe9f10ca6f46ec",
+        "raw_hash": "2b2d31fc0f33ecb714c5d47ddc0b3b0666448d31082a15ac7aedcc48f2fa4de3",
+        "checked_at": "2026-12-08T19:16:07.812930+00:00",
+        "source_event_time_min": "2026-12-08T19:13:03Z",
+        "source_event_time_max": "2026-12-08T19:13:03Z",
+        "publication_unknown": true,
+        "module_hashes": {
+          "connectors.py": "79f83f692af9ffe63bc04fd7931cda30f20b3c58cd7a1ef9c2b19b0fd6c716b6",
+          "caltrans_data.py": "1113a954553c246bbaa49ca16c12ae161be5bf1676c53ef0bb7fe540feaa1689"
+        },
+        "age_notes": {},
+        "observation_scope": "Record creation/modification age does not by itself establish closure-feed staleness; planned/actual clocks retained separately"
+      },
+      {
+        "source_id": "caltrans",
+        "mode": "lane_closures",
+        "district": 10,
+        "status": "passed",
+        "selected_rows": 300,
+        "provider_source_rows": 300,
+        "records_hash": "a8f569caec071ca7fbe42477090659f5352eea78ea2580eababbf05e57822c9d",
+        "raw_hash": "37e35165bf8c34e952dd670e330b94af313dc1c0989821006931f5735d8fd0a2",
+        "checked_at": "2026-12-08T19:16:09.433750+00:00",
+        "source_event_time_min": "2026-12-08T19:13:03Z",
+        "source_event_time_max": "2026-12-08T19:13:03Z",
+        "publication_unknown": true,
+        "module_hashes": {
+          "connectors.py": "79f83f692af9ffe63bc04fd7931cda30f20b3c58cd7a1ef9c2b19b0fd6c716b6",
+          "caltrans_data.py": "1113a954553c246bbaa49ca16c12ae161be5bf1676c53ef0bb7fe540feaa1689"
+        },
+        "age_notes": {},
+        "observation_scope": "Record creation/modification age does not by itself establish closure-feed staleness; planned/actual clocks retained separately"
+      },
+      {
+        "source_id": "caltrans",
+        "mode": "lane_closures",
+        "district": 11,
+        "status": "passed",
+        "selected_rows": 506,
+        "provider_source_rows": 506,
+        "records_hash": "fea7bf316ad4a091a59ce65c952033e8ab614387e3781a887f0d1674bf008610",
+        "raw_hash": "2b1fab5cd869e94d81b8331e5342c1989a422ca8f70ede7b6d0aaa000c142c6e",
+        "checked_at": "2026-12-08T19:16:12.578445+00:00",
+        "source_event_time_min": "2026-12-08T19:13:03Z",
+        "source_event_time_max": "2026-12-08T19:13:03Z",
+        "publication_unknown": true,
+        "module_hashes": {
+          "connectors.py": "79f83f692af9ffe63bc04fd7931cda30f20b3c58cd7a1ef9c2b19b0fd6c716b6",
+          "caltrans_data.py": "1113a954553c246bbaa49ca16c12ae161be5bf1676c53ef0bb7fe540feaa1689"
+        },
+        "age_notes": {},
+        "observation_scope": "Record creation/modification age does not by itself establish closure-feed staleness; planned/actual clocks retained separately"
+      },
+      {
+        "source_id": "caltrans",
+        "mode": "lane_closures",
+        "district": 12,
+        "status": "passed",
+        "selected_rows": 799,
+        "provider_source_rows": 799,
+        "records_hash": "a989aace05ad24665722f23c8472ca832c49010a167da4fc6733e92f783ffbcb",
+        "raw_hash": "bf7e2a965a7161eab8245121ed37d77b577b93c0d47f0e6f146712bc268dde0e",
+        "checked_at": "2026-12-08T19:16:18.083448+00:00",
+        "source_event_time_min": "2026-12-08T19:08:05Z",
+        "source_event_time_max": "2026-12-08T19:08:05Z",
+        "publication_unknown": true,
+        "module_hashes": {
+          "connectors.py": "79f83f692af9ffe63bc04fd7931cda30f20b3c58cd7a1ef9c2b19b0fd6c716b6",
+          "caltrans_data.py": "1113a954553c246bbaa49ca16c12ae161be5bf1676c53ef0bb7fe540feaa1689"
+        },
+        "age_notes": {},
+        "observation_scope": "Record creation/modification age does not by itself establish closure-feed staleness; planned/actual clocks retained separately"
+      },
+      {
+        "source_id": "caltrans",
+        "mode": "travel_times",
+        "district": 3,
+        "status": "passed",
+        "selected_rows": 14,
+        "provider_source_rows": 14,
+        "records_hash": "3238de2e2a4a9c456b6db7ff2515b64406c350d58590efa6e76f51ec65de3285",
+        "raw_hash": "6feaaf2e6c1320c66fa13ba1e5b0308a0065160c899158ad8214b38d1877b2aa",
+        "checked_at": "2026-12-08T19:16:18.892417+00:00",
+        "source_event_time_min": "2019-12-16T18:32:42Z",
+        "source_event_time_max": "2019-12-16T18:32:42Z",
+        "publication_unknown": true,
+        "module_hashes": {
+          "connectors.py": "79f83f692af9ffe63bc04fd7931cda30f20b3c58cd7a1ef9c2b19b0fd6c716b6",
+          "caltrans_data.py": "1113a954553c246bbaa49ca16c12ae161be5bf1676c53ef0bb7fe540feaa1689"
+        },
+        "age_notes": {
+          "source_observations_older_than_24h": 14
+        },
+        "observation_scope": "Reported source observation clocks; old dates are not current traffic"
+      },
+      {
+        "source_id": "caltrans",
+        "mode": "travel_times",
+        "district": 8,
+        "status": "passed",
+        "selected_rows": 0,
+        "provider_source_rows": 0,
+        "records_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "raw_hash": "1640dc5a6e1eb5532512c6fe08bde9b0878b1fcdbae5982cb64d446d89559961",
+        "checked_at": "2026-12-08T19:16:19.506656+00:00",
+        "source_event_time_min": null,
+        "source_event_time_max": null,
+        "publication_unknown": true,
+        "module_hashes": {
+          "connectors.py": "79f83f692af9ffe63bc04fd7931cda30f20b3c58cd7a1ef9c2b19b0fd6c716b6",
+          "caltrans_data.py": "1113a954553c246bbaa49ca16c12ae161be5bf1676c53ef0bb7fe540feaa1689"
+        },
+        "age_notes": {
+          "source_observations_older_than_24h": 0
+        },
+        "observation_scope": "Reported source observation clocks; old dates are not current traffic"
+      },
+      {
+        "source_id": "caltrans",
+        "mode": "travel_times",
+        "district": 11,
+        "status": "passed",
+        "selected_rows": 75,
+        "provider_source_rows": 75,
+        "records_hash": "5d0ebf168892f0a8b89f9f67af1732435c24400968601f9d80dd9018930ad8ba",
+        "raw_hash": "92dc511c14b050caa1a2f6ccf43be1cc800762807b41432a6963e4ad3f22c282",
+        "checked_at": "2026-12-08T19:16:20.730984+00:00",
+        "source_event_time_min": "2022-09-24T18:37:42Z",
+        "source_event_time_max": "2022-09-24T18:37:42Z",
+        "publication_unknown": true,
+        "module_hashes": {
+          "connectors.py": "79f83f692af9ffe63bc04fd7931cda30f20b3c58cd7a1ef9c2b19b0fd6c716b6",
+          "caltrans_data.py": "1113a954553c246bbaa49ca16c12ae161be5bf1676c53ef0bb7fe540feaa1689"
+        },
+        "age_notes": {
+          "source_observations_older_than_24h": 75
+        },
+        "observation_scope": "Reported source observation clocks; old dates are not current traffic"
+      },
+      {
+        "source_id": "caltrans",
+        "mode": "lane_closures",
+        "district": 7,
+        "status": "passed",
+        "selected_rows": 1000,
+        "provider_source_rows": 5377,
+        "raw_hash": "8d559b205eb870e17d770ab28e0bfadce555a37030c32f696c68102a5328770d",
+        "records_hash": "7ff9e3a72bdcfee10f9620be86e97b7e1054491fafe152ad9bc345ae281a0046",
+        "checked_at": "2026-12-08T19:26:50.394868+00:00",
+        "source_event_time_min": "2026-12-08T19:13:03Z",
+        "source_event_time_max": "2026-12-08T19:13:03Z",
+        "publication_unknown": true,
+        "module_hashes": {
+          "connectors.py": "c54202f30d14f525e6428a5fb7bf3fa3b440b53ca13e3edb91ab443fca2b8502",
+          "caltrans_data.py": "f3fc77777923b580023f0a219584feecaf6569e2fcadde2f42977c4945aadd16"
+        },
+        "quality_provenance": {
+          "maximum_response_bytes": 33554432,
+          "selected_rows_with_nonunique_provider_index": 0
+        }
+      },
+      {
+        "source_id": "caltrans",
+        "mode": "travel_times",
+        "district": 12,
+        "status": "passed",
+        "selected_rows": 18,
+        "provider_source_rows": 18,
+        "raw_hash": "bc786bd115fdd5f3e72bd48371593b940a01fd040515385527b2fb508a82edb5",
+        "records_hash": "1844a3db0ff845082da9f120d45799578552f3dc211d0155e4654027ad508640",
+        "checked_at": "2026-12-08T19:26:51.774432+00:00",
+        "source_event_time_min": "2026-12-08T19:25:52Z",
+        "source_event_time_max": "2026-12-08T19:25:52Z",
+        "publication_unknown": true,
+        "module_hashes": {
+          "connectors.py": "c54202f30d14f525e6428a5fb7bf3fa3b440b53ca13e3edb91ab443fca2b8502",
+          "caltrans_data.py": "f3fc77777923b580023f0a219584feecaf6569e2fcadde2f42977c4945aadd16"
+        },
+        "quality_provenance": {
+          "maximum_response_bytes": 33554432,
+          "selected_rows_with_nonunique_provider_index": 12,
+          "source_observations_older_than_24h": 0
+        }
+      }
+    ],
+    "credentials_used": false,
+    "os_settings_changed": false,
+    "scope": "One actual current published response per documented district: twelve lane-closure feeds and four travel-time feeds; no camera requests repeated.",
+    "limitations": [
+      "Returned files may be stale; source timestamp, successful transport and actual current conditions are distinct.",
+      "Closure plans are not automatically confirmed occurrences; old record creation does not alone show stale feed data.",
+      "Travel-time availability covers only published districts3,8,11,12, not all California corridors or all roads.",
+      "No first-publication clocks, traffic volume, route geometry or vehicle counts are inferred."
+    ],
+    "resolved_implementation_attempts": [
+      {
+        "source_id": "caltrans",
+        "mode": "lane_closures",
+        "district": 7,
+        "status": "failed",
+        "error_type": "ConnectorError",
+        "message": "Response exceeds the 8 MiB limit; narrow the query",
+        "resolution": "Source-specific32MiB bound and explicit out-of-nominal/duplicate-index quality retention"
+      },
+      {
+        "source_id": "caltrans",
+        "mode": "travel_times",
+        "district": 12,
+        "status": "failed",
+        "error_type": "ConnectorError",
+        "message": "Invalid Caltrans calculatedTraveltime",
+        "resolution": "Source-specific32MiB bound and explicit out-of-nominal/duplicate-index quality retention"
+      }
+    ],
+    "final_source_sha256": "f3fc77777923b580023f0a219584feecaf6569e2fcadde2f42977c4945aadd16",
+    "final_parser_replay": {
+      "provider_requests": 0,
+      "status": "passed",
+      "snapshots": [
+        {
+          "mode": "travel_times",
+          "district": 12,
+          "rows": 18,
+          "raw_hash": "bc786bd115fdd5f3e72bd48371593b940a01fd040515385527b2fb508a82edb5",
+          "status": "passed"
+        },
+        {
+          "mode": "lane_closures",
+          "district": 7,
+          "rows": 1000,
+          "raw_hash": "8d559b205eb870e17d770ab28e0bfadce555a37030c32f696c68102a5328770d",
+          "status": "passed"
+        },
+        {
+          "mode": "travel_times",
+          "district": 11,
+          "rows": 75,
+          "raw_hash": "92dc511c14b050caa1a2f6ccf43be1cc800762807b41432a6963e4ad3f22c282",
+          "status": "passed"
+        },
+        {
+          "mode": "travel_times",
+          "district": 8,
+          "rows": 0,
+          "raw_hash": "1640dc5a6e1eb5532512c6fe08bde9b0878b1fcdbae5982cb64d446d89559961",
+          "status": "passed"
+        },
+        {
+          "mode": "travel_times",
+          "district": 3,
+          "rows": 14,
+          "raw_hash": "6feaaf2e6c1320c66fa13ba1e5b0308a0065160c899158ad8214b38d1877b2aa",
+          "status": "passed"
+        },
+        {
+          "mode": "lane_closures",
+          "district": 12,
+          "rows": 799,
+          "raw_hash": "bf7e2a965a7161eab8245121ed37d77b577b93c0d47f0e6f146712bc268dde0e",
+          "status": "passed"
+        },
+        {
+          "mode": "lane_closures",
+          "district": 11,
+          "rows": 506,
+          "raw_hash": "2b1fab5cd869e94d81b8331e5342c1989a422ca8f70ede7b6d0aaa000c142c6e",
+          "status": "passed"
+        },
+        {
+          "mode": "lane_closures",
+          "district": 10,
+          "rows": 300,
+          "raw_hash": "37e35165bf8c34e952dd670e330b94af313dc1c0989821006931f5735d8fd0a2",
+          "status": "passed"
+        },
+        {
+          "mode": "lane_closures",
+          "district": 9,
+          "rows": 87,
+          "raw_hash": "2b2d31fc0f33ecb714c5d47ddc0b3b0666448d31082a15ac7aedcc48f2fa4de3",
+          "status": "passed"
+        },
+        {
+          "mode": "lane_closures",
+          "district": 8,
+          "rows": 1000,
+          "raw_hash": "6a806ea2d8d9142974699504d2dcdf578944117f1034594ddbd9a94004eb4bba",
+          "status": "passed"
+        },
+        {
+          "mode": "lane_closures",
+          "district": 6,
+          "rows": 498,
+          "raw_hash": "ca8ffc18d06da3f76918e01fd9584ecfbf7d670a2d692df168adf1235abf5352",
+          "status": "passed"
+        },
+        {
+          "mode": "lane_closures",
+          "district": 5,
+          "rows": 704,
+          "raw_hash": "bdc4d6629343ae98242fcda99482d180b31b161ec19a960b3a23b79c0d51ced1",
+          "status": "passed"
+        },
+        {
+          "mode": "lane_closures",
+          "district": 4,
+          "rows": 1000,
+          "raw_hash": "51d52b51446ef82edfee8aa14c4c2ea656998ab92a77c6aafad7d297327ab8fb",
+          "status": "passed"
+        },
+        {
+          "mode": "lane_closures",
+          "district": 3,
+          "rows": 782,
+          "raw_hash": "9afec22dc69b9771c818477988388ab99adc86c32b29d7b07a8acd0977349f5a",
+          "status": "passed"
+        },
+        {
+          "mode": "lane_closures",
+          "district": 2,
+          "rows": 127,
+          "raw_hash": "2408b7713ae08fd1f23cb593588e76a43da8e6720c3a023b44cd86d894b988fc",
+          "status": "passed"
+        },
+        {
+          "mode": "lane_closures",
+          "district": 1,
+          "rows": 462,
+          "raw_hash": "fa8bd2059f31362fd067069ca1b4f617b3fe5e6953aaccb59805573f73edce7d",
+          "status": "passed"
+        }
+      ]
+    },
+    "regression": {
+      "passed": 77,
+      "failed": 0,
+      "scope": "Caltrans/UStraffic/TfL/Ontario/sharedgeospatial focused tests"
+    },
+    "current_travel_duration_boundary": "No verified usable current-duration minute observations:district3stale2019,district8empty,district11stale2022,district12currentrawvaluesoutsidepublishednominalunit/range.",
+    "receipt_hash": "17cefeb2b976b551e9bd1b27678e8b4db1a790f3d05532993c4ed868aeac5a97"
+  },
+  "previous_camera_event_receipt_hash": "819607f2cc5b9415df1ac2164c9964d844ed08883a66b8e12ebecc8e1940cfa2",
+  "receipt_hash": "de21497b4c8d87c07421ab2133e8727c4f9b02ab14ec0b63cfcb4f6e8cc19894"
+}

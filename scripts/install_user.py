@@ -2,18 +2,20 @@
 
 The selected ZIP's manifest checks integrity, not publisher authenticity. The
 release/SFX distributor must separately verify its published archive checksum.
-Only the optional, pinned solver installation uses the network. JSON results
+Optional solver and IBKR Gateway/runtime installation use the network. JSON results
 are written to stdout; progress and fixed, credential-free errors use stderr.
 """
 from __future__ import annotations
 
 import argparse
+from contextlib import closing
 from dataclasses import dataclass
 import hashlib
 import json
 import os
 from pathlib import Path
 import re
+import sqlite3
 import stat
 import subprocess
 import sys
@@ -38,6 +40,19 @@ RESERVED = {"CON", "PRN", "AUX", "NUL", *(f"COM{i}" for i in range(1, 10)),
 
 class InstallerError(RuntimeError):
     """A fixed message safe to show without child-process or credential output."""
+
+
+class IBKRSetupError(InstallerError):
+    def __init__(self, choice):
+        message = ("IBKR setup did not finish. QuantLab2 files and keys were retained; "
+                   "rerun setup with IBKR selected. Check the network and state-folder "
+                   "write permissions. Browser certificate verification and IBKR login stay manual." if choice == "install" else
+                   "The IBKR choice could not be saved. QuantLab2 files and keys were retained; "
+                   "check the state folder's write permissions and rerun setup.")
+        super().__init__(message)
+        self.ibkr = {"choice": choice, "status": "failed"}
+        if choice == "install":
+            self.ibkr["installed"] = False
 
 
 @dataclass
@@ -202,13 +217,97 @@ def _environment():
     return env
 
 
-def _run(command, cwd, message, timeout=900):
-    result = subprocess.run(command, cwd=cwd, env=_environment(), stdin=subprocess.DEVNULL,
+def _run(command, cwd, message, timeout=900, *, input_data=None):
+    stream = {"stdin": subprocess.DEVNULL} if input_data is None else {"input": input_data}
+    result = subprocess.run(command, cwd=cwd, env=_environment(), **stream,
                             stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=timeout,
                             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     if result.returncode:
         raise InstallerError(message)
     return result
+
+
+def ibkr_choice(state_home):
+    """Read installer preferences without creating state or opening the vault."""
+    home = _absolute(state_home)
+    managed = (home / "ibkr-gateway/managed.json").is_file()
+    database = home / "registry.sqlite3"
+    enabled, connection = None, False
+    if database.is_file():
+        try:
+            with closing(sqlite3.connect(database.as_uri() + "?mode=ro", uri=True, timeout=1)) as db:
+                row = db.execute("SELECT value FROM settings WHERE key='ibkr_enabled'").fetchone()
+                enabled = json.loads(row[0]) if row else None
+                if enabled is not None and type(enabled) is not bool:
+                    raise ValueError("Invalid IBKR preference")
+                connection = db.execute("SELECT 1 FROM connections WHERE source_id='ibkr_gateway'").fetchone() is not None
+        except (sqlite3.Error, ValueError, OSError):
+            return {"existing": True, "enabled": False, "managed": managed, "readable": False,
+                    "preference_set": True, "connection": False}
+    existing = enabled is not None or managed or connection
+    return {"existing": existing, "enabled": enabled is True or enabled is not False and (managed or connection),
+            "managed": managed, "readable": True, "preference_set": enabled is not None,
+            "connection": connection}
+
+
+IBKR_SETUP_CODE = '''import json,re,sys
+from quantlab.store import Store
+payload=json.load(sys.stdin)
+home=payload['state_home']
+try:
+    if payload['choice']=='disabled':
+        Store(home).set_setting('ibkr_enabled',False)
+        result={'choice':'disabled','status':'disabled','enabled':False}
+    else:
+        from quantlab import ibkr_gateway
+        from quantlab.service import Service
+        report=ibkr_gateway.install(home,progress=lambda message:print(message,file=sys.stderr,flush=True))
+        if not isinstance(report,dict) or report.get('installed') is not True:raise RuntimeError('Incomplete Gateway install')
+        credentials=report.get('credentials',{})
+        if not isinstance(credentials,dict) or set(credentials)!={'port','tls_certificate_sha256'}:raise ValueError('Invalid Gateway credentials')
+        port,pin=credentials['port'],credentials['tls_certificate_sha256']
+        if not isinstance(port,str) or not re.fullmatch(r'[0-9]{1,5}',port) or not 1<=int(port)<=65535:raise ValueError('Invalid Gateway port')
+        if not isinstance(pin,str) or not re.fullmatch(r'[0-9a-fA-F]{64}',pin):raise ValueError('Invalid Gateway certificate pin')
+        credentials={'port':str(int(port)),'tls_certificate_sha256':pin.lower()}
+        service=Service(home)
+        service.save_connection({'source_id':'ibkr_gateway','credentials':credentials,'preserve_credentials':False,
+            'session_auth':{'auth_kind':'browser_session','session_login_url':'https://localhost:'+str(credentials['port']),
+                            'manual_instructions':'Verify the local Gateway certificate in your browser, sign in and complete MFA.'},
+            'entitlement':{'personal_use':True,'storage':True,'display':True,'redistribution':False}})
+        service.store.set_setting('ibkr_enabled',True)
+        result={'choice':'install','status':'installed','installed':True,'enabled':True,'managed':True}
+    print(json.dumps(result),flush=True)
+except Exception:
+    print(json.dumps({'status':'failed'}),flush=True)
+    raise SystemExit(1)
+'''
+
+
+def configure_ibkr(installed, python, state_home, choice):
+    original_choice = choice
+    if choice == "keep":
+        previous = ibkr_choice(state_home)
+        if previous["preference_set"] or previous["connection"]:
+            return {"choice": "keep", "status": "unchanged", **previous}
+        choice = "disabled"
+    _progress("Installing the optional IBKR Gateway and private Java runtime." if choice == "install"
+              else "Disabling IBKR; saved connection fields and Gateway files are retained.")
+    payload = json.dumps({"state_home": str(state_home), "choice": choice}).encode()
+    try:
+        completed = _run([str(python), "-E", "-s", "-X", "utf8", "-c", IBKR_SETUP_CODE], installed,
+                         "IBKR setup did not finish.", input_data=payload)
+        result = json.loads(completed.stdout)
+        expected = "installed" if choice == "install" else "disabled"
+        if (not isinstance(result, dict) or result.get("choice") != choice or result.get("status") != expected
+                or result.get("enabled") is not (choice == "install")
+                or choice == "install" and result.get("installed") is not True):
+            raise ValueError("Incomplete IBKR setup report")
+    except (InstallerError, OSError, ValueError, subprocess.SubprocessError):
+        raise IBKRSetupError(original_choice) from None
+    safe = {key: result[key] for key in ("choice", "status", "enabled", "installed", "managed") if key in result}
+    if original_choice == "keep":
+        safe.update(choice="keep", defaulted=True)
+    return safe
 
 
 def _venv_python(folder):
@@ -367,6 +466,9 @@ def install(args):
         raise InstallerError("Python 3.12 or newer is required; no global Python was changed.")
     if sys.maxsize <= 2**32:
         raise InstallerError("A 64-bit Python is required for the Windows x64 release.")
+    ibkr_mode = getattr(args, "ibkr", "keep")
+    if ibkr_mode not in {"install", "disabled", "keep"}:
+        raise InstallerError("Choose install, disabled or keep for IBKR setup.")
     archive_path = _absolute(args.archive)
     install_root = _absolute(args.install_root)
     state = _absolute(args.state_directory)
@@ -417,6 +519,7 @@ def install(args):
              "API configuration import did not finish; resume setup in the installed application.",
              timeout=120)
         imported = True
+    ibkr = configure_ibkr(installed, python, state, ibkr_mode)
     shortcuts = False if args.no_shortcuts else create_shortcuts(installed, release.version)
     desktop = (installed / "build/QuantLab2.exe").is_file()
     if not args.no_launch:
@@ -430,7 +533,7 @@ def install(args):
             "web_launcher": str(installed / "QuantLab2-Web.cmd"),
             "shell_launcher": str(installed / "QuantLab2-Terminal.cmd"),
             "desktop_available": desktop, "solver_installed": solver,
-            "config_imported": imported, "shortcuts_created": shortcuts,
+            "config_imported": imported, "shortcuts_created": shortcuts, "ibkr": ibkr,
             "launched": not args.no_launch}
 
 
@@ -441,6 +544,8 @@ def parser():
     result.add_argument("--install-root", default=str(local))
     result.add_argument("--state-directory", default=str(local / "state"))
     result.add_argument("--api-config")
+    result.add_argument("--ibkr", choices=("install", "disabled", "keep"), default="keep",
+                        help="Install managed IBKR Gateway, disable IBKR, or keep the existing choice")
     result.add_argument("--skip-solver", action="store_true", help="Offline QA: leave optional solver uninstalled")
     result.add_argument("--no-launch", action="store_true")
     result.add_argument("--no-shortcuts", action="store_true")
@@ -453,6 +558,8 @@ def main(argv=None):
         result = install(args)
     except InstallerError as exc:
         result = {"ok": False, "error": str(exc)}
+        if isinstance(exc, IBKRSetupError):
+            result["ibkr"] = exc.ibkr
     except KeyboardInterrupt:
         result = {"ok": False, "error": "Installation interrupted; verified installed files are retained for retry."}
     except (OSError, ValueError, RuntimeError, zipfile.BadZipFile, subprocess.SubprocessError):

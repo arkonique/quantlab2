@@ -1,0 +1,238 @@
+[
+  {
+    "id": "osiris_ai",
+    "name": "Osiris public intelligence snapshots",
+    "category": "Discovery / context",
+    "status": "implemented",
+    "free_tier": true,
+    "key_required": false,
+    "credential_fields": [],
+    "docs_url": "https://github.com/simplifaisoul/osiris",
+    "terms_url": "https://github.com/simplifaisoul/osiris/blob/ad6ab87f2f91354e85913306d237d44a7d652c5b/LICENSE",
+    "access": "Anonymous fixed-host observational snapshots; legacy authorized JSON import / instance earthquake endpoint remain supported",
+    "cost": "No key for verified hosted public routes; upstream data rights and host availability are separate from the source-code MIT licence",
+    "coverage": "Earthquakes, weather alerts, GFS wind grids, space weather, propagated satellites, aircraft, news/GDACS/GDELT, quotes, camera inventory, territorial maps, transit, cyber indicators, fires, internet disruptions and explicitly labeled curated/heuristic reference context.",
+    "history": "Current retained snapshots; wind index offers recent analyses/forecasts. No automatic long-term history or historical publication archive.",
+    "update_frequency": "Hosted route/provider cache intervals; single explicit request per fetch",
+    "research_use": "Retain cross-domain text, locations, grids, quotes and context for explicit custom research. Use independent exposure mappings and source-specific quality controls before joining securities or prices.",
+    "measurement_clock": "Occurrence/report/reference/forecast clocks are separate from snapshot generation. Missing source clocks stay unknown; known_from is this retrieval.",
+    "measurement_units": "Original provider fields and units retained. Wind U/V are encoded tenths of m/s at10m. Quote/futures units, position/category labels and derived risk are not reinterpreted.",
+    "controls": "Keep observed, modeled, editorial and curated fields distinct; account for caching, overlapping flight categories, geographic sampling and upstream rights. Known invented volcano/CVE/facility/maritime values are suppressed in normalized records but remain in exact raw evidence.",
+    "limitations": "Hosted code version is not certified by the reference source commit. Current README target osirislive.app failed DNS in this environment; official legacy osirisai.live returned usable anonymous JSON. No auth/cookie bypass, scanning, AI/account action, linked article, image, stream or tile download. Air-quality route returned no observations and is not advertised as working; direct OpenAQ is separate. Maritime reference has no verified live ship coverage. Curated/editorial risk and status are not calibrated probabilities or measured congestion/availability.",
+    "integration_notes": "mode=public_snapshot with an explicit dataset selector. Optional collection, limit1..10000 and local offset/bbox selection. cctv requires one region (for example uk); transit requires bbox=[W,S,E,N]. wind_field requires run/time obtained from wind_times. gdelt_events accepts quad, min_articles and provider_limit1..2000. Exact raw JSON is retained with hosted origin, reference commit, quality flags and source-specific clocks. Existing mode=import/json_text and mode=api/endpoint /api/earthquakes still route through the legacy adapter.",
+    "sample_params": {
+      "mode": "public_snapshot",
+      "dataset": "earthquakes",
+      "limit": 100
+    },
+    "public_datasets": [
+      {
+        "id": "earthquakes",
+        "path": "/api/earthquakes",
+        "collections": [
+          "earthquakes"
+        ],
+        "data_basis": "USGS occurrence observations"
+      },
+      {
+        "id": "weather",
+        "path": "/api/weather",
+        "collections": [
+          "events"
+        ],
+        "data_basis": "NASA EONET / NWS / GDACS reported alerts"
+      },
+      {
+        "id": "wind_times",
+        "path": "/api/wind",
+        "collections": [
+          "times"
+        ],
+        "data_basis": "NOAA GFS available forecast/reference times"
+      },
+      {
+        "id": "wind_field",
+        "path": "/api/wind",
+        "collections": [
+          "field"
+        ],
+        "data_basis": "NOAA GFS model wind field, encoded tenths of m/s"
+      },
+      {
+        "id": "space_weather",
+        "path": "/api/space-weather",
+        "collections": [
+          "kp",
+          "alerts",
+          "solar_flares"
+        ],
+        "data_basis": "NOAA SWPC measurements and alerts; provider storm label is derived"
+      },
+      {
+        "id": "satellites",
+        "path": "/api/satellites",
+        "collections": [
+          "satellites"
+        ],
+        "data_basis": "Propagated TLE positions and keyword mission labels; not observed locations"
+      },
+      {
+        "id": "flights",
+        "path": "/api/flights",
+        "collections": [
+          "commercial_flights",
+          "private_flights",
+          "private_jets",
+          "military_flights",
+          "gps_jamming"
+        ],
+        "data_basis": "Hosted aircraft reports; categories can overlap; jamming is an inferred label"
+      },
+      {
+        "id": "maritime",
+        "path": "/api/maritime",
+        "collections": [
+          "ports",
+          "chokepoints",
+          "ships"
+        ],
+        "data_basis": "Curated port/chokepoint reference plus optional hosted vessel reports; congestion is not independently measured"
+      },
+      {
+        "id": "news",
+        "path": "/api/news",
+        "collections": [
+          "news"
+        ],
+        "data_basis": "Secondary reported news/text; editorial lean and keyword risk/location labels are not measurements"
+      },
+      {
+        "id": "disasters",
+        "path": "/api/gdelt",
+        "collections": [
+          "events"
+        ],
+        "data_basis": "GDACS disaster alerts; this route is not GDELT"
+      },
+      {
+        "id": "gdelt_events",
+        "path": "/api/gdelt-events",
+        "collections": [
+          "events"
+        ],
+        "data_basis": "GDELT coded news events and geocoded mentions, not verified incidents"
+      },
+      {
+        "id": "markets",
+        "path": "/api/markets",
+        "collections": [
+          "indices",
+          "stocks",
+          "oil",
+          "commodities",
+          "crypto",
+          "fx"
+        ],
+        "data_basis": "Secondary Yahoo quotes; instrument units/contract identity are not inferred"
+      },
+      {
+        "id": "crypto",
+        "path": "/api/crypto",
+        "collections": [
+          "prices"
+        ],
+        "data_basis": "Secondary CoinGecko USD price snapshot; quote time may be undisclosed"
+      },
+      {
+        "id": "cctv",
+        "path": "/api/cctv",
+        "collections": [
+          "cameras"
+        ],
+        "data_basis": "Public camera inventory/URLs, not retained image pixels or a verified capture time"
+      },
+      {
+        "id": "frontlines",
+        "path": "/api/frontlines",
+        "collections": [
+          "features"
+        ],
+        "data_basis": "DeepState published territorial map; not independently verified conflict events"
+      },
+      {
+        "id": "conflicts",
+        "path": "/api/conflicts",
+        "collections": [
+          "zones"
+        ],
+        "data_basis": "Curated conflict zones/severity with headline enrichment; not measured risk"
+      },
+      {
+        "id": "transit",
+        "path": "/api/transit",
+        "collections": [
+          "vehicles"
+        ],
+        "data_basis": "Operator GTFS-Realtime vehicle reports in an explicit bounding box"
+      },
+      {
+        "id": "infrastructure",
+        "path": "/api/infrastructure",
+        "collections": [
+          "infrastructure"
+        ],
+        "data_basis": "Curated facility reference and heuristic seismic status; not measured operating availability"
+      },
+      {
+        "id": "cyber_threats",
+        "path": "/api/cyber-threats",
+        "collections": [
+          "threats"
+        ],
+        "data_basis": "CISA known-exploited vulnerabilities; Osiris assigns severity/aggregate threat labels"
+      },
+      {
+        "id": "cyber_indicators",
+        "path": "/api/cyber-attacks",
+        "collections": [
+          "indicators"
+        ],
+        "data_basis": "Published C2 indicators; not probes, active scans or confirmed attacks on named firms"
+      },
+      {
+        "id": "fires",
+        "path": "/api/fires",
+        "collections": [
+          "fires"
+        ],
+        "data_basis": "NASA FIRMS detections plus EONET volcano references; invented volcano measurements are suppressed"
+      },
+      {
+        "id": "country_risk",
+        "path": "/api/country-risk",
+        "collections": [
+          "countries",
+          "exchanges"
+        ],
+        "data_basis": "Editorial baseline/heuristic risk and simplified exchange schedules, not calibrated probabilities or holiday calendars"
+      },
+      {
+        "id": "rain_frames",
+        "path": "/api/rain",
+        "collections": [
+          "frames"
+        ],
+        "data_basis": "RainViewer frame references; image tiles are not fetched"
+      },
+      {
+        "id": "internet_outages",
+        "path": "/api/radar",
+        "collections": [
+          "outages"
+        ],
+        "data_basis": "IODA inferred connectivity disruptions; not independently confirmed physical outages"
+      }
+    ],
+    "setup_required": false
+  }
+]

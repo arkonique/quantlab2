@@ -1,0 +1,89 @@
+{
+  "schema": "quantlab2.barentswatch-validation.v1",
+  "source_id": "barentswatch_ais",
+  "status": "passed",
+  "checked_at": "2026-12-08T18:29:14.894133+00:00",
+  "validation_scope": "Six bounded actual authenticated Service-to-Store regional open-AIS queries; no full-fleet or older-history certification",
+  "provider_data_requests": 6,
+  "authentication_requests": 6,
+  "retries": 0,
+  "adapter_sha256": "b97dfde2e21306f8466a67ef29c00c7d13a123f6656fd5c993a5cd535025c9d1",
+  "credential_values_in_public_evidence": false,
+  "tokens_retained": false,
+  "queries": [
+    {
+      "mode": "latest",
+      "status": "passed",
+      "rows": 66,
+      "provider_rows": 66,
+      "records_hash": "e7702715b4b336ec9e56f75808ea4c1822fdd705ef53c821c1b14b0b6f572166",
+      "raw_hash": "52bcf50aafe0a3122ede26debe7f81725e5f3421f0a9914dde92e2f7f081f6b0",
+      "module_sha256": "b97dfde2e21306f8466a67ef29c00c7d13a123f6656fd5c993a5cd535025c9d1"
+    },
+    {
+      "mode": "search",
+      "status": "passed",
+      "rows": 1,
+      "provider_rows": 1,
+      "records_hash": "15b886053588b6a8b8cf2f9321859cd70d4e064732f8e840ceafcf3ee6c18d1d",
+      "raw_hash": "853ee7a3423280e231a380ca3c17bde6f4b63abef59a55d1ec967425e1c1a473",
+      "module_sha256": "b97dfde2e21306f8466a67ef29c00c7d13a123f6656fd5c993a5cd535025c9d1"
+    },
+    {
+      "mode": "track_24h",
+      "status": "passed",
+      "rows": 100,
+      "provider_rows": 1240,
+      "records_hash": "ad0ad2239db4797f2711733266d4349fb2faae60f9396509c0f5d5f5235c3eaa",
+      "raw_hash": "e0fb5ad7d40c43991f904005933b3409268e6d97f03f138a40d3c8bb25189f4a",
+      "module_sha256": "b97dfde2e21306f8466a67ef29c00c7d13a123f6656fd5c993a5cd535025c9d1"
+    },
+    {
+      "mode": "tracks",
+      "status": "passed",
+      "rows": 25,
+      "provider_rows": 25,
+      "records_hash": "edade0d912411df965f699b7328ba11afa558eacca1f64f698353f628b173474",
+      "raw_hash": "2e06bfd9d0ccbf417ac0adb0188270a30cbfb36ab23a5caa626bb7d8e77fbbff",
+      "module_sha256": "b97dfde2e21306f8466a67ef29c00c7d13a123f6656fd5c993a5cd535025c9d1"
+    },
+    {
+      "mode": "area_mmsis",
+      "status": "passed",
+      "rows": 32,
+      "provider_rows": 32,
+      "records_hash": "872344745c53eb16484730e7dab0f8065116e3332b5b807ae7fb1392329bccb0",
+      "raw_hash": "da6fc8062c0e0f65e3967a876cc8dfc79934e7d74a8e4cbff993bec199448475",
+      "module_sha256": "b97dfde2e21306f8466a67ef29c00c7d13a123f6656fd5c993a5cd535025c9d1"
+    },
+    {
+      "mode": "open_area",
+      "status": "passed",
+      "rows": 1,
+      "provider_rows": 1,
+      "records_hash": "5a1804f86eb23440fc37bdb5b445c3dfb537dbb138417e76c99494b892adfe8a",
+      "raw_hash": "758ddeed5ce5ac03d36587a32dbb44804e68cbb60a305331ec23998700a845e5",
+      "module_sha256": "b97dfde2e21306f8466a67ef29c00c7d13a123f6656fd5c993a5cd535025c9d1"
+    }
+  ],
+  "selected_rows": 225,
+  "retained_provider_rows": 1365,
+  "openapi_evidence": {
+    "live-openapi.json": "152b43d4c1fb65618b05af7c57f8e9bd060ba7eb8b192a20a29808e42f67f06b",
+    "historic-openapi.json": "22a89afd6510a56db34d776c77c7d4ba6474868f8b9abc1d4793364d153848d8"
+  },
+  "checks": [
+    "Actual saved credential pair obtained bearer tokens using client_credentials scope=ais; no credentials appear in published query evidence.",
+    "All six modes passed existing Service and Store schema/hash checks and retained source raw responses.",
+    "Position, static and retrieval clocks stayed distinct; available_at remained unknown on normalized rows.",
+    "The 24-hour query retained 1240 provider rows and selected 100 locally; local limit/offset is not provider pagination."
+  ],
+  "limitations": [
+    "Regional Norwegian open AIS exclusions and provider retention limits remain; no worldwide AIS or cargo/ownership claim.",
+    "These are one observed credentialed session and bounded selections, not continuous service or every-vessel certification.",
+    "The oldest 14-day retention boundary, provider outages and future account availability were not tested by these queries.",
+    "SOG scale remains unconverted as declared by the adapter; draught censoring and source self-reporting limits still apply.",
+    "No vessel names/MMSIs, client/user identifiers, credential values, bearer tokens, raw provider rows or private dataset IDs are included."
+  ],
+  "receipt_hash": "0658dbe8dd38e819058a61ef5cdab5a93e862da6ec71106348503ca553b3a9a7"
+}

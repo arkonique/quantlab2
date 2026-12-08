@@ -1,0 +1,46 @@
+.explorer { min-width: 0; }
+.explorer-datasets { display: grid; grid-template-columns: minmax(160px,.7fr) minmax(250px,1.6fr) minmax(160px,1fr) auto; gap: 18px; align-items: end; }
+.explorer .field { min-width: 0; margin-bottom: 17px; }
+.explorer-datasets .field { margin: 0; }
+.explorer-layout { display: grid; grid-template-columns: 260px minmax(0,1fr); gap: 24px; align-items: start; }
+.explorer-controls { position: sticky; top: 18px; max-height: calc(100vh - 36px); overflow: auto; }
+.explorer-controls .panel-body { padding: 20px; }
+.explorer-controls input, .explorer-controls select { min-width: 0; width: 100%; }
+.explorer-controls .check-label input { width: auto; }
+.explorer-controls .check-label { align-items: start; }
+.explorer-controls #ex-render { width: 100%; margin-top: 20px; }
+.explorer-controls #ex-raw { text-align: left; }
+.explorer-options { border-top: 2px solid var(--border); padding-top: 16px; margin: 8px 0 18px; }
+.explorer-options > summary { margin-bottom: 18px; font-weight: 600; cursor: pointer; }
+.explorer-output { min-width: 0; display: grid; gap: 24px; }
+.explorer-toolbar { flex-wrap: wrap; gap: 14px; }
+.explorer-toolbar .form-actions { margin: 0; gap: 8px; flex-wrap: wrap; }
+.explorer-status { margin: 16px 22px; min-height: 22px; color: var(--muted); overflow-wrap: anywhere; }
+.explorer-status.error-box { color: var(--red); }
+.explorer-chart { min-width: 0; overflow: hidden; }
+.explorer-chart:empty { min-height: 180px; background: linear-gradient(135deg,transparent,var(--surface)); }
+.explorer-plot, .explorer-map { height: 570px; width: 100%; min-width: 0; }
+.explorer-map { position: relative; }
+.explorer-map .maplibregl-ctrl-attrib { color: #1a1a1a; }
+.explorer-map .maplibregl-ctrl-attrib a { color: #623000; }
+.explorer-map .maplibregl-ctrl-group button { border-radius: 0; }
+.explorer-map .maplibregl-canvas:focus-visible { outline-offset: -3px; }
+.explorer-popup { white-space: pre-wrap; overflow-wrap: anywhere; font: 13px/1.5 var(--sans); color: #171310; max-height: 300px; overflow: auto; }
+.explorer-raster { display: block; margin: 0 auto; width: auto; max-width: 100%; max-height: 700px; object-fit: contain; image-rendering: pixelated; }
+.explorer-caption { padding: 0 22px; margin: 10px 0 16px; font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+.explorer-caption:empty { display: none; }
+.explorer-quality { padding: 18px 22px 22px; border-top: 2px solid var(--border); }
+.explorer-quality > strong { display: block; font-size: 13px; margin-bottom: 12px; }
+.explorer-quality summary { cursor: pointer; color: var(--accent); }
+.explorer-quality pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 350px; overflow: auto; font: 12px/1.65 var(--mono); }
+.explorer-table-panel .table-wrap { max-height: 440px; }
+.explorer-table-panel th { position: sticky; top: 0; background: var(--panel); z-index: 1; }
+.explorer-table-panel td { max-width: 300px; overflow-wrap: anywhere; vertical-align: top; font-size: 12px; }
+.explorer-file { position: relative; overflow: hidden; min-height: 43px; display: inline-flex; align-items: center; justify-content: center; margin: 0; }
+.explorer-file input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+.explorer-file:focus-within { outline: 2px solid var(--accent); outline-offset: 4px; }
+.explorer-csv-setting { padding: 16px 22px; margin: 0; font-size: 12px; }
+@media (min-width: 1600px) { .explorer-layout { grid-template-columns: 290px minmax(0,1fr); }.explorer-plot,.explorer-map { height: 650px; } }
+@media (max-width: 1200px) { .explorer-datasets { grid-template-columns: 1fr 1fr; }.explorer-layout { grid-template-columns: 220px minmax(0,1fr); gap: 18px; }.explorer-controls .panel-body { padding: 16px; }.explorer-plot,.explorer-map { height: 480px; } }
+@media (max-width: 850px) { .explorer-layout { grid-template-columns: 1fr; }.explorer-controls { position: static; max-height: none; }#ex-mappings { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }.explorer-plot,.explorer-map { height: 440px; }.explorer-datasets { grid-template-columns: 1fr; }.explorer-toolbar { align-items: start; flex-direction: column; } }
+@media (prefers-reduced-motion: reduce) { .explorer *, .explorer *::before, .explorer *::after { scroll-behavior: auto !important; } }

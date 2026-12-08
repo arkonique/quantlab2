@@ -12,7 +12,7 @@ from datetime import datetime, timezone
 
 from .store import canonical, digest, utcnow
 
-ACTIONS = {"run", "fetch", "pipeline", "script", "validate_sources", "universe", "paper", "monitoring", "monitor_tick", "fx", "planning"}
+ACTIONS = {"run", "fetch", "pipeline", "graph_run", "script", "prepare", "run_research_script", "save_research_script", "publish_research_artifact", "validate_sources", "universe", "paper", "monitoring", "monitor_tick", "fx", "planning"}
 LEASE_SECONDS = 45
 HEARTBEAT_SECONDS = 10
 MAX_RESULT_BYTES = 8*1024*1024
@@ -25,7 +25,7 @@ def _failure(result):
         if not isinstance(node,dict):continue
         flags=[key for key,value in node.items() if value is False and
                (key in {"converged","accepted","feasible"} or key.endswith("_converged") or key.endswith("_accepted"))]
-        if flags or node.get("status") in {"blocked","failed","infeasible","unbounded","solver_error","limit_reached","iteration_limit_or_numerical_acceptance_failure","timeout","output_limit","infrastructure_error","cleanup_failed"}:
+        if flags or node.get("status") in {"blocked","failed","infeasible","unbounded","solver_error","limit_reached","iteration_limit_or_numerical_acceptance_failure","timeout","output_limit","infrastructure_error","artifact_error","cleanup_failed"}:
             return "Job failed numerical or workflow acceptance"+(" ("+", ".join(flags)+")" if flags else "")+"; inspect retained evidence"
     return None
 
@@ -56,6 +56,15 @@ class Jobs:
         attempts = specification.get("max_attempts",1)
         if not isinstance(action,str) or action not in ACTIONS or not isinstance(payload,dict):
             raise ValueError("Choose a declared research, paper or monitoring job action with object payload")
+        if action == "graph_run":
+            from .research_graphs import get as get_graph
+            if set(payload) - {"graph_id", "revision", "expected_receipt_hash", "node_id", "dependency_mode", "previous_run_id"}:
+                raise ValueError("Queued graph runs accept saved graph controls, not parameters or credentials")
+            if type(payload.get("revision")) is not int or not isinstance(payload.get("expected_receipt_hash"), str):
+                raise ValueError("Queued graph runs require an exact saved revision and receipt hash")
+            graph = get_graph(self.store, payload.get("graph_id"), revision=payload["revision"])
+            if graph["receipt"]["receipt_hash"] != payload["expected_receipt_hash"]:
+                raise ValueError("Queued graph revision identity changed; reopen the saved graph")
         encoded=canonical(payload)
         if type(attempts) is not int or not 1 <= attempts <= 3 or len(encoded) > 2*1024*1024:
             raise ValueError("Jobs allow 1 to 3 attempts and at most 2 MiB of input")
@@ -158,6 +167,8 @@ class Jobs:
             return bool(db.execute("UPDATE jobs SET lease=? WHERE id=? AND owner=? AND state='running' AND lease>=?",(now+LEASE_SECONDS,identifier,owner,now)).rowcount)
 
     def run_next(self, service):
+        from .research_schedules import tick
+        tick(self.store)
         owner = uuid.uuid4().hex
         job = self.claim(owner)
         if job is None:return None

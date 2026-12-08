@@ -1,0 +1,316 @@
+{
+  "schema": "quantlab2.global-shipping-validation.v1",
+  "status": "passed",
+  "checked_at": "2026-12-08T18:51:24.575668+00:00",
+  "scope": "bounded actual current-reference/daily-series/grid/event snapshots; not raw worldwide AIS or continuous coverage",
+  "actual_service_to_store": true,
+  "provider_requests_in_final_parser_replay": 0,
+  "registry_observation": {
+    "observed_ports": 2071,
+    "distinct_ports": 2071,
+    "reported_current_count": 2071,
+    "last_page_has_more": false,
+    "countries": 180,
+    "chokepoints": 28,
+    "atomic_inventory": false,
+    "identifier_namespaces": {
+      "port": 1890,
+      "fso": 181
+    }
+  },
+  "queries": [
+    {
+      "source_id": "imf_portwatch",
+      "mode": "ports",
+      "status": "passed",
+      "rows": 1000,
+      "records_hash": "9ee272a96e1bd93f8c42290cbea5135c1a7baca19feb3677326ef934902ce3c7",
+      "raw_hash": "d6fc4739eecaed52a8d40b6cb3ed6995d21f44483c88b9bc5eac999706ec9cb4",
+      "module_hashes": {
+        "connectors.py": "4055279bccfa63bf9eeb67006f05cf6abefceef49dbebf24e11b4b29f6c7ffbd",
+        "portwatch_global.py": "585c6fa32631744516f7b4c2ec05a18aede06cf7badd6d6f07261e8c859d380e"
+      },
+      "pagination": {
+        "limit": 1000,
+        "offset": 0,
+        "returned": 1000,
+        "has_more": true,
+        "next_offset": 1000,
+        "total_reported": 2071,
+        "has_more_basis": "provider_exceededTransferLimit",
+        "count_scope": "Separate current count query; not an atomic inventory snapshot"
+      }
+    },
+    {
+      "source_id": "imf_portwatch",
+      "mode": "chokepoints",
+      "status": "passed",
+      "rows": 28,
+      "records_hash": "74735dcf8ad917b629c1f850aaf53fc702c3aaa5562e218e53e9e9e7e99fbe13",
+      "raw_hash": "b036b26c3fc121e97b7f3b60f2435d28c6bb0e2a25949a00f5b644ee9b114917",
+      "module_hashes": {
+        "connectors.py": "4055279bccfa63bf9eeb67006f05cf6abefceef49dbebf24e11b4b29f6c7ffbd",
+        "portwatch_global.py": "585c6fa32631744516f7b4c2ec05a18aede06cf7badd6d6f07261e8c859d380e"
+      },
+      "pagination": {
+        "limit": 100,
+        "offset": 0,
+        "returned": 28,
+        "has_more": false,
+        "next_offset": null,
+        "total_reported": null,
+        "has_more_basis": "full_page_heuristic",
+        "count_scope": "not_requested"
+      }
+    },
+    {
+      "source_id": "imf_portwatch",
+      "mode": "port_activity",
+      "status": "passed",
+      "rows": 4,
+      "records_hash": "e8d4d1beec98f883233091961bff819679b395505976570f2207f7597b597d17",
+      "raw_hash": "a5122e906d8c7b3dc490f4ea69f31ffab60623a11579a65b070de5b09fe0e515",
+      "module_hashes": {
+        "connectors.py": "4055279bccfa63bf9eeb67006f05cf6abefceef49dbebf24e11b4b29f6c7ffbd",
+        "portwatch_global.py": "585c6fa32631744516f7b4c2ec05a18aede06cf7badd6d6f07261e8c859d380e"
+      },
+      "pagination": {
+        "limit": 100,
+        "offset": 0,
+        "returned": 4,
+        "has_more": false,
+        "next_offset": null,
+        "total_reported": null,
+        "has_more_basis": "full_page_heuristic",
+        "count_scope": "not_requested"
+      }
+    },
+    {
+      "source_id": "imf_portwatch",
+      "mode": "chokepoint_activity",
+      "status": "passed",
+      "rows": 4,
+      "records_hash": "4d0efd936eacbdc4effd33445d88dfb01ffcb8377eb55784e0d28e625ac2e671",
+      "raw_hash": "5855fc4a396ac178a9a3ab59b861094275b02b1dce051b0e29234357689588e0",
+      "module_hashes": {
+        "connectors.py": "4055279bccfa63bf9eeb67006f05cf6abefceef49dbebf24e11b4b29f6c7ffbd",
+        "portwatch_global.py": "585c6fa32631744516f7b4c2ec05a18aede06cf7badd6d6f07261e8c859d380e"
+      },
+      "pagination": {
+        "limit": 100,
+        "offset": 0,
+        "returned": 4,
+        "has_more": false,
+        "next_offset": null,
+        "total_reported": null,
+        "has_more_basis": "full_page_heuristic",
+        "count_scope": "not_requested"
+      }
+    },
+    {
+      "source_id": "global_fishing_watch",
+      "mode": "activity",
+      "status": "passed",
+      "rows": 361,
+      "records_hash": "95457cc8892da1394a1ca041ecb59202a85e2bf8eb069ff3757d445a92b5c024",
+      "raw_hash": "1ccc5352c97e385977effe12be78bc8d7a5461ee95f39dc2bea2047da9542bb4",
+      "module_hashes": {
+        "connectors.py": "4055279bccfa63bf9eeb67006f05cf6abefceef49dbebf24e11b4b29f6c7ffbd",
+        "global_shipping_data.py": "4874c1e2aade66b0d5ffde1a1ed6f8e02ac679259c6eda2f4b28693fedaa0e48"
+      },
+      "selection": {
+        "pagination": "local_over_retained_response",
+        "offset": 0,
+        "limit": 1000,
+        "next_offset": null,
+        "provider_rows": 361,
+        "selected_rows": 361
+      }
+    },
+    {
+      "source_id": "global_fishing_watch",
+      "mode": "events",
+      "status": "passed",
+      "rows": 2,
+      "records_hash": "ae84b8dda5a46fcc1014bd1f5a5f9d0ab426341acdf57c0e80b68b27694b9708",
+      "raw_hash": "6543d9a1137bb1ce992771bcdef178afa11387b19a29d9714f3e17737afd67b2",
+      "module_hashes": {
+        "connectors.py": "4055279bccfa63bf9eeb67006f05cf6abefceef49dbebf24e11b4b29f6c7ffbd",
+        "global_shipping_data.py": "4874c1e2aade66b0d5ffde1a1ed6f8e02ac679259c6eda2f4b28693fedaa0e48"
+      },
+      "selection": {
+        "pagination": "provider_offset",
+        "offset": 0,
+        "limit": 2,
+        "provider_total": 1949,
+        "provider_offset": 0,
+        "provider_limit": 2,
+        "provider_next_offset": 2,
+        "complete_query": false,
+        "provider_rows": 2,
+        "selected_rows": 2
+      }
+    },
+    {
+      "source_id": "global_fishing_watch",
+      "mode": "event_stats",
+      "status": "passed",
+      "rows": 2,
+      "records_hash": "e7b87efff7f471a2cb26b2289824efbad4a05269f16189b968f2c9380f069bbe",
+      "raw_hash": "93bfaa5c326fc99762cd1a94dfe75b0bf9dcd5f49f8816dc862b23c292ac3825",
+      "module_hashes": {
+        "connectors.py": "4055279bccfa63bf9eeb67006f05cf6abefceef49dbebf24e11b4b29f6c7ffbd",
+        "global_shipping_data.py": "4874c1e2aade66b0d5ffde1a1ed6f8e02ac679259c6eda2f4b28693fedaa0e48"
+      },
+      "selection": {
+        "pagination": "local_over_retained_response",
+        "offset": 0,
+        "limit": 100,
+        "next_offset": null,
+        "provider_rows": 2,
+        "selected_rows": 2
+      }
+    },
+    {
+      "source_id": "imf_portwatch",
+      "mode": "ports",
+      "status": "passed",
+      "rows": 1000,
+      "records_hash": "c510cfb4af10cdbf4955da0db012610db641ebb5ac0ac731a9fcea3caf950e81",
+      "raw_hash": "c406b6d5afcc2a21bb7ad3d35a2e9aca88ef5b68c15617bf46f746dc31b1aaa4",
+      "module_hashes": {
+        "connectors.py": "4055279bccfa63bf9eeb67006f05cf6abefceef49dbebf24e11b4b29f6c7ffbd",
+        "portwatch_global.py": "29b60e40918060fadbd337e9d53154c06deb115097d8ac7c67e5d2cf373f3ea5"
+      },
+      "pagination": {
+        "limit": 1000,
+        "offset": 1000,
+        "returned": 1000,
+        "has_more": true,
+        "next_offset": 2000,
+        "total_reported": null,
+        "has_more_basis": "provider_exceededTransferLimit",
+        "count_scope": "not_requested"
+      }
+    },
+    {
+      "source_id": "imf_portwatch",
+      "mode": "ports",
+      "status": "passed",
+      "rows": 71,
+      "records_hash": "83c842f863af1b19f55234d0ac96f0109ff714772e2bef555f08a369b88f89e8",
+      "raw_hash": "e84baca3f0b62413674bceb2e15c0f388ce5c3128f0c0d7eb3f80d85f63844ec",
+      "module_hashes": {
+        "connectors.py": "4055279bccfa63bf9eeb67006f05cf6abefceef49dbebf24e11b4b29f6c7ffbd",
+        "portwatch_global.py": "29b60e40918060fadbd337e9d53154c06deb115097d8ac7c67e5d2cf373f3ea5"
+      },
+      "pagination": {
+        "limit": 1000,
+        "offset": 2000,
+        "returned": 71,
+        "has_more": false,
+        "next_offset": null,
+        "total_reported": null,
+        "has_more_basis": "full_page_heuristic",
+        "count_scope": "not_requested"
+      }
+    }
+  ],
+  "source_file_hashes_final": {
+    "global_shipping_data.py": "d271fa7bde51c5d96b075e2817fc1512a1417319a7e1e50c11fd495408a5fc58",
+    "portwatch_global.py": "29b60e40918060fadbd337e9d53154c06deb115097d8ac7c67e5d2cf373f3ea5"
+  },
+  "final_parser_replay": {
+    "checked_at": "2026-12-08T18:52:41.852635+00:00",
+    "status": "passed",
+    "snapshots": [
+      {
+        "source_id": "imf_portwatch",
+        "mode": "ports",
+        "rows": 71,
+        "original_raw_hash": "e84baca3f0b62413674bceb2e15c0f388ce5c3128f0c0d7eb3f80d85f63844ec",
+        "status": "passed"
+      },
+      {
+        "source_id": "imf_portwatch",
+        "mode": "ports",
+        "rows": 1000,
+        "original_raw_hash": "c406b6d5afcc2a21bb7ad3d35a2e9aca88ef5b68c15617bf46f746dc31b1aaa4",
+        "status": "passed"
+      },
+      {
+        "source_id": "global_fishing_watch",
+        "mode": "event_stats",
+        "rows": 2,
+        "original_raw_hash": "93bfaa5c326fc99762cd1a94dfe75b0bf9dcd5f49f8816dc862b23c292ac3825",
+        "status": "passed"
+      },
+      {
+        "source_id": "global_fishing_watch",
+        "mode": "events",
+        "rows": 2,
+        "original_raw_hash": "6543d9a1137bb1ce992771bcdef178afa11387b19a29d9714f3e17737afd67b2",
+        "status": "passed"
+      },
+      {
+        "source_id": "global_fishing_watch",
+        "mode": "activity",
+        "rows": 361,
+        "original_raw_hash": "1ccc5352c97e385977effe12be78bc8d7a5461ee95f39dc2bea2047da9542bb4",
+        "status": "passed"
+      },
+      {
+        "source_id": "imf_portwatch",
+        "mode": "chokepoint_activity",
+        "rows": 4,
+        "original_raw_hash": "5855fc4a396ac178a9a3ab59b861094275b02b1dce051b0e29234357689588e0",
+        "status": "passed"
+      },
+      {
+        "source_id": "imf_portwatch",
+        "mode": "port_activity",
+        "rows": 4,
+        "original_raw_hash": "a5122e906d8c7b3dc490f4ea69f31ffab60623a11579a65b070de5b09fe0e515",
+        "status": "passed"
+      },
+      {
+        "source_id": "imf_portwatch",
+        "mode": "chokepoints",
+        "rows": 28,
+        "original_raw_hash": "b036b26c3fc121e97b7f3b60f2435d28c6bb0e2a25949a00f5b644ee9b114917",
+        "status": "passed"
+      },
+      {
+        "source_id": "imf_portwatch",
+        "mode": "ports",
+        "rows": 1000,
+        "original_raw_hash": "d6fc4739eecaed52a8d40b6cb3ed6995d21f44483c88b9bc5eac999706ec9cb4",
+        "status": "passed"
+      }
+    ]
+  },
+  "regression": {
+    "tests": 45,
+    "passed": 45,
+    "failed": 0,
+    "scope": "global shipping provider/parser and root routing integration, including legacy shipping compatibility"
+  },
+  "resolved_implementation_findings": [
+    "Current public port/site registry includes both port and fso identifier namespaces; full registry paging was rechecked.",
+    "JSON-escaped token echoes in values and object keys are rejected before retention."
+  ],
+  "limitations": [
+    "every port/date/metric combination",
+    "non-port-visit GFW event types",
+    "fishing-effort dataset",
+    "historical publication clocks",
+    "continuous uptime",
+    "commercial/trading-use permission",
+    "Current registry pages/count are not an atomic inventory snapshot.",
+    "GFW CC BY-NC 4.0 API eligibility does not establish commercial/trading permission.",
+    "Inferred overlapping port visits and global interval/daily counts are not verified arrivals."
+  ],
+  "credentials_exposed": false,
+  "vessel_identifiers_or_raw_rows_in_public_proof": false,
+  "receipt_hash": "b97357a12e220a2fda91213166a025fc0b3661c137723c828ef566977590d68f"
+}

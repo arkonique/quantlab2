@@ -1,0 +1,148 @@
+{
+  "schema": "quantlab2.font-assets.v1",
+  "repository": "https://github.com/google/fonts",
+  "source_commit": "1179807583d55291a13604e30b6affd988d08bb4",
+  "assets": [
+    {
+      "path": "Manrope-Variable.ttf",
+      "bytes": 164700,
+      "sha256": "3ae11c49db0455a3cc33e37d380f20fdb8c7f8b41dc07625c177e3d87a9d6ae6",
+      "source": "https://raw.githubusercontent.com/google/fonts/1179807583d55291a13604e30b6affd988d08bb4/ofl/manrope/Manrope%5Bwght%5D.ttf",
+      "license": "OFL-1.1"
+    },
+    {
+      "path": "Manrope-OFL.txt",
+      "bytes": 4387,
+      "sha256": "58172e0c0fac2cda8a37b348164bb55e44b0e69051e557e92b1d3f6910141f7b",
+      "source": "https://raw.githubusercontent.com/google/fonts/1179807583d55291a13604e30b6affd988d08bb4/ofl/manrope/OFL.txt",
+      "license": "OFL-1.1"
+    },
+    {
+      "path": "Fraunces-Variable.ttf",
+      "bytes": 360440,
+      "sha256": "177ff6c0f14e5550a3c624247cd1189611d4eb65d000b14944c63d967958abbb",
+      "source": "https://raw.githubusercontent.com/google/fonts/1179807583d55291a13604e30b6affd988d08bb4/ofl/fraunces/Fraunces%5BSOFT%2CWONK%2Copsz%2Cwght%5D.ttf",
+      "license": "OFL-1.1"
+    },
+    {
+      "path": "Fraunces-OFL.txt",
+      "bytes": 4391,
+      "sha256": "bdf4c22802eaf804f998195871c6b8938aac2ac14b2d78a8bd66a6f1eced833b",
+      "source": "https://raw.githubusercontent.com/google/fonts/1179807583d55291a13604e30b6affd988d08bb4/ofl/fraunces/OFL.txt",
+      "license": "OFL-1.1"
+    }
+  ],
+  "families": [
+    {
+      "family": "Manrope",
+      "path": "Manrope-Variable.ttf",
+      "style": "normal",
+      "subsets": [
+        "latin",
+        "latin-ext"
+      ],
+      "license_path": "Manrope-OFL.txt",
+      "copyright_notice": "Copyright 2018 The Manrope Project Authors (https://github.com/googlefonts/manrope)",
+      "upstream_metadata_source": "https://raw.githubusercontent.com/google/fonts/1179807583d55291a13604e30b6affd988d08bb4/ofl/manrope/METADATA.pb",
+      "names": [
+        {
+          "id": 1,
+          "value": "Manrope ExtraLight"
+        },
+        {
+          "id": 2,
+          "value": "Regular"
+        },
+        {
+          "id": 6,
+          "value": "Manrope-ExtraLight"
+        },
+        {
+          "id": 16,
+          "value": "Manrope"
+        },
+        {
+          "id": 17,
+          "value": "ExtraLight"
+        }
+      ],
+      "axes": {
+        "wght": {
+          "min": 200.0,
+          "default": 200.0,
+          "max": 800.0
+        }
+      },
+      "unicode_codepoint_count": 678,
+      "verified_characters": "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzÀÂÆÇÈÉÊËÎÏÔŒÙÛÜŸàâæçèéêëîïôœùûüÿ€£$’–−",
+      "inspection": "stdlib SFNT name/fvar/Unicode cmap tables; no font conversion"
+    },
+    {
+      "family": "Fraunces",
+      "path": "Fraunces-Variable.ttf",
+      "style": "normal",
+      "subsets": [
+        "latin",
+        "latin-ext"
+      ],
+      "license_path": "Fraunces-OFL.txt",
+      "copyright_notice": "Copyright 2018 The Fraunces Project Authors (https://github.com/undercasetype/Fraunces)",
+      "upstream_metadata_source": "https://raw.githubusercontent.com/google/fonts/1179807583d55291a13604e30b6affd988d08bb4/ofl/fraunces/METADATA.pb",
+      "names": [
+        {
+          "id": 1,
+          "value": "Fraunces"
+        },
+        {
+          "id": 2,
+          "value": "Regular"
+        },
+        {
+          "id": 6,
+          "value": "Fraunces-9ptBlack"
+        },
+        {
+          "id": 16,
+          "value": "Fraunces"
+        },
+        {
+          "id": 17,
+          "value": "Black"
+        }
+      ],
+      "axes": {
+        "opsz": {
+          "min": 9.0,
+          "default": 9.0,
+          "max": 144.0
+        },
+        "wght": {
+          "min": 100.0,
+          "default": 900.0,
+          "max": 900.0
+        },
+        "SOFT": {
+          "min": 0.0,
+          "default": 0.0,
+          "max": 100.0
+        },
+        "WONK": {
+          "min": 0.0,
+          "default": 1.0,
+          "max": 1.0
+        }
+      },
+      "unicode_codepoint_count": 624,
+      "verified_characters": "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzÀÂÆÇÈÉÊËÎÏÔŒÙÛÜŸàâæçèéêëîïôœùûüÿ€£$’–−",
+      "inspection": "stdlib SFNT name/fvar/Unicode cmap tables; no font conversion"
+    }
+  ],
+  "modified": false,
+  "runtime_network_requests": false,
+  "os_font_installation": false,
+  "license_notes": [
+    "Unmodified font software distributed with its original copyright notices and OFL 1.1 license files.",
+    "The fonts may be bundled and embedded in software; the fonts may not be sold by themselves.",
+    "Any redistribution or modification must follow the accompanying OFL, including any reserved font-name requirements."
+  ]
+}

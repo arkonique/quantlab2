@@ -1,0 +1,1106 @@
+{
+  "schema": "quantlab2.osiris-request-audit.v1",
+  "source_repository": "https://github.com/simplifaisoul/osiris",
+  "source_commit": "ad6ab87f2f91354e85913306d237d44a7d652c5b",
+  "scope": "Static GET route and literal upstream inventory from public source. Templates can be incomplete; literal presence is not evidence of live access or a GET call. No upstream code was executed.",
+  "routes": [
+    {
+      "route": "/api/ai/analyze",
+      "exports_get": false,
+      "request_candidate_class": "active_or_user_scoped_not_a_general_data_feed",
+      "environment_variable_names": [],
+      "external_url_literals": [],
+      "source_path": "src/app/api/ai/analyze/route.ts",
+      "source_sha256": "fbdcbd96e7b651d5b11fbac680e1bed66993e1837498056283852531aadef07a"
+    },
+    {
+      "route": "/api/ai/briefing",
+      "exports_get": false,
+      "request_candidate_class": "active_or_user_scoped_not_a_general_data_feed",
+      "environment_variable_names": [],
+      "external_url_literals": [],
+      "source_path": "src/app/api/ai/briefing/route.ts",
+      "source_sha256": "4d4e8a8ed26a76eb1dee236c131cd85c95b24a6a2517a8aca34fb81287d43140"
+    },
+    {
+      "route": "/api/ai/overview",
+      "exports_get": false,
+      "request_candidate_class": "active_or_user_scoped_not_a_general_data_feed",
+      "environment_variable_names": [],
+      "external_url_literals": [],
+      "source_path": "src/app/api/ai/overview/route.ts",
+      "source_sha256": "5cc9a6a9b9668736f7f556d1312fb7c16fe497b2e0b1b68ca7ea360ea20d43bf"
+    },
+    {
+      "route": "/api/air-quality",
+      "exports_get": true,
+      "request_candidate_class": "observational_candidate_requires_live_verification",
+      "environment_variable_names": [],
+      "external_url_literals": [
+        "https://api.openaq.org/v2/latest?limit=500&parameter=pm25&order_by=lastUpdated&sort=desc"
+      ],
+      "source_path": "src/app/api/air-quality/route.ts",
+      "source_sha256": "f95209216e0f80f8fd02cfc48289b97960f93ac42507a37cbe58f57e57b6eb20"
+    },
+    {
+      "route": "/api/aircraft",
+      "exports_get": true,
+      "request_candidate_class": "observational_candidate_requires_live_verification",
+      "environment_variable_names": [],
+      "external_url_literals": [
+        "https://adsb.lol/data/traces",
+        "https://api.adsbdb.com/v0/aircraft"
+      ],
+      "source_path": "src/app/api/aircraft/route.ts",
+      "source_sha256": "7e04765d2687783a39345aeed97deed3b7ac890d25d0dba8c19335a4b0178b23"
+    },
+    {
+      "route": "/api/aircraft/live",
+      "exports_get": true,
+      "request_candidate_class": "observational_candidate_requires_live_verification",
+      "environment_variable_names": [],
+      "external_url_literals": [
+        "https://api.adsb.lol/v2/hex/${hex}",
+        "https://opendata.adsb.fi/api/v2/hex/${hex}",
+        "https://osirisai.live)"
+      ],
+      "source_path": "src/app/api/aircraft/live/route.ts",
+      "source_sha256": "596287c44089d7a8420e3f305dd3f691f0840811a9e8073b1be98c6ea8c5c99a"
+    },
+    {
+      "route": "/api/arcgis",
+      "exports_get": true,
+      "request_candidate_class": "observational_candidate_requires_live_verification",
+      "environment_variable_names": [],
+      "external_url_literals": [
+        "https://127.0.0.1/rest/services",
+        "https://www.arcgis.com/sharing/rest/search"
+      ],
+      "source_path": "src/app/api/arcgis/route.ts",
+      "source_sha256": "84f76695624866a32e38ffacb35a955085d841117ea3cc3647452af30fdbc6bd"
+    },
+    {
+      "route": "/api/basemap/[...path]",
+      "exports_get": true,
+      "request_candidate_class": "observational_candidate_requires_live_verification",
+      "environment_variable_names": [
+        "BASEMAP_TILESET",
+        "BASEMAP_URL"
+      ],
+      "external_url_literals": [
+        "https://${HOST.test(host)"
+      ],
+      "source_path": "src/app/api/basemap/[...path]/route.ts",
+      "source_sha256": "bcf0b32a6a0e2714ff71da4e697d3bcab01d342d5000930293317474df72f308"
+    },
+    {
+      "route": "/api/cctv",
+      "exports_get": true,
+      "request_candidate_class": "observational_candidate_requires_live_verification",
+      "environment_variable_names": [],
+      "external_url_literals": [
+        "https://api.tfl.gov.uk/Place/Type/JamCam",
+        "https://ckan0.cf.opendata.inter.prod-toronto.ca/dataset/a3309088-5fd4-4d34-8297-77c8301840ac/resource/4a568300-c7f8-496d-b150-dff6f5dc6d4f/download/traffic-camera-list-4326.geojson",
+        "https://gsccam.butlersheriff.org/axis-cgi/jpg/image.cgi",
+        "https://gsccam.butlersheriff.org/camera/index.html#/video",
+        "https://s3-eu-west-1.amazonaws.com/jamcams.tfl.gov.uk/${camId}.jpg",
+        "https://towercam.butlersheriff.org/aca/index.html#view",
+        "https://towercam.butlersheriff.org/axis-cgi/jpg/image.cgi",
+        "https://traffic.ottawa.ca/beta/camera_list",
+        "https://traffic.ottawa.ca/map/camera?id=${cam.number",
+        "https://ws.mapserver.transports.gouv.qc.ca/swtq?service=wfs&version=2.0.0&request=getfeature&typename=ms:infos_cameras&outfile=Camera&srsname=EPSG:4326&outputformat=geojson",
+        "https://www.drivebc.ca${cam.links.imageDisplay}",
+        "https://www.drivebc.ca/api/webcams/",
+        "https://www.earthcam.com/usa/kentucky/covington/?cam=covington",
+        "https://www.quebec511.info/Carte/Fenetres/camera.ashx?id=${p.IDEcamera}&format=mp4",
+        "https://www.travelmidwest.com/lmiga/cameraReport.json",
+        "https://www.youtube.com/@AaronPreslin/live",
+        "https://www.youtube.com/embed/77akujLn4k8?autoplay=1&mute=1",
+        "https://www.youtube.com/embed/gmtlJ_m2r5A?autoplay=1&mute=1",
+        "https://www.youtube.com/embed/oxT5R6I0N6E?autoplay=1&mute=1",
+        "https://www.youtube.com/embed/qJf4NqPKLjI?autoplay=1&mute=1"
+      ],
+      "source_path": "src/app/api/cctv/route.ts",
+      "source_sha256": "f60186fa6a02b090ec6062b2832dce95d697f7648804864cf230867939b3e44e"
+    },
+    {
+      "route": "/api/cctv/andorra",
+      "exports_get": true,
+      "request_candidate_class": "observational_candidate_requires_live_verification",
+      "environment_variable_names": [],
+      "external_url_literals": [],
+      "source_path": "src/app/api/cctv/andorra/route.ts",
+      "source_sha256": "40cd00cff5f566c94dd38edc31b70278db1cefc4fde2cc5e8783dcbe09fea04d"
+    },
+    {
+      "route": "/api/cctv/budapest/picture",
+      "exports_get": true,
+      "request_candidate_class": "observational_candidate_requires_live_verification",
+      "environment_variable_names": [],
+      "external_url_literals": [],
+      "source_path": "src/app/api/cctv/budapest/picture/route.ts",
+      "source_sha256": "c65d45162bfbf8ad170455936c0e42c66c82ea018d358f6b40da669078b5fa74"
+    },
+    {
+      "route": "/api/cctv/estonia",
+      "exports_get": true,
+      "request_candidate_class": "observational_candidate_requires_live_verification",
+      "environment_variable_names": [],
+      "external_url_literals": [],
+      "source_path": "src/app/api/cctv/estonia/route.ts",
+      "source_sha256": "97d5dd533bf3e182041233275020be4591f55c8644339d1672ef1652472e2e4d"
+    },
+    {
+      "route": "/api/cctv/frame",
+      "exports_get": true,
+      "request_candidate_class": "active_or_user_scoped_not_a_general_data_feed",
+      "environment_variable_names": [],
+      "external_url_literals": [],
+      "source_path": "src/app/api/cctv/frame/route.ts",
+      "source_sha256": "9b9f5d00aa745cd467f74aa599f315fbf8830ba9fedea1248997f89ebff0869e"
+    },
+    {
+      "route": "/api/cctv/japan-roads",
+      "exports_get": true,
+      "request_candidate_class": "observational_candidate_requires_live_verification",
+      "environment_variable_names": [],
+      "external_url_literals": [],
+      "source_path": "src/app/api/cctv/japan-roads/route.ts",
+      "source_sha256": "5c2ff0f92489dfb084badb571ba18837156762e44ae27dacf61d79486ec30891"
+    },
+    {
+      "route": "/api/cctv/proxy",
+      "exports_get": true,
+      "request_candidate_class": "active_or_user_scoped_not_a_general_data_feed",
+      "environment_variable_names": [],
+      "external_url_literals": [
+        "https://${target.hostname}/"
+      ],
+      "source_path": "src/app/api/cctv/proxy/route.ts",
+      "source_sha256": "df3f4299d04a77c400315150b435666c19a6c92e3914dd50d86e5b39cb1b5a74"
+    },
+    {
+      "route": "/api/cctv/resolve",
+      "exports_get": true,
+      "request_candidate_class": "observational_candidate_requires_live_verification",
+      "environment_variable_names": [],
+      "external_url_literals": [
+        "https://github.com/simplifaisoul/osiris)"
+      ],
+      "source_path": "src/app/api/cctv/resolve/route.ts",
+      "source_sha256": "1f4720770d2516ecae19081652b450dee191f2aedb0c960a4ee74083e9b1c5ea"
+    },
+    {
+      "route": "/api/cctv/scotland/picture",
+      "exports_get": true,
+      "request_candidate_class": "observational_candidate_requires_live_verification",
+      "environment_variable_names": [],
+      "external_url_literals": [],
+      "source_path": "src/app/api/cctv/scotland/picture/route.ts",
+      "source_sha256": "b050b11ae0c3348565470a86f9bc460ead1ae873c215b3537974a5267fc16bc7"
+    },
+    {
+      "route": "/api/cctv/singapore",
+      "exports_get": true,
+      "request_candidate_class": "observational_candidate_requires_live_verification",
+      "environment_variable_names": [],
+      "external_url_literals": [],
+      "source_path": "src/app/api/cctv/singapore/route.ts",
+      "source_sha256": "9c9eff59f4634651c26304533693fad7d7574634c1ee829a6c8dd917726e00e0"
+    },
+    {
+      "route": "/api/cctv/stream",
+      "exports_get": true,
+      "request_candidate_class": "active_or_user_scoped_not_a_general_data_feed",
+      "environment_variable_names": [],
+      "external_url_literals": [
+        "https://${host}/${app}/${name}.stream/playlist.m3u8",
+        "https://${host}/thumbnail?application=${app}&streamname=${name}.stream&size=1280x720&fitmode=letterbox&format=jpg",
+        "https://osirisai.live)",
+        "https://topis.seoul.go.kr/map/selectCctvInfo.do",
+        "https://www.mdottraffic.com/mapbubbles/camerasite.aspx?site=${site}",
+        "https://www.wv511.org/flowplayeri.aspx?CAMID=${cam}"
+      ],
+      "source_path": "src/app/api/cctv/stream/route.ts",
+      "source_sha256": "842690017e6dbc3702731c0db795b10fbf82fdefd05adb638456ca984b62c73c"
+    },
+    {
+      "route": "/api/cctv/stream-status",
+      "exports_get": true,
+      "request_candidate_class": "active_or_user_scoped_not_a_general_data_feed",
+      "environment_variable_names": [],
+      "external_url_literals": [
+        "https://evil.com/?x=rtsp.me/embed",
+        "https://github.com/simplifaisoul/osiris)"
+      ],
+      "source_path": "src/app/api/cctv/stream-status/route.ts",
+      "source_sha256": "f007f6274c31e549e17ab4d62ad2fd2352a980e2ca414a7e01ee075d97b96adb"
+    },
+    {
+      "route": "/api/cctv/texas/snapshot",
+      "exports_get": true,
+      "request_candidate_class": "observational_candidate_requires_live_verification",
+      "environment_variable_names": [],
+      "external_url_literals": [],
+      "source_path": "src/app/api/cctv/texas/snapshot/route.ts",
+      "source_sha256": "2b07268b5553e61cf105d6642e1588236a797f6a03961fe1b9cfd527ab523279"
+    },
+    {
+      "route": "/api/chain/daily",
+      "exports_get": true,
+      "request_candidate_class": "observational_candidate_requires_live_verification",
+      "environment_variable_names": [],
+      "external_url_literals": [],
+      "source_path": "src/app/api/chain/daily/route.ts",
+      "source_sha256": "0dba87d923a17a0df6771bdd50d577d52e3e8b50de60113533387638aca57146"
+    },
+    {
+      "route": "/api/cloudflare-radar",
+      "exports_get": true,
+      "request_candidate_class": "observational_candidate_requires_live_verification",
+      "environment_variable_names": [
+        "CLOUDFLARE_API_TOKEN"
+      ],
+      "external_url_literals": [
+        "https://api.cloudflare.com/client/v4/radar",
+        "https://radar.cloudflare.com/"
+      ],
+      "source_path": "src/app/api/cloudflare-radar/route.ts",
+      "source_sha256": "875ce3d62eed8ab736baa0d87ecb52962858db75675cd0606dd2abdb44051125"
+    },
+    {
+      "route": "/api/conflicts",
+      "exports_get": true,
+      "request_candidate_class": "observational_candidate_requires_live_verification",
+      "environment_variable_names": [],
+      "external_url_literals": [
+        "https://${new",
+        "https://africa.liveuamap.com/",
+        "https://china.liveuamap.com/",
+        "https://drc.liveuamap.com/",
+        "https://iraq.liveuamap.com/",
+        "https://israelpalestine.liveuamap.com/",
+        "https://lebanon.liveuamap.com/",
+        "https://liveuamap.com/",
+        "https://myanmar.liveuamap.com/",
+        "https://rss.nytimes.com/services/xml/rss/nyt/World.xml",
+        "https://sudan.liveuamap.com/",
+        "https://syria.liveuamap.com/",
+        "https://www.aljazeera.com/xml/rss/all.xml",
+        "https://yemen.liveuamap.com/"
+      ],
+      "source_path": "src/app/api/conflicts/route.ts",
+      "source_sha256": "ce4f4d8b21fd72b8909d90f24045ba4cb06b493e254de6b70332c882d8b31345"
+    },
+    {
+      "route": "/api/country-risk",
+      "exports_get": true,
+      "request_candidate_class": "observational_candidate_requires_live_verification",
+      "environment_variable_names": [],
+      "external_url_literals": [
+        "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_day.geojson"
+      ],
+      "source_path": "src/app/api/country-risk/route.ts",
+      "source_sha256": "32dac80beb103c0fe8987d6b45b44c40e4e49b6e008ce0f658e3867b0167c031"
+    },
+    {
+      "route": "/api/crypto",
+      "exports_get": true,
+      "request_candidate_class": "observational_candidate_requires_live_verification",
+      "environment_variable_names": [],
+      "external_url_literals": [
+        "https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana&vs_currencies=usd"
+      ],
+      "source_path": "src/app/api/crypto/route.ts",
+      "source_sha256": "1da64e47c6806f082e2a994fccb0663d2a0d206b7c63c78491563ae212ce587c"
+    },
+    {
+      "route": "/api/cyber-attacks",
+      "exports_get": true,
+      "request_candidate_class": "observational_candidate_requires_live_verification",
+      "environment_variable_names": [],
+      "external_url_literals": [
+        "https://feodotracker.abuse.ch/downloads/ipblocklist.json"
+      ],
+      "source_path": "src/app/api/cyber-attacks/route.ts",
+      "source_sha256": "ffc86cdd20745ae9cdc3dfd54039e515ba1505f94940c8e9aaf96d0ad1b818d8"
+    },
+    {
+      "route": "/api/cyber-threats",
+      "exports_get": true,
+      "request_candidate_class": "observational_candidate_requires_live_verification",
+      "environment_variable_names": [],
+      "external_url_literals": [
+        "https://dashboard.shadowserver.org/statistics/combined/map/",
+        "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json"
+      ],
+      "source_path": "src/app/api/cyber-threats/route.ts",
+      "source_sha256": "cd8a6b823cf555444555d2c98660fdc63460871607b08abbbb36ea3eb0e847bb"
+    },
+    {
+      "route": "/api/directions",
+      "exports_get": true,
+      "request_candidate_class": "observational_candidate_requires_live_verification",
+      "environment_variable_names": [],
+      "external_url_literals": [
+        "https://router.project-osrm.org/route/v1",
+        "https://valhalla1.openstreetmap.de"
+      ],
+      "source_path": "src/app/api/directions/route.ts",
+      "source_sha256": "9f271a9ad29586e3f2bf12271aad5459c5feea69b19a095d08496bcd938bbf38"
+    },
+    {
+      "route": "/api/earthquakes",
+      "exports_get": true,
+      "request_candidate_class": "observational_candidate_requires_live_verification",
+      "environment_variable_names": [],
+      "external_url_literals": [
+        "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_day.geojson"
+      ],
+      "source_path": "src/app/api/earthquakes/route.ts",
+      "source_sha256": "42f58988ba95d96d92b5464381880306d2fdfb7c52947f51f1ed8dd1a10be302"
+    },
+    {
+      "route": "/api/entity/expand",
+      "exports_get": true,
+      "request_candidate_class": "observational_candidate_requires_live_verification",
+      "environment_variable_names": [
+        "INTEL_URL",
+        "NODE_ENV"
+      ],
+      "external_url_literals": [],
+      "source_path": "src/app/api/entity/expand/route.ts",
+      "source_sha256": "d055803341dadeeea0e5c286ff27b25c0a29e1fd2800e37ed6131c9f013f9e1c"
+    },
+    {
+      "route": "/api/fires",
+      "exports_get": true,
+      "request_candidate_class": "observational_candidate_requires_live_verification",
+      "environment_variable_names": [],
+      "external_url_literals": [
+        "https://eonet.gsfc.nasa.gov/api/v3/events?status=open&category=volcanoes&limit=50",
+        "https://firms.modaps.eosdis.nasa.gov/data/active_fire/modis-c6.1/csv/MODIS_C6_1_Global_24h.csv",
+        "https://firms.modaps.eosdis.nasa.gov/data/active_fire/suomi-npp-viirs-c2/csv/SUOMI_VIIRS_C2_Global_24h.csv"
+      ],
+      "source_path": "src/app/api/fires/route.ts",
+      "source_sha256": "e6f7986825acbe886f958a37a14f4d076dd5a49a1c1d3bb95d9c7841c022815b"
+    },
+    {
+      "route": "/api/flight-route",
+      "exports_get": true,
+      "request_candidate_class": "observational_candidate_requires_live_verification",
+      "environment_variable_names": [],
+      "external_url_literals": [
+        "https://api.adsbdb.com/v0/callsign/${encodeURIComponent(callsign)}",
+        "https://api.airplanes.live/v2/callsign/${encodeURIComponent(callsign)}",
+        "https://api.airplanes.live/v2/hex/${encodeURIComponent(icao24)}",
+        "https://hexdb.io/api/v1/route/callsign/${encodeURIComponent(callsign)}"
+      ],
+      "source_path": "src/app/api/flight-route/route.ts",
+      "source_sha256": "36050fcbe7df461ecf9404fc63557daab044c73de4b6734a567c38cf5114eb49"
+    },
+    {
+      "route": "/api/flights",
+      "exports_get": true,
+      "request_candidate_class": "observational_candidate_requires_live_verification",
+      "environment_variable_names": [
+        "OPENSKY_CLIENT_ID",
+        "OPENSKY_CLIENT_SECRET"
+      ],
+      "external_url_literals": [
+        "https://auth.opensky-network.org/auth/realms/opensky-network/protocol/openid-connect/token",
+        "https://opendata.adsb.fi/api/v2",
+        "https://opensky-network.org/api/states/all?extended=1"
+      ],
+      "source_path": "src/app/api/flights/route.ts",
+      "source_sha256": "30b5c4683a174929797d7ff62265fc3bbf0390cb28b13f5fe552a10fd472ebf0"
+    },
+    {
+      "route": "/api/frontlines",
+      "exports_get": true,
+      "request_candidate_class": "observational_candidate_requires_live_verification",
+      "environment_variable_names": [],
+      "external_url_literals": [
+        "https://deepstatemap.live/api/history/last"
+      ],
+      "source_path": "src/app/api/frontlines/route.ts",
+      "source_sha256": "d64da1cc545930357c58ea6124d9bfad9a2134e16c6167dbb67624f44e2ce5af"
+    },
+    {
+      "route": "/api/gdelt",
+      "exports_get": true,
+      "request_candidate_class": "observational_candidate_requires_live_verification",
+      "environment_variable_names": [],
+      "external_url_literals": [
+        "https://www.gdacs.org/xml/rss.xml"
+      ],
+      "source_path": "src/app/api/gdelt/route.ts",
+      "source_sha256": "1850633c79d25a83bb3b5ab4ed424c339437d75dd9d7e258c80c4fa7a2dd37fb"
+    },
+    {
+      "route": "/api/gdelt-events",
+      "exports_get": true,
+      "request_candidate_class": "observational_candidate_requires_live_verification",
+      "environment_variable_names": [],
+      "external_url_literals": [
+        "https://www.gdeltproject.org/"
+      ],
+      "source_path": "src/app/api/gdelt-events/route.ts",
+      "source_sha256": "9a9358e0817698797665e41c5746db671d102da4919088f49fbce31f07598e12"
+    },
+    {
+      "route": "/api/geo",
+      "exports_get": true,
+      "request_candidate_class": "observational_candidate_requires_live_verification",
+      "environment_variable_names": [
+        "NODE_ENV"
+      ],
+      "external_url_literals": [
+        "https://freeipapi.com/api/json",
+        "https://freeipapi.com/api/json/${ip}",
+        "https://ipapi.co/${ip}/json/",
+        "https://ipapi.co/json/"
+      ],
+      "source_path": "src/app/api/geo/route.ts",
+      "source_sha256": "a3df7aa22181db4ea060785d888ca66c1f17f30495a94581d3814a15eef8be75"
+    },
+    {
+      "route": "/api/geosearch",
+      "exports_get": true,
+      "request_candidate_class": "observational_candidate_requires_live_verification",
+      "environment_variable_names": [],
+      "external_url_literals": [],
+      "source_path": "src/app/api/geosearch/route.ts",
+      "source_sha256": "d2ec228baa538849098d3d7b01f01247f239c87a9190ea54ac9ed410c9a05a1a"
+    },
+    {
+      "route": "/api/geosearch/shared",
+      "exports_get": true,
+      "request_candidate_class": "observational_candidate_requires_live_verification",
+      "environment_variable_names": [],
+      "external_url_literals": [],
+      "source_path": "src/app/api/geosearch/shared/route.ts",
+      "source_sha256": "586929f977cc0761b22bdd635e4e6a9d01d1d04cc8a11e67ffb13d92f15a6b40"
+    },
+    {
+      "route": "/api/github-webhook",
+      "exports_get": false,
+      "request_candidate_class": "active_or_user_scoped_not_a_general_data_feed",
+      "environment_variable_names": [
+        "GITHUB_WEBHOOK_FORWARD_URL",
+        "GITHUB_WEBHOOK_SECRET"
+      ],
+      "external_url_literals": [],
+      "source_path": "src/app/api/github-webhook/route.ts",
+      "source_sha256": "de00e936bf1f920a451b66d4f6c0731f36cd54742aa180b2edd4e432a881cca0"
+    },
+    {
+      "route": "/api/health",
+      "exports_get": true,
+      "request_candidate_class": "observational_candidate_requires_live_verification",
+      "environment_variable_names": [],
+      "external_url_literals": [],
+      "source_path": "src/app/api/health/route.ts",
+      "source_sha256": "43ca47c67e1abba11ce8d0cc5b6a60bb67ea6f569497fbfa443430919e9d3536"
+    },
+    {
+      "route": "/api/infrastructure",
+      "exports_get": true,
+      "request_candidate_class": "observational_candidate_requires_live_verification",
+      "environment_variable_names": [],
+      "external_url_literals": [
+        "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_day.geojson",
+        "https://en.wikipedia.org/wiki/Borssele_Nuclear_Power_Station",
+        "https://en.wikipedia.org/wiki/COVRA",
+        "https://en.wikipedia.org/wiki/Dodewaard_nuclear_power_plant",
+        "https://en.wikipedia.org/wiki/Petten_nuclear_reactor",
+        "https://en.wikipedia.org/wiki/Reactor_Institute_Delft",
+        "https://en.wikipedia.org/wiki/Urenco_Group"
+      ],
+      "source_path": "src/app/api/infrastructure/route.ts",
+      "source_sha256": "6d529c5dc790ac12959b567bc7e41995efe7f4d489dd008e9117c09baad1021d"
+    },
+    {
+      "route": "/api/live-news",
+      "exports_get": true,
+      "request_candidate_class": "observational_candidate_requires_live_verification",
+      "environment_variable_names": [],
+      "external_url_literals": [
+        "https://www.c-span.org/networks/?channel=c-span",
+        "https://www.rt.com/on-air/",
+        "https://www.youtube.com/channel/UC8p1vwvWtl6T73JiExfWs1g/live",
+        "https://www.youtube.com/channel/UCBi2mrWuNuyYy4gbM6fU18Q/live",
+        "https://www.youtube.com/channel/UCIALMKvObZNtJ6AmdCLP7Lg/live",
+        "https://www.youtube.com/channel/UCeY0bbntWzzVIaj2z3QigXg/live",
+        "https://www.youtube.com/channel/UCgrNz-aDmcr2uuto8_DL2jg/live",
+        "https://www.youtube.com/channel/UCuFFtHWoLl5fauMMD5Ww2jA/live",
+        "https://www.youtube.com/embed/live_stream?channel=UC83jt4dlz1Gjl58fzQrrKZg&autoplay=1&mute=1",
+        "https://www.youtube.com/embed/live_stream?channel=UCNye-wNBqNL5ZzHSJj3l8Bg&autoplay=1&mute=1",
+        "https://www.youtube.com/embed/live_stream?channel=UCQfwfsi5VrQ8yKZ-UWmAEFg&autoplay=1&mute=1",
+        "https://www.youtube.com/embed/live_stream?channel=UCSPEjw8F2nQDtmUKPFNF7_A&autoplay=1&mute=1",
+        "https://www.youtube.com/embed/live_stream?channel=UC_gUM8rL-Lrg6O3adPW9K1g&autoplay=1&mute=1",
+        "https://www.youtube.com/embed/live_stream?channel=UCknLrEdhRCp1aegoMqRaCZg&autoplay=1&mute=1",
+        "https://www.youtube.com/embed/live_stream?channel=UCoMdktPbSTixAyNGwb-UYkQ&autoplay=1&mute=1"
+      ],
+      "source_path": "src/app/api/live-news/route.ts",
+      "source_sha256": "61f7fb6e67a46142919ab6be7e9433cbb760bc3c392b7283d31283dd5cf76da4"
+    },
+    {
+      "route": "/api/malware",
+      "exports_get": true,
+      "request_candidate_class": "observational_candidate_requires_live_verification",
+      "environment_variable_names": [],
+      "external_url_literals": [],
+      "source_path": "src/app/api/malware/route.ts",
+      "source_sha256": "8890802cc2fdd3def5246dfd7b79e3488f2264f425759a88f962689c6ec8f2d1"
+    },
+    {
+      "route": "/api/malware/stream",
+      "exports_get": true,
+      "request_candidate_class": "active_or_user_scoped_not_a_general_data_feed",
+      "environment_variable_names": [],
+      "external_url_literals": [],
+      "source_path": "src/app/api/malware/stream/route.ts",
+      "source_sha256": "1f257fdfbfa3941910970dd0b06341a5d0f17bec60754d16f46f286161ad407a"
+    },
+    {
+      "route": "/api/maritime",
+      "exports_get": true,
+      "request_candidate_class": "observational_candidate_requires_live_verification",
+      "environment_variable_names": [
+        "AIS_API_KEY"
+      ],
+      "external_url_literals": [],
+      "source_path": "src/app/api/maritime/route.ts",
+      "source_sha256": "9e887fb11cd36ed049e0fa2a93b3c54bb7aa392e17b6022d85ae3da39604cf4e"
+    },
+    {
+      "route": "/api/markets",
+      "exports_get": true,
+      "request_candidate_class": "observational_candidate_requires_live_verification",
+      "environment_variable_names": [],
+      "external_url_literals": [
+        "https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(t.symbol)}?interval=1d&range=1mo"
+      ],
+      "source_path": "src/app/api/markets/route.ts",
+      "source_sha256": "2269d7c04b7681cb858770bdd975dc062cbb97e03cfc9ff7796ea72973c723a5"
+    },
+    {
+      "route": "/api/markets/history",
+      "exports_get": true,
+      "request_candidate_class": "observational_candidate_requires_live_verification",
+      "environment_variable_names": [],
+      "external_url_literals": [
+        "https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?interval=${spec.interval}&range=${spec.range}"
+      ],
+      "source_path": "src/app/api/markets/history/route.ts",
+      "source_sha256": "9de994a2831dc9a786d79a1ba469907389c05ea1aebe58aabbdd473493285435"
+    },
+    {
+      "route": "/api/mcp",
+      "exports_get": true,
+      "request_candidate_class": "observational_candidate_requires_live_verification",
+      "environment_variable_names": [
+        "OI_MCP_ORIGINS"
+      ],
+      "external_url_literals": [],
+      "source_path": "src/app/api/mcp/route.ts",
+      "source_sha256": "6504c5430d3a8296b222bf663c593c18e8f7540f2712a39a44863270cf3be3ff"
+    },
+    {
+      "route": "/api/news",
+      "exports_get": true,
+      "request_candidate_class": "observational_candidate_requires_live_verification",
+      "environment_variable_names": [],
+      "external_url_literals": [
+        "https://feeds.bbci.co.uk/news/world/rss.xml",
+        "https://t.me/s/${channel.handle}",
+        "https://tass.com/rss/v2.xml",
+        "https://www.aa.com.tr/en/rss/default?cat=world",
+        "https://www.africanews.com/feed/rss",
+        "https://www.aljazeera.com/xml/rss/all.xml",
+        "https://www.channelnewsasia.com/api/v1/rss-outbound-feed?_format=xml",
+        "https://www.scmp.com/rss/91/feed",
+        "https://www.theguardian.com/world/rss",
+        "https://www.timesofisrael.com/feed/"
+      ],
+      "source_path": "src/app/api/news/route.ts",
+      "source_sha256": "20e6293b92654a4954c4c09019c2c8bf1ae4ec00f9e14510072c4e3510a55344"
+    },
+    {
+      "route": "/api/oi",
+      "exports_get": true,
+      "request_candidate_class": "observational_candidate_requires_live_verification",
+      "environment_variable_names": [],
+      "external_url_literals": [],
+      "source_path": "src/app/api/oi/route.ts",
+      "source_sha256": "a4684e231609d8ab6e78f43c73b1444eb2ee8811606db72afeace60ac0451c80"
+    },
+    {
+      "route": "/api/oi/assist",
+      "exports_get": false,
+      "request_candidate_class": "observational_candidate_requires_live_verification",
+      "environment_variable_names": [],
+      "external_url_literals": [],
+      "source_path": "src/app/api/oi/assist/route.ts",
+      "source_sha256": "05f69b5e4e03e5962556a3cb7b6ff4b2aa4c266405430a7e1132b2b6b5a5b7a6"
+    },
+    {
+      "route": "/api/oi/identify",
+      "exports_get": false,
+      "request_candidate_class": "observational_candidate_requires_live_verification",
+      "environment_variable_names": [],
+      "external_url_literals": [],
+      "source_path": "src/app/api/oi/identify/route.ts",
+      "source_sha256": "4494415332ce1a99bbcd42afe5e77c4b56ac42a74550c660ef5092c07e70ad87"
+    },
+    {
+      "route": "/api/oi/models",
+      "exports_get": false,
+      "request_candidate_class": "observational_candidate_requires_live_verification",
+      "environment_variable_names": [],
+      "external_url_literals": [],
+      "source_path": "src/app/api/oi/models/route.ts",
+      "source_sha256": "b408074d84cc16a79ca0706d8b8bc22ca4fcb5ea4c0a059a38f34994920e1718"
+    },
+    {
+      "route": "/api/oi/runs",
+      "exports_get": false,
+      "request_candidate_class": "observational_candidate_requires_live_verification",
+      "environment_variable_names": [],
+      "external_url_literals": [],
+      "source_path": "src/app/api/oi/runs/route.ts",
+      "source_sha256": "8a571fa8d65ba33004d695143a2d3a14481727f691ac58aa276f86ece49c889a"
+    },
+    {
+      "route": "/api/oi/runs/[id]",
+      "exports_get": true,
+      "request_candidate_class": "observational_candidate_requires_live_verification",
+      "environment_variable_names": [],
+      "external_url_literals": [],
+      "source_path": "src/app/api/oi/runs/[id]/route.ts",
+      "source_sha256": "8722908b43f847dae754bca7727dee6d8e2302262716053a91e790ded977cd2b"
+    },
+    {
+      "route": "/api/oi/runs/[id]/ask",
+      "exports_get": false,
+      "request_candidate_class": "observational_candidate_requires_live_verification",
+      "environment_variable_names": [],
+      "external_url_literals": [],
+      "source_path": "src/app/api/oi/runs/[id]/ask/route.ts",
+      "source_sha256": "89303cf3efca651aef198296135cf4ab5c1875d5396b32fcf3f8c67040309c37"
+    },
+    {
+      "route": "/api/oi/runs/[id]/events",
+      "exports_get": true,
+      "request_candidate_class": "observational_candidate_requires_live_verification",
+      "environment_variable_names": [],
+      "external_url_literals": [],
+      "source_path": "src/app/api/oi/runs/[id]/events/route.ts",
+      "source_sha256": "083a8901cd415ee7c815277e0513bd0d6cca8d3de40672c807e303810d377b2e"
+    },
+    {
+      "route": "/api/oi/runs/[id]/inject",
+      "exports_get": false,
+      "request_candidate_class": "observational_candidate_requires_live_verification",
+      "environment_variable_names": [],
+      "external_url_literals": [],
+      "source_path": "src/app/api/oi/runs/[id]/inject/route.ts",
+      "source_sha256": "d0ca7c305aa03a6bc31810908893e22b487750310a7cc0c02d186c50488e2ff2"
+    },
+    {
+      "route": "/api/oi/trending",
+      "exports_get": true,
+      "request_candidate_class": "observational_candidate_requires_live_verification",
+      "environment_variable_names": [],
+      "external_url_literals": [],
+      "source_path": "src/app/api/oi/trending/route.ts",
+      "source_sha256": "417892d3fdc216bdbfddab419f0bf90c664266b6c80c7e19f6a9e21ad75bdb86"
+    },
+    {
+      "route": "/api/osint/bgp",
+      "exports_get": true,
+      "request_candidate_class": "active_or_user_scoped_not_a_general_data_feed",
+      "environment_variable_names": [],
+      "external_url_literals": [
+        "https://stat.ripe.net/data/as-overview/data.json?resource=AS${asnNum}",
+        "https://stat.ripe.net/data/as-overview/data.json?resource=AS${asn}"
+      ],
+      "source_path": "src/app/api/osint/bgp/route.ts",
+      "source_sha256": "faa1a8563c66538421141fedb4b80f802622d9fe861400ff428f397a349d93ef"
+    },
+    {
+      "route": "/api/osint/certs",
+      "exports_get": true,
+      "request_candidate_class": "active_or_user_scoped_not_a_general_data_feed",
+      "environment_variable_names": [],
+      "external_url_literals": [
+        "https://crt.sh/?q=%25.${encodeURIComponent(domain)}&output=json"
+      ],
+      "source_path": "src/app/api/osint/certs/route.ts",
+      "source_sha256": "5668897f9b3c4ddf0f81b0e383ec83e67fab5297323295b41aa999c262f6f041"
+    },
+    {
+      "route": "/api/osint/crypto",
+      "exports_get": true,
+      "request_candidate_class": "active_or_user_scoped_not_a_general_data_feed",
+      "environment_variable_names": [],
+      "external_url_literals": [],
+      "source_path": "src/app/api/osint/crypto/route.ts",
+      "source_sha256": "59923770cc55d5a9d665afd14666fafa2e1fe81942f5811a86261a0e9df62b6f"
+    },
+    {
+      "route": "/api/osint/cve",
+      "exports_get": true,
+      "request_candidate_class": "active_or_user_scoped_not_a_general_data_feed",
+      "environment_variable_names": [],
+      "external_url_literals": [
+        "https://cve.circl.lu/api/cve/${encodeURIComponent(cve.toUpperCase())}",
+        "https://cveawg.mitre.org/api/cve/${encodeURIComponent(cve.toUpperCase())}"
+      ],
+      "source_path": "src/app/api/osint/cve/route.ts",
+      "source_sha256": "916e867c464daad6273204248951e67cb1663af09a8c558e2b37068559af4ed4"
+    },
+    {
+      "route": "/api/osint/dns",
+      "exports_get": true,
+      "request_candidate_class": "active_or_user_scoped_not_a_general_data_feed",
+      "environment_variable_names": [],
+      "external_url_literals": [
+        "https://dns.google/resolve?name=${encodeURIComponent(domain)}&type=${type}"
+      ],
+      "source_path": "src/app/api/osint/dns/route.ts",
+      "source_sha256": "925ddc1d7698d210dfc9a6c55b0e7d0aa5194da75c2e5df841cdcf6c00026a6f"
+    },
+    {
+      "route": "/api/osint/fingerprint",
+      "exports_get": true,
+      "request_candidate_class": "active_or_user_scoped_not_a_general_data_feed",
+      "environment_variable_names": [],
+      "external_url_literals": [],
+      "source_path": "src/app/api/osint/fingerprint/route.ts",
+      "source_sha256": "f91e8455745252a760a5607dc9f3a10ad09b3f7634bfd9a447bd011a0d9404eb"
+    },
+    {
+      "route": "/api/osint/github",
+      "exports_get": true,
+      "request_candidate_class": "active_or_user_scoped_not_a_general_data_feed",
+      "environment_variable_names": [],
+      "external_url_literals": [
+        "https://api.github.com/users/${encodeURIComponent(username)}",
+        "https://api.github.com/users/${encodeURIComponent(username)}/repos?sort=updated&per_page=5"
+      ],
+      "source_path": "src/app/api/osint/github/route.ts",
+      "source_sha256": "597ba02caac6cf51776e9d99a3c0140d857bb4cfcb87a711acad674f136cca13"
+    },
+    {
+      "route": "/api/osint/hudsonrock",
+      "exports_get": true,
+      "request_candidate_class": "active_or_user_scoped_not_a_general_data_feed",
+      "environment_variable_names": [],
+      "external_url_literals": [
+        "https://cavalier.hudsonrock.com/api/json/v2/osint-tools"
+      ],
+      "source_path": "src/app/api/osint/hudsonrock/route.ts",
+      "source_sha256": "820de8c3e4ab89069c9b76d21bc4526407ab9eb651a94714b408fde3aed0bc5b"
+    },
+    {
+      "route": "/api/osint/ip",
+      "exports_get": true,
+      "request_candidate_class": "active_or_user_scoped_not_a_general_data_feed",
+      "environment_variable_names": [],
+      "external_url_literals": [],
+      "source_path": "src/app/api/osint/ip/route.ts",
+      "source_sha256": "577d510d19eb61375c792ec58155ca90cada2b4ae213b7503252da7bfff2922a"
+    },
+    {
+      "route": "/api/osint/leaks",
+      "exports_get": true,
+      "request_candidate_class": "active_or_user_scoped_not_a_general_data_feed",
+      "environment_variable_names": [],
+      "external_url_literals": [
+        "https://api.xposedornot.com/v1/breach-analytics?email=${encodeURIComponent(email)}"
+      ],
+      "source_path": "src/app/api/osint/leaks/route.ts",
+      "source_sha256": "73cad65b24e19e2c637365accd288386caf117216715a6dc636490ca923f66df"
+    },
+    {
+      "route": "/api/osint/mac",
+      "exports_get": true,
+      "request_candidate_class": "active_or_user_scoped_not_a_general_data_feed",
+      "environment_variable_names": [],
+      "external_url_literals": [
+        "https://api.maclookup.app/v2/macs/${encodeURIComponent(cleanMac)}"
+      ],
+      "source_path": "src/app/api/osint/mac/route.ts",
+      "source_sha256": "df43def8b9cb18c9949ea4f011b792cbe4b68dcb34b23251c126aa8daf732164"
+    },
+    {
+      "route": "/api/osint/phone",
+      "exports_get": true,
+      "request_candidate_class": "active_or_user_scoped_not_a_general_data_feed",
+      "environment_variable_names": [],
+      "external_url_literals": [],
+      "source_path": "src/app/api/osint/phone/route.ts",
+      "source_sha256": "5213008057401beca621d2c5ffaa8ff55cd6a1918afeb3501d1cd803d36ec182"
+    },
+    {
+      "route": "/api/osint/portscan",
+      "exports_get": true,
+      "request_candidate_class": "active_or_user_scoped_not_a_general_data_feed",
+      "environment_variable_names": [
+        "SHODAN_API_KEY"
+      ],
+      "external_url_literals": [
+        "https://api.shodan.io/shodan/host/${encodeURIComponent(ip)}?key=${encodeURIComponent(key)}",
+        "https://internetdb.shodan.io/${encodeURIComponent(ip)}"
+      ],
+      "source_path": "src/app/api/osint/portscan/route.ts",
+      "source_sha256": "49ff3eaae9443fa517ea00f059975a733f02e3f4d3ffd53432a52117e6e05480"
+    },
+    {
+      "route": "/api/osint/sanctions",
+      "exports_get": true,
+      "request_candidate_class": "active_or_user_scoped_not_a_general_data_feed",
+      "environment_variable_names": [],
+      "external_url_literals": [],
+      "source_path": "src/app/api/osint/sanctions/route.ts",
+      "source_sha256": "58cd56bdde6e61d1d4fe72fdf546eb27c7d0bc71fe52963b6608a5883bb1980a"
+    },
+    {
+      "route": "/api/osint/shodan",
+      "exports_get": true,
+      "request_candidate_class": "active_or_user_scoped_not_a_general_data_feed",
+      "environment_variable_names": [],
+      "external_url_literals": [
+        "https://internetdb.shodan.io/${encodeURIComponent(ip)}"
+      ],
+      "source_path": "src/app/api/osint/shodan/route.ts",
+      "source_sha256": "f9efcbfaae67e38316e69dad03486abe57021a55896c1332a1943b126f2bbefc"
+    },
+    {
+      "route": "/api/osint/sweep",
+      "exports_get": true,
+      "request_candidate_class": "active_or_user_scoped_not_a_general_data_feed",
+      "environment_variable_names": [],
+      "external_url_literals": [],
+      "source_path": "src/app/api/osint/sweep/route.ts",
+      "source_sha256": "a14258c6cca85822b756d747306dbabcb4e19873a9843e41653c1c896ecb3492"
+    },
+    {
+      "route": "/api/osint/threats",
+      "exports_get": true,
+      "request_candidate_class": "active_or_user_scoped_not_a_general_data_feed",
+      "environment_variable_names": [],
+      "external_url_literals": [
+        "https://check.torproject.org/torbulkexitlist",
+        "https://otx.alienvault.com/api/v1/indicators/IPv4/${query}/general",
+        "https://otx.alienvault.com/api/v1/indicators/domain/${encodeURIComponent(query)}/general",
+        "https://otx.alienvault.com/api/v1/pulses/activity?limit=10",
+        "https://otx.alienvault.com/api/v1/pulses/subscribed?limit=10&page=1"
+      ],
+      "source_path": "src/app/api/osint/threats/route.ts",
+      "source_sha256": "a4dbaec2f6ef59c11b3a10564d6624d061637a3e7d24a23a712461e968082db9"
+    },
+    {
+      "route": "/api/osint/username",
+      "exports_get": true,
+      "request_candidate_class": "active_or_user_scoped_not_a_general_data_feed",
+      "environment_variable_names": [],
+      "external_url_literals": [],
+      "source_path": "src/app/api/osint/username/route.ts",
+      "source_sha256": "8141e56aad7de3d3318d2f33535d79b54df94bee0b074228384e7ede59543bc6"
+    },
+    {
+      "route": "/api/osint/whois",
+      "exports_get": true,
+      "request_candidate_class": "active_or_user_scoped_not_a_general_data_feed",
+      "environment_variable_names": [],
+      "external_url_literals": [
+        "https://${domain}",
+        "https://rdap.org/domain/${encodeURIComponent(domain)}"
+      ],
+      "source_path": "src/app/api/osint/whois/route.ts",
+      "source_sha256": "7968ec122e81d01a86c5879beedcb24bb0f68e6000300bb6ae315ad40111eacc"
+    },
+    {
+      "route": "/api/proxy-tiles",
+      "exports_get": true,
+      "request_candidate_class": "active_or_user_scoped_not_a_general_data_feed",
+      "environment_variable_names": [],
+      "external_url_literals": [],
+      "source_path": "src/app/api/proxy-tiles/route.ts",
+      "source_sha256": "6fd1e11fb51d920223e5b0dcbdf5672933b40eb5921c8b2aa48056719860ae31"
+    },
+    {
+      "route": "/api/radar",
+      "exports_get": true,
+      "request_candidate_class": "observational_candidate_requires_live_verification",
+      "environment_variable_names": [],
+      "external_url_literals": [
+        "https://api.ioda.inetintel.cc.gatech.edu/v2/",
+        "https://api.ioda.inetintel.cc.gatech.edu/v2/outages/events?from=${from}&until=${now}&entityType=country&limit=200"
+      ],
+      "source_path": "src/app/api/radar/route.ts",
+      "source_sha256": "a65da92c6090056860a736ee00a9cd4e9f1b634ea853ef22a80b8ecec40ebd7c"
+    },
+    {
+      "route": "/api/rain",
+      "exports_get": true,
+      "request_candidate_class": "observational_candidate_requires_live_verification",
+      "environment_variable_names": [],
+      "external_url_literals": [
+        "https://api.rainviewer.com/public/weather-maps.json"
+      ],
+      "source_path": "src/app/api/rain/route.ts",
+      "source_sha256": "d16b0c120cc7372cb7074818f139c518575f9eb803cbef35a87c06a7830e653f"
+    },
+    {
+      "route": "/api/region-dossier",
+      "exports_get": true,
+      "request_candidate_class": "observational_candidate_requires_live_verification",
+      "environment_variable_names": [],
+      "external_url_literals": [
+        "https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(flagFile)}",
+        "https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(wikiQuery)}",
+        "https://en.wikipedia.org/w/api.php?action=query&prop=pageprops&ppprop=wikibase_item&redirects=1&format=json&titles=${encodeURIComponent(countryName)}",
+        "https://www.wikidata.org/w/api.php?action=wbgetentities&props=labels&languages=en&format=json&ids=${wanted.join(",
+        "https://www.wikidata.org/w/rest.php/wikibase/v1/entities/items"
+      ],
+      "source_path": "src/app/api/region-dossier/route.ts",
+      "source_sha256": "9ff10de352101230e242b65cb59eff800fa1ff10594e875366c1cbbacc836ec3"
+    },
+    {
+      "route": "/api/satellites",
+      "exports_get": true,
+      "request_candidate_class": "observational_candidate_requires_live_verification",
+      "environment_variable_names": [],
+      "external_url_literals": [
+        "https://celestrak.org/NORAD/elements/gp.php?GROUP=",
+        "https://celestrak.org/NORAD/elements/supplemental/sup-gp.php?FILE=starlink&FORMAT=tle",
+        "https://db.satnogs.org/api/tle/?format=json"
+      ],
+      "source_path": "src/app/api/satellites/route.ts",
+      "source_sha256": "eaa050945b8fafcf8c752d9651efc0a3164d9200fa0a5953bfac1175c514d085"
+    },
+    {
+      "route": "/api/satellites/orbit",
+      "exports_get": true,
+      "request_candidate_class": "observational_candidate_requires_live_verification",
+      "environment_variable_names": [],
+      "external_url_literals": [],
+      "source_path": "src/app/api/satellites/orbit/route.ts",
+      "source_sha256": "4149209b20ab9e54ce07152c7d5167221ec1c55c539284af849a5033aaf8d65d"
+    },
+    {
+      "route": "/api/scanner",
+      "exports_get": true,
+      "request_candidate_class": "active_or_user_scoped_not_a_general_data_feed",
+      "environment_variable_names": [
+        "SCANNER_KEY",
+        "SCANNER_URL"
+      ],
+      "external_url_literals": [],
+      "source_path": "src/app/api/scanner/route.ts",
+      "source_sha256": "7fc1b44fad92297762c40c1e0edb5dd8af0d95cd72cfb7f36e2c92f7f28ea045"
+    },
+    {
+      "route": "/api/scm-suppliers",
+      "exports_get": true,
+      "request_candidate_class": "observational_candidate_requires_live_verification",
+      "environment_variable_names": [],
+      "external_url_literals": [
+        "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_day.geojson"
+      ],
+      "source_path": "src/app/api/scm-suppliers/route.ts",
+      "source_sha256": "4701771363870718e67916b2c38bc88d0503752fc99619a6014b8ecb9f24f518"
+    },
+    {
+      "route": "/api/sdk/ingest",
+      "exports_get": true,
+      "request_candidate_class": "active_or_user_scoped_not_a_general_data_feed",
+      "environment_variable_names": [
+        "SDK_INGEST_KEY"
+      ],
+      "external_url_literals": [],
+      "source_path": "src/app/api/sdk/ingest/route.ts",
+      "source_sha256": "88e0ac5a2bef6ba6e94655e4af798a228cf5ab21f5ffdc48f86ea2b0f7fd41c0"
+    },
+    {
+      "route": "/api/sdk/stream",
+      "exports_get": true,
+      "request_candidate_class": "active_or_user_scoped_not_a_general_data_feed",
+      "environment_variable_names": [],
+      "external_url_literals": [],
+      "source_path": "src/app/api/sdk/stream/route.ts",
+      "source_sha256": "1463d10d082b692783fd8b696d589b61694b45b2ffc11d02fbbf87a5ae4a0d26"
+    },
+    {
+      "route": "/api/sentinel",
+      "exports_get": true,
+      "request_candidate_class": "observational_candidate_requires_live_verification",
+      "environment_variable_names": [],
+      "external_url_literals": [
+        "https://catalogue.dataspace.copernicus.eu/stac/search",
+        "https://earth-search.aws.element84.com/v1/search"
+      ],
+      "source_path": "src/app/api/sentinel/route.ts",
+      "source_sha256": "c8d4571b0d66f0e926bfb5d4dcfcadd25f545908a1af9b1f9fc83e4581b0d68d"
+    },
+    {
+      "route": "/api/space-weather",
+      "exports_get": true,
+      "request_candidate_class": "observational_candidate_requires_live_verification",
+      "environment_variable_names": [],
+      "external_url_literals": [
+        "https://services.swpc.noaa.gov/json/alerts.json",
+        "https://services.swpc.noaa.gov/json/goes/primary/xray-flares-latest.json",
+        "https://services.swpc.noaa.gov/json/planetary_k_index_1m.json"
+      ],
+      "source_path": "src/app/api/space-weather/route.ts",
+      "source_sha256": "a794529059c4a940293c12b1b45c8f60427b5ccc8fa8df9ec1be3f647b4cc8ec"
+    },
+    {
+      "route": "/api/stats",
+      "exports_get": true,
+      "request_candidate_class": "observational_candidate_requires_live_verification",
+      "environment_variable_names": [],
+      "external_url_literals": [],
+      "source_path": "src/app/api/stats/route.ts",
+      "source_sha256": "b4807efec785e15a1d7b6eafd346f650e7c55ca6416ef3e694dc856e7dbedffb"
+    },
+    {
+      "route": "/api/transit",
+      "exports_get": true,
+      "request_candidate_class": "observational_candidate_requires_live_verification",
+      "environment_variable_names": [],
+      "external_url_literals": [],
+      "source_path": "src/app/api/transit/route.ts",
+      "source_sha256": "2d99c45c2e95c812be1add25314055b573b942fb7658e3522b243f67341177c5"
+    },
+    {
+      "route": "/api/weather",
+      "exports_get": true,
+      "request_candidate_class": "observational_candidate_requires_live_verification",
+      "environment_variable_names": [],
+      "external_url_literals": [
+        "https://api.weather.gov/alerts/active",
+        "https://api.weather.gov/alerts/active?status=actual&message_type=alert",
+        "https://eonet.gsfc.nasa.gov/api/v3/events?status=open&limit=100",
+        "https://www.gdacs.org/",
+        "https://www.gdacs.org/xml/rss.xml"
+      ],
+      "source_path": "src/app/api/weather/route.ts",
+      "source_sha256": "63377b28d54407250f60f0324a7d891fcf518f8d3b06c8793c38ed9e00779a78"
+    },
+    {
+      "route": "/api/wind",
+      "exports_get": true,
+      "request_candidate_class": "observational_candidate_requires_live_verification",
+      "environment_variable_names": [],
+      "external_url_literals": [],
+      "source_path": "src/app/api/wind/route.ts",
+      "source_sha256": "6650664a3ab98cb1c136b313638354fcadb3e1d748394cd788e2841ef8ae475d"
+    }
+  ]
+}

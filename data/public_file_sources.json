@@ -1,0 +1,21 @@
+[
+  {
+    "id": "public_file",
+    "name": "Direct public data files",
+    "category": "User-supplied data sources",
+    "status": "implemented",
+    "free_tier": true,
+    "key_required": false,
+    "credential_fields": [],
+    "docs_url": "https://www.rfc-editor.org/rfc/rfc9110",
+    "terms_url": "https://dataprotocols.org/open-data-fundamentals/",
+    "access": "Explicit permitted public HTTPS443 file GET; no credentials or redirects",
+    "coverage": "CSV, JSON, Parquet, UTF-8 text, PDF and PNG/JPEG/TIFF files. Exact bytes/SHA retained; CSV and JSON-object arrays become typed tables; other formats remain explicit assets for extraction/processing.",
+    "history": "Whatever the chosen source file actually contains; no automatic historical publication or revision certification",
+    "update_frequency": "Explicit fetch or recurring workflow; provider file cadence and terms apply",
+    "cost": "No connector fee or key; the user must choose a permitted public file",
+    "sample_params": {"url":"https://raw.githubusercontent.com/datasets/s-and-p-500-companies/main/data/constituents.csv","filename":"constituents.csv","maximum_bytes":1048576},
+    "limitations": "This is a file-transport/parser adapter, not a claim to represent every file host as an independent integrated provider. The sample is a current community-maintained constituent list, not a historical security master. File size defaults to8MiB and can be explicitly raised to64MiB; no redirects, embedded credentials, signed-URL secrets or private/loopback destinations. CSV typing and user-asserted clock mappings are explicit. Opaque formats are retained bytes until selected processing. Provider licensing and accuracy remain separate.",
+    "setup_required": true
+  }
+]

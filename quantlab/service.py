@@ -50,7 +50,69 @@ class Service:
     def catalog(self):
         from .connectors import catalog
         from .reference_data import definitions
-        return catalog() + definitions()
+        return [source for source in catalog() + definitions()
+                if source.get("status") in {"implemented", "configurable"}]
+
+    def prepare(self, body):
+        from .research_data import prepare
+        return prepare(self.store, body)
+
+    def traffic_setup(self):
+        from .traffic_setup import metadata
+        return metadata(self.catalog())
+
+    def prepared(self, identifier):
+        from .research_data import get
+        return get(self.store, identifier)
+
+    def reproduce_prepared(self, identifier):
+        from .research_data import reproduce
+        return reproduce(self.store, identifier)
+
+    def plots(self, body=None):
+        from .plots import list_plots, save
+        return list_plots(self.store) if body is None else save(self.store, body)
+
+    def plot(self, identifier):
+        from .plots import get
+        return get(self.store, identifier)
+
+    def projects(self, body=None):
+        from .research_projects import create, list_projects
+        return list_projects(self.store) if body is None else create(self.store, body)
+
+    def project(self, identifier, revision=None):
+        from .research_projects import get
+        return get(self.store, identifier, revision=revision)
+
+    def project_report(self, identifier, revision=None):
+        from .research_reports import export_report
+        return export_report(self.store, identifier, revision=revision)
+
+    def revise_project(self, identifier, body):
+        from .research_projects import revise
+        return revise(self.store, identifier, body)
+
+    def compare_project(self, identifier, body=None):
+        from .research_projects import compare
+        body = {} if body is None else body
+        if not isinstance(body, dict) or set(body) - {"experiment_ids", "revision"}:
+            raise ValueError("Project comparison accepts experiment_ids and revision")
+        return compare(self.store, identifier, **body)
+
+    def project_entities(self, identifier, body):
+        from .research_projects import resolve_entities
+        if not isinstance(body, dict) or set(body) - {"effective_date", "knowledge_as_of", "revision"} or "effective_date" not in body:
+            raise ValueError("Project entity queries require effective_date and optional knowledge_as_of/revision")
+        return resolve_entities(self.store, identifier, **body)
+
+    def schedules(self, body=None):
+        from .research_schedules import list_schedules, operate
+        return list_schedules(self.store) if body is None else operate(self.store, body)
+
+    def schedule(self, identifier):
+        from .research_schedules import get
+        return get(self.store, identifier)
 
     def source(self, source_id):
         for source in self.catalog():
@@ -60,9 +122,20 @@ class Service:
 
     def connections(self):
         from .session_setup import effective_config
+        from .connectors import catalog
+        unavailable = {source["id"] for source in catalog() if source.get("status") not in {"implemented", "configurable"}}
         result = []
         for saved in self.store.connections():
             row = dict(saved)
+            if row["source_id"] in unavailable:
+                row.update(available=False, session_auth=None, implementation_state="not_implemented")
+                result.append(row)
+                continue
+            row["enabled"] = row["source_id"] != "ibkr_gateway" or self.store.setting("ibkr_enabled", True) is not False
+            if not row["enabled"]:
+                row["session_auth"] = None
+                result.append(row)
+                continue
             try:
                 row["session_auth"] = effective_config(self.store, row["source_id"])
             except (ValueError, OSError, RuntimeError):
@@ -70,6 +143,27 @@ class Service:
                 row["session_auth_error"] = "Review connection session settings."
             result.append(row)
         return result
+
+    def ibkr_gateway(self, body=None):
+        from .ibkr_gateway import status
+        if body is not None:
+            if not isinstance(body, dict) or set(body) != {"enabled"} or type(body["enabled"]) is not bool:
+                raise ValueError("IBKR settings accept only an enabled boolean")
+            self.store.set_setting("ibkr_enabled", body["enabled"])
+            if body["enabled"]:
+                self.start_ibkr_gateway()
+        return status(self.store)
+
+    def start_ibkr_gateway(self):
+        if self.store.setting("ibkr_enabled", True) is False:
+            return {"status": "disabled", "enabled": False}
+        from .ibkr_gateway import start
+        try:
+            return start(self.store)
+        except (OSError, RuntimeError, ValueError):
+            result = {"status": "unavailable", "message": "IBKR Gateway could not start. Review its setup in Connections."}
+            self.store.set_setting("ibkr_gateway_startup", result)
+            return result
 
     def session_setup(self, body=None):
         from .session_setup import build, confirm
@@ -108,10 +202,16 @@ class Service:
         from .strategy_exports import export_strategy
         return export_strategy(self.store,body)
 
+    def signal_export(self, body):
+        from .signal_exports import export_signals
+        return export_signals(self.store, body)
+
     def remove_connection(self, source_id):
         from .session_setup import forget
         self.store.remove_connection(source_id)
         forget(self.store, source_id)
+        if source_id == "ibkr_gateway":
+            self.store.set_setting("ibkr_enabled", False)
 
     def health(self):
         from .solvers import dependency_info
@@ -162,6 +262,129 @@ class Service:
         receipt = run_script(body.get("script"),body.get("inputs"),timeout_seconds=body.get("timeout_seconds",10))
         receipt["source_blob_hash"] = self.store.blob({"script":body["script"],"inputs":body.get("inputs")})
         return self.store.save_script(receipt)
+
+    def research_runtime(self, body=None):
+        from .research_runtime import build_image, status
+        home = self.store.home
+        if body is None:
+            return status(runtime_home=home)
+        if body != {"action": "build"}:
+            raise ValueError("Research runtime setup accepts action: build")
+        return build_image(runtime_home=home)
+
+    def research_scripts(self):
+        from .research_scripts import list_scripts
+        return list_scripts(self.store)
+
+    def save_research_script(self, body):
+        from .research_scripts import save
+        return save(self.store, body)
+
+    def import_research_file(self, data, filename, **options):
+        from .research_files import ingest
+        return ingest(self.store, data, filename=filename, **options)
+
+    def research_file(self, identifier):
+        from .research_files import get
+        return get(self.store, identifier)
+
+    def extract_document(self, body):
+        from .document_data import extract
+        return extract(self.store, body)
+
+    def extracted_document(self, identifier):
+        from .document_data import get_extraction
+        return get_extraction(self.store, identifier)
+
+    def reproduce_document(self, identifier):
+        from .document_data import reproduce
+        return reproduce(self.store, identifier)
+
+    def raster_features(self, body):
+        from .raster_features import extract
+        return extract(self.store, body)
+
+    def raster_feature(self, identifier):
+        from .raster_features import get
+        return get(self.store, identifier)
+
+    def reproduce_raster_features(self, identifier):
+        from .raster_features import reproduce
+        return reproduce(self.store, identifier)
+
+    def graph_capabilities(self):
+        from .research_graphs import capabilities
+        return capabilities()
+
+    def research_graphs(self, graph=None):
+        from .research_graphs import create, list_graphs
+        return list_graphs(self.store) if graph is None else create(self.store, graph)
+
+    def research_graph(self, identifier, revision=None):
+        from .research_graphs import get
+        return get(self.store, identifier, revision=revision)
+
+    def revise_research_graph(self, identifier, body):
+        from .research_graphs import revise
+        if not isinstance(body, dict) or set(body) != {"graph", "expected_revision", "expected_receipt_hash"}:
+            raise ValueError("Save a graph with its expected revision and receipt hash")
+        return revise(self.store, identifier, body["graph"], expected_revision=body["expected_revision"], expected_receipt_hash=body["expected_receipt_hash"])
+
+    def validate_graph(self, graph):
+        from .research_graphs import validate_graph
+        return validate_graph(graph)
+
+    def compile_graph(self, graph, node_id=None):
+        from .research_graphs import compile_graph
+        return compile_graph(graph, node_id=node_id)
+
+    def export_graph(self, identifier, revision=None):
+        from .research_graphs import export_graph
+        return export_graph(self.store, identifier, revision=revision)
+
+    def import_graph(self, document, project_id=None):
+        from .research_graphs import import_graph
+        return import_graph(self.store, document, project_id=project_id)
+
+    def graph_run(self, body):
+        from .research_graphs import run
+        return run(self, body)
+
+    def graph_run_receipt(self, identifier):
+        from .research_graphs import get_run
+        return get_run(self.store, identifier)
+
+    def graph_runs(self, identifier):
+        from .research_graphs import list_runs
+        return list_runs(self.store, identifier)
+
+    def text_features(self, body):
+        from .text_features import dispatch
+        return dispatch(self.store, body)
+
+    def run_research_script(self, body):
+        from .research_scripts import run
+        return run(self.store, body)
+
+    def research_script(self, identifier):
+        from .research_scripts import get
+        return get(self.store, identifier)
+
+    def export_research_script(self, identifier):
+        from .research_exports import export_source
+        return export_source(self.store, identifier)
+
+    def research_artifact(self, script_id, artifact_id):
+        from .research_scripts import artifact
+        return artifact(self.store, script_id, artifact_id)
+
+    def publish_research_artifact(self, body):
+        from .research_scripts import publish
+        return publish(self.store, body)
+
+    def reproduce_research_script(self, identifier):
+        from .research_scripts import reproduce
+        return reproduce(self.store, identifier)
 
     def queue(self, specification):
         from .jobs import Jobs
@@ -448,6 +671,8 @@ class Service:
         if config is None:
             effective_config(self.store, body["source_id"], credentials)
         saved = self.store.save_connection(body["source_id"], credentials, clean)
+        if body["source_id"] == "ibkr_gateway":
+            self.store.set_setting("ibkr_enabled", True)
         if config is not None:
             save_config(self.store, body["source_id"], config)
         return {**saved, "session_auth": effective_config(self.store, body["source_id"], credentials)}
@@ -467,6 +692,8 @@ class Service:
     def _fetch(self, body):
         from .connectors import fetch
         source_id = body.get("source_id")
+        if source_id == "ibkr_gateway" and self.store.setting("ibkr_enabled", True) is False:
+            raise ValueError("IBKR is disabled. Enable it in Setup before requesting IBKR data.")
         source = self.source(source_id)
         connection = next((item for item in self.store.connections() if item["source_id"] == source_id), None)
         if not connection:
@@ -519,7 +746,14 @@ class Service:
         module_hashes={name:hashlib.sha256((ROOT / "quantlab" / name).read_bytes()).hexdigest() for name in modules}
         module_hashes.update(fetched.get("provenance",{}).get("module_hashes",{}))
         fetched["provenance"] = {**fetched.get("provenance", {}), "terms_url": source.get("terms_url"), "docs_url": source.get("docs_url"), "entitlement_at_ingestion": connection["entitlement"], "normalizer_sha256": hashlib.sha256((ROOT / "quantlab" / "connectors.py").read_bytes()).hexdigest(), "module_hashes": module_hashes}
-        metadata = self.store.save_dataset(fetched, body.get("name"),allow_empty=source_id=="alpha_listings")
+        empty_capable = {"alpha_listings", "world_monitor", "news_rss", "guardian", "usgs_earthquakes", "usgs_water",
+                         "nasa_eonet", "noaa_ndbc", "noaa_nhc", "nws_alerts", "nasa_firms", "open_meteo",
+                         "openaq", "celestrak", "noaa_space_weather", "cisa_kev", "openstreetmap",
+                         "safecast", "gdacs", "ofac_sdn", "reliefweb", "usda_fas", "un_comtrade",
+                         "planetary_computer", "nasa_cmr", "nasa_earthdata", "osiris_ai", "public_arcgis", "barentswatch_ais",
+                         "alpha_vantage", "github", "openfda", "binance", "kraken", "coinbase", "defillama",
+                         "imf_portwatch", "global_fishing_watch", "caltrans"}
+        metadata = self.store.save_dataset(fetched, body.get("name"), allow_empty=source_id in empty_capable)
         return metadata
 
     def import_csv(self, text, name="CSV import", source_id="user_csv"):
@@ -596,7 +830,24 @@ class Service:
         if method not in {"overnight_coupon","multicurve_swap","multicurve_bootstrap","multicurve_quote_risk","published_rates_curve"} and any(body.get(key) for key in ("dated_trade","rate_selection","rate_curve_fit_id","fixing_dataset_ids")):
             raise ValueError("Dated rate trade/curve/fixing controls require a rates method")
         surface_fit_id=body.get("surface_fit_id")
-        if body.get("planning_selection") is not None:
+        if body.get("research_selection") is not None:
+            conflicts = ("dataset_id", "surface_fit_id", "dated_trade", "rate_selection", "rate_curve_fit_id", "fixing_dataset_ids", "fx_selection", "planning_selection", "calibration_expiry", "calibration_selection", "surface_selection", "symbols")
+            if any(body.get(key) for key in conflicts) or any(body.get(key) is not None for key in ("fx_selection", "planning_selection")) or body.get("value_field", "close") != "close":
+                raise ValueError("Research selection requires its own dataset and field mappings without other data bindings")
+            if not isinstance(body["research_selection"], dict):
+                raise ValueError("research_selection must be an object")
+            from .research_data import bind
+            selection = dict(body["research_selection"])
+            if body.get("as_of") is not None:
+                if selection.get("as_of") is not None and selection["as_of"] != body["as_of"]:
+                    raise ValueError("Conflicting research scoring cutoffs")
+                selection["as_of"] = body["as_of"]
+            params, data_binding = bind(self.store, method, params, selection)
+            dataset_id, dataset_hash = data_binding["dataset_id"], data_binding["records_hash"]
+            warnings.extend(self.store.dataset(dataset_id)["dataset"].get("warnings", []))
+            warnings.extend(data_binding["warnings"])
+            body = {**body, "as_of": selection.get("as_of")}
+        elif body.get("planning_selection") is not None:
             if method!="multi_period_portfolio" or dataset_id or surface_fit_id or body.get("fx_selection") is not None:raise ValueError("Planning selection requires its own model without other dataset/parent bindings")
             if not isinstance(body["planning_selection"],dict):raise ValueError("planning_selection must be an object")
             from .planning import prepare
@@ -850,11 +1101,20 @@ class Service:
             if original["method"]!="multi_period_portfolio" or binding.get("native_params_hash")!=digest(original["params"]):
                 raise RuntimeError("Frozen planning parameters disagree with their source binding")
             verify_binding(self.store,binding)
+        if (original.get("data_binding") or {}).get("kind") == "research_dataset":
+            from .research_data import verify_binding
+            binding = original["data_binding"]
+            if binding.get("method") != original["method"] or binding.get("dataset_id") != original.get("dataset_id") or binding.get("records_hash") != original.get("dataset_hash"):
+                raise RuntimeError("Frozen research method/dataset disagree with their binding")
+            verify_binding(self.store, binding, original["params"])
         result = native.run(original["method"], original["params"], engine_path=replay_engine, contract=original.get("model_contract"))
         result_matches = digest(result) == digest(original["result"])
         return {"id": experiment_id, "matches": result_matches and engine_matches and data_matches, "result_matches": result_matches, "engine_matches": engine_matches, "current_engine_matches": current_engine_matches, "replay_engine": "archived" if archived else "current", "data_matches": data_matches, "original_result_hash": digest(original["result"]), "rerun_result_hash": digest(result), "result": result}
 
     def pipeline(self, specification):
+        if isinstance(specification, dict) and isinstance(specification.get("steps"), list) and any(isinstance(step, dict) and "operation" in step for step in specification["steps"]):
+            from .research_workflows import run
+            return run(self, specification)
         steps = specification.get("steps")
         if not isinstance(steps, list) or not 1 <= len(steps) <= 20:
             raise ValueError("A pipeline needs 1 to 20 sequential model steps")
@@ -862,7 +1122,7 @@ class Service:
         for step in steps:
             if not isinstance(step, dict) or not re.fullmatch(r"[a-zA-Z][a-zA-Z0-9_]{0,63}", str(step.get("id", ""))) or step["id"] in seen:
                 raise ValueError("Each pipeline step needs a unique identifier")
-            if set(step) - {"id", "method", "params", "dataset_id", "symbols", "as_of", "hypothesis", "value_field", "calibration_expiry", "calibration_selection","surface_selection","surface_fit_id","dated_trade","rate_selection","rate_curve_fit_id","fixing_dataset_ids","fx_selection","planning_selection"}:
+            if set(step) - {"id", "method", "params", "dataset_id", "symbols", "as_of", "hypothesis", "value_field", "calibration_expiry", "calibration_selection","surface_selection","surface_fit_id","dated_trade","rate_selection","rate_curve_fit_id","fixing_dataset_ids","fx_selection","planning_selection","research_selection"}:
                 raise ValueError("Unknown pipeline step fields")
             seen.add(step["id"])
         completed = {}
@@ -905,3 +1165,14 @@ class Service:
                 failure = {"step_id": step["id"], "error": str(exc)}
                 break
         return self.store.save_workflow({"name": str(specification.get("name", "Research pipeline"))[:300], "specification": specification, "specification_hash": digest(specification), "status": "failed" if failure else "completed", "steps": receipts, "failure": failure, "platform_version": __version__})
+
+    def reproduce_pipeline(self, identifier):
+        from .research_workflows import reproduce
+        return reproduce(self, identifier)
+
+    def workflow(self, identifier):
+        receipt = self.store.workflow(identifier)
+        if receipt.get("schema") == "quantlab2.research-workflow.v1":
+            from .research_workflows import get
+            return get(self.store, identifier)
+        return receipt

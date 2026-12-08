@@ -1,0 +1,93 @@
+[
+  {
+    "id": "usgs_earthquakes", "name": "USGS earthquakes / ComCat", "category": "Weather / climate", "plan_group": "F",
+    "status": "implemented", "free_tier": true, "key_required": false, "credential_fields": [], "setup_required": false,
+    "docs_url": "https://earthquake.usgs.gov/fdsnws/event/1/", "terms_url": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
+    "access": "Official public FDSN GeoJSON API", "cost": "Free public API",
+    "coverage": "Event magnitude/type, depth/location/geometry, intensity, felt reports, tsunami/significance, quality and revision metadata; only provider-populated fields are present.",
+    "history": "Catalog history; maximum 366-day request window, 1,000 events/page, explicit offset",
+    "update_frequency": "Provider event/revision updates", "limitations": "Revised current catalog is not an immutable first-release archive. Observation and updated timestamps are retained separately; historical publication remains unknown. Bounded pages are not complete global coverage.",
+    "integration_notes": "bbox=[west,south,east,north]; start/end YYYY-MM-DD; optional min_magnitude/max_magnitude, min_depth_km/max_depth_km, event_type, order=time|time-asc|magnitude|magnitude-asc, offset and limit. Returned GeoJSON geometry and original event fields are retained.",
+    "sample_params": {"bbox": [125, 25, 150, 45], "start": "2024-01-01", "end": "2024-01-02", "min_magnitude": 5, "limit": 25}
+  },
+  {
+    "id": "usgs_water", "name": "USGS water observations / stations", "category": "Weather / climate", "plan_group": "F",
+    "status": "implemented", "free_tier": true, "key_required": false, "setup_required": false,
+    "credential_fields": [{"name": "api_key", "label": "Optional free api.data.gov key for higher USGS quotas", "secret": true, "required": false}],
+    "docs_url": "https://api.waterdata.usgs.gov/docs/ogcapi/", "terms_url": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
+    "access": "Modern official OGC Features v1 API", "cost": "Free; optional free key raises quota",
+    "coverage": "Continuous/daily water measurements, station/time-series metadata, units, geometry, parameter/statistic codes, approval/qualifier/revision fields.",
+    "history": "Collection-specific archive; at most 366 days/query and 1,000 features/page",
+    "update_frequency": "Sensor/collection-specific", "limitations": "Latest may be an old observation from a discontinued sensor. Data is provisional/revisable where marked. last_modified is not treated as first publication. Old labs Observations API is not used.",
+    "integration_notes": "Modes latest-continuous, continuous, daily, monitoring-locations, time-series-metadata. Native filters bbox, start/end, monitoring_location_id, parameter_code, statistic_id, state_code, site_type_code, time_series_id, sortby; explicit limit/offset. Optional credential api_key sent in X-Api-Key only. Free signup https://api.waterdata.usgs.gov/signup/ .",
+    "sample_params": {"mode": "latest-continuous", "monitoring_location_id": "USGS-01646500", "parameter_code": "00060", "limit": 25}
+  },
+  {
+    "id": "nasa_eonet", "name": "NASA EONET natural events", "category": "Weather / climate", "plan_group": "F",
+    "status": "implemented", "free_tier": true, "key_required": false, "credential_fields": [], "setup_required": false,
+    "docs_url": "https://eonet.gsfc.nasa.gov/docs/v3", "terms_url": "https://eonet.gsfc.nasa.gov/disclaimer",
+    "access": "Official public v3 events API", "cost": "Free public API",
+    "coverage": "Reported wildfire, storm, flood, volcano and other natural-event geometry histories with categories, original source links and provider magnitude fields.",
+    "history": "Reported event archive; up to 366 days/query and 500 events before geometry expansion",
+    "update_frequency": "Source-dependent", "limitations": "Aggregated reported events are not a complete inventory. Geometry dates can have only daily source precision. Dates do not establish publication or immutable revisions.",
+    "integration_notes": "bbox uses standard west,south,east,north and is translated to EONET's upper-left/lower-right order. Filters start/end or days, status=open|closed|all, category, source and limit. geometry=all retains history; latest selects each event's latest geometry. Polygon footprints are retained as GeoJSON.",
+    "sample_params": {"category": "wildfires", "status": "all", "days": 30, "bbox": [-125, 25, -60, 50], "limit": 25, "geometry": "latest"}
+  },
+  {
+    "id": "noaa_ndbc", "name": "NOAA NDBC buoy / coastal observations", "category": "Weather / climate", "plan_group": "F",
+    "status": "implemented", "free_tier": true, "key_required": false, "credential_fields": [], "setup_required": false,
+    "docs_url": "https://www.ndbc.noaa.gov/faq/rt_data_access.shtml", "terms_url": "https://www.weather.gov/disclaimer",
+    "access": "Official station XML and standard-meteorological text / annual gzip files", "cost": "Free public files",
+    "coverage": "Station locations/owner/type plus wind, gust, waves/period/direction, pressure, air/water/dewpoint temperature, visibility, pressure tendency and tide where measured; provider header units retained.",
+    "history": "Realtime files approximately 45 days; annual historical station files where available",
+    "update_frequency": "Station-dependent", "limitations": "No station is assumed operational. A missing station/year file returns a clear provider error. Field-specific missing codes stay null. Annual history uses current station-index position only where known and labels that basis; no historical station movement is reconstructed.",
+    "integration_notes": "mode=stations optionally bbox/limit; mode=observations with station or stations (up to 10); mode=history with explicit year and station(s), optional same-year start/end. bbox filters station-index coordinates. Output limit max10,000; all selected source tables are retained within response bounds.",
+    "sample_params": {"mode": "observations", "station": "44013", "limit": 100}
+  },
+  {
+    "id": "noaa_nhc", "name": "NOAA NHC tropical cyclones / best tracks", "category": "Weather / climate", "plan_group": "F",
+    "status": "implemented", "free_tier": true, "key_required": false, "credential_fields": [], "setup_required": false,
+    "docs_url": "https://www.nhc.noaa.gov/data/", "terms_url": "https://www.weather.gov/disclaimer",
+    "access": "Official CurrentStorms JSON and published HURDAT2 archive", "cost": "Free public products",
+    "coverage": "Current storm classification, position, intensity, pressure, movement and advisory/GIS references; historical best-track status, winds, pressure and quadrant wind radii.",
+    "history": "Atlantic/Pacific HURDAT2 archive; bounded 366-day local selection from the official versioned archive",
+    "update_frequency": "Advisory cycle; best-track archive revised separately", "limitations": "Empty current results mean no active storms in scope. HURDAT2 is revised retrospective best-track data, not historical as-issued forecast evidence. Publication clocks stay unknown. Forecast GIS URLs are retained references and are not silently downloaded.",
+    "integration_notes": "mode=current, basin=all|atlantic|pacific, optional storm_id/bbox/limit; mode=history requires one basin plus start/end, optional storm_id and bbox. Current versioned archive link is discovered only from the official NHC data page and constrained to its exact archive path.",
+    "sample_params": {"mode": "history", "basin": "atlantic", "storm_id": "AL092021", "start": "2021-08-26", "end": "2021-09-02", "limit": 100}
+  },
+  {
+    "id": "nws_alerts", "name": "NOAA NWS weather alerts", "category": "Weather / climate", "plan_group": "F",
+    "status": "implemented", "free_tier": true, "key_required": false, "setup_required": false,
+    "credential_fields": [{"name": "user_agent", "label": "Optional application/contact User-Agent", "required": false, "secret": false}],
+    "docs_url": "https://www.weather.gov/documentation/services-web-api", "terms_url": "https://www.weather.gov/disclaimer",
+    "access": "Official CAP GeoJSON alert API", "cost": "Free public API; identify the application",
+    "coverage": "Alert event/severity/urgency/certainty, headline/description/instructions, effective/onset/expiration/sent clocks, geocodes/zones and available polygon geometry.",
+    "history": "Active alerts and the API's most recent seven days only",
+    "update_frequency": "Alert issuance/update; requests no more frequently than every 30 seconds", "limitations": "Not a long-term alert archive. Some alerts have no geometry; bbox filtering excludes those and cannot replace native zone/area coverage. Active endpoint has no native limit; transport is bounded and retained records are locally capped. CAP sent is preserved as explicit publication time.",
+    "integration_notes": "mode=active|history; native area (state/marine code), point=[latitude,longitude], zone, region, event, severity, urgency, certainty, status, message_type. start/end only for recent history. Optional bbox is a local geometry filter on this response. limit1..500.",
+    "sample_params": {"mode": "active", "area": "CA", "limit": 100}
+  },
+  {
+    "id": "nasa_firms", "name": "NASA FIRMS satellite fire detections", "category": "Weather / climate", "plan_group": "F",
+    "status": "implemented", "free_tier": true, "key_required": true, "setup_required": true,
+    "credential_fields": [{"name": "map_key", "label": "Free NASA FIRMS MAP_KEY", "required": true, "secret": true}],
+    "docs_url": "https://firms.modaps.eosdis.nasa.gov/api/area/", "terms_url": "https://firms.modaps.eosdis.nasa.gov/",
+    "access": "Official area CSV API with free MAP_KEY", "cost": "Free key; 5,000 transaction units per 10 minutes",
+    "coverage": "MODIS/VIIRS/Landsat detections, coordinates, acquisition clock, brightness, fire radiative power, confidence, scan/track, satellite/instrument and day/night fields where provided.",
+    "history": "Product-specific NRT/standard availability; 1–10 days per request, optional start date",
+    "update_frequency": "Product-specific satellite acquisition and NRT processing", "limitations": "Detections are not distinct fires or surveyed perimeters. Cloud, overpass, confidence and product differences affect coverage. Acquisition is not publication. Responses bounded to8MiB; large areas must be split. Key never retained in request paths or raw receipts.",
+    "integration_notes": "Register https://firms.modaps.eosdis.nasa.gov/api/map_key/ . Required bbox=[W,S,E,N] (max10,000 square degrees), source sensor product, day_range1..10, optional start=YYYY-MM-DD, min_frp, confidence=l,n,h, daynight=D|N, limit. Credential map_key; env NASA_FIRMS_MAP_KEY.",
+    "sample_params": {"source": "VIIRS_NOAA20_NRT", "bbox": [-125, 32, -114, 43], "day_range": 1, "limit": 1000}
+  },
+  {
+    "id": "open_meteo", "name": "Open-Meteo forecast / reanalysis", "category": "Weather / climate", "plan_group": "F",
+    "status": "implemented", "free_tier": true, "key_required": false, "credential_fields": [], "setup_required": false,
+    "docs_url": "https://open-meteo.com/en/docs", "terms_url": "https://open-meteo.com/en/terms",
+    "access": "Public forecast and historical reanalysis APIs", "cost": "Free hosted personal/non-commercial use under provider fair-use quotas",
+    "coverage": "User-selected hourly/daily temperature, humidity, wind, pressure, precipitation, radiation, soil and other documented model variables; units, elevation, model/grid location and clock metadata retained.",
+    "history": "Forecast up to16 days, past_days up to92; archive model-specific history (ERA5 from1940), max366-day request",
+    "update_frequency": "Weather model cycle", "limitations": "Forecasts are future model values, not realized observations. Historical reanalysis is not station data or an immutable historical issue archive. Free endpoint is for non-commercial personal use and has no service guarantee. Bbox is an explicit sparse grid, not complete raster coverage.",
+    "integration_notes": "mode=forecast|archive; choose latitude/longitude, locations=[[lat,lon],...] max10, or bbox=[W,S,E,N] with grid_size2..3. hourly/daily arrays contain documented variable names (max40 each), optional models. Archive requires start/end; forecast allows forecast_days/past_days or start/end. All response clocks requested in UTC, values/units preserved. limit max10,000.",
+    "sample_params": {"mode": "forecast", "latitude": 43.65, "longitude": -79.38, "forecast_days": 2, "hourly": ["temperature_2m", "relative_humidity_2m", "precipitation", "wind_speed_10m", "cloud_cover", "shortwave_radiation"], "limit": 1000}
+  }
+]

@@ -1,0 +1,12 @@
+[
+  {
+    "id": "gdelt",
+    "name": "GDELT events / DOC article discovery",
+    "docs_url": "https://www.gdeltproject.org/data.html",
+    "coverage": "GDELT 2.0 CAMEO event batches; separate DOC article-discovery requests",
+    "access": "official free event ZIP files and documented DOC API",
+    "sample_params": {"mode": "bulk_events", "limit": 100},
+    "limitations": "Default bulk_events ingests one latest or explicitly selected UTC 15-minute event batch, bounded to 8 MiB compressed/expanded and 20,000 file rows. Selected normalized output is limited explicitly; full ZIP is retained. This is not keyword/full-text article search. DOC remains a separate mode and can return provider rate limits; no bypass or silent replacement occurs. SQLDATE and DATEADDED are separate clocks, and neither establishes independently verified article-publication availability.",
+    "integration_notes": "mode=bulk_events accepts limit and optional batch=YYYYMMDDHHMMSS. Latest files are resolved only from the fixed official update manifest, with provider size/MD5 consistency checks and retained SHA256. mode=doc preserves existing query/limit article discovery. Event records retain CAMEO codes, actor/country fields, tone/counts and provider first-seen time. No API key is needed. Attribute The GDELT Project and retain source/coverage limitations."
+  }
+]

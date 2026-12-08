@@ -1,0 +1,353 @@
+{
+  "schema": "quantlab2.arcgis-validation.v1",
+  "published_at": "2026-12-08T17:32:42.364695+00:00",
+  "source_id": "public_arcgis",
+  "scope": "Anonymous public portal/service/layer/feature reads and isolated no-key setup-to-store checks; bounded samples, not full archives or universal publisher coverage.",
+  "module_sha256": "643293c03f74c9cff7bca4ca126a5b5ad3801644e40f06a9489afdfad9dfd8af",
+  "focused_tests_passed": 26,
+  "live_cases": [
+    {
+      "name": "portal",
+      "status": "passed",
+      "captured_at": "2026-12-08T17:03:54.700423+00:00",
+      "capture_module_sha256": "4f115dc07d1b6763f167f3f3f5bd7bf8abf5f9591d076d534174558ae3155224",
+      "query": {
+        "mode": "portal_search",
+        "query": "wastewater",
+        "owner": "EPA_GEO",
+        "limit": 3
+      },
+      "record_count": 3,
+      "hashes": {
+        "raw_sha256": "52dca615fc5892b7aa05901985b187f068e29afd060c48721de56c7639fbd15e",
+        "records_sha256": "d9723f6daabd7bd59d4ed32da63588d99bad9688eaaff3cdb624b07e10a40bac"
+      },
+      "pagination": {
+        "has_more": true,
+        "total_matches": 6,
+        "next_offset": null,
+        "supports_pagination": null,
+        "geometry_format": null
+      }
+    },
+    {
+      "name": "canada-service",
+      "status": "passed",
+      "captured_at": "2026-12-08T17:03:54.816796+00:00",
+      "capture_module_sha256": "4f115dc07d1b6763f167f3f3f5bd7bf8abf5f9591d076d534174558ae3155224",
+      "query": {
+        "mode": "service",
+        "service_url": "https://services.arcgis.com/wjcPoefzjpzCgffS/arcgis/rest/services/Open_Database_of_Infrastructure/FeatureServer"
+      },
+      "record_count": 11,
+      "hashes": {
+        "raw_sha256": "7f538953532a176cfd71856ba2413a4ccde35e4c8c1a1c821e05e5037be420d6",
+        "records_sha256": "c614046600cb8cef9583d0bf31daff8333525d3c0d7ba98667283c08a880de36"
+      },
+      "pagination": {
+        "has_more": false,
+        "total_matches": null,
+        "next_offset": null,
+        "supports_pagination": null,
+        "geometry_format": null
+      }
+    },
+    {
+      "name": "canada-layer",
+      "status": "passed",
+      "captured_at": "2026-12-08T17:03:54.902050+00:00",
+      "capture_module_sha256": "4f115dc07d1b6763f167f3f3f5bd7bf8abf5f9591d076d534174558ae3155224",
+      "query": {
+        "mode": "layer",
+        "service_url": "https://services.arcgis.com/wjcPoefzjpzCgffS/arcgis/rest/services/Open_Database_of_Infrastructure/FeatureServer/11"
+      },
+      "record_count": 1,
+      "hashes": {
+        "raw_sha256": "f9c478c4a47f2e4fb983f2c9e2fa7b61d82b9f97bded0ff807821111e66e2764",
+        "records_sha256": "798ac803220ea652542a25c5d8bd22f297ecf8fef10319083f7cf8c7d8279f5e"
+      },
+      "pagination": {
+        "has_more": false,
+        "total_matches": null,
+        "next_offset": null,
+        "supports_pagination": null,
+        "geometry_format": null
+      }
+    },
+    {
+      "name": "canada-grid",
+      "status": "passed",
+      "captured_at": "2026-12-08T17:03:55.344472+00:00",
+      "capture_module_sha256": "4f115dc07d1b6763f167f3f3f5bd7bf8abf5f9591d076d534174558ae3155224",
+      "query": {
+        "mode": "query",
+        "service_url": "https://services.arcgis.com/wjcPoefzjpzCgffS/arcgis/rest/services/Open_Database_of_Infrastructure/FeatureServer",
+        "layer_id": 11,
+        "fields": [
+          "name",
+          "prov_terr",
+          "ownership",
+          "wattage",
+          "voltage",
+          "fuel_source"
+        ],
+        "limit": 3,
+        "include_count": true
+      },
+      "record_count": 3,
+      "hashes": {
+        "raw_sha256": "191a45290b7284d0cb27bf2cc0f9f7a78c5f6ca66b233c082ab28997ba9cf02b",
+        "records_sha256": "ba8cdc74a6c254b50c54b67c29bae3f9402e4e91045311312f55b967e21946dd"
+      },
+      "pagination": {
+        "has_more": true,
+        "total_matches": 12964,
+        "next_offset": 3,
+        "supports_pagination": true,
+        "geometry_format": "geojson"
+      }
+    },
+    {
+      "name": "epa-facilities",
+      "status": "passed",
+      "captured_at": "2026-12-08T17:03:55.824937+00:00",
+      "capture_module_sha256": "4f115dc07d1b6763f167f3f3f5bd7bf8abf5f9591d076d534174558ae3155224",
+      "query": {
+        "mode": "query",
+        "service_url": "https://services.arcgis.com/cJ9YHowT8TU7DUyn/arcgis/rest/services/FRS_Wastewater/FeatureServer",
+        "layer_id": 0,
+        "fields": [
+          "REGISTRY_ID",
+          "CWP_NAME",
+          "CWP_STATE",
+          "CWP_CITY",
+          "NAICS_CODES"
+        ],
+        "filters": [
+          {
+            "field": "CWP_STATE",
+            "op": "eq",
+            "value": "NY"
+          }
+        ],
+        "include_count": true,
+        "limit": 3
+      },
+      "record_count": 3,
+      "hashes": {
+        "raw_sha256": "084841a5f90e8718da90c20373f98661593db30ad39e64b0d0a69f9e53b93c0a",
+        "records_sha256": "5a8c09ba087e3d6029130942358a736cfd6f4dde681182133a764118ba6b98cb"
+      },
+      "pagination": {
+        "has_more": true,
+        "total_matches": 608,
+        "next_offset": 3,
+        "supports_pagination": true,
+        "geometry_format": "geojson"
+      }
+    },
+    {
+      "name": "epa-page2",
+      "status": "passed",
+      "captured_at": "2026-12-08T17:03:56.125784+00:00",
+      "capture_module_sha256": "4f115dc07d1b6763f167f3f3f5bd7bf8abf5f9591d076d534174558ae3155224",
+      "query": {
+        "mode": "query",
+        "service_url": "https://services.arcgis.com/cJ9YHowT8TU7DUyn/arcgis/rest/services/FRS_Wastewater/FeatureServer",
+        "layer_id": 0,
+        "fields": [
+          "REGISTRY_ID",
+          "CWP_NAME",
+          "CWP_STATE",
+          "CWP_CITY",
+          "NAICS_CODES"
+        ],
+        "filters": [
+          {
+            "field": "CWP_STATE",
+            "op": "eq",
+            "value": "NY"
+          }
+        ],
+        "include_count": true,
+        "limit": 3,
+        "offset": 3
+      },
+      "record_count": 3,
+      "hashes": {
+        "raw_sha256": "588b4c4590b46a26fdd3ba28d6a9a000d48b8307e99574249e5a7205031f9cf0",
+        "records_sha256": "6002ab9caa4b51f73ca57c1518c804b3ba940151dee8c5a8d0e88b950ac55e05"
+      },
+      "pagination": {
+        "has_more": true,
+        "total_matches": 608,
+        "next_offset": 6,
+        "supports_pagination": true,
+        "geometry_format": "geojson"
+      }
+    },
+    {
+      "name": "epa-projected",
+      "status": "passed",
+      "captured_at": "2026-12-08T17:03:56.408616+00:00",
+      "capture_module_sha256": "4f115dc07d1b6763f167f3f3f5bd7bf8abf5f9591d076d534174558ae3155224",
+      "query": {
+        "mode": "query",
+        "service_url": "https://services.arcgis.com/cJ9YHowT8TU7DUyn/arcgis/rest/services/FRS_Wastewater/FeatureServer",
+        "layer_id": 0,
+        "fields": [
+          "REGISTRY_ID",
+          "CWP_NAME",
+          "CWP_STATE",
+          "CWP_CITY",
+          "NAICS_CODES"
+        ],
+        "filters": [
+          {
+            "field": "CWP_STATE",
+            "op": "eq",
+            "value": "NY"
+          }
+        ],
+        "include_count": true,
+        "limit": 1,
+        "out_crs": 3857,
+        "geometry_format": "esri"
+      },
+      "record_count": 1,
+      "hashes": {
+        "raw_sha256": "d3c2b5a7d71f126cad7f66ae1c58d3411a0cf8347529bb8b26ff02eef2686812",
+        "records_sha256": "55315a607629552034682a8aad4bfd6cfc2b1728f039bfecd83d0d83ec63c968"
+      },
+      "pagination": {
+        "has_more": true,
+        "total_matches": 608,
+        "next_offset": 1,
+        "supports_pagination": true,
+        "geometry_format": "esri"
+      }
+    },
+    {
+      "name": "epa-empty",
+      "status": "passed",
+      "captured_at": "2026-12-08T17:03:56.796773+00:00",
+      "capture_module_sha256": "4f115dc07d1b6763f167f3f3f5bd7bf8abf5f9591d076d534174558ae3155224",
+      "query": {
+        "mode": "query",
+        "service_url": "https://services.arcgis.com/cJ9YHowT8TU7DUyn/arcgis/rest/services/FRS_Wastewater/FeatureServer",
+        "layer_id": 0,
+        "filters": [
+          {
+            "field": "CWP_STATE",
+            "op": "eq",
+            "value": "ZZ"
+          }
+        ],
+        "limit": 1,
+        "include_count": true
+      },
+      "record_count": 0,
+      "hashes": {
+        "raw_sha256": "be4fe86bf13a9b5c6c61f1c06cbaae40849177539f4ebd43caf705da497f9feb",
+        "records_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "pagination": {
+        "has_more": false,
+        "total_matches": 0,
+        "next_offset": null,
+        "supports_pagination": true,
+        "geometry_format": "geojson"
+      }
+    },
+    {
+      "name": "mapserver",
+      "status": "passed",
+      "captured_at": "2026-12-08T17:07:02.896204+00:00",
+      "capture_module_sha256": "a7400ac3a3b33296044ded1eb1da117e3c1cf6b7a81fe90a4f9518216538631b",
+      "query": {
+        "mode": "query",
+        "service_url": "https://sampleserver6.arcgisonline.com/arcgis/rest/services/Census/MapServer",
+        "layer_id": 3,
+        "fields": [
+          "STATE_NAME",
+          "POP2000"
+        ],
+        "bbox": [
+          -80,
+          40,
+          -73,
+          45
+        ],
+        "include_count": true,
+        "limit": 2
+      },
+      "record_count": 2,
+      "hashes": {
+        "raw_sha256": "25c10cdef9e1cf5685b94564c70da5c41afa6f63d21da1031b24c08c404720fe"
+      },
+      "pagination": {
+        "has_more": true,
+        "total_matches": 6,
+        "next_offset": 2,
+        "supports_pagination": true,
+        "geometry_format": "geojson",
+        "exceeded_transfer_limit": true
+      }
+    }
+  ],
+  "retained_store_cases": [
+    {
+      "name": "facilities",
+      "status": "passed",
+      "report_captured_at": "2026-12-08T17:08:12.489140+00:00",
+      "capture_module_sha256": "a7400ac3a3b33296044ded1eb1da117e3c1cf6b7a81fe90a4f9518216538631b",
+      "query_scope": {
+        "service": "EPA FRS Wastewater FeatureServer/0",
+        "state_filter": "NY",
+        "limit": 2,
+        "include_count": true
+      },
+      "record_count": 2,
+      "hashes": {
+        "raw_hash": "73aaa412b41b9a0c90edebfac997f3591262b1b1e6bfb899d04a651c57caefe8",
+        "records_hash": "44df5774441fcd623a257976d790f89a9d3408836139959cc629dc77dff4695d"
+      },
+      "validated_empty_response": false,
+      "all_publication_unknown": true,
+      "known_total": 608
+    },
+    {
+      "name": "empty",
+      "status": "passed",
+      "report_captured_at": "2026-12-08T17:08:12.489140+00:00",
+      "capture_module_sha256": "a7400ac3a3b33296044ded1eb1da117e3c1cf6b7a81fe90a4f9518216538631b",
+      "query_scope": {
+        "service": "EPA FRS Wastewater FeatureServer/0",
+        "state_filter": "ZZ",
+        "limit": 1,
+        "include_count": true
+      },
+      "record_count": 0,
+      "hashes": {
+        "raw_hash": "bbff084cbe9e90e22b2bafbdd02feb2f93ef0abd2293fe677eaf783af36e16d3",
+        "records_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "validated_empty_response": true,
+      "all_publication_unknown": true,
+      "known_total": 0
+    }
+  ],
+  "hash_basis": "raw_sha256/records_sha256 hash retained parsed JSON serialization. raw_hash/records_hash are immutable Store canonical blob identities, not HTTP wire-byte hashes.",
+  "post_capture_regressions": [
+    "Explicit object-ID subsets have no forbidden offset continuation.",
+    "Whole-second date precision is validated after UTC conversion, including fractional timezone offsets."
+  ],
+  "boundaries": [
+    "Capture-time module hashes remain explicit; final edge-case fixes were regression-tested rather than relabeling earlier network captures.",
+    "Portal results can be stale; returned URLs are not automatically followed.",
+    "Counts/pages are separate reads of mutable services, not atomic complete archives.",
+    "Portal edits, layer refreshes and attribute dates do not establish historical publication.",
+    "No private services, tokens, paid entitlements or publisher-wide availability were tested."
+  ],
+  "receipt_hash": "0545c0650d03c81e4bce20bf21814799ccf97adcd3a07da04bfb76ff8445805d"
+}

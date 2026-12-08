@@ -1,0 +1,46 @@
+[
+  {
+    "id":"binance","name":"Binance public spot market data","status":"implemented","free_tier":true,
+    "key_required":false,"credential_fields":[],"docs_url":"https://developers.binance.com/en/docs/catalog/core-trading-spot-trading/api/rest-api/market",
+    "coverage":"Existing candles plus recent public trades, best bid/ask quotes and bounded aggregated order-book snapshots for one spot symbol.",
+    "history":"Recent trade pages and current REST quotes/books. The existing bounded candle route remains available; no historical full-book archive is implied.",
+    "limitations":"Venue terms and geographic restrictions apply. QuantLab2 does not switch hosts or proxies around unavailable access. Book update IDs are retained; book/quote timestamps absent from the response remain unknown. Current data is locally known at retrieval.",
+    "integration_notes":"Keep the existing candle parameters without mode. Explicit mode=trades accepts symbol/limit (1–1000); mode=quote accepts symbol; mode=order_book accepts symbol/depth (1–100 per side). Public modes reject credentials and use fixed api.binance.com only. Exact decimal strings, trade/maker flags and source JSON are retained.",
+    "modes":["candles","trades","quote","order_book"],
+    "mode_examples":{"trades":{"mode":"trades","symbol":"BTCUSDT","limit":10},"quote":{"mode":"quote","symbol":"BTCUSDT"},"order_book":{"mode":"order_book","symbol":"BTCUSDT","depth":5}},
+    "sample_params":{"symbol":"BTCUSDT","interval":"1d","limit":100}
+  },
+  {
+    "id":"kraken","name":"Kraken public spot market data","status":"implemented","free_tier":true,
+    "key_required":false,"credential_fields":[],"docs_url":"https://docs.kraken.com/api-reference/market-data/get-recent-trades",
+    "coverage":"Existing OHLC plus public trades with explicit since/last cursor, venue ticker quotes and aggregated order-book levels for one pair.",
+    "history":"Explicit public Trades cursor pages may access venue history. QuantLab2 fetches one bounded page, does not automatically sweep an archive and does not claim complete historical order books.",
+    "limitations":"The OHLC route keeps its recent-window/unfinished-candle limits. Level timestamps describe individual book levels, not an atomic whole-book clock. Ticker quotes do not report an exchange quote timestamp. Whole-lot and lot volumes remain separate.",
+    "integration_notes":"Existing OHLC parameters remain unchanged without mode. New modes trades (symbol,limit<=1000,since optional decimal cursor), quote (symbol), order_book (symbol,depth<=100). assetVersion=1 requests current display pair labels while retaining the requested alias. Fixed public api.kraken.com; no account keys.",
+    "modes":["candles","trades","quote","order_book"],
+    "mode_examples":{"trades":{"mode":"trades","symbol":"XBTUSD","limit":10},"quote":{"mode":"quote","symbol":"XBTUSD"},"order_book":{"mode":"order_book","symbol":"XBTUSD","depth":5}},
+    "sample_params":{"symbol":"XBTUSD","interval":1440}
+  },
+  {
+    "id":"coinbase","name":"Coinbase Exchange public spot market data","status":"implemented","free_tier":true,
+    "key_required":false,"credential_fields":[],"docs_url":"https://docs.cdp.coinbase.com/api-reference/exchange-api/rest-api/products/get-product-book",
+    "coverage":"Existing candles, recent public trade pages, ticker bid/ask and bounded L1/L2 aggregated order-book output for one product.",
+    "history":"Explicit trade before/after IDs paginate one page at a time. Quotes and books are current snapshots; candle endpoint retains its existing limits.",
+    "limitations":"Public trade side is the maker side and is labelled accordingly. Ticker time describes the last trade, not the quote. Level 2 returns a full aggregated source snapshot before local depth slicing, subject to an 8 MiB response cap; level 3 is deliberately unsupported. Auction fields and sequence are retained.",
+    "integration_notes":"Keep existing candle parameters without mode. Explicit trades accepts symbol,limit<=1000 and either before or after ID; quote accepts symbol; order_book accepts symbol,depth<=100 and level=1 or 2. Default L1 depth1; larger depth selects L2. Aggregated size is not multiplied by number_of_orders. Fixed api.exchange.coinbase.com only; no credentials.",
+    "modes":["candles","trades","quote","order_book"],
+    "mode_examples":{"trades":{"mode":"trades","symbol":"BTC-USD","limit":10},"quote":{"mode":"quote","symbol":"BTC-USD"},"order_book":{"mode":"order_book","symbol":"BTC-USD","depth":5,"level":2}},
+    "sample_params":{"symbol":"BTC-USD","granularity":86400}
+  },
+  {
+    "id":"defillama","name":"DeFiLlama TVL, stablecoins, fees and pool history","status":"implemented","free_tier":true,
+    "key_required":false,"credential_fields":[],"docs_url":"https://api-docs.defillama.com/llms-free.txt",
+    "coverage":"Existing chain TVL plus single-asset stablecoin circulation/explicit USD valuation series, protocol daily fees/revenue and one exact pool's public APY/TVL history while its deprecated free endpoint remains accessible.",
+    "history":"Each new mode retains one bounded single-entity provider response (8 MiB,<=20000 points) and selects an explicit <=366-day window with limit<=1000 and offset. Current revised history is not a point-in-time release archive.",
+    "limitations":"Free yield /chart/{pool} is officially deprecated and can close; no permanent free-yield guarantee or paid API fallback. APY stays in percent, null components stay null, peg-unit supplies are not silently converted to USD, negative reported fees/revenue are retained. No economic signal or return is inferred from summary values.",
+    "integration_notes":"Existing chain TVL parameters stay unchanged without mode. mode=stablecoins accepts stablecoin numeric ID,chain (default all),start/end,limit/offset. mode=fees accepts protocol slug,data_type dailyFees|dailyRevenue|dailyHoldersRevenue,start/end,limit/offset. mode=yield_history requires pool UUID plus dates/paging. No keys are sent to public hosts; API-plan access is separate.",
+    "modes":["tvl","stablecoins","fees","yield_history"],
+    "mode_examples":{"stablecoins":{"mode":"stablecoins","stablecoin":1,"chain":"all","limit":30},"fees":{"mode":"fees","protocol":"aave","data_type":"dailyFees","limit":30},"yield_history":{"mode":"yield_history","pool":"747c1d2a-c668-4682-b9f9-296708a3dd90","limit":30}},
+    "sample_params":{"chain":"Ethereum"}
+  }
+]

@@ -1,0 +1,22 @@
+[
+  {
+    "id": "public_arcgis", "name": "Public ArcGIS records and geometry", "category": "Municipal / public data", "plan_group": "G",
+    "status": "implemented", "free_tier": true, "key_required": false, "setup_required": false, "credential_fields": [],
+    "source": "Anonymous ArcGIS Online portal search and publisher-operated public FeatureServer / MapServer query services",
+    "research_use": "Retrieve actual public facility, infrastructure, environmental, demographic and other records with field schemas, publisher attributes and geometry; select the service and applicable data rights explicitly.",
+    "docs_url": "https://developers.arcgis.com/rest/services-reference/enterprise/query-feature-service-layer/",
+    "terms_url": "https://www.esri.com/en-us/legal/terms/full-master-agreement",
+    "access": "Public HTTPS API; portal search, service/layer schema and bounded feature queries", "cost": "No QuantLab2 API key or token; selected public publisher's access and reuse terms apply",
+    "coverage": "Public ArcGIS FeatureServer / MapServer layers and tables. Actual features preserve original attributes, opaque object IDs, geometry and CRS. Existing CKAN/Socrata municipal_open_data remains separate.",
+    "history": "Publisher-specific; most layers are current mutable snapshots, not historical vintages. No inferred point-in-time publication or complete archive.",
+    "update_frequency": "Publisher-dependent", "limitations": "Only anonymous, public HTTPS services on port 443. No private services, tokens, editing, attachments or arbitrary SQL. Portal results can be stale and are not automatically followed. Pages are not atomic; limits, pagination support and unknown continuation are retained. Object IDs can change when a publisher refreshes a service. Access does not establish redistribution rights.",
+    "integration_notes": "Modes portal_search, service, layer, query. Select service_url and numeric layer_id; inspect layer fields first. Query fields=['*'] or exact names, filters=[{field,op,value}] (eq/ne/lt/lte/gt/gte/in/not_in/is_null/not_null), order_by=[{field,direction}], bbox=[xmin,ymin,xmax,ymax], bbox_crs/out_crs WKID, object_ids, limit1..1000, offset and include_count. Default output is RFC7946 GeoJSON when advertised and out_crs=4326; otherwise original Esri geometry plus returned spatial reference. No implicit reprojection. Non-paginated services use bounded ID inventory plus explicit subsets; narrow filters when inventory exceeds100000 IDs. No raw where or token parameter.",
+    "sample_params": {"mode": "query", "service_url": "https://services.arcgis.com/cJ9YHowT8TU7DUyn/arcgis/rest/services/FRS_Wastewater/FeatureServer", "layer_id": 0, "fields": ["REGISTRY_ID", "CWP_NAME", "CWP_STATE", "CWP_CITY", "NAICS_CODES"], "filters": [{"field": "CWP_STATE", "op": "eq", "value": "NY"}], "include_count": true, "limit": 5},
+    "query_examples": [
+      {"name": "Find public services", "params": {"mode": "portal_search", "query": "wastewater", "limit": 10}},
+      {"name": "Inspect Canada infrastructure layers", "params": {"mode": "service", "service_url": "https://services.arcgis.com/wjcPoefzjpzCgffS/arcgis/rest/services/Open_Database_of_Infrastructure/FeatureServer"}},
+      {"name": "Inspect electric-grid field schema", "params": {"mode": "layer", "service_url": "https://services.arcgis.com/wjcPoefzjpzCgffS/arcgis/rest/services/Open_Database_of_Infrastructure/FeatureServer/11"}},
+      {"name": "Canada electric-grid records", "params": {"mode": "query", "service_url": "https://services.arcgis.com/wjcPoefzjpzCgffS/arcgis/rest/services/Open_Database_of_Infrastructure/FeatureServer", "layer_id": 11, "fields": ["name", "prov_terr", "ownership", "wattage", "voltage", "fuel_source"], "limit": 5}}
+    ]
+  }
+]

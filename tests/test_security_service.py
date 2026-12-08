@@ -60,12 +60,13 @@ class SecurityServiceTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError,"integrity"):
             self.service.security_view(receipt["id"])
 
-    def test_only_validated_listing_empty_responses_are_persisted(self):
+    def test_listing_empty_responses_require_validation_and_explicit_opt_in(self):
         header=",".join(HEADERS)+"\n"
         valid=normalize_listing_csv(header,{"date":"2019-12-31","state":"delisted"},fetched_at="2026-12-05T12:00:00Z")
         receipt=self.service.store.save_dataset(valid,allow_empty=True)
         self.assertEqual(receipt["count"],0)
-        for snapshot in ({**valid,"source_id":"other"},{**valid,"provenance":{}},valid):
+        for snapshot in ({**valid,"provenance":{}},
+                         {**valid,"provenance":{**valid["provenance"],"validated_empty_response":False}},valid):
             with self.assertRaises(ValueError):
                 self.service.store.save_dataset(snapshot,allow_empty=snapshot is not valid)
 

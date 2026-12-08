@@ -1,0 +1,22 @@
+[
+  {
+    "id": "us_road_activity",
+    "name": "US road activity · FHWA HPMS 2024",
+    "category": "Road transport / annual activity",
+    "docs_url": "https://data.transportation.gov/Roadways-and-Bridges/HPMS-Spatial-All-Sections-2024/42um-tgh5",
+    "terms_url": "https://www.fhwa.dot.gov/Policyinformation/hpms/fieldmanual/page05.cfm",
+    "status": "implemented",
+    "free_tier": true,
+    "key_required": false,
+    "credential_fields": [],
+    "access": "Official public national USDOT/FHWA Socrata JSON; no account or key",
+    "coverage": "Reported US state/DC/Puerto Rico road sections in the national 2024 HPMS export; annual average daily traffic and reported truck/bus classes, with retained line geometry",
+    "history": "2024 reporting year only, latest public export; earlier release vintages are not reconstructed",
+    "update_frequency": "Annual source data with possible subsequent revisions; not live traffic",
+    "cost": "Free public endpoint; bounded requests and shared anonymous service limits",
+    "limitations": "Annual averages are not live road traffic, camera coverage or unique vehicle counts. Not every section has every attribute. Single-unit truck counts include buses. Adjacent full-join sections may repeat AADT; summing section AADTs does not yield regional vehicles. Missing values remain null and source zeros are not independently certified. Unknown publication times prevent historical as-of claims before local retrieval.",
+    "sample_params": {"mode": "segments", "state_fips": "36", "bbox": [-74.01, 40.7, -74.0, 40.71], "limit": 100, "offset": 0},
+    "integration_notes": "Select a state_fips, a bounding box up to100 square degrees, or both. limit1–1000 and offset return bounded ShapeId-ordered pages with explicit has_more/next_offset; no national bulk download. Retains complete catalog metadata, source attributes, WGS84 line geometry and vehicles/day units. Public-domain government data; cite USDOT/FHWA. Raw road-section IDs identify this source export, not permanent facility or issuer IDs.",
+    "setup_required": true
+  }
+]

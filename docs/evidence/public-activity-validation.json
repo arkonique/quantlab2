@@ -1,0 +1,249 @@
+{
+  "status": "passed",
+  "checked_at": "2026-12-08T17:23:32.442060+00:00",
+  "scope": "Ten bounded anonymous normal connection -> Service -> Store queries; current pages, not historical coverage",
+  "credentials_used": false,
+  "queries": [
+    {
+      "source_id": "openfda",
+      "params": {
+        "mode": "drug_labels",
+        "limit": 1
+      },
+      "status": "passed",
+      "rows": 1,
+      "raw_hash": "bcf8882f2375b1995cabd6d70515469e8d8a10791afb4bbc7db6a63f74c3227f",
+      "records_hash": "ad33d4574a6434982cf501d9c78f1a8088dba71c78e6ae8ec04299727e7ab39e",
+      "selection": {
+        "provider_total": 265465,
+        "skip": 0,
+        "limit": 1,
+        "returned_rows": 1,
+        "next_skip": 1,
+        "complete_result_set": false,
+        "provider_skip_ceiling": 25000
+      },
+      "module_hashes": {
+        "connectors.py": "c677c2e5b162602242543d799a8bc865f9f10232dd439694ed359a591ddaa361",
+        "public_activity_data.py": "935d609801e74b67e7eb3e862d93fa5b73a2413d53630de0c76e7f7a7ec8c000"
+      }
+    },
+    {
+      "source_id": "openfda",
+      "params": {
+        "mode": "drug_events",
+        "limit": 1
+      },
+      "status": "passed",
+      "rows": 1,
+      "raw_hash": "96b11132c2fdaeecec94fd8c2bb4e154a6893c2070023c1bd247e79a08959959",
+      "records_hash": "c4796b1ec531d1296356eb88081d22933fce04f1fe9d494b5cc550f25eeba967",
+      "selection": {
+        "provider_total": 21054159,
+        "skip": 0,
+        "limit": 1,
+        "returned_rows": 1,
+        "next_skip": 1,
+        "complete_result_set": false,
+        "provider_skip_ceiling": 25000
+      },
+      "module_hashes": {
+        "connectors.py": "c677c2e5b162602242543d799a8bc865f9f10232dd439694ed359a591ddaa361",
+        "public_activity_data.py": "935d609801e74b67e7eb3e862d93fa5b73a2413d53630de0c76e7f7a7ec8c000"
+      }
+    },
+    {
+      "source_id": "openfda",
+      "params": {
+        "mode": "device_events",
+        "limit": 1
+      },
+      "status": "passed",
+      "rows": 1,
+      "raw_hash": "6114cd72a6c6afe32131b2fd4a608e29fa0bf8c8889a6c7de5d3add2a8fdf0f2",
+      "records_hash": "c6348d2626280694c7b2c32c817583563530a63dffb8e1dae8264360646b15f4",
+      "selection": {
+        "provider_total": 26849547,
+        "skip": 0,
+        "limit": 1,
+        "returned_rows": 1,
+        "next_skip": 1,
+        "complete_result_set": false,
+        "provider_skip_ceiling": 25000
+      },
+      "module_hashes": {
+        "connectors.py": "c677c2e5b162602242543d799a8bc865f9f10232dd439694ed359a591ddaa361",
+        "public_activity_data.py": "935d609801e74b67e7eb3e862d93fa5b73a2413d53630de0c76e7f7a7ec8c000"
+      }
+    },
+    {
+      "source_id": "openfda",
+      "params": {
+        "mode": "device_recalls",
+        "limit": 1
+      },
+      "status": "passed",
+      "rows": 1,
+      "raw_hash": "f36261d249aea53cc36a1ba27c5d8d4174688e161075caddfacc7c5ba42ebe7c",
+      "records_hash": "52b3f0baa37278c631a3c2839236c4c546e8586d73b10325a365ac98f6959c44",
+      "selection": {
+        "provider_total": 59937,
+        "skip": 0,
+        "limit": 1,
+        "returned_rows": 1,
+        "next_skip": 1,
+        "complete_result_set": false,
+        "provider_skip_ceiling": 25000
+      },
+      "module_hashes": {
+        "connectors.py": "c677c2e5b162602242543d799a8bc865f9f10232dd439694ed359a591ddaa361",
+        "public_activity_data.py": "935d609801e74b67e7eb3e862d93fa5b73a2413d53630de0c76e7f7a7ec8c000"
+      }
+    },
+    {
+      "source_id": "openfda",
+      "params": {
+        "mode": "food_enforcement",
+        "limit": 1
+      },
+      "status": "passed",
+      "rows": 1,
+      "raw_hash": "bb08d185ea1cc37e4721b951755b8d2a4235cbccd1f50a16cd9b3d6f9b288bb8",
+      "records_hash": "b1ee320f93327da26759e26789e7f1ae7364ed6c472a6c923e1c69bf949976fa",
+      "selection": {
+        "provider_total": 29673,
+        "skip": 0,
+        "limit": 1,
+        "returned_rows": 1,
+        "next_skip": 1,
+        "complete_result_set": false,
+        "provider_skip_ceiling": 25000
+      },
+      "module_hashes": {
+        "connectors.py": "c677c2e5b162602242543d799a8bc865f9f10232dd439694ed359a591ddaa361",
+        "public_activity_data.py": "935d609801e74b67e7eb3e862d93fa5b73a2413d53630de0c76e7f7a7ec8c000"
+      }
+    },
+    {
+      "source_id": "openfda",
+      "params": {
+        "mode": "drug_enforcement",
+        "limit": 1
+      },
+      "status": "passed",
+      "rows": 1,
+      "raw_hash": "41529ae4dfb411791eb9ab0d16818001ab1c56f42d88fd87e7a96a93004e4eb0",
+      "records_hash": "1e3a72adddf58b0c0598375d8900749f890482cf9b738140a477e4fdf1bd06eb",
+      "selection": {
+        "provider_total": 18205,
+        "skip": 0,
+        "limit": 1,
+        "returned_rows": 1,
+        "next_skip": 1,
+        "complete_result_set": false,
+        "provider_skip_ceiling": 25000
+      },
+      "module_hashes": {
+        "connectors.py": "c677c2e5b162602242543d799a8bc865f9f10232dd439694ed359a591ddaa361",
+        "public_activity_data.py": "935d609801e74b67e7eb3e862d93fa5b73a2413d53630de0c76e7f7a7ec8c000"
+      }
+    },
+    {
+      "source_id": "github",
+      "params": {
+        "mode": "repository",
+        "repository": "python/cpython",
+        "limit": 2
+      },
+      "status": "passed",
+      "rows": 1,
+      "raw_hash": "52209fb144adbb8be25dc5d7e2faf3fc26e4512ecd0b30ba56da16f987c0b0ec",
+      "records_hash": "113cf620d4b1364291ed8d0246b47c563e15a47a76cd8f0c6cedddc1db4a9417",
+      "selection": {
+        "page": 1,
+        "limit": 2,
+        "returned_rows": 1,
+        "next_page_candidate": null,
+        "has_more_verified": false,
+        "complete_historical_coverage": false
+      },
+      "module_hashes": {
+        "connectors.py": "c677c2e5b162602242543d799a8bc865f9f10232dd439694ed359a591ddaa361",
+        "public_activity_data.py": "935d609801e74b67e7eb3e862d93fa5b73a2413d53630de0c76e7f7a7ec8c000"
+      }
+    },
+    {
+      "source_id": "github",
+      "params": {
+        "mode": "commits",
+        "repository": "python/cpython",
+        "limit": 2
+      },
+      "status": "passed",
+      "rows": 2,
+      "raw_hash": "b3abab75b4f8bb3dd9e0cf542dba4e59d293ce651d3fe3efad455bcbce461783",
+      "records_hash": "82639288d331e141b91cca54b4bdd8dca12bb8a6b120f17719a9573a9c6602ec",
+      "selection": {
+        "page": 1,
+        "limit": 2,
+        "returned_rows": 2,
+        "next_page_candidate": 2,
+        "has_more_verified": false,
+        "complete_historical_coverage": false
+      },
+      "module_hashes": {
+        "connectors.py": "c677c2e5b162602242543d799a8bc865f9f10232dd439694ed359a591ddaa361",
+        "public_activity_data.py": "935d609801e74b67e7eb3e862d93fa5b73a2413d53630de0c76e7f7a7ec8c000"
+      }
+    },
+    {
+      "source_id": "github",
+      "params": {
+        "mode": "issues",
+        "repository": "python/cpython",
+        "limit": 2
+      },
+      "status": "passed",
+      "rows": 2,
+      "raw_hash": "b956ae5b45bc9bf1236850195f7e4df06a694c6d31329bb54881f34ec5949d01",
+      "records_hash": "f4a53c2b7fb2ce987ef00505f4e848549c8ec164505cacbf3010f13631217cfd",
+      "selection": {
+        "page": 1,
+        "limit": 2,
+        "returned_rows": 2,
+        "next_page_candidate": 2,
+        "has_more_verified": false,
+        "complete_historical_coverage": false
+      },
+      "module_hashes": {
+        "connectors.py": "c677c2e5b162602242543d799a8bc865f9f10232dd439694ed359a591ddaa361",
+        "public_activity_data.py": "935d609801e74b67e7eb3e862d93fa5b73a2413d53630de0c76e7f7a7ec8c000"
+      }
+    },
+    {
+      "source_id": "github",
+      "params": {
+        "mode": "pulls",
+        "repository": "python/cpython",
+        "limit": 2
+      },
+      "status": "passed",
+      "rows": 2,
+      "raw_hash": "8c03b8f6d7f76caa141f650c20c27025d63ff05b95a72a1653030e6056fee470",
+      "records_hash": "f443885f84cf2287d3e7332818a9124682a5f106576b7fa5235bade5b8ce74de",
+      "selection": {
+        "page": 1,
+        "limit": 2,
+        "returned_rows": 2,
+        "next_page_candidate": 2,
+        "has_more_verified": false,
+        "complete_historical_coverage": false
+      },
+      "module_hashes": {
+        "connectors.py": "c677c2e5b162602242543d799a8bc865f9f10232dd439694ed359a591ddaa361",
+        "public_activity_data.py": "935d609801e74b67e7eb3e862d93fa5b73a2413d53630de0c76e7f7a7ec8c000"
+      }
+    }
+  ],
+  "receipt_hash": "11971388c0abe7c0669f80035cbe13c14aa5ecc02648ec17f45371fb012c7b9d"
+}

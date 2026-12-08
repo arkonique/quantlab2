@@ -1,15 +1,9 @@
 # QuantLab2 Windows application package
 
-`QuantLab2.Windows` version `0.12.2` contains the verified Windows x64 portable
-application under `tools/QuantLab2/`. This is an application distribution, not a
-.NET reference library or a `dotnet tool`. Adding a PackageReference does not
-install or launch QuantLab2.
-
-The payload is byte-for-byte the final `QuantLab2-0.12.2-windows-x64.zip`: 411
-manifest-bound files plus `MANIFEST.sha256.json`. Its source is
-[arkonique/quantlab2](https://github.com/arkonique/quantlab2), application commit
-`8fdac2bfa93c43367e87e529f4c12b428d5e064f`. Packaging does not alter application
-code, numerical models, credentials or the verified release ZIP.
+`QuantLab2.Windows` contains the Windows x64 portable application under
+`tools/QuantLab2/`. Adding a PackageReference does not install or launch it.
+The application files match the corresponding release ZIP byte for byte.
+Its source commit is recorded in the package repository metadata.
 
 ## Retrieve and run
 
@@ -19,13 +13,15 @@ Keep registry credentials outside the repository and scripts. With an authorized
 source configured, retrieve the exact version:
 
 ```powershell
-nuget install QuantLab2.Windows -Version 0.12.2 -Source https://nuget.pkg.github.com/arkonique/index.json -OutputDirectory packages
+nuget install QuantLab2.Windows -Version 0.12.4 -Source https://nuget.pkg.github.com/arkonique/index.json -OutputDirectory packages
 ```
 
-Open `packages/QuantLab2.Windows.0.12.2/tools/QuantLab2/README.md` and use the
+Open `packages/QuantLab2.Windows.0.12.4/tools/QuantLab2/README.md` and use the
 included Windows installer/launcher instructions. A supported 64-bit Python and
-WebView2 Runtime are required; optional pinned solvers are set up by the explicit
-application installer. NuGet extraction itself installs no Python environment,
+WebView2 Runtime are required; optional pinned solvers and the optional managed IBKR Gateway are set up by
+the explicit application installer. IBKR setup includes private Java and a
+private localhost certificate pinned by QuantLab2. Windows trust is unchanged;
+review any browser certificate warning yourself. Login/MFA remain interactive. Leaving IBKR off suppresses its startup checks. NuGet extraction itself installs no Python environment,
 creates no shortcuts and executes no application setup script. There are no
 NuGet `init.ps1`, `install.ps1` or `uninstall.ps1` hooks.
 

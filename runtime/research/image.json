@@ -1,0 +1,17 @@
+{
+  "schema": "quantlab2.research-image.v1",
+  "version": 1,
+  "tag": "quantlab2-research:1",
+  "platform": "linux/amd64",
+  "base": "python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7",
+  "debian_snapshot": "20261201T000000Z",
+  "python": "3.13",
+  "compiler": "g++ 14.2",
+  "cpp_standard": "c++20",
+  "document_text": {"pdf_parser": "pypdf==7.3.1", "ocr": false, "encrypted_pdf": "rejected"},
+  "limitations": [
+    "Build explicitly using the already installed Docker engine; no operating system setup is performed.",
+    "Offline NLTK tools are available; separately downloaded corpora and pretrained models are not bundled.",
+    "User algorithms must set their own random seeds; the receipt records exact code, inputs and local image identity."
+  ]
+}

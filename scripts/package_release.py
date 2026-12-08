@@ -14,18 +14,48 @@ sys.path.insert(0, str(ROOT))
 from quantlab import __version__
 
 
-def main():
+SOURCE_FOLDERS = ("quantlab", "core", "desktop", "scripts", "web", "ui", "ios", "data", "docs", "tests", "examples", "runtime")
+PRIVATE_FOLDERS = {"__pycache__", ".build", "build", "node_modules", ".git", ".venv", "venv", ".quantlab", "books",
+                   ".validation-deps", ".pytest_cache", ".mypy_cache"}
+PRIVATE_SUFFIXES = {".pyc", ".pyo", ".zip", ".nupkg", ".sqlite", ".sqlite3", ".db", ".obj", ".pdb", ".ilk"}
+REQUIRED_FILES = ("README.md", "CMakeLists.txt", "quantlab.ps1", "Start-QuantLab2.ps1", "Install-QuantLab2.ps1",
+                  "requirements-solver.txt", ".env.example", "quant_research_platform_plan_with_data_sources.md",
+                  "build/quantlab-core.exe", "build/QuantLab2.exe", "desktop/WEBVIEW2-LICENSE.txt", "desktop/WEBVIEW2-NOTICE.txt",
+                  "web/workflow.js", "web/workflow.css", "web/workflow.js.LEGAL.txt", "web/vendor/workflow/LICENSES.txt",
+                  "web/vendor/workflow/manifest.json", "web/vendor/fonts/manifest.json",
+                  "web/vendor/fonts/Manrope-Variable.ttf", "web/vendor/fonts/Fraunces-Variable.ttf",
+                  "web/vendor/fonts/Manrope-OFL.txt", "web/vendor/fonts/Fraunces-OFL.txt",
+                  "docs/manuals/pdf/USER_MANUAL.pdf", "docs/manuals/pdf/RESEARCH_MANUAL.pdf",
+                  "docs/manuals/pdf/REFERENCE_MANUAL.pdf", "docs/manuals/pdf/LIMITATIONS.pdf", "docs/manuals/pdf/TUTORIAL_WORKBOOK.pdf")
+
+
+def public_source_path(relative):
+    """Keep private setup/state out even when it is misplaced in a source folder."""
+    parts = [part.casefold() for part in relative.parts]
+    name = parts[-1]
+    return not (any(part in PRIVATE_FOLDERS or part.endswith(".xcodeproj") for part in parts[:-1]) or
+                relative.suffix.casefold() in PRIVATE_SUFFIXES or
+                name.startswith(".env") and name != ".env.example" or name.endswith(".api-config.json") or
+                name == "quantlab2.keys.md" or any(marker in name for marker in (".sqlite-", ".sqlite3-", ".db-")))
+
+
+def release_files(root=ROOT):
     files = []
-    for folder in ("quantlab", "core", "desktop", "scripts", "web", "ios", "data", "docs", "tests", "examples"):
-        for path in (ROOT / folder).rglob("*"):
-            if path.is_file() and not any(part in {"__pycache__", ".build"} or part.endswith(".xcodeproj") for part in path.parts) and path.suffix not in {".pyc", ".zip"}:
+    for folder in SOURCE_FOLDERS:
+        for path in (root / folder).rglob("*"):
+            if path.is_file() and not path.is_symlink() and public_source_path(path.relative_to(root)):
                 files.append(path)
-    for filename in ("README.md", "CMakeLists.txt", "quantlab.ps1", "Start-QuantLab2.ps1", "Install-QuantLab2.ps1", "requirements-solver.txt", ".env.example", "quant_research_platform_plan_with_data_sources.md", "build/quantlab-core.exe", "build/QuantLab2.exe"):
-        path = ROOT / filename
-        if not path.is_file():
+    for filename in REQUIRED_FILES:
+        path = root / filename
+        if not path.is_file() or path.is_symlink():
             raise RuntimeError("Required release file missing: " + filename)
         files.append(path)
-    manifest = {path.relative_to(ROOT).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest() for path in sorted(files)}
+    return sorted(set(files))
+
+
+def main():
+    files = release_files()
+    manifest = {path.relative_to(ROOT).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest() for path in files}
     releases = ROOT / "releases"
     releases.mkdir(exist_ok=True)
     target = releases / ("QuantLab2-" + __version__ + "-windows-x64.zip")

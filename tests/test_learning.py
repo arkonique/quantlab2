@@ -15,7 +15,7 @@ class LearningTests(unittest.TestCase):
         self.assertEqual({s['method_id'] for s in steps if 'method_id' in s},{m['id'] for m in native.definitions()})
         self.assertEqual({s['source_id'] for s in steps if 'source_id' in s},{s.get('id',s.get('source_id')) for s in self.service.catalog()})
         self.assertEqual(len({s['id'] for s in steps}),len(steps))
-        self.assertEqual(manifest['coverage']['methods'],58);self.assertEqual(manifest['coverage']['sources'],98)
+        self.assertEqual(manifest['coverage']['methods'],len(native.definitions()));self.assertEqual(manifest['coverage']['sources'],len(self.service.catalog()))
         self.assertGreaterEqual(manifest['estimated_minutes']['min'],sum(s.get('minutes',.5) for s in steps))
         self.assertGreaterEqual(manifest['estimated_minutes']['max'],manifest['estimated_minutes']['min'])
         self.assertGreater(manifest['estimated_minutes']['min'],60)

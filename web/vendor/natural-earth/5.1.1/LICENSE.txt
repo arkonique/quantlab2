@@ -1,0 +1,4 @@
+Natural Earth map data are in the public domain.
+https://www.naturalearthdata.com/about/terms-of-use/
+110m Admin 0 Countries 5.1.1; contemporary de facto boundaries.
+Not historical boundaries or legal advice.

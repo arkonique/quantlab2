@@ -1,10 +1,62 @@
 # QuantLab2 research manual
 
-Use this manual to turn a question into a falsifiable, retained experiment.
-The runnable examples use synthetic data so they work without keys, paid feeds
+Use **Workflow** to turn a question into a falsifiable, retained experiment.
+The normal path uses nodes, structured forms and field selectors. Custom code
+is optional. The separate terminal examples use synthetic data so they work without keys, paid feeds
 or brokerage sessions. Their numerical replay is testable; their investment
 hypotheses remain untested on market data. The [user manual](USER_MANUAL.md)
 covers controls and [reference](REFERENCE_MANUAL.md) covers every contract.
+
+## Build the study as a graph
+
+Start a new graph or use **Company evidence**, **Factor comparison** or
+**Public records → map** under **Start from a template**. Write the question,
+baseline, costs and rejection rule in the **Project** tab before running. Add
+or select the exact source snapshots; a default method parameter set is a
+hypothetical example, not evidence from the selected instrument.
+
+| Research task | Normal node/form path | Required evidence |
+| --- | --- | --- |
+| Acquire inputs | Source node or **Saved dataset**; **+ Import research file** for a local file | Entitlement, request, raw/normalized hashes, source clocks and units |
+| Select and align | **Select fields**, **Filter records**, **Rename fields**, **Group / aggregate** | Explicit field names, grouping and exclusions; no silent fill |
+| Make features/labels | **Lagged rolling feature**, **Returns / labels**, **Join by available time** | Own availability, decision time and future label maturity |
+| Read documents/news | **Extract document text → Text features / review** | Exact document/page/span, selected text fields, unit/entity/date review |
+| Summarize imagery | **Spectral band summary** or **NDVI + quality mask** | Calibrated bands where required, common grid, masks and retained pixel statistics |
+| Label an exposure | **Assert entity / feature labels** | Explicit evidence, knowledge date and asserted availability or unknown |
+| Estimate or validate | Native method node and **Saved data mapping** where supported | Compatible contract, eligible rows, frozen training/holdout design and diagnostics |
+| Inspect a relationship | **Chart / map / globe** with a Data wire | Typed mappings, sampled/excluded rows and source identity |
+| Retain and compare | Save graph/run; **Open project / compare / report** | Exact revisions, complete trial list, retained artifacts and replay |
+
+Choose a model's **Use a saved research dataset** control when it supports a
+bound input. It removes conflicting hypothetical observation arrays. For the
+research-bound methods select **Decision time**, **Features**, **Feature known
+at**, **Target / outcome**, **Label maturity time** and **Target known at**.
+Exploratory factor fits also require **Scoring cutoff (ISO with timezone)**.
+When features have different clocks, retain the per-feature availability
+mapping in the structured settings rather than applying one earlier clock to
+all of them. A nested field's own later/unknown clock still constrains it.
+
+![Native model field and clock mapping for the explicitly simulated three-source example](images/workflow-native-mapping.png)
+
+Rates, FX and option surfaces keep their own dedicated selection and accepted
+parent contracts. Connecting a Data socket does not turn a price table into
+option quotes, a complete curve or a margin ledger. Use explicit typed
+calibration-parent connections where supported, and inspect the exact retained
+input units before numerical execution.
+
+Save an unfinished draft when needed; **Check** reports the remaining inputs.
+**Run node + inputs** may execute prerequisite Fetch nodes. **Use saved inputs**
+runs one node with verified predecessor outputs from the same saved graph
+revision. For a full trial choose **Save & run / Run graph**. Review failures
+and numerical acceptance before proceeding. Older outputs remain evidence of
+their original revision; edited controls have not been tested until rerun.
+
+![Intentional rejection of simulated observations with unknown feature publication time; the failed run remains inspectable](images/workflow-failure.png)
+
+A graph has at most 20 nodes. Keep document/imagery preparation and final
+analysis as separate retained graphs when that makes the study clearer.
+Choose their saved output datasets explicitly; a newer download does not
+silently replace an older input. See [graph behavior](../RESEARCH_GRAPHS.md).
 
 ## Concrete product subjects for a real-data study
 
@@ -74,7 +126,132 @@ feature construction. Freeze the chosen specification before exporting it.
    and rejected runs. Reproduce the archived run. A new source snapshot or model
    assumption should produce a new research record.
 
-## Run all six product exercises
+## A complete project before a real-data study
+
+Use **Workflow** for the graph and **Projects** for its retained question,
+source snapshots, preparations, model variants, plots and notes. Code is an
+optional artifact. Build the no-code sequence above first; the workbook supplies
+a detailed cross-source exercise. An additional terminal-generated simulated
+record is available for independent comparison:
+
+```powershell
+python examples/research/complete_workflow.py --home "build/research-tutorial-state" --output "build/research-tutorial.json"
+```
+
+The fixture labels every invented input and mapping **SIMULATED**. It freezes
+80 activity/price observations, forms a three-observation lagged activity mean
+and one-observation forward return, and keeps their separate availability and
+label-end clocks. It runs an exploratory factor fit, two prespecified native
+nested-research variants, and an explicit manual-target execution ledger. The
+execution example does not turn fitted forecasts into a trading rule.
+
+The report verifies exact preparation/native replay, comparison of two saved
+variants, retained Python/SQL/C++ drafts, and project reopening. `--with-runtime`
+additionally runs those languages in the already-built optional image, checks
+artifact bytes, publishes Python JSON with reviewed simulated clocks, binds that
+output to a factor fit and verifies code replay. No provider or broker is called.
+[Commands and runtime prerequisites](../../examples/research/README.md).
+
+The preparation engine supports select/rename/filter/aggregate/returns/rolling
+and publication-aware as-of joins. Missing numeric dependencies remain null;
+unknown publication remains unknown. A forward return is a label. Its future
+maturity clock survives selection and must prevent its use as a contemporaneous
+feature. The recorded source code and parent hashes support replay; a changed
+preparation implementation requires its original version rather than pretending
+to rerun unchanged semantics. [Exact data contract](../RESEARCH_DATA.md).
+
+For a real study, write the holdout and metric before viewing outcomes. Map
+brand, site, facility and asset IDs to issuers with effective dates and linked
+evidence in the project. This is a curated research mapping, not an automatic
+security-master merge. Unknown mapping publication cannot establish historical
+issuer knowledge. A site count, port ID, camera ID or aircraft transponder is
+not by itself a security identifier or revenue exposure.
+
+## Six product hypotheses through the forms
+
+Each question below can be investigated with node forms. The named subject is
+illustrative; input availability and account permissions still need checking.
+Hypothetical method defaults demonstrate arithmetic only. A retained result
+does not establish the hypothesis on market observations.
+
+| Product | Prespecified question | Node route and decision to inspect |
+| --- | --- | --- |
+| Stocks | Does a fixed lagged news/filing feature improve the next return over a price-only baseline? | Review text features; align their publication clocks to raw-price return labels; branch into an exploratory factor fit and chronological **nested_research**. Reject leakage or absent untouched improvement. |
+| Options | Does an admissible smile/surface explain unseen option quotes better than the declared flat-volatility baseline? | Bind compatible saved option quotes to calibration; feed an accepted parent into its supported evaluator. Inspect held-out errors, spreads, exercise conventions and approved maturities. |
+| Forex | Is a USD/CAD deviation's training-only mean-reversion specification stable on untouched observations? | Use **stationarity** and **ou_model** with explicit value/frequency inputs; compare frozen forecasts separately. Use **Currencies** for CAD accounting attribution, not as evidence of an FX trading edge. |
+| Futures | Do public shipping/inventory changes add information about a specified contract's later return? | Keep contract expiry/multiplier/roll inputs explicit, combine eligible features with returns, then validate chronologically. Black76 and hedge-beta forms answer narrower valuation/hedge questions. |
+| Bonds | Do stated cashflows and conventions reconcile to an independent price, and how well do DV01/convexity approximate fixed curve shocks? | Enter actual settlement-relative times/cashflows and a compatible curve; branch into declared shocks. Distinguish clean/dirty price, accrued interest and credit/optionality requirements. |
+| ETFs | Does a fixed training-only allocation/rebalance rule improve a matched benchmark after costs and FX? | Estimate covariance on training data; inspect target weights, delay, costs, distribution/action basis and held-out results. Use cash/share paper only within its supported accounting scope. |
+
+The detailed sections below separate statistical, valuation and accounting
+questions. A pricing identity, profitable hypothetical backtest and untouched
+predictive improvement are different claims.
+
+## Shipping, news, satellite and earnings in one retained study
+
+**Question.** For one explicitly mapped issuer/exposure, do prespecified public
+activity and text features add information about a later reported outcome or
+return beyond a price-only baseline? For example, test an import-sensitive
+business exposure using port activity, reviewed operating news, a site vegetation
+statistic and already-public earnings facts. Do not infer business exposure from
+a vessel, a port name, a nearby facility or an article mentioning a company.
+
+Declare the target, eligible geography/instruments, lag, frequency, aggregation,
+holdout and costs before examining the final test interval. The null is no
+incremental untouched improvement under those rules. This is a candidate
+study, not a demonstrated relationship. NDVI is a spectral statistic; the
+example does not equate it with parking occupancy, shipments or revenue.
+
+Build and inspect the evidence branches first:
+
+1. **Shipping:** save a bounded PortWatch port/activity selection, eligible
+   regional AIS observations or an authorized export. Declare which measure
+   is used: a position, vessel count, port call or cargo index has different
+   units and coverage. Resolve port/facility/operator/issuer mappings with
+   evidence. Current revised history is not an as-issued archive.
+2. **News and earnings documents:** select saved news plus SEC/issuer documents,
+   run text extraction where needed, then **Text features / review**. Count
+   fixed terms/company aliases or review numeric candidates with their units,
+   ranges and date evidence. Publish only inspected rows. An upcoming earnings
+   calendar date is expected, not confirmed; it is not the publication time of
+   an EPS/revenue fact. Keep fiscal periods, amendments and release clocks.
+3. **Satellite:** retain a numeric spectral AOI, choose **Spectral band summary**
+   or same-scene calibrated **NDVI + quality mask**, and inspect the masks and
+   returned statistics. Use **Rename fields** to name the selected statistic
+   `value` where a common feature table is needed. **Assert entity / feature
+   labels** supplies an evidenced identity/name/unit, with its own knowledge
+   clock. It cannot repair unknown original publication or create ownership.
+4. **Outcome:** choose retained instrument observations; use **Returns / labels**
+   for a declared forward return, or an independently reviewed later outcome.
+   Keep the generated target-availability and label-maturity companions. A
+   future outcome must not become a feature in its own decision row.
+
+Then create the analysis graph from the saved outputs. Connect the outcome's
+decision rows and each feature table to **Join by available time**. Use the same
+explicit entity key on both sides. After each join, **Rename fields** moves
+`features` to a separate namespace such as `shipping_features`, `news_features`,
+`satellite_features` or `earnings_features`; the next join must not overwrite
+the previous source's evidence. Do not rename or drop the protected dependency
+clocks. Select the nested value/clock fields for the native model.
+
+Branch into a prespecified **factor_model** for exploratory association and an
+appropriate chronological validation method for prediction. Use the feature
+availability associated with each nested source, target publication and label
+end. Compare a baseline and one declared extended variant on the same eligible
+sample. Record missing rows, stale source values, issuer exposure assumptions,
+all trials and rejection reasons. Save scatter/time plots with the exact
+snapshots; a scatter is not a holdout test.
+
+If source publication, label knowledge or target maturity is unknown or too
+late, an empty join or rejected fit is the correct outcome. Do not relabel a
+retrieval date as an old publication, remove clock guards or fill missing
+features with zero to obtain a result. Current free news/imagery/AIS access
+does not prove an immutable historical information set. A clearly simulated
+clocked fixture demonstrates the workflow; it is not evidence of live alpha.
+Retain separate real observations prospectively or supply independently
+documented historical availability before asserting a causal historical study.
+
+## Optional terminal product exercises
 
 From the application directory:
 
@@ -308,7 +485,7 @@ on one fund/date, or plausible distribution/spread assumptions reverse it.
 
 ## Extend to the rest of the model library
 
-`method_samples.json` contains all 58 current complete hypothetical parameter
+`method_samples.json` contains the installed complete hypothetical parameter
 sets. `run_tutorials.py --method METHOD` runs one through the local SDK and
 reproduces it. `--all-methods` runs every current registered sample. Two methods
 require the pinned native HiGHS environment. Inspect diagnostic flags even when
@@ -326,8 +503,16 @@ than treating unbound numerical arrays as equivalent evidence.
 
 Freeze a supported portable specification, review its source identity, signal
 timing, cost units and export manifest, then inspect the target code. Arbitrary
-notes and all 58 model contracts are not automatically translatable. The
+notes and the full model library are not automatically translatable. The
 implemented export subset is deliberately narrower than the research library.
+Retained user source and output artifacts can be downloaded unchanged; that is
+distinct from translating arbitrary hypotheses into another trading language.
+**Projects → Export signals** additionally packages a bounded, already-saved
+target table with its exact effective/publication clocks. It replays those
+targets; it does not translate, retrain or extrapolate the generating model.
+Choose instrument/timeframe and map the effective time, known-at time and target
+weight in the forms. Its Pine indicator/alerts do not supply strategy P&L, and
+its broker companions are offline review tools without requests or orders.
 TradingView uses its own Pine v6 execution/simulator environment; use standard
 bars and explicit costs/timing when comparing outputs.
 [Pine v6](https://www.tradingview.com/pine-script-docs/welcome/),

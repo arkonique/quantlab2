@@ -1,0 +1,22 @@
+[
+  {
+    "id":"sec_archive",
+    "name":"SEC filing documents / archive XML",
+    "access":"Official submissions/Archives JSON, full filing HTML/text/PDF and typed ownership/13F XML; separate authorized XML import",
+    "coverage":"Full annual/quarterly/current filing documents and accession-listed earnings exhibits, plus directory/XML modes. SEC companyfacts remains the separate typed XBRL fact ledger.",
+    "history":"Recent submissions or one explicitly listed historical submissions shard. Each selected accession/document is retained as a separate immutable snapshot; no automatic full-history sweep.",
+    "sample_params":{"mode":"filing_text","cik":"320193","forms":["10-Q"],"limit":20},
+    "limitations":"filing_text/document resolves the requested accession through official issuer submissions and requires an exact filename from that accession directory. Current bytes are known at local retrieval; acceptanceDateTime, filed date, report period and amendment flags remain separate. HTML extraction is visible text, not a replacement for unit/fiscal-aware XBRL. PDFs are retained exactly for explicit built-in digital text extraction; OCR is not included. Aggregate SEC fair-access limits apply across all clients.",
+    "integration_notes":"New modes filings,filing_text,document accept cik,optional accession,forms,filename,submissions_file and limit. Historical shards must match the exact names returned by that issuer. Earnings releases can be a named 8-K exhibit; no automatic classification of every exhibit as earnings. Existing index/xml/import modes remain separate. Text rows include document/accession/CIK identities and Unicode spans; related_facts_source_id=sec_companyfacts links the existing fact workflow."
+  },
+  {
+    "id":"issuer_ir",
+    "name":"Issuer IR documents / RSS",
+    "access":"Explicit user-permitted public HTTPS HTML/text/PDF document GET; RSS/Atom GET and XML import remain separate",
+    "coverage":"Full visible HTML/plain-text issuer releases/documents, exact PDF bytes, and separately selected issuer feed summaries",
+    "history":"Selected public document snapshots or authorized imported files; no automatic complete issuer archive or historical ownership inference",
+    "sample_params":{"mode":"document","url":"https://www.apple.com/newsroom/2025/10/apple-reports-fourth-quarter-results/","title":"Apple Q4 2025 earnings release"},
+    "limitations":"The user selects a permitted public document URL with no query tokens/fragments. Private destinations and redirects are blocked; linked scripts/assets are never executed or fetched. Issuer ownership is not inferred from a URL. Source publication remains unknown unless separately supported; current document bytes become observed at retrieval. PDF text extraction is an explicit isolated-runtime operation; no paywalled transcript or OCR access is implied.",
+    "integration_notes":"mode=document accepts url and optional title; retains exact bytes/hash and visible text chunks with original-source context. Use mode=feed/feed_url for RSS/Atom or existing mode=import with xml_text/source_url for authorized feed exports. Built-in extract-document also accepts retained/imported PDF/HTML/UTF-8 text and preserves source hashes/page spans for text_features."
+  }
+]

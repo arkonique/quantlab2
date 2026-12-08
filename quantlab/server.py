@@ -1,5 +1,6 @@
 """Authenticated loopback HTTP service. External hosting is deliberately gated."""
 import hmac
+import base64
 import json
 import mimetypes
 import secrets
@@ -68,8 +69,8 @@ def make_server(port=8765, home=None):
                 return True
             return self.headers.get("X-QuantLab-Client") == "dashboard"
 
-        def respond(self, status, data, content_type="application/json", extra=None):
-            payload = json.dumps(data, allow_nan=False).encode() if content_type == "application/json" else data
+        def respond(self, status, data, content_type="application/json", extra=None, *, raw=False):
+            payload = json.dumps(data, allow_nan=False).encode() if content_type == "application/json" and not raw else data
             self.send_response(status)
             self.send_header("Content-Type", content_type)
             self.send_header("Content-Length", str(len(payload)))
@@ -77,7 +78,7 @@ def make_server(port=8765, home=None):
             self.send_header("X-Content-Type-Options", "nosniff")
             self.send_header("X-Frame-Options", "DENY")
             self.send_header("Referrer-Policy", "no-referrer")
-            self.send_header("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'")
+            self.send_header("Content-Security-Policy", "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' data:; worker-src 'self'; frame-ancestors 'none'; base-uri 'self'")
             for key, value in (extra or {}).items():
                 self.send_header(key, value)
             self.end_headers()
@@ -96,6 +97,47 @@ def make_server(port=8765, home=None):
             if not isinstance(value, dict):
                 raise ValueError("JSON body must be an object")
             return value
+
+        def file_body(self):
+            from .research_files import MAX_BYTES, MAX_OPTIONS_BYTES, validate_filename
+            if urllib.parse.urlsplit(self.path).query or self.headers.get("Transfer-Encoding") or self.headers.get("Content-Encoding", "identity") != "identity":
+                raise ValueError("Upload raw file bytes without query controls or transfer/content encoding")
+            for header in ("Content-Length", "Content-Type", "X-QuantLab-Filename"):
+                if len(self.headers.get_all(header, [])) != 1:
+                    raise ValueError("Upload requires one " + header + " header")
+            length = self.headers["Content-Length"]
+            if not length.isascii() or not length.isdecimal() or len(length) > 12 or not 1 <= int(length) <= MAX_BYTES:
+                raise ValueError("File upload must contain 1 byte to 64 MiB")
+            if self.headers.get_content_type() != "application/octet-stream":
+                raise ValueError("File upload uses Content-Type: application/octet-stream")
+            encoded = self.headers["X-QuantLab-Filename"]
+            if len(encoded) > 1024 or not encoded.isascii():
+                raise ValueError("Encode the original filename as UTF-8 percent-encoded text")
+            try:
+                filename = validate_filename(urllib.parse.unquote_to_bytes(encoded).decode("utf-8"))
+            except UnicodeError as error:
+                raise ValueError("Filename must use UTF-8") from error
+            option_headers = self.headers.get_all("X-QuantLab-File-Options", [])
+            if len(option_headers) > 1:
+                raise ValueError("Use one file-options header")
+            options = {}
+            if option_headers:
+                encoded = option_headers[0]
+                if len(encoded) > 24 * 1024:
+                    raise ValueError("File options exceed 16 KiB")
+                try:
+                    decoded = base64.b64decode(encoded + "=" * (-len(encoded) % 4), altchars=b"-_", validate=True)
+                    if len(decoded) > MAX_OPTIONS_BYTES:
+                        raise ValueError()
+                    options = json.loads(decoded.decode("utf-8"))
+                    if not isinstance(options, dict) or set(options) - {"name", "media_type", "column_types", "clock_columns", "availability_policy", "simulated"}:
+                        raise ValueError()
+                except (ValueError, UnicodeError, RecursionError) as error:
+                    raise ValueError("File options must be bounded base64url UTF-8 JSON") from error
+            data = self.rfile.read(int(length))
+            if len(data) != int(length):
+                raise ValueError("File upload ended before its declared byte length")
+            return filename, data, options
 
         def do_GET(self):
             try:
@@ -127,10 +169,23 @@ def make_server(port=8765, home=None):
                     return self.respond(200, service.validation_status())
                 if path == "/api/session-setup":
                     return self.respond(200, service.session_setup())
+                if path == "/api/ibkr-gateway":
+                    return self.respond(200, service.ibkr_gateway())
                 if path == "/api/setup-wizard":
                     return self.respond(200, service.setup_wizard())
+                if path == "/api/traffic/setup":
+                    if parsed.query:
+                        raise ValueError("Traffic setup does not accept query controls")
+                    return self.respond(200, service.traffic_setup())
                 if path == "/api/learning":
                     return self.respond(200, service.learning())
+                if path == "/api/manual-pdfs":
+                    from .manual_pdfs import inventory
+                    return self.respond(200, inventory())
+                if path.startswith("/api/manual-pdfs/"):
+                    from .manual_pdfs import read
+                    filename, data = read(path[len("/api/manual-pdfs/"):])
+                    return self.respond(200, data, "application/pdf", {"Content-Disposition": 'inline; filename="' + filename + '"'})
                 if path.startswith("/api/manuals/"):
                     return self.respond(200, service.learning_manual(urllib.parse.unquote(path[len("/api/manuals/"):])) )
                 if path == "/api/strategy-exports":
@@ -160,6 +215,32 @@ def make_server(port=8765, home=None):
                     return self.respond(200, service.planning_status())
                 if path == "/api/scripts":
                     return self.respond(200, service.store.scripts())
+                if path == "/api/research/runtime":
+                    return self.respond(200, service.research_runtime())
+                if path.startswith("/api/research/files/"):
+                    if parsed.query:
+                        raise ValueError("Download an exact imported file without query controls")
+                    info, data = service.research_file(path[len("/api/research/files/"):])
+                    return self.respond(200, data, info["media_type"], {
+                        "Content-Disposition": "attachment; filename*=UTF-8''" + urllib.parse.quote(info["filename"], safe=""),
+                        "X-QuantLab-SHA256": info["sha256"]}, raw=True)
+                if path == "/api/research/scripts":
+                    return self.respond(200, service.research_scripts())
+                if path.startswith("/api/research/scripts/") and path.endswith("/export"):
+                    identifier = path[len("/api/research/scripts/"):-len("/export")]
+                    return self.respond(200, service.export_research_script(identifier))
+                if path.startswith("/api/research/scripts/"):
+                    identifier = path[len("/api/research/scripts/"):]
+                    if "/" in identifier:
+                        raise ValueError("Select an exact research script ID")
+                    return self.respond(200, service.research_script(identifier))
+                if path.startswith("/api/research/artifacts/"):
+                    parts = path[len("/api/research/artifacts/"):].split("/")
+                    if len(parts) != 2:
+                        raise ValueError("Select a research script and artifact ID")
+                    item, data = service.research_artifact(*parts)
+                    name = urllib.parse.quote(item["name"], safe="")
+                    return self.respond(200, data, item["media_type"], {"Content-Disposition": "attachment; filename*=UTF-8''" + name}, raw=True)
                 if path == "/api/jobs":
                     from .jobs import Jobs
                     return self.respond(200, Jobs(service.store).list())
@@ -182,9 +263,88 @@ def make_server(port=8765, home=None):
                     from .native import definitions
                     return self.respond(200, definitions())
                 if path == "/api/connections":
-                    return self.respond(200, {"connections": service.connections(), "setup_complete": service.store.setting("setup_complete", False)})
+                    return self.respond(200, {"connections": service.connections(), "setup_complete": service.store.setting("setup_complete", False), "ibkr_gateway": service.ibkr_gateway()})
                 if path == "/api/datasets":
                     return self.respond(200, service.store.datasets())
+                if path == "/api/research/graphs/capabilities":
+                    if parsed.query:
+                        raise ValueError("Graph capabilities do not accept query controls")
+                    return self.respond(200, service.graph_capabilities())
+                if path == "/api/research/graphs":
+                    if parsed.query:
+                        raise ValueError("Graph listing does not accept query controls")
+                    return self.respond(200, service.research_graphs())
+                if path.startswith("/api/research/graphs/"):
+                    suffix = path[len("/api/research/graphs/"):]
+                    parts = suffix.split("/")
+                    controls = urllib.parse.parse_qs(parsed.query, keep_blank_values=True)
+                    if len(parts) == 2 and parts[1] == "runs":
+                        if parsed.query:
+                            raise ValueError("Graph run listing does not accept query controls")
+                        return self.respond(200, service.graph_runs(parts[0]))
+                    if len(parts) not in (1, 2) or not parts[0] or (len(parts) == 2 and parts[1] != "export") or set(controls) - {"revision"} or any(len(value) != 1 for value in controls.values()):
+                        raise ValueError("Select an exact saved graph and optional revision")
+                    revision = controls.get("revision", [None])[0]
+                    if revision is not None and (not revision.isascii() or not revision.isdecimal() or len(revision) > 5):
+                        raise ValueError("Graph revision must be a positive integer")
+                    operation = service.export_graph if len(parts) == 2 else service.research_graph
+                    return self.respond(200, operation(parts[0], int(revision) if revision is not None else None))
+                if path.startswith("/api/research/graph-runs/"):
+                    identifier = path[len("/api/research/graph-runs/"):]
+                    if not identifier or "/" in identifier or parsed.query:
+                        raise ValueError("Select an exact saved graph-run ID")
+                    return self.respond(200, service.graph_run_receipt(identifier))
+                for prefix, operation in (("/api/research/documents/", service.extracted_document), ("/api/research/raster-features/", service.raster_feature)):
+                    if path.startswith(prefix):
+                        identifier = path[len(prefix):]
+                        if not identifier or "/" in identifier or parsed.query:
+                            raise ValueError("Select an exact saved extraction ID without query controls")
+                        return self.respond(200, operation(identifier))
+                if path == "/api/research/schedules":
+                    if parsed.query:
+                        raise ValueError("Schedule listing does not accept query controls")
+                    return self.respond(200, service.schedules())
+                if path.startswith("/api/research/schedules/"):
+                    parts = path.split("/")
+                    if len(parts) != 5 or not parts[4] or parsed.query:
+                        raise ValueError("Select an exact saved schedule ID")
+                    return self.respond(200, service.schedule(parts[4]))
+                if path.startswith("/api/research/data/"):
+                    parts = path.split("/")
+                    if len(parts) != 5 or not parts[4] or parsed.query:
+                        raise ValueError("Select an exact prepared dataset ID without query controls")
+                    return self.respond(200, service.prepared(parts[4]))
+                if path == "/api/plots":
+                    return self.respond(200, service.plots())
+                if path == "/api/projects":
+                    return self.respond(200, service.projects())
+                if path.startswith("/api/projects/") and path.endswith("/report"):
+                    parts = path.split("/")
+                    report_query = urllib.parse.parse_qs(parsed.query, keep_blank_values=True)
+                    if len(parts) != 5 or not parts[3] or set(report_query) - {"revision"} or any(len(v) != 1 for v in report_query.values()):
+                        raise ValueError("Select an exact project report and optional revision")
+                    revision = report_query.get("revision", [None])[0]
+                    if revision is not None and (not revision.isascii() or not revision.isdecimal() or len(revision) > 5):
+                        raise ValueError("Project revision must be a positive integer")
+                    return self.respond(200, service.project_report(parts[3], int(revision) if revision is not None else None))
+                if path.startswith("/api/projects/"):
+                    parts = path.split("/")
+                    if len(parts) != 4 or not parts[3] or set(query) - {"revision"} or any(len(v) != 1 for v in query.values()):
+                        raise ValueError("Select an exact project ID and optional revision")
+                    revision = query.get("revision", [None])[0]
+                    if revision is not None and (not revision.isascii() or not revision.isdecimal() or len(revision) > 5):
+                        raise ValueError("Project revision must be a positive integer")
+                    return self.respond(200, service.project(parts[3], int(revision) if revision is not None else None))
+                if path.startswith("/api/plots/"):
+                    parts = path.split("/")
+                    if len(parts) != 4 or not parts[3]:
+                        raise ValueError("Select an exact saved chart ID")
+                    return self.respond(200, service.plot(parts[3]))
+                if path.startswith("/api/datasets/") and path.endswith("/raw"):
+                    parts = path.split("/")
+                    if len(parts) != 5 or not parts[3]:
+                        raise ValueError("Select an exact dataset ID")
+                    return self.respond(200, service.store.dataset_raw(parts[3]))
                 if path.startswith("/api/datasets/") and path.endswith("/quality"):
                     from .data_engineering import inspect_records
                     return self.respond(200, inspect_records(service.store.dataset(path.split("/")[3])["records"]))
@@ -195,7 +355,10 @@ def make_server(port=8765, home=None):
                 if path == "/api/workflows":
                     return self.respond(200, service.store.workflows())
                 if path.startswith("/api/workflows/"):
-                    return self.respond(200, service.store.workflow(path.rsplit("/", 1)[1]))
+                    identifier = path[len("/api/workflows/"):]
+                    if "/" in identifier:
+                        raise ValueError("Select an exact saved workflow ID")
+                    return self.respond(200, service.workflow(identifier))
                 if path.startswith("/api/experiments/"):
                     return self.respond(200, service.store.experiment(path.rsplit("/", 1)[1]))
                 return self.respond(404, {"error": "Unknown API endpoint"})
@@ -208,9 +371,11 @@ def make_server(port=8765, home=None):
 
         def do_POST(self):
             try:
+                path = urllib.parse.urlsplit(self.path).path
+                if path == "/api/research/files":
+                    self.close_connection = True
                 if not self.safe_host() or not self.valid_origin():
                     return self.respond(403, {"error": "Request origin/client rejected"})
-                path = urllib.parse.urlsplit(self.path).path
                 if path == "/api/auth":
                     body = self.body()
                     if not hmac.compare_digest(str(body.get("token", "")), token):
@@ -218,6 +383,14 @@ def make_server(port=8765, home=None):
                     return self.respond(200, {"authenticated": True}, extra=self.session_cookie())
                 if not self.authorized():
                     return self.respond(401, {"error": "Authentication required"})
+                if path == "/api/research/files":
+                    if not work_limit.acquire(blocking=False):
+                        return self.respond(429, {"error": "Local worker limit reached; retry later"})
+                    try:
+                        filename, data, options = self.file_body()
+                        return self.respond(200, service.import_research_file(data, filename, **options))
+                    finally:
+                        work_limit.release()
                 body = self.body()
                 if not work_limit.acquire(blocking=False):
                     return self.respond(429, {"error": "Local worker limit reached; retry later"})
@@ -233,6 +406,8 @@ def make_server(port=8765, home=None):
                         return self.respond(200, service.learning_progress(body))
                     if path == "/api/strategy-exports":
                         return self.respond(200, service.strategy_export(body))
+                    if path == "/api/signal-exports":
+                        return self.respond(200, service.signal_export(body))
                     if path == "/api/setup-config":
                         from .setup_config import import_document
                         if not isinstance(body,dict) or set(body)-{"config","env_text"} or "config" not in body:
@@ -240,6 +415,70 @@ def make_server(port=8765, home=None):
                         return self.respond(200, import_document(service,body["config"],env_text=body.get("env_text")))
                     if path == "/api/data/fetch":
                         return self.respond(200, service.fetch(body))
+                    if path.startswith("/api/research/graphs"):
+                        if urllib.parse.urlsplit(self.path).query:
+                            raise ValueError("Graph actions accept their JSON body without query controls")
+                        if path == "/api/research/graphs":
+                            if set(body) != {"graph"}:
+                                raise ValueError("Create a graph with its graph document")
+                            return self.respond(200, service.research_graphs(body["graph"]))
+                        if path == "/api/research/graphs/validate":
+                            if set(body) != {"graph"}:
+                                raise ValueError("Validate a graph document")
+                            return self.respond(200, service.validate_graph(body["graph"]))
+                        if path == "/api/research/graphs/compile":
+                            if set(body) - {"graph", "node_id"} or "graph" not in body:
+                                raise ValueError("Compile a graph document and optional target node")
+                            return self.respond(200, service.compile_graph(body["graph"], body.get("node_id")))
+                        if path == "/api/research/graphs/import":
+                            if set(body) - {"document", "project_id"} or "document" not in body:
+                                raise ValueError("Import a graph export document and optional local project")
+                            return self.respond(200, service.import_graph(body["document"], body.get("project_id")))
+                        if path == "/api/research/graphs/run":
+                            return self.respond(200, service.graph_run(body))
+                        identifier = path[len("/api/research/graphs/"):]
+                        if not identifier or "/" in identifier:
+                            raise ValueError("Select an exact graph action")
+                        return self.respond(200, service.revise_research_graph(identifier, body))
+                    if path == "/api/research/schedules":
+                        if urllib.parse.urlsplit(self.path).query:
+                            raise ValueError("Schedule actions accept their JSON body without query controls")
+                        return self.respond(200, service.schedules(body))
+                    if path == "/api/research/data/prepare":
+                        if urllib.parse.urlsplit(self.path).query:
+                            raise ValueError("Preparation accepts its JSON body without query controls")
+                        return self.respond(200, service.prepare(body))
+                    if path == "/api/research/text-features":
+                        if urllib.parse.urlsplit(self.path).query:
+                            raise ValueError("Text features accepts its JSON body without query controls")
+                        return self.respond(200, service.text_features(body))
+                    if path == "/api/research/raster-features":
+                        if urllib.parse.urlsplit(self.path).query:
+                            raise ValueError("Raster features accept their JSON body without query controls")
+                        return self.respond(200, service.raster_features(body))
+                    for prefix, operation in (("/api/research/documents/", service.reproduce_document), ("/api/research/raster-features/", service.reproduce_raster_features)):
+                        if path.startswith(prefix) and path.endswith("/reproduce"):
+                            identifier = path[len(prefix):-len("/reproduce")]
+                            if not identifier or "/" in identifier or body or urllib.parse.urlsplit(self.path).query:
+                                raise ValueError("Reproduce an exact saved extraction with an empty JSON body")
+                            return self.respond(200, operation(identifier))
+                    if path.startswith("/api/research/data/"):
+                        parts = path.split("/")
+                        if len(parts) != 6 or not parts[4] or parts[5] != "reproduce" or body or urllib.parse.urlsplit(self.path).query:
+                            raise ValueError("Reproduce an exact prepared dataset with an empty JSON body")
+                        return self.respond(200, service.reproduce_prepared(parts[4]))
+                    if path == "/api/plots":
+                        return self.respond(200, service.plots(body))
+                    if path == "/api/projects":
+                        return self.respond(200, service.projects(body))
+                    if path.startswith("/api/projects/"):
+                        parts = path.split("/")
+                        if len(parts) == 4 and parts[3]:
+                            return self.respond(200, service.revise_project(parts[3], body))
+                        if len(parts) == 5 and parts[3] and parts[4] in {"compare", "entities"}:
+                            operation = service.compare_project if parts[4] == "compare" else service.project_entities
+                            return self.respond(200, operation(parts[3], body))
+                        raise ValueError("Select an exact project revision, comparison or entity operation")
                     if path == "/api/data/import":
                         return self.respond(200, service.import_csv(body["csv"], body.get("name", "CSV import")))
                     if path == "/api/data/import-records":
@@ -262,6 +501,8 @@ def make_server(port=8765, home=None):
                         return self.respond(200, service.validate_sources(body))
                     if path == "/api/session-setup":
                         return self.respond(200, service.session_setup(body))
+                    if path == "/api/ibkr-gateway":
+                        return self.respond(200, service.ibkr_gateway(body))
                     if path == "/api/instruments":
                         return self.respond(200, service.instrument(body))
                     if path == "/api/security-master":
@@ -278,6 +519,22 @@ def make_server(port=8765, home=None):
                         return self.respond(200, service.reproduce_reference_report(body["id"]))
                     if path == "/api/scripts":
                         return self.respond(200, service.script(body))
+                    if path == "/api/research/runtime":
+                        return self.respond(200, service.research_runtime(body))
+                    if path == "/api/research/documents/extract":
+                        if urllib.parse.urlsplit(self.path).query:
+                            raise ValueError("Document extraction accepts its JSON body without query controls")
+                        return self.respond(200, service.extract_document(body))
+                    if path == "/api/research/scripts/save":
+                        return self.respond(200, service.save_research_script(body))
+                    if path == "/api/research/scripts/run":
+                        return self.respond(200, service.run_research_script(body))
+                    if path == "/api/research/scripts/reproduce":
+                        if set(body) != {"id"}:
+                            raise ValueError("Script reproduction requires an exact id")
+                        return self.respond(200, service.reproduce_research_script(body["id"]))
+                    if path == "/api/research/artifacts/publish":
+                        return self.respond(200, service.publish_research_artifact(body))
                     if path == "/api/jobs":
                         return self.respond(200, service.queue(body))
                     if path == "/api/jobs/cancel":
@@ -287,6 +544,10 @@ def make_server(port=8765, home=None):
                         return self.respond(200, service.reproduce(body["id"]))
                     if path == "/api/workflows":
                         return self.respond(200, service.pipeline(body))
+                    if path == "/api/workflows/reproduce":
+                        if set(body) != {"id"}:
+                            raise ValueError("Workflow reproduction requires an exact id")
+                        return self.respond(200, service.reproduce_pipeline(body["id"]))
                     return self.respond(404, {"error": "Unknown API endpoint"})
                 finally:
                     work_limit.release()
@@ -314,6 +575,7 @@ def make_server(port=8765, home=None):
 
 
 def serve(port=8765, home=None, open_browser=False):
+    Service(home).start_ibkr_gateway()
     server, url = make_server(port, home)
     from .jobs import start_worker
     worker_stop = start_worker(Service(home))

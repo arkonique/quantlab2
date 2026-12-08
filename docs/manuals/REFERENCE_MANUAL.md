@@ -2,14 +2,15 @@
 
 The live appendices enumerate every registered method, source and terminal
 command directly from the shipped software. This avoids treating an old count or
-stale coverage paragraph as the current contract. The current release has 58
-methods and 98 catalog entries. A catalog entry can be implemented, configurable,
-manual or candidate; these states do not mean all 98 are connected feeds.
+stale coverage paragraph as the current contract. The working source palette
+shows implemented/configurable adapters; original unimplemented named-provider
+requirements remain in the coverage audit. A registry state does not establish
+live access, complete historical coverage or a user's entitlement.
 
 ## Interface and state contracts
 
-All clients use `quantlab.service.Service`. The C++ engine executes 56 registered
-contracts; `cvar_optimize` and `convex_calibrate` use pinned native C++ HiGHS through
+All clients use `quantlab.service.Service`. Registered numerical contracts use
+the C++ engine; `cvar_optimize` and `convex_calibrate` use pinned native C++ HiGHS through
 the declared SciPy adapter. There is no handwritten numerical fallback. Python
 prepares inputs, binds sources and workflows, serves the UI, archives evidence
 and calls the native implementations.
@@ -35,6 +36,92 @@ assert client.reproduce(run["id"])["matches"]
 The example uses synthetic prices. It neither connects a feed nor submits an
 order. `client.catalog()`, `.methods()`, `.dataset(id)`, `.validation()` and the
 retained receipts expose the exact current contracts and evidence.
+
+## Node research workspace
+
+**Workflow** (`#workflow`) is the primary research canvas. In **Add nodes**, search
+sources, tools and models or filter **Sources**, **Data**, **Prepare**, **Text**,
+**Imagery**, **Visualize**, **Code** and **Models**. Click a palette item or drag
+it onto the canvas. The starting templates are **Company evidence**,
+**Factor comparison** and **Public records → map**; select actual saved inputs
+and review their controls before running them.
+
+Select a node to open the **Inspector**. Controls use typed fields, dataset/field
+choices and editable lists/tables. A connected input must be cleared before a
+wire can supply it. Drag an output socket to a compatible input socket; cycles,
+incompatible types and overlapping input assignments reject. The advanced-port
+view exposes supported result paths without changing a method's input contract.
+Provider credentials belong in **Connections / keys**, not source parameters or
+graph exports. A source node's sample request is a starting request, not proof of
+access, coverage or permission.
+
+| Control | Retained behavior |
+|---|---|
+| **Save**, **Saved graphs…** | Save/reopen a graph revision, including nodes, controls, wires and layout; stale-editor saves reject instead of overwriting another revision. |
+| **Check** | Check required controls and typed wiring. Provider access, clock eligibility and numerical acceptance are checked when their operations run. |
+| **Save & run** / **Run graph** | Save when needed, then queue the exact graph revision and inspect its durable job/result. Saving or reopening alone does not fetch providers. |
+| **Run node + inputs** | Execute the selected node and its required ancestors. Fetch ancestors make new explicit provider requests. |
+| **Use saved inputs** | Execute only the selected node using verified completed outputs from the same saved graph revision. It does not refetch prerequisites. |
+| **Node outputs**, **Saved runs…** | Inspect retained node status, datasets, plots, model diagnostics and failures. Old-revision results remain identified as previous results. |
+| **Reproduce** | Replay the selected stored workflow from frozen evidence; it does not refresh sources or repair missing/changed evidence. |
+| **Export saved graph**, **Import graph** | Transfer a saved recipe and its manifest. Input IDs do not transfer the underlying datasets, credentials, runtime or project state. |
+
+A graph is limited to 20 nodes and 200 edges. Workflows execute in dependency
+order and stop downstream work after a failure. **Create project from graph**
+links retained work to a research project; **Open project / compare / report**
+opens its hypotheses, exact revisions, comparisons and report controls. Use
+**Research tools** for code/artifact exports, recurring runs and the other retained
+research controls. Detailed graph/API contracts are in
+[RESEARCH_GRAPHS.md](../RESEARCH_GRAPHS.md).
+
+### No-code document, text and imagery branches
+
+**Extract document text** reads retained HTML/plain text or selected digital PDF
+pages. PDF extraction runs in the optional offline research image; image-only
+pages have no OCR. **Text features / review** produces lexical and numeric
+evidence, with source/page identity and text spans. In **Review text evidence**,
+select candidates, **Feature name**, **Reviewed unit**, explicit entity/date
+evidence and a range bound where applicable. **Publish … reviewed selections**
+creates a separate feature dataset tied to that exact preview. New text needs a
+new review; a wire or recurring fetch cannot approve unseen candidates.
+
+**Spectral band summary** and **NDVI + quality mask** operate on retained supported
+spectral AOIs. NDVI requires calibrated same-scene/grid Sentinel-2 B04/B08 inputs;
+optional SCL screening preserves categorical masks. Rendered previews and stored
+DN are not silently treated as calibrated reflectance. Counts, exclusions, units
+and unknown publication remain explicit; these tools do not detect vehicles or
+assign facility ownership.
+
+Use **Rename fields** to normalize `mean` to `value` or `entity_id` to `symbol`.
+**Assert entity / feature labels** adds only explicit text labels with evidence
+and assertion knowledge/publication clocks; it cannot overwrite scientific
+values or source clocks. Unknown/later assertions remain ineligible for earlier
+joins and model inputs. Chain **Join by available time** → **Rename fields** to
+retain separate `news_features`, `satellite_features` and `earnings_features`
+objects, then select their nested value/clock fields directly. Project entity
+mappings remain evidence-linked assertions and do not change source rows
+automatically. See [preparation](../RESEARCH_DATA.md),
+[documents](../DOCUMENT_DATA.md), [text features](../TEXT_FEATURES.md) and
+[raster features](../RASTER_FEATURES.md).
+
+### Native models and the six product exercises
+
+The **Models** palette exposes the registered pricing, time-series, portfolio,
+risk, execution and research methods. **Use a saved research dataset** is the
+specialized binding for `factor`, `factor_model`, `nested_research`, `purged_cv`
+and `execution_backtest`. It is not a universal interface for every model.
+Other methods retain explicit parameters or their supported price, calibration,
+surface, dated-rate or FX selections. Example parameter arrays are hypothetical;
+replace them or connect the appropriate saved-data binding deliberately.
+
+| Product | Research path and explicit boundary |
+|---|---|
+| Stocks | Price/news/filing/imagery evidence, causal feature studies, pricing/risk and supported cash/share simulation; historical identity and publication limits remain. |
+| Options | Explicit contract, premium/underlying, volatility/exercise/carry conventions and pricing/calibration/risk diagnostics; no automatic OPRA history or exercise accounting. |
+| Forex | Explicit pair/currency quote direction, valuation/reporting or supported currency-ledger analysis; reporting is not automated FX execution. |
+| Futures | Forward/futures pricing and scenario research with explicit multiplier, expiry and units; cash/share paper accounting does not implement futures margin/settlement/roll. |
+| Bonds | Dated cashflows, conventions, supported curves/fixings and rate/credit risk; quote coverage and curve-use scope remain source-specific. |
+| ETFs | Price/portfolio/risk and supported cash/share studies; distributions, fund fees and changing constituents are not inferred from a price series. |
 
 ## Units, time and return conventions
 
@@ -85,12 +172,18 @@ Failure/nonconvergence is not a mathematical infeasibility certificate.
 
 The dynamic source appendix gives every source ID, adapter state, key/identity
 fields, required/optional and secret status, sample request, limitations and
-provider documentation. It includes keyless public feeds, free keyed feeds,
-optional licensed adapters and manual/candidate entries. Do not substitute a
-free-tier label for actual request entitlement or full historical coverage.
+provider documentation. Keyless public feeds, free keyed feeds, permitted file
+imports and optional licensed adapters have distinct contracts. Unimplemented
+named-provider requirements are documented in the
+[source audit](../SOURCE_IMPLEMENTATION_AUDIT.md), not presented as working
+connections. Do not substitute a free-tier label for request entitlement or full
+historical coverage.
 
 `Service.catalog()` and `GET /api/catalog` read the same registry used by setup.
-Required/free keys are prompted in the wizard. Optional fields remain explicit.
+The wizard asks for every required key/identity field for the sources the user
+selects, including free keys. Existing saved fields are preserved/masked;
+optional fields and API-only requirements stay explicit. User-added feeds can
+declare their session checks. Connection checks do not authorize automatic login.
 SEC's contact identity is a User-Agent field; IBKR uses local session/TLS fields.
 `custom_rest` requires an authorized endpoint and mapping. OAuth/pagination/schema
 support is not inferred for a named manual provider.
@@ -109,8 +202,14 @@ user assertions, not independent provider transport verification.
 | Setup/sign-ins | `GET /api/setup-wizard`, `/api/session-setup`; declared POST actions | `setup`, `connect`, `connections`, `session-setup` |
 | Source evidence | `GET /api/validation` | `validation`, `LocalClient.validation()` |
 | Data | `GET /api/datasets`, `/api/datasets/ID` | `fetch`, `import-csv`, `import-json`, `dataset`, `inspect-data` |
+| Original files | `POST /api/research/files`; exact ID download route | `import-file`; both clients' `import_research_file` |
+| Visual graph recipes/runs | `/api/research/graphs`, `/api/research/graph-runs/ID` | `graphs`, `graph-create`, `graph-run`, `graph-runs`; both clients' graph methods |
+| Prepared data | `/api/research/data/prepare`, `/api/research/data/ID` | `research-prepare`, `research-get`, `research-reproduce` |
+| Document/text/raster tools | `/api/research/documents/extract`, `/api/research/text-features`, `/api/research/raster-features` | `extract-document`, `text-features`, `raster-features`; corresponding SDK methods |
 | Native calculation | `POST /api/research/run` | `run`, `LocalClient.run`, `APIClient.run` |
 | Saved runs/workflows | `/api/experiments`, `/api/workflows` and ID routes | `experiment`, `reproduce`, `pipeline`, `workflow` |
+| Projects/comparison/report | `/api/projects`, `/api/projects/ID/compare`, `/api/projects/ID/report` | `projects`, `project`, `project-report`; exact chosen revision |
+| Recurring research | `/api/research/schedules` and exact ID route | `research-schedules`, `research-schedule-save`, explicit schedule actions |
 | Paper books | `/api/paper`, `/api/paper/accounts`, `/api/paper/replay` | `paper`, `paper-accounts`, `paper-account`, `paper-replay` |
 | Full paper history | `GET /api/paper/accounts/ID/history` | `paper-history`; both clients' `paper_history` |
 | Planning/currencies | `/api/planning`, `/api/fx` | `planning`, `planning-replay`, `fx`, `fx-refresh`, `fx-replay` |
@@ -168,13 +267,24 @@ runtime to be available; neither is silently emulated.
 
 ## Export compatibility
 
-Export is limited to explicitly supported portable strategy specifications and
-supported retained backtest inputs. It is not general C++/Pine translation or
-automatic conversion of an arbitrary hypothesis into broker instructions. Inspect
-the export manifest and target requirements. The broker-oriented example scope
-is read-only signal/data evaluation. Real provider permissions, clocks and units
-must be independently checked. The learning tour's export chapter follows the
-actual supported controls.
+Three exports have different meanings:
+
+- Exact retained research source, input/evidence manifests and output artifacts
+  can be downloaded; a saved graph export transfers the recipe.
+- Frozen target-weight/signal exports replay explicit saved observations for
+  TradingView alerts or standalone IBKR/Questrade review companions. They do not
+  translate the model or submit broker requests/orders.
+- Portable strategy translation supports the declared long/cash SMA subset and
+  its timing/cost limitations. It is not a lossless translator for arbitrary
+  hypotheses, C++ or every native method.
+
+Inspect the export manifest and target requirements. The optional IBKR connector
+uses a locally authenticated **Client Portal Gateway**, with explicit TLS/session
+configuration and manual sign-in/MFA; it remains read-only. This is distinct from
+IB Gateway/TWS and from an approved OAuth integration. Questrade export companions
+do not imply a native account connection or retail order API implementation.
+Paper portfolios and local monitoring use their own saved receipts and supported
+cash/share/alert contracts; exported source is not a live deployment.
 
 ## Dynamic model, provider and command appendices
 

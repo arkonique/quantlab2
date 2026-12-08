@@ -1,0 +1,18 @@
+[
+  {
+    "id": "tfl",
+    "name": "Transport for London roads / cameras",
+    "coverage": "TfL road disruptions plus public JamCam metadata and still images",
+    "access": "public TfL Unified API and approved official JamCam image bucket",
+    "limitations": "Legacy disruptions remain available. Explicit cameras/camera_image modes retain current public roadway views up to 2 MiB; these are not private CCTV or historical footfall panels. Optional existing TfL app key applies only to API requests, never to image downloads. Capture time is unknown.",
+    "integration_notes": "mode=cameras supports limit and optional WGS84 bbox. mode=camera_image requires a camera_id returned by the catalog. Raw image_base64, image SHA256, camera coordinates and source identity are retained. Only fixed official bucket paths are downloaded, without redirects or cookies. No camera credentials or paid fields are added."
+  },
+  {
+    "id": "ontario_511",
+    "name": "Ontario 511 roads / cameras",
+    "coverage": "Ontario511 road events plus public camera/view metadata and still images",
+    "access": "official Ontario511 API with existing free api_key",
+    "limitations": "Legacy events remain available. Camera modes need the same free Ontario511 key already requested in setup. Only enabled views whose API-returned image URL is an approved 511on.ca/map/Cctv path are downloaded, up to 2 MiB. Provider verification/login restrictions are respected; other hosts are not fetched automatically. Capture time and image geotransform are unknown.",
+    "integration_notes": "mode=cameras accepts limit/bbox. mode=camera_image requires camera_id and view_id when multiple views are enabled. API key is never sent to an image URL or stored in receipts. Public roadway imagery is not private CCTV or a historical store-activity dataset."
+  }
+]

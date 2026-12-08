@@ -1,0 +1,158 @@
+{
+  "schema": "quantlab2.interface-redesign-validation.v1",
+  "version": "0.12.4",
+  "status": "passed_with_stated_scope",
+  "recorded_at": "2026-12-08T20:39:26.023054+00:00",
+  "basis": "Actual root-operated browser observations of the isolated research workspace; static motion/contrast review and separately recorded automated tests are distinguished below.",
+  "assets": {
+    "web/styles.css": "f1b6fb37840375203cfd94e33823ad8e54cb1692fbdef44205af8945f17122ee",
+    "web/workflow-shell.css": "b1e1a7e996af884904922c57a7202b87d986c0043ee0bafc307a04ea2d8d0fec",
+    "web/index.html": "1e8ce9aff94ba9e25f8714a71c843c0e790acbea19257d3681daf2066114cbc7",
+    "web/app.js": "d9ecab013783e1f1d265f7e75298362012d15d385cacfd79023ead8482728e9f",
+    "web/workflow.js": "4f69d4963192efe977cb189e8112a4ba3b480684ff04b2c2f696da2916adf554",
+    "web/workflow.css": "1791e39611539bf5c6f03054a0985215ffee0ae029806f1ec53264bd34653eac",
+    "web/vendor/workflow/manifest.json": "9f39b830480d5d7cfa4ceefa092475ee21ec7ccb617e118951eb111542ca0140",
+    "web/vendor/fonts/manifest.json": "705ad4288acc8e5bd0bbeccaabdeb3be99b872e32d2edb72dbf123708717b049",
+    "ui/workflow/src/index.jsx": "1a6f8c5f2cd7a1d9b60558e1c81126c078bd8bd686acec7e91bcd8127e890114",
+    "ui/workflow/src/library.js": "427bd6f9c87539ada9a15c0eb327991ab504c1db5f4424e3fde1becc2d8a561f",
+    "ui/workflow/src/library.jsx": "6ac75e771b91d7ead7781f3665b82bf938069147da114c5ecb25184026c20bc9",
+    "ui/workflow/src/model.js": "ec41a1e2d66f9083b159ec32a9589b4183b95cb13349969c40d12563ef266287"
+  },
+  "cases": [
+    {
+      "id": "shared_shell",
+      "observed_route_themes": {
+        "workflow": [
+          "dark"
+        ],
+        "research": [
+          "light"
+        ],
+        "catalog": [
+          "light"
+        ]
+      },
+      "sidebar_width_px": 232,
+      "topbar_height_px": 74,
+      "active_navigation_items": 1,
+      "horizontal_document_overflow": false,
+      "computed_body_font_family": "Manrope",
+      "computed_heading_font_family": "Fraunces",
+      "computed_sidebar_backdrop_filter": "blur(14px) saturate(1.12)"
+    },
+    {
+      "id": "semantic_library",
+      "default_items": 238,
+      "source_entries": 134,
+      "true_free_source_contracts": 133,
+      "access_varies_custom_rest_entries": 1,
+      "analysis_methods": 58,
+      "visualization_presets": 32,
+      "source_topic_examples": [
+        "News & intelligence",
+        "Shipping & trade",
+        "Road traffic & mobility",
+        "Satellite imagery & geospatial",
+        "Weather & climate"
+      ],
+      "news_query_results": 13,
+      "search_result_category_paths_visible": true
+    },
+    {
+      "id": "favorites",
+      "node": "Direct world and Canadian news feeds",
+      "favorite_toggle": true,
+      "favorites_view_count": 1,
+      "reload_retained_favorite": true,
+      "storage_scope": "Local browser UI preferences"
+    },
+    {
+      "id": "quick_add",
+      "blank_canvas_double_click": "opened native modal dialog",
+      "query": "2d scatter",
+      "matching_results": 1,
+      "chosen_node": "Scatter plot",
+      "enter_inserted_type": "scatter",
+      "escape_closed_dialog": true,
+      "escape_focus_return": "Add node button"
+    },
+    {
+      "id": "minimum_palette_popovers",
+      "palette_width_px": 190,
+      "palette_left_right": [
+        259,
+        449
+      ],
+      "filters_left_right": [
+        273,
+        435
+      ],
+      "templates_left_right": [
+        269,
+        439
+      ],
+      "both_popovers_inside_palette": true
+    },
+    {
+      "id": "insertion_visibility",
+      "viewport_px": [
+        1280,
+        720
+      ],
+      "inspector_width_px": 350,
+      "canvas_left_top_right_bottom": [
+        504,
+        259.484375,
+        897,
+        604
+      ],
+      "new_node_left_top_right_bottom": [
+        628,
+        393.609375,
+        873,
+        580
+      ],
+      "viewport_translation_px": [
+        -250,
+        -38.3906
+      ],
+      "zoom": 1,
+      "node_fits_inside_canvas": true,
+      "minimap_display_on_narrow_canvas": "none",
+      "connection_ports_unobstructed": true
+    },
+    {
+      "id": "canvas_space",
+      "viewport_px": [
+        1280,
+        720
+      ],
+      "default_palette_width_px": 240,
+      "toolbar_height_px": 126.296875,
+      "library_header_height_px": 168.0625,
+      "library_footer_height_px": 77.796875,
+      "scrollable_library_height_px": 145.65625,
+      "canvas_height_px": 344.515625,
+      "scope": "Observed default-width layout; deliberately narrowed palette can wrap its controls."
+    }
+  ],
+  "separate_checks": {
+    "frontend_tests": 42,
+    "full_regression_receipt": "regression-validation.json",
+    "static_review": [
+      "Decorative animation uses bounded pseudo-element transforms/opacity; node geometry has no animated transforms.",
+      "Reduced-motion, reduced-transparency, no-backdrop-filter and forced-colors CSS fallbacks reviewed; OS preferences were not changed to simulate them.",
+      "Opaque text/status contrast and glass-layer contrast reviewed independently."
+    ],
+    "font_assets": "Unmodified locally bundled variable fonts and OFL notices; exact hashes in the font manifest."
+  },
+  "limits": [
+    "This receipt covers the observed UI cases, not every display/GPU or every provider mode.",
+    "Retained numerical and research-operator evidence is separate; these appearance checks do not certify model performance.",
+    "Native manual screenshots and PDF validation are sealed separately after capture."
+  ],
+  "original_user_graph_draft_reloaded": false,
+  "research_provider_fetches_during_these_ui_checks": 0,
+  "os_settings_changed": false,
+  "receipt_hash": "42a71b193402e10540880679ab337dc5fc5e0fd0299c5fd014bd8acb4e80a472"
+}

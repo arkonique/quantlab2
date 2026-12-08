@@ -1,0 +1,221 @@
+[
+  {
+    "id": "sedar_plus",
+    "name": "SEDAR+ document-search export",
+    "category": "Filings / fundamentals",
+    "docs_url": "https://systems.securities-administrators.ca/onlinehelp/general-help/search-sedar/search-and-download-documents/",
+    "terms_url": "https://www.sedarplus.ca/",
+    "status": "implemented",
+    "key_required": false,
+    "credential_fields": [],
+    "free_tier": true,
+    "access": "Official CSV search-results import; no public API assumed",
+    "limitations": "Import filing-search metadata, not full filing text, parsed financial statements or a certified Canadian ownership master. Submitted date is not first-publication time. Public document download limit is 30 files per batch; the CSV results list can be exported separately.",
+    "sample_params": {
+      "mode": "import",
+      "limit": 1000
+    },
+    "coverage": "SEDAR+ issuer/document type/submitted date/profile and filing identifiers/document links from official public search exports.",
+    "history": "User-selected search range; no automatic reconstruction of the earlier SEDAR system or hidden filings.",
+    "update_frequency": "User export",
+    "cost": "Public search/export; user supplies the permitted file.",
+    "integration_notes": "CSV columns Profile name, Document type, Submitted date, optional Profile number/Filing number/Document URL/Recipient. column_mapping maps canonical issuer_name/document_type/submitted_at/profile_number/filing_number/document_url/recipient to exact headers for localized exports. Dates and timezone-qualified submitted timestamps are retained without inventing availability. Fixture tested.",
+    "setup_required": true,
+    "file_import": {
+      "parameter": "csv_text",
+      "mode": "import",
+      "accept": ".csv",
+      "max_bytes": 4194304
+    }
+  },
+  {
+    "id": "issuer_ir",
+    "name": "Issuer investor-relations RSS / Atom",
+    "category": "Issuer disclosures",
+    "docs_url": "https://www.rssboard.org/rss-specification",
+    "terms_url": "https://www.rfc-editor.org/rfc/rfc4287",
+    "status": "implemented",
+    "key_required": false,
+    "credential_fields": [],
+    "free_tier": true,
+    "access": "Authorized public HTTPS RSS/Atom GET + XML import",
+    "limitations": "User supplies a permitted public HTTPS feed URL in mode feed; private/loopback/redirect targets and DTD/entities are rejected. No arbitrary page/article scraper or sign-in bypass. Feed dates are issuer assertions; updated-only Atom items retain unknown first publication.",
+    "sample_params": {
+      "mode": "import",
+      "source_url": "https://investor.apple.com/",
+      "limit": 1000
+    },
+    "coverage": "Issuer release headlines, source links, feed publication metadata and descriptions.",
+    "history": "Feed retention and user-captured exports only; no complete historical archive guaranteed.",
+    "update_frequency": "Issuer feed / user request",
+    "cost": "Public feeds are generally no-key; issuer-specific terms apply.",
+    "integration_notes": "mode feed + feed_url calls the shared strict public HTTPS transport. mode import + xml_text/source_url parses RSS/Atom offline. Descriptions may contain markup and must be displayed as escaped text. Import and safe-routing fixture tested; no hosted issuer feed access claimed by catalog status.",
+    "setup_required": true,
+    "file_import": {
+      "parameter": "xml_text",
+      "mode": "import",
+      "accept": ".xml,.rss,.atom",
+      "max_bytes": 4194304,
+      "required_params": [
+        "source_url"
+      ]
+    }
+  },
+  {
+    "id": "product_reviews",
+    "name": "Authorized product / review observations",
+    "category": "Consumer alternative data",
+    "docs_url": "https://www.rfc-editor.org/rfc/rfc4180",
+    "terms_url": "https://www.rfc-editor.org/rfc/rfc9309",
+    "status": "implemented",
+    "key_required": false,
+    "credential_fields": [],
+    "free_tier": true,
+    "access": "User-authorized CSV export import; no retailer scraping",
+    "limitations": "No generic retailer/site scraping and no assumed reuse permission. Product observations and sampling are user assertions; ratings/counts are not sales. Prices require currency labels. No review text aggregation or artificial publication timestamp.",
+    "sample_params": {
+      "mode": "import",
+      "rating_max": 5,
+      "currency": "CAD",
+      "limit": 1000
+    },
+    "coverage": "Dated product rating/review-count/price observations supplied by the user or authorized provider.",
+    "history": "User-export coverage only; not a representative consumer panel or sales history.",
+    "update_frequency": "User export",
+    "cost": "No built-in paid feed; export rights remain provider-dependent.",
+    "integration_notes": "CSV date,product and at least one of rating/review_count/price; optional currency/source_url. Alias columns sku/asin/product_id supported. column_mapping accepts exact named headers only. Ratings bounded by rating_max, counts exact nonnegative integers, prices nonnegative with ISO currency. Fixture tested.",
+    "setup_required": true,
+    "file_import": {
+      "parameter": "csv_text",
+      "mode": "import",
+      "accept": ".csv",
+      "max_bytes": 4194304
+    }
+  },
+  {
+    "id": "google_trends",
+    "name": "Google Trends official CSV exports",
+    "category": "Discovery / context",
+    "docs_url": "https://support.google.com/trends/answer/4365538",
+    "terms_url": "https://policies.google.com/terms",
+    "status": "implemented",
+    "key_required": false,
+    "credential_fields": [],
+    "free_tier": true,
+    "access": "Official chart CSV export import; no unofficial scraper",
+    "limitations": "Relative sampled interest is not absolute search volume. Preserve <1 censoring, missing values and partial periods; partial status stays unknown when absent. Related-query growth is distinct from 0–100 interest. Google Trends API is still limited-access alpha and uses different scaling; no API or pytrends bypass is claimed.",
+    "sample_params": {
+      "mode": "import",
+      "dataset": "interest_over_time",
+      "geography": "CA",
+      "limit": 1000
+    },
+    "coverage": "Interest over time, interest by region, TOP related queries and RISING query growth.",
+    "history": "Official UI-selected range; independent exports are normalized separately. API alpha rolling five years is a separate service and not used here.",
+    "update_frequency": "User export",
+    "cost": "Public chart CSV export, subject to Google terms and attribution.",
+    "integration_notes": "Download CSV from the official chart. dataset values interest_over_time, interest_by_region, related_queries_top, related_queries_rising (query required). Detects Day/Week/Month or Region chart headers and TOP/RISING sections; optional partial_last_period marks current period. Attribute Google Trends. Fixture tested.",
+    "setup_required": true,
+    "file_import": {
+      "parameter": "csv_text",
+      "mode": "import",
+      "accept": ".csv",
+      "max_bytes": 4194304
+    }
+  },
+  {
+    "id": "crucix_live",
+    "name": "Crucix raw sweep snapshots",
+    "category": "Discovery / context",
+    "docs_url": "https://github.com/calesthio/Crucix/blob/master/README.md",
+    "terms_url": "https://github.com/calesthio/Crucix/blob/master/LICENSE",
+    "status": "implemented",
+    "key_required": false,
+    "credential_fields": [],
+    "free_tier": true,
+    "access": "Documented raw-sweep JSON import from a user-run instance",
+    "limitations": "This connector imports documented raw sweep JSON only; it does not install Crucix, invoke a sweep or scrape the public demo. Underlying feed rights/coverage still apply. Snapshot generation is not original event/publication time. Source data are contextual and not re-labelled as certified market observations.",
+    "sample_params": {
+      "mode": "import",
+      "limit": 1000
+    },
+    "coverage": "Secondary context sections returned by a Crucix raw sweep, preserving source names/data/errors/version.",
+    "history": "User-captured runs/latest.json or timestamped sweep files; no hosted historical archive assumed.",
+    "update_frequency": "User-run sweep export",
+    "cost": "Open-source self-hosted software; upstream keys/plans may be needed outside QuantLab2.",
+    "integration_notes": "Export npm run sweep output or runs/latest.json. Required object contains crucix:{version,timestamp}, sources:{provider:data}; optional errors retained raw. Synthesized /api/data and dashboard HTML are different contracts and rejected. Based on maintainer apis/briefing.mjs; fixture tested, no hosted access claimed.",
+    "setup_required": true,
+    "file_import": {
+      "parameter": "json_text",
+      "mode": "import",
+      "accept": ".json",
+      "max_bytes": 4194304
+    }
+  },
+  {
+    "id": "world_monitor",
+    "name": "World Monitor country-risk response",
+    "category": "Discovery / context",
+    "docs_url": "https://www.worldmonitor.app/docs/api-reference",
+    "terms_url": "https://github.com/koala73/worldmonitor/blob/main/LICENSE",
+    "status": "implemented",
+    "key_required": false,
+    "credential_fields": [
+      {
+        "name": "api_key",
+        "label": "Optional hosted World Monitor API key (paid API entitlement)",
+        "required": false,
+        "secret": true
+      }
+    ],
+    "free_tier": true,
+    "access": "Authorized JSON snapshot import (free); optional hosted REST API (paid entitlement)",
+    "limitations": "Country Instability Index is a third-party heuristic, not a calibrated loss/portfolio risk model. Methodology revisions are not comparable without review. Degraded upstream flags reject ingestion. Hosted API keys are optional and paid; no free hosted REST access or browser-session bypass is claimed.",
+    "sample_params": {
+      "mode": "import",
+      "country_code": "CA",
+      "limit": 1000
+    },
+    "coverage": "Documented GetCountryRisk response: Country Instability Index, country/advisory/components/methodology metadata.",
+    "history": "Imported snapshots/current response only; no pre-existing historical country archive or full OSINT dataset claimed.",
+    "update_frequency": "User export / entitled API request",
+    "cost": "User-run/authorized snapshot import needs no key. Hosted API key creation currently requires API Starter/Business.",
+    "integration_notes": "Import exact GetCountryRisk JSON containing countryCode,cii.combinedScore (0–100), optional computedAt/fetchedAt Unix milliseconds. mode api + country_code uses fixed api.worldmonitor.app/api/intelligence/v1/get-country-risk and X-WorldMonitor-Key. Timestamp fields preserved without asserting first publication. Primary OpenAPI contract and auth docs checked; fixture tested; no paid key available for live verification.",
+    "setup_required": true,
+    "file_import": {
+      "parameter": "json_text",
+      "mode": "import",
+      "accept": ".json",
+      "max_bytes": 4194304
+    }
+  },
+  {
+    "id": "osiris_ai",
+    "name": "Osiris earthquake snapshots",
+    "category": "Discovery / context",
+    "docs_url": "https://github.com/simplifaisoul/osiris/blob/master/src/app/api/earthquakes/route.ts",
+    "terms_url": "https://github.com/simplifaisoul/osiris/blob/master/LICENSE",
+    "status": "implemented",
+    "key_required": false,
+    "credential_fields": [],
+    "free_tier": true,
+    "access": "Documented earthquake JSON import / authorized public HTTPS instance route",
+    "limitations": "Does not install/run Osiris, fetch the public demo, invoke reconnaissance/scanning/AI routes or imply all its dashboard layers are integrated. Current unversioned route can change. Occurrence/snapshot timestamps are not publication times; USGS data may revise.",
+    "sample_params": {
+      "mode": "import",
+      "limit": 1000
+    },
+    "coverage": "Osiris /api/earthquakes secondary USGS event IDs, coordinates, occurrence times, magnitude/depth/source links.",
+    "history": "User snapshots/current 24-hour M2.5+ route coverage; not a complete seismic archive.",
+    "update_frequency": "User snapshot / instance API request",
+    "cost": "Open-source instance route is no-key; underlying provider terms apply.",
+    "integration_notes": "Import JSON {earthquakes:[{id,lat,lng,depth,magnitude,time,url,...}],timestamp}. Optional mode api requires explicit endpoint on an authorized public HTTPS host at /api/earthquakes, without query parameters. Shared transport blocks loopback/private addresses and redirects. Primary route source verified; fixture tested, no user instance available for live validation.",
+    "setup_required": true,
+    "file_import": {
+      "parameter": "json_text",
+      "mode": "import",
+      "accept": ".json",
+      "max_bytes": 4194304
+    }
+  }
+]

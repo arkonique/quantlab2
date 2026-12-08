@@ -296,7 +296,7 @@ class FXServiceTests(unittest.TestCase):
         changed = self.store.blob(records)
         with self.store.connect() as db:
             db.execute("UPDATE datasets SET records_hash=? WHERE id=?", (changed, source["id"]))
-        with self.assertRaisesRegex(RuntimeError, "source metadata identity"):
+        with self.assertRaisesRegex(RuntimeError, "Dataset registry integrity failure"):
             fx.verify_binding(self.store, receipt["data_binding"])
 
     def test_refresh_requires_setup_preserves_partial_errors_and_status_is_compact(self):

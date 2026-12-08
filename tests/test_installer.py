@@ -7,15 +7,20 @@ import json
 import os
 from pathlib import Path
 import runpy
+import shutil
 import stat
 import subprocess
 import sys
 import tempfile
+from types import SimpleNamespace
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 import zipfile
 
 from scripts import install_user as installer
+import quantlab
+from quantlab.service import Service
+from quantlab.store import Store
 
 
 SECRET = "SYNTHETIC-INSTALLER-SECRET-DO-NOT-ECHO"
@@ -55,11 +60,13 @@ class InstallerTests(unittest.TestCase):
         self.state = self.root / "state"
         self.args = argparse.Namespace(archive=str(self.archive), install_root=str(self.install_root),
                                       state_directory=str(self.state), api_config=None,
-                                      skip_solver=True, no_launch=True, no_shortcuts=True)
+                                      skip_solver=True, no_launch=True, no_shortcuts=True, ibkr="keep")
 
     def install_offline(self):
         with patch.object(installer, "ensure_environment", return_value=self.root / "mock-python"), \
              patch.object(installer, "install_solver", return_value=False), \
+             patch.object(installer, "_run", return_value=subprocess.CompletedProcess([], 0,
+                          b'{"choice":"disabled","status":"disabled","enabled":false}', b"")), \
              patch.object(installer.subprocess, "Popen") as launch, \
              patch.object(installer, "create_shortcuts") as shortcuts:
             result = installer.install(self.args)
@@ -260,6 +267,7 @@ class InstallerTests(unittest.TestCase):
         python = self.root / "mock-python"
         with patch.object(installer, "ensure_environment", return_value=python), \
              patch.object(installer, "install_solver", return_value=False), \
+             patch.object(installer, "configure_ibkr", return_value={"choice":"keep","status":"unchanged"}), \
              patch.object(installer, "_run", return_value=subprocess.CompletedProcess([], 0, SECRET.encode(), SECRET.encode())) as run:
             result = installer.install(self.args)
         command, cwd, _ = run.call_args.args
@@ -346,6 +354,236 @@ class InstallerTests(unittest.TestCase):
         self.assertEqual(str(raised.exception), "Safe fixed error")
         self.assertEqual(run.call_args.kwargs["stdout"], subprocess.PIPE)
         self.assertEqual(run.call_args.kwargs["stderr"], subprocess.PIPE)
+
+    def execute_ibkr_code(self, choice, gateway=None):
+        output, errors = io.StringIO(), io.StringIO()
+        module = gateway or SimpleNamespace(install=Mock(side_effect=AssertionError("Gateway install must not run")))
+        payload = io.StringIO(json.dumps({"state_home": str(self.state), "choice": choice}))
+        with patch.object(sys, "stdin", payload), redirect_stdout(output), redirect_stderr(errors), \
+             patch.object(quantlab, "ibkr_gateway", module, create=True), \
+             patch.dict(sys.modules, {"quantlab.ibkr_gateway": module}):
+            exec(compile(installer.IBKR_SETUP_CODE, "installed-ibkr-setup", "exec"), {})
+        return json.loads(output.getvalue()), errors.getvalue(), module
+
+    def seed_ibkr(self, enabled=None):
+        service = Service(self.state)
+        service.save_connection({"source_id":"ibkr_gateway", "credentials":{"port":"5000","tls_certificate_sha256":"b"*64},
+            "entitlement":{"personal_use":True,"storage":True,"display":True,"redistribution":False}})
+        if enabled is None:
+            with service.store.connect() as db:
+                db.execute("DELETE FROM settings WHERE key='ibkr_enabled'")
+        else:
+            service.store.set_setting("ibkr_enabled", enabled)
+        return service
+
+    def test_ibkr_parser_defaults_keep_and_accepts_only_declared_choices(self):
+        self.assertEqual(installer.parser().parse_args(["--archive","release.zip"]).ibkr, "keep")
+        for choice in ("keep", "disabled", "install"):
+            self.assertEqual(installer.parser().parse_args(["--archive","release.zip","--ibkr",choice]).ibkr, choice)
+        with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            installer.parser().parse_args(["--archive","release.zip","--ibkr","auto"])
+
+    def test_ibkr_choice_probe_is_read_only_and_preserves_legacy_intent(self):
+        absent = self.root / "not-created"
+        self.assertFalse(installer.ibkr_choice(absent)["existing"])
+        self.assertFalse(absent.exists())
+        service = self.seed_ibkr()
+        with patch.object(Store, "credentials", side_effect=AssertionError("Do not decrypt during preference discovery")):
+            legacy = installer.ibkr_choice(self.state)
+            self.assertTrue(legacy["existing"])
+            self.assertTrue(legacy["enabled"])
+            self.assertFalse(legacy["preference_set"])
+            service.store.set_setting("ibkr_enabled", False)
+            self.assertFalse(installer.ibkr_choice(self.state)["enabled"])
+            service.store.set_setting("ibkr_enabled", True)
+            self.assertTrue(installer.ibkr_choice(self.state)["enabled"])
+
+    def test_ibkr_existing_manifest_and_unreadable_preference_do_not_get_silently_disabled(self):
+        marker = self.state / "ibkr-gateway/managed.json"
+        marker.parent.mkdir(parents=True); marker.write_text("{}")
+        self.assertTrue(installer.ibkr_choice(self.state)["managed"])
+        service = Store(self.state)
+        service.set_setting("ibkr_enabled", "invalid-preference")
+        with patch.object(installer, "_run") as run:
+            result = installer.configure_ibkr(self.root, self.root / "app-python", self.state, "keep")
+        run.assert_not_called()
+        self.assertEqual(result["status"], "unchanged")
+        self.assertFalse(result["readable"])
+
+    def test_ibkr_keep_preserves_saved_choice_and_legacy_connection_without_runtime_install(self):
+        service = self.seed_ibkr()
+        for preference in (None, False, True):
+            if preference is not None:
+                service.store.set_setting("ibkr_enabled", preference)
+            before = service.store.credentials("ibkr_gateway")
+            with patch.object(installer, "_run") as run:
+                result = installer.configure_ibkr(self.root, self.root / "app-python", self.state, "keep")
+            run.assert_not_called()
+            self.assertEqual(result["status"], "unchanged")
+            self.assertEqual(service.store.credentials("ibkr_gateway"), before)
+
+    def test_ibkr_fresh_keep_persists_disabled_without_gateway_install_or_import(self):
+        def installed_runtime(command, cwd, message, **options):
+            self.assertEqual(json.loads(options["input_data"])["choice"], "disabled")
+            result, _, gateway = self.execute_ibkr_code("disabled")
+            gateway.install.assert_not_called()
+            return subprocess.CompletedProcess(command, 0, json.dumps(result).encode(), b"")
+        with patch.object(installer, "_run", side_effect=installed_runtime):
+            result = installer.configure_ibkr(self.root, self.root / "app-python", self.state, "keep")
+        self.assertFalse(Store(self.state).setting("ibkr_enabled"))
+        self.assertEqual(result["choice"], "keep")
+        self.assertTrue(result["defaulted"])
+        self.assertFalse(result["enabled"])
+        self.assertFalse((self.state / "ibkr-gateway").exists())
+
+    def test_ibkr_opt_out_retains_credentials_and_never_installs_gateway(self):
+        service = self.seed_ibkr(True)
+        before = service.store.connections(), service.store.credentials("ibkr_gateway")
+        result, _, gateway = self.execute_ibkr_code("disabled")
+        gateway.install.assert_not_called()
+        self.assertEqual(result["status"], "disabled")
+        self.assertFalse(service.store.setting("ibkr_enabled"))
+        self.assertEqual((service.store.connections(), service.store.credentials("ibkr_gateway")), before)
+
+    def test_ibkr_opt_in_saves_complete_managed_connection_and_explicit_entitlement(self):
+        service = self.seed_ibkr(False)
+        credentials = {"port":"5002", "tls_certificate_sha256":"a"*64}
+        gateway = SimpleNamespace(install=Mock(return_value={"installed":True,"credentials":credentials}))
+        result, errors, _ = self.execute_ibkr_code("install", gateway)
+        self.assertEqual(result["status"], "installed")
+        self.assertTrue(service.store.setting("ibkr_enabled"))
+        self.assertEqual(service.store.credentials("ibkr_gateway"), credentials)
+        connection = service.connections()[0]
+        self.assertEqual(connection["session_auth"]["session_login_url"], "https://localhost:5002")
+        self.assertEqual(connection["entitlement"], {"personal_use":True,"storage":True,"display":True,"redistribution":False})
+        gateway.install.assert_called_once()
+        self.assertEqual(gateway.install.call_args.args, (str(self.state),))
+        self.assertTrue(callable(gateway.install.call_args.kwargs["progress"]))
+        self.assertNotIn("tls_certificate_sha256", json.dumps(result) + errors)
+
+    def test_ibkr_module_failure_does_not_enable_or_replace_existing_connection(self):
+        service = self.seed_ibkr(False)
+        before = service.store.credentials("ibkr_gateway")
+        gateway = SimpleNamespace(install=Mock(side_effect=RuntimeError(SECRET)))
+        output, errors = io.StringIO(), io.StringIO()
+        with patch.object(sys, "stdin", io.StringIO(json.dumps({"state_home":str(self.state),"choice":"install"}))), \
+             redirect_stdout(output), redirect_stderr(errors), \
+             patch.object(quantlab, "ibkr_gateway", gateway, create=True), \
+             patch.dict(sys.modules, {"quantlab.ibkr_gateway":gateway}), self.assertRaises(SystemExit) as failed:
+            exec(compile(installer.IBKR_SETUP_CODE, "installed-ibkr-setup", "exec"), {})
+        self.assertEqual(failed.exception.code, 1)
+        self.assertEqual(json.loads(output.getvalue()), {"status":"failed"})
+        self.assertNotIn(SECRET, output.getvalue() + errors.getvalue())
+        self.assertFalse(service.store.setting("ibkr_enabled"))
+        self.assertEqual(service.store.credentials("ibkr_gateway"), before)
+
+    def test_ibkr_helper_uses_installed_python_fixed_code_and_json_stdin(self):
+        python, installed = self.root / "private app python", self.root / "version app"
+        report = {"choice":"install","status":"installed","installed":True,"enabled":True,"managed":True,"credentials":SECRET}
+        completed = subprocess.CompletedProcess([], 0, json.dumps(report).encode(), SECRET.encode())
+        with patch.object(installer, "_run", return_value=completed) as run:
+            result = installer.configure_ibkr(installed, python, self.state, "install")
+        command, cwd, _ = run.call_args.args
+        self.assertEqual(command, [str(python),"-E","-s","-X","utf8","-c",installer.IBKR_SETUP_CODE])
+        self.assertEqual(cwd, installed)
+        self.assertEqual(json.loads(run.call_args.kwargs["input_data"]), {"state_home":str(self.state),"choice":"install"})
+        self.assertNotIn(SECRET, json.dumps(result))
+
+    def test_ibkr_failure_returns_actionable_json_without_child_diagnostics_and_retains_app(self):
+        stdout, stderr = io.StringIO(), io.StringIO()
+        arguments = ["--archive",str(self.archive),"--install-root",str(self.install_root),"--state-directory",str(self.state),"--ibkr","install","--no-launch","--no-shortcuts","--skip-solver"]
+        failure = subprocess.CalledProcessError(1, [SECRET], output=SECRET, stderr=SECRET)
+        with patch.object(installer,"ensure_environment",return_value=self.root / "app-python"), \
+             patch.object(installer,"install_solver",return_value=False), \
+             patch.object(installer,"_run",side_effect=failure), redirect_stdout(stdout), redirect_stderr(stderr):
+            code = installer.main(arguments)
+        self.assertEqual(code, 1)
+        report = json.loads(stdout.getvalue())
+        self.assertEqual(report["ibkr"], {"choice":"install","status":"failed","installed":False})
+        self.assertIn("state-folder", report["error"])
+        self.assertIn("certificate verification", report["error"])
+        self.assertNotIn(SECRET, stdout.getvalue() + stderr.getvalue())
+        self.assertTrue((self.install_root / "app/1.2.3/QuantLab2.cmd").is_file())
+
+    def test_ibkr_step_follows_environment_solver_and_config_import(self):
+        config = self.root / "setup.json"; config.write_text("{}")
+        self.args.api_config, self.args.ibkr = str(config), "install"
+        order = []
+        with patch.object(installer,"ensure_environment",side_effect=lambda *_:order.append("environment") or self.root / "app-python"), \
+             patch.object(installer,"install_solver",side_effect=lambda *_:order.append("solver") or False), \
+             patch.object(installer,"_run",side_effect=lambda *_args,**_kwargs:order.append("config")), \
+             patch.object(installer,"configure_ibkr",side_effect=lambda *_:order.append("ibkr") or {"choice":"install","status":"installed","enabled":True}):
+            result = installer.install(self.args)
+        self.assertEqual(order, ["environment","solver","config","ibkr"])
+        self.assertEqual(result["ibkr"]["status"], "installed")
+
+    @unittest.skipUnless(os.name == "nt" and shutil.which("powershell.exe"), "Windows PowerShell is required")
+    def test_powershell_ibkr_preference_probe_handles_spaces_and_never_decrypts_keys(self):
+        self.state = self.root / "state folder with spaces"
+        self.seed_ibkr(False)
+        script = r'''$ErrorActionPreference='Stop'
+$request=ConvertFrom-Json ([Console]::In.ReadToEnd())
+$ast=[System.Management.Automation.Language.Parser]::ParseFile($request.script,[ref]$null,[ref]$null)
+foreach($name in @('ConvertTo-ProcessArgument','New-InstallerProcess','Get-InstallerIBKRChoice')) {
+ $function=$ast.FindAll({param($node) $node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq $name},$true)[0]
+ . ([scriptblock]::Create($function.Extent.Text))
+}
+$result=Get-InstallerIBKRChoice $request.python $request.helper $request.state
+$result|ConvertTo-Json -Compress
+'''
+        project = Path(__file__).resolve().parents[1]
+        result = subprocess.run([shutil.which("powershell.exe"),"-NoProfile","-Command",script],
+            input=json.dumps({"script":str(project/"Install-QuantLab2.ps1"),"python":sys.executable,
+                              "helper":str(project/"scripts/install_user.py"),"state":str(self.state)}),
+            capture_output=True,text=True,encoding="utf-8",timeout=30)
+        self.assertEqual(result.returncode,0,result.stderr)
+        choice = json.loads(result.stdout)
+        self.assertTrue(choice["existing"])
+        self.assertFalse(choice["enabled"])
+        self.assertTrue(choice["readable"])
+        self.assertNotIn("tls_certificate_sha256",result.stdout)
+
+    @unittest.skipUnless(os.name == "nt" and shutil.which("powershell.exe"), "Windows PowerShell is required")
+    def test_powershell_mutually_exclusive_ibkr_switches_fail_as_json_before_installing(self):
+        script = Path(__file__).resolve().parents[1]/"Install-QuantLab2.ps1"
+        result = subprocess.run([shutil.which("powershell.exe"),"-NoProfile","-File",str(script),
+            "-Quiet","-InstallIBKR","-SkipIBKR"],capture_output=True,text=True,encoding="utf-8",timeout=30)
+        self.assertEqual(result.returncode,1)
+        report = json.loads(result.stdout)
+        self.assertFalse(report["ok"])
+        self.assertIn("not both",report["error"])
+
+    @unittest.skipUnless(os.name == "nt" and shutil.which("powershell.exe"), "Windows PowerShell is required")
+    def test_powershell_helper_forwards_all_ibkr_modes_and_default_keep_without_installing(self):
+        helper = self.root / "argument probe.py"
+        helper.write_text("import json,sys;print(json.dumps({'arguments':sys.argv[1:]}))",encoding="utf-8")
+        script = r'''$ErrorActionPreference='Stop'
+$request=ConvertFrom-Json ([Console]::In.ReadToEnd())
+$ast=[System.Management.Automation.Language.Parser]::ParseFile($request.script,[ref]$null,[ref]$null)
+foreach($name in @('ConvertTo-ProcessArgument','New-InstallerProcess','Invoke-InstallerHelper')) {
+ $function=$ast.FindAll({param($node) $node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq $name},$true)[0]
+ . ([scriptblock]::Create($function.Extent.Text))
+}
+$NoLaunch=$true;$NoShortcuts=$true;$reports=@()
+foreach($mode in @('install','disabled','keep','default')) {
+ if($mode -eq 'default'){$report=Invoke-InstallerHelper $request.python $request.helper 'release with spaces.zip' 'app root' 'state root' '' $false {param($line)}}
+ else{$report=Invoke-InstallerHelper $request.python $request.helper 'release with spaces.zip' 'app root' 'state root' '' $false {param($line)} -IBKRMode $mode}
+ if($report.ExitCode -ne 0){throw 'Argument probe failed'}
+ $reports+=ConvertFrom-Json $report.Output
+}
+ConvertTo-Json -InputObject $reports -Depth 5 -Compress
+'''
+        project = Path(__file__).resolve().parents[1]
+        result = subprocess.run([shutil.which("powershell.exe"),"-NoProfile","-Command",script],
+            input=json.dumps({"script":str(project/"Install-QuantLab2.ps1"),"python":sys.executable,"helper":str(helper)}),
+            capture_output=True,text=True,encoding="utf-8",timeout=30)
+        self.assertEqual(result.returncode,0,result.stderr)
+        for mode,report in zip(("install","disabled","keep","keep"),json.loads(result.stdout)):
+            arguments = report["arguments"]
+            self.assertEqual(arguments[arguments.index("--ibkr")+1],mode)
+            self.assertEqual(arguments[arguments.index("--archive")+1],"release with spaces.zip")
+            self.assertIn("--no-launch",arguments)
+            self.assertIn("--no-shortcuts",arguments)
 
 
 if __name__ == "__main__":

@@ -1,22 +1,38 @@
 # QuantLab2
 
-A local quantitative research workbench for Windows.
+A local quantitative research workstation for Windows, the browser and the terminal.
 
 ## Features
 
+- A node workflow with typed connections, structured controls, saved revisions,
+  individual-node execution and data, chart, diagnostic and run-history panels.
+- A categorized node library, favorites and double-click quick search. Browse
+  sources by subject, analysis by discipline and 32 visualization presets by type.
 - 58 numerical methods covering option pricing, volatility, rates, portfolio
   construction, risk, time series and strategy validation.
-- A 98-entry source catalog with connection setup, free and paid API-key fields,
-  source-specific coverage notes and saved data snapshots. Catalog entries have
-  separate implemented, configurable and manual/candidate states.
-- Saved hypotheses and calculation receipts with input, source and engine hashes
-  and archived replay.
+- Broad financial, news, trade, shipping, satellite, weather, environmental,
+  transport and public-record data. Working APIs and typed imports have explicit
+  scopes; unmet named-provider requirements remain in the
+  [source audit](docs/DATA_SOURCE_COVERAGE.md).
+- Masked connection setup and API configuration-file import, with free and
+  optional BYO credentials, source-specific coverage notes and frozen snapshots.
+- Versioned hypothesis projects linking frozen datasets, entity mappings, code,
+  visualizations, workflows and model runs; comparisons retain parameters and diagnostics.
+- Python, SQL and C++ research against selected tables and retained images, with
+  scientific and geospatial libraries in an optional offline Docker runtime.
+- Dataset preparation and publication-aware bindings to the existing C++ factor,
+  nested validation and execution models; saved fetch-to-model workflows and replay.
+- Built-in filing/PDF text extraction, reviewed numeric/text features, raster
+  summaries and calibrated NDVI. Ordinary research uses forms and Data wires.
+- Interactive charts, candlesticks, 3D plots, maps, a globe and retained imagery
+  with saved specifications and exports.
 - Cash/share paper portfolios, rebalancing, monitoring, portfolio planning and
   CAD-based currency reporting.
-- Light and dark themes, a pausable guided tour and manuals. The complete tour
-  takes about 120–160 minutes; data collection and research exercises take longer.
-- SMA-rule exports to TradingView Pine v6 and read-only IBKR/Questrade Python
-  scripts. Other model families are not translated automatically.
+- A shared glass interface with animated gradients, soft shadows, light/dark
+  themes and bundled Manrope/Fraunces fonts; a pausable tour and illustrated manuals.
+  The first-launch prompt estimates the complete tour from its current steps.
+- Exact saved-source exports, explicit frozen-signal replay exports, and SMA-rule
+  translation to TradingView Pine v6 and read-only IBKR/Questrade companions.
 
 The application is a single-user research workstation. Broker order submission
 is not implemented. See the [limitations](docs/manuals/LIMITATIONS.md) for data
@@ -24,17 +40,30 @@ coverage, product accounting and model assumptions.
 
 ## Install
 
-Download the [Windows installer](https://github.com/arkonique/quantlab2/releases/download/v0.12.2/QuantLab2-0.12.2-setup.exe)
-or [portable ZIP](https://github.com/arkonique/quantlab2/releases/download/v0.12.2/QuantLab2-0.12.2-windows-x64.zip)
-from the [latest release](https://github.com/arkonique/quantlab2/releases/latest).
+Download the Windows installer or portable ZIP from the
+[latest release](https://github.com/arkonique/quantlab2/releases/latest).
 Both include the compiled C++ engine and native Windows host. You still need
 64-bit Python 3.12+ and Microsoft's WebView2 Runtime for the desktop window.
 The installer can install the pinned solver packages into its own environment.
 
-[Release notes](docs/releases/0.12.2.md) include setup requirements and verification
-scope. [SHA256SUMS](https://github.com/arkonique/quantlab2/releases/download/v0.12.2/SHA256SUMS)
-contains the download checksums. Personal credentials and research state are
-not included.
+**IBKR is optional.** Its installer option is unchecked on a new installation.
+Select it to download IBKR Client Portal Gateway and a private Java runtime.
+QuantLab2 then starts its managed Gateway when IBKR is enabled; you complete
+IBKR login and MFA in its local browser page. Setup generates a private Gateway
+certificate and configures its exact fingerprint for the Python connection.
+It changes no Windows certificate store or Registry settings. Your browser may
+show a local certificate warning; review that page yourself before proceeding.
+Administrator access is not required.
+
+Leave IBKR off if you do not use it. Disabled IBKR connections do not start a
+Gateway or request sign-in, even when older connection settings remain saved.
+Rerun the installer with IBKR selected to add the managed runtime later. You can
+also use your own Client Portal Gateway and select **Setup → Use IBKR**.
+The [IBKR guide](docs/IBKR.md) covers both choices and unattended installation.
+
+[Release notes](docs/releases/0.12.4.md) describe the optional installation flow.
+Use the selected release's `SHA256SUMS` to check downloads. Personal credentials
+and research state are not included.
 
 ## Build from source
 
@@ -55,6 +84,16 @@ for the two solver-backed methods. The desktop build downloads the pinned
 WebView2 SDK and verifies its checksum. Compiled binaries and installer archives
 are excluded from Git; build them locally.
 
+For built-in PDF/raster processing or user-written Python, SQL or C++ research, Docker must already be running
+Linux containers. Open **Research → Code → Research runtime → Build research
+runtime**, or run `python -m quantlab research-runtime --build`. This explicit
+setup downloads the pinned image and scientific dependencies. QuantLab2 does
+not install Docker or change Windows features or security settings. Core models,
+data inspection, HTML/plain-text extraction, text features, preparation and
+projects work without this optional image.
+See [runtime setup](docs/RESEARCH_RUNTIME.md) and
+[saved workflows](docs/RESEARCH_WORKFLOWS.md).
+
 For the browser or interactive terminal:
 
 ```powershell
@@ -70,8 +109,9 @@ stops with Ctrl+C in its terminal.
 
 The first-run wizard lets you choose sources and enter their keys, including
 keys for free services. Windows DPAPI encrypts saved credentials for the current
-Windows user. IBKR Gateway and user-declared browser feeds request sign-in when
-their session needs it.
+Windows user. Enabled IBKR connections and user-declared browser feeds request
+sign-in when their session needs it. An installed Gateway does not replace IBKR
+login, MFA, account permissions or market-data entitlements.
 
 You can also copy [the config example](examples/api-config.example.json) to
 `QuantLab2.api-config.json` and [the environment template](.env.example) to `.env`.
@@ -85,6 +125,13 @@ The [setup guide](docs/SETUP_CONFIG.md) describes the format. Personal config
 files, credentials, local datasets and backups are ignored by Git.
 
 ## Run a study
+
+Open **Research** to create a hypothesis project, link selected snapshots,
+prepare features, run code or test a signal using the C++ models. Use **Explorer**
+to inspect tables, raw collections and retained imagery. Save variants and
+compare their exact inputs, then reproduce the retained work without refetching.
+The [source audit](docs/DATA_SOURCE_COVERAGE.md) maps the original plan to each
+implemented subset, import path and remaining external access restriction.
 
 ```powershell
 python -m quantlab doctor
@@ -111,8 +158,8 @@ Build the numerical core first, install the solver dependencies, then run:
 The verification script runs the Python suite, checks dashboard JavaScript and
 reports runtime availability. JavaScript checks require Node.js. Docker Desktop
 is needed only for isolated user scripts and optional Docker integration tests;
-see [the sandbox guide](docs/SCRIPT_SANDBOX.md). The latest recorded full run has
-1,030 passing tests. [Validation records](docs/VALIDATION.md) describe their scope
+see [the sandbox guide](docs/SCRIPT_SANDBOX.md). Recorded full-suite evidence
+includes 1,030 passing tests. [Validation records](docs/VALIDATION.md) describe their scope
 and distinguish local checks from live provider checks.
 
 ## Project layout

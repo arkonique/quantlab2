@@ -787,18 +787,18 @@
     "docs_url": "https://open.fda.gov/apis/authentication/",
     "terms_url": "https://open.fda.gov/apis/authentication/",
     "status": "implemented",
-    "key_required": true,
+    "key_required": false,
     "credential_fields": [
       {
         "name": "api_key",
-        "label": "API key",
-        "required": true,
+        "label": "Optional API key (higher daily quota)",
+        "required": false,
         "secret": true
       }
     ],
     "free_tier": true,
     "access": "HTTPS REST",
-    "limitations": "Free API key requested/required by this client. Reports do not establish causality or incidence.",
+    "limitations": "Anonymous access has a documented lower daily quota (1,000 requests/day/IP); a free optional key raises it to 120,000/day/key. Both have a 240 requests/minute limit. Provider may restrict access. Enforcement reports do not establish causality or incidence.",
     "sample_params": {
       "limit": 100
     },
@@ -806,7 +806,7 @@
     "history": "Endpoint and plan dependent; not guaranteed survivorship-free.",
     "update_frequency": "Provider-defined",
     "cost": "Free public access or free tier; paid entitlements may be needed.",
-    "integration_notes": "Endpoint parser implemented; fixture-tested. Live access is not guaranteed by catalog status.",
+    "integration_notes": "The connector uses the documented anonymous quota when no key is supplied and sends api_key only when configured. An anonymous enforcement request was verified during data-source validation. The authentication page also calls keys required despite listing anonymous quotas; provider access policy can change. Get a free key from the authentication page for higher daily usage.",
     "setup_required": true
   },
   {
@@ -967,7 +967,7 @@
   {
     "id": "custom_rest",
     "name": "Bring your own REST API",
-    "category": "User / paid provider",
+    "category": "User-configured data source",
     "docs_url": "https://www.rfc-editor.org/rfc/rfc9110",
     "terms_url": "https://www.rfc-editor.org/rfc/rfc9110",
     "status": "configurable",
@@ -980,7 +980,7 @@
         "secret": true
       }
     ],
-    "free_tier": false,
+    "free_tier": null,
     "access": "HTTPS REST",
     "limitations": "Public HTTPS JSON endpoints only, redirects disabled. User chooses none/bearer/header/query authentication and records_path. Credentials are never included in stored request metadata.",
     "sample_params": {
@@ -989,10 +989,10 @@
       "records_path": "data",
       "query": {}
     },
-    "coverage": "User / paid provider",
+    "coverage": "User-selected public or licensed HTTPS JSON feed",
     "history": "Endpoint and plan dependent; not guaranteed survivorship-free.",
     "update_frequency": "Provider-defined",
-    "cost": "User-paid account/contract; no platform subscription included.",
+    "cost": "Depends on the selected endpoint: public feeds can be free, while licensed products require the user's own access.",
     "integration_notes": "Configure a user-authorized REST feed or import a permitted file; no scraping is performed.",
     "setup_required": true
   },
@@ -1302,18 +1302,19 @@
     "category": "Shipping / ports",
     "docs_url": "https://marinecadastre.gov/ais/",
     "terms_url": "https://marinecadastre.gov/ais/",
-    "status": "manual",
+    "status": "implemented",
     "key_required": false,
     "credential_fields": [],
     "free_tier": true,
-    "access": "manual file import",
-    "limitations": "Download/import permitted AIS files; streaming and large geospatial ingest are pending.",
-    "sample_params": {},
-    "coverage": "Shipping / ports",
-    "history": "Endpoint and plan dependent; not guaranteed survivorship-free.",
-    "update_frequency": "Provider-defined",
-    "cost": "Free public access or free tier; paid entitlements may be needed.",
-    "integration_notes": "Configure a user-authorized REST feed or import a permitted file; no scraping is performed.",
+    "access": "Bounded local AccessAIS CSV import; no automatic national bulk download",
+    "limitations": "US-coastal AIS positions only. Import at most 4 MiB and 10,000 rows from a small NOAA AccessAIS export. Provider origin and original publication times are not established by importing a file. No complete global AIS, cargo manifest, realtime stream or automatic port-call inference.",
+    "sample_params": {"mode": "csv_import", "csv_text": "MMSI,BaseDateTime,LAT,LON,SOG\n"},
+    "file_import": {"parameter": "csv_text", "mode": "csv_import", "accept": ".csv", "max_bytes": 4194304},
+    "coverage": "MMSI, UTC broadcast timestamps, latitude/longitude and optional speed from user-selected US-coastal AIS points",
+    "history": "NOAA archive coverage varies by area/year; current AccessAIS export clock is quarterly, not realtime",
+    "update_frequency": "User imports a small export; NOAA adds archive records quarterly",
+    "cost": "Free NOAA public-domain data; no API key",
+    "integration_notes": "Use https://coast.noaa.gov/accessais/ to select a small area/date range and obtain CSV. Put its complete text in csv_text; a header alone is not a dataset. UTC BaseDateTime is preserved and known_from is the import time. See examples/shipping/README.md.",
     "setup_required": true
   },
   {
@@ -1544,25 +1545,25 @@
     "category": "Shipping / vessels",
     "docs_url": "https://globalfishingwatch.org/our-apis/documentation",
     "terms_url": "https://globalfishingwatch.org/our-apis/documentation",
-    "status": "manual",
+    "status": "implemented",
     "key_required": true,
     "credential_fields": [
       {
         "name": "api_key",
-        "label": "API key",
+        "label": "Personal GFW API access token",
         "required": true,
         "secret": true
       }
     ],
-    "free_tier": false,
-    "access": "manual file import",
-    "limitations": "BYO contract/account. Configure an authorized JSON REST endpoint with custom_rest; provider-specific OAuth, pagination and schema mapping may require an additional adapter. No prepaid entitlement or automatic redistribution rights.",
-    "sample_params": {},
-    "coverage": "Shipping / vessels",
-    "history": "Endpoint and plan dependent; not guaranteed survivorship-free.",
-    "update_frequency": "Provider-defined",
-    "cost": "User-paid account/contract; no platform subscription included.",
-    "integration_notes": "Configure a user-authorized REST feed or import a permitted file; no scraping is performed.",
+    "free_tier": true,
+    "access": "GET v3 vessel-identity search with the user's Bearer token; one bounded page",
+    "limitations": "GFW permits eligible noncommercial use under CC BY-NC 4.0; a free token does not establish permission for trading or profit-directed use. Identity search is not complete global AIS or a historical point-in-time vessel master. Live validation requires the user's own eligible token.",
+    "sample_params": {"query": "7831410", "limit": 20},
+    "coverage": "Current public-global-vessel-identity:latest search; at most 50 vessel identity results",
+    "history": "Current identity/registry records may contain historical ranges; their historical publication clocks are not supplied",
+    "update_frequency": "On demand within the provider's shared token quota",
+    "cost": "Free token for permitted noncommercial use; no commercial or trading-use entitlement is included",
+    "integration_notes": "Create your own token at Global Fishing Watch and enter it in the masked api_key field. The adapter sends it only as an Authorization Bearer header. Eligible noncommercial research only; API access is not a trading-use license. Terms: https://globalfishingwatch.org/our-apis/documentation/docs/license-rate-limits. Attribution: Powered by Global Fishing Watch.",
     "setup_required": true
   },
   {
@@ -1751,6 +1752,26 @@
     "update_frequency": "Provider-defined",
     "cost": "Free public access or free tier; paid entitlements may be needed.",
     "integration_notes": "Configure a user-authorized REST feed or import a permitted file; no scraping is performed.",
+    "setup_required": true
+  },
+  {
+    "id": "imf_portwatch",
+    "name": "IMF PortWatch daily port activity",
+    "category": "Shipping / ports",
+    "docs_url": "https://portwatch.imf.org/pages/data-and-methodology",
+    "terms_url": "https://www.imf.org/en/About/copyright-and-terms",
+    "status": "implemented",
+    "key_required": false,
+    "credential_fields": [],
+    "free_tier": true,
+    "access": "Keyless HTTPS ArcGIS query for one explicit port and at most 366 days",
+    "limitations": "Derived daily port calls and estimated trade volumes, not raw AIS or shipment manifests. Revised current history has no historical release/vintage clock. Fresh retrieval must not be backdated into a trading signal. Missing dates are not filled, and truncated responses are rejected.",
+    "sample_params": {"port_id": "port1350", "start": "2026-11-20", "end": "2026-11-27", "metric": "portcalls_cargo"},
+    "coverage": "Daily cargo/container/dry-bulk/tanker/all port calls or import/export metric-tonne estimates for an IMF port ID; port1350 is Vancouver",
+    "history": "Current provider history subject to revisions; source dates are observations, not publication times",
+    "update_frequency": "Provider updates; bounded on-demand retrieval",
+    "cost": "Free public statistical data, no key; attribution and IMF data terms apply",
+    "integration_notes": "Use one IMF port_id, explicit start/end and metric. Supported metrics: portcalls, portcalls_cargo, portcalls_container, portcalls_dry_bulk, portcalls_tanker, import, export. Source: International Monetary Fund, PortWatch, https://portwatch.imf.org/. See examples/shipping/README.md.",
     "setup_required": true
   }
 ]

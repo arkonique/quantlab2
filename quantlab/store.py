@@ -154,7 +154,8 @@ class Store:
     def save_dataset(self, fetched, name=None, *, allow_empty=False):
         records = fetched["records"]
         listing_schema = (allow_empty is True and fetched.get("source_id")=="alpha_listings" and fetched.get("provenance",{}).get("schema_validated") is True)
-        valid_empty = listing_schema and fetched.get("provenance",{}).get("validated_empty_response") is True
+        valid_empty = (allow_empty is True and fetched.get("provenance",{}).get("schema_validated") is True
+                       and fetched.get("provenance",{}).get("validated_empty_response") is True)
         # A schema-valid response can contain only conflicting rows. Preserve
         # that raw/quarantine evidence without calling it an empty universe.
         quarantine_only = listing_schema and isinstance(fetched.get("quarantined_records"),list) and bool(fetched["quarantined_records"])
@@ -189,10 +190,12 @@ class Store:
 
     def dataset(self, dataset_id, as_of=None):
         with self.connect() as db:
-            row = db.execute("SELECT metadata,records_hash FROM datasets WHERE id=?", (dataset_id,)).fetchone()
+            row = db.execute("SELECT metadata,records_hash,raw_hash FROM datasets WHERE id=?", (dataset_id,)).fetchone()
         if row is None:
             raise KeyError("Dataset not found")
         metadata = json.loads(row[0])
+        if metadata.get("id") != dataset_id or metadata.get("records_hash") != row[1] or metadata.get("raw_hash") != row[2]:
+            raise RuntimeError("Dataset registry integrity failure")
         records = self.read_blob(row[1])
         if as_of:
             from .data_engineering import asof_records
@@ -201,6 +204,11 @@ class Store:
         if metadata.get("quarantine_hash"):
             result["quarantined_records"] = self.read_blob(metadata["quarantine_hash"])
         return result
+
+    def dataset_raw(self, dataset_id):
+        snapshot = self.dataset(dataset_id)
+        metadata = snapshot["dataset"]
+        return {"dataset": metadata, "raw": self.read_blob(metadata["raw_hash"])}
 
     def save_experiment(self, receipt):
         receipt = dict(receipt)
@@ -240,7 +248,7 @@ class Store:
         receipt["receipt_hash"] = digest(receipt)
         with self.connect() as db:
             db.execute("INSERT INTO scripts VALUES(?,?)",(receipt["id"],json.dumps(receipt,allow_nan=False)))
-        self.audit("script.completed",{"id":receipt["id"],"status":receipt.get("status"),"receipt_hash":receipt["receipt_hash"]})
+        self.audit("script.saved" if receipt.get("status") == "draft" else "script.completed",{"id":receipt["id"],"status":receipt.get("status"),"receipt_hash":receipt["receipt_hash"]})
         return receipt
 
     def scripts(self):

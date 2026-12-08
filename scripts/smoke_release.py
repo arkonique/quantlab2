@@ -22,16 +22,23 @@ def smoke_learning_exports(root,home,environment,command):
         if expected_hash!=artifact["manifest"]["manifest_sha256"]:
             raise RuntimeError("Extracted export manifest hash failed")
     learning=command("learning")
-    expected={"steps":263,"methods":58,"sources":98,"commands":63}
-    if any(learning.get("coverage",{}).get(key)!=value for key,value in expected.items()):
+    expected=learning.get("coverage",{})
+    steps=[step for chapter in learning.get("chapters",[]) for step in chapter["steps"]]
+    source_ids={row.get("id",row.get("source_id")) for row in command("catalog")}
+    method_ids={row["id"] for row in command("methods")}
+    if (expected.get("steps")!=len(steps) or len({step["id"] for step in steps})!=len(steps)
+            or {step["source_id"] for step in steps if "source_id" in step}!=source_ids
+            or {step["method_id"] for step in steps if "method_id" in step}!=method_ids
+            or expected.get("sources")!=len(source_ids) or expected.get("methods")!=len(method_ids)):
         raise RuntimeError("Extracted learning feature coverage differs from the release contract")
     if learning["progress"]["status"]!="new" or learning["progress"]["visited_step_ids"]:
         raise RuntimeError("Extracted release unexpectedly contains saved tour progress")
     estimate=learning.get("estimated_minutes",{})
-    if estimate!={"min":120,"max":160}:
+    if (not isinstance(estimate.get("min"),int) or not isinstance(estimate.get("max"),int)
+            or estimate["min"]<sum(step.get("minutes",.5) for step in steps) or estimate["max"]<estimate["min"]):
         raise RuntimeError("Extracted full-tour duration estimate is missing")
     manuals=command("manuals")
-    if len(manuals)!=4:raise RuntimeError("Extracted release is missing a bundled manual")
+    if {row["id"] for row in manuals}!={"user","research","reference","limitations","tutorial"}:raise RuntimeError("Extracted release is missing a bundled manual")
     for entry in manuals:
         manual=command("manual",entry["id"])
         if manual["filename"]!=entry["filename"] or len(manual["markdown"])<100:
@@ -632,7 +639,7 @@ Path("synthetic-coverage.json").write_text(json.dumps({"scope":SCOPE,"bundle":ma
             raise RuntimeError("Extracted event/coverage evidence checks failed")
         if not all(any(source["id"]==identifier for source in sources) for identifier in ("sharadar_tickers","sharadar_actions","sharadar_stocks","sharadar_funds")):
             raise RuntimeError("Extracted optional-source setup definitions are missing")
-        if not health["native_available"] or abs(receipt["result"]["price"] - 10.450583572185565) > 1e-10 or not reproduced["matches"] or len(sources) != 98 or len(methods) != 58 or not valuation["result"]["converged"] or pipeline["status"] != "completed":
+        if not health["native_available"] or abs(receipt["result"]["price"] - 10.450583572185565) > 1e-10 or not reproduced["matches"] or len(sources) != learning_exports["learning_coverage"]["sources"] or len(methods) != learning_exports["learning_coverage"]["methods"] or not valuation["result"]["converged"] or pipeline["status"] != "completed":
             raise RuntimeError("Extracted release did not satisfy smoke checks")
         if not allocation["result"]["converged"] or dated["result"]!=1 or worked["id"]!=queued["id"] or worked["state"]!="succeeded":
             raise RuntimeError("Extracted allocation/date/job checks failed: "+json.dumps({"allocation":allocation["result"].get("converged"),"dated":dated["result"],"job_state":worked["state"],"error":worked.get("error"),"result":worked.get("result")}))

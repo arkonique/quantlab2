@@ -27,6 +27,8 @@ def validate_sources(home=None, source_ids=None, workers=4, on_progress=None):
     def check(source):
         started = time.monotonic()
         item = {"source_id":source["id"],"docs_url":source.get("docs_url"),"terms_url":source.get("terms_url"),"checked_at":utcnow()}
+        if source["id"] == "ibkr_gateway" and store.setting("ibkr_enabled", True) is False:
+            return {**item,"status":"disabled","reason":"IBKR is off; no Gateway or sign-in request was made."}
         if source["status"] == "configurable":
             return {**item,"status":"blocked_configuration","reason":"Generic REST adapter is implemented; configure an authorized endpoint, credentials and response mapping before a provider-specific check."}
         if source["status"] != "implemented":
