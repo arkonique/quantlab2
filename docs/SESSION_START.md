@@ -5,22 +5,36 @@ connections** when a workspace service or interactive research shell starts.
 Unused catalog providers are not requested. Saved API keys remain in the vault;
 they are not requested again simply because a new session started.
 
-The dashboard opens one **Session sign-ins** checklist when action is needed.
-**Sign-ins** in the top bar reopens it. **Recheck** refreshes supported session
+The dashboard opens one **Connection checks** checklist when action is needed.
+**Connections** in the top bar reopens it. **Recheck** refreshes supported session
 checks. Newly added or edited connections are included without restarting the
 service. Missing keys are entered in masked connection setup.
 
-## IBKR
+## IBKR Client Portal Gateway
 
-The checklist checks the local Gateway's SSO session through a fixed read-only
+Client Portal Gateway and Java must be installed separately; the QuantLab2
+installer does not bundle or start them. This is the Web API's **Client Portal
+Gateway**, not the separate **IB Gateway/TWS** application. Follow the
+[local setup instructions](IBKR.md) before signing in.
+
+The checklist checks Client Portal Gateway's SSO session through a fixed read-only
 GET endpoint, with the configured TLS trust/pin, a bounded response and a
 one-minute cache. Identity fields and tokens are not exposed. A failed or
 unrecognized response is labelled unverified; it does not prove logout.
 
-An authenticated SSO session avoids a redundant login prompt. Expired sessions
-are directed to the local Gateway for the user's sign-in/MFA. Brokerage-session
+An unavailable Gateway requires installation/startup or a port check, rather
+than a login attempt. Certificate/trust errors require connection setup.
+When the reachable Gateway requests sign-in, open its same-computer local page
+(`https://localhost:5000` by default) and complete IBKR login/MFA. An authenticated
+SSO session avoids a redundant login prompt. Brokerage-session
 initialization and market-data permissions remain distinct from SSO status.
-The connector does not automate either login or session takeover.
+The connector does not automate login or session takeover. It has no registered
+OAuth adapter; approved third-party OAuth is a separate IBKR integration, as
+described in the [authentication scope](IBKR.md#oauth-scope).
+
+The fixed, TLS-verified SSO endpoint can return HTTP 401 before login, including
+an empty body; the checklist treats this as sign-in required without reading
+identity data. HTTP 403 and unrecognized responses remain unverified.
 
 ## Custom feeds and other browser-session sources
 

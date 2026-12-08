@@ -1,34 +1,19 @@
-# IBKR local market-data connection
+# IBKR Client Portal Gateway connection
 
-## Current installation and actual validation
+## Before using this connection
 
-The official Client Portal Gateway and a checksum-verified portable Temurin 17
-runtime are staged privately under `build/ibkr-local`. The Gateway is running at
-`https://localhost:5000`, with its request allowlist restricted to `127.0.0.1`.
-It uses a unique local TLS keypair rather than the vendor's shared demo key.
-The observed server certificate matches an independent keytool export, and its
-exact SHA256 pin and port are already configured in QuantLab2.
+QuantLab2 connects to **IBKR Client Portal Gateway**, the Java application for
+IBKR's Web API. This is a different application from **IB Gateway** or **Trader
+Workstation (TWS)** used by the TWS API.
 
-Restart, if needed, from the project root:
+The QuantLab2 installer does **not** bundle Java or Client Portal Gateway, install
+them, or start the Gateway. Saving this connection stores its port/TLS settings;
+it does not establish that the Gateway is installed, running or authenticated.
+An unreachable local page requires Gateway setup before a sign-in can occur.
 
-```powershell
-./build/ibkr-local/Start-IBKR-Gateway.ps1
-```
-
-After the user's local sign-in, the actual read-only IBM workflow passed:
-four contract listings, explicit NYSE conid 8314, a usable **delayed** quote and
-19 daily historical OHLC bars. The independent source audit passed 61 checks
-and 303 field comparisons. The first incomplete quote is retained as preflight
-evidence. Real-time entitlement, all-instrument coverage and finalization of
-the current day's bar are not inferred.
-[Actual validation](evidence/ibkr-validation.json).
-
-Future sessions still require the user's local browser login/MFA when expired,
-and any required brokerage-session initialization. The new session-start
-checklist probes SSO without collecting identity fields. SSO status alone does
-not establish market-data coverage. [Session-start checks](SESSION_START.md).
-The [initial readiness record](evidence/ibkr-readiness.json) predates the user's
-login and remains a dated setup receipt.
+The local sign-in URL is intentional: IBKR's Gateway login page normally runs at
+`https://localhost:5000`. It exists only while Client Portal Gateway is running
+on that computer. Follow the setup below before opening it.
 
 ## Connection contract
 
@@ -41,22 +26,42 @@ positions or balances, or log in for you.
 ## Local setup
 
 1. Follow IBKR's [Gateway installation and authentication instructions](https://www.interactivebrokers.com/docs/web-api/authentication/cpgw/installation-authentication).
-   Install Java and download the Gateway from the official linked download.
-   Run `bin\run.bat root\conf.yaml` in the Gateway directory.
-2. Open `https://localhost:5000` on this same computer and complete IBKR's login
+   Install Java from its [official website](https://www.java.com/) if needed and
+   check `java -version`. Download [Client Portal Gateway from IBKR](https://download2.interactivebrokers.com/portal/clientportal.gw.zip)
+   and extract it to a local folder.
+2. In a terminal, change to the extracted `clientportal.gw` directory and run
+   `bin\run.bat root\conf.yaml`. Keep the Gateway running while using this
+   connection. If it uses a different port, use that port in QuantLab2 too.
+3. Open `https://localhost:5000` on this same computer and complete IBKR's login
    and multifactor steps yourself. Follow its brokerage-session initialization
    instructions in its own interface or API tools as required.
-3. In QuantLab2 source setup, configure `ibkr_gateway`. The port defaults to
+4. In QuantLab2 source setup, configure `ibkr_gateway`. The port defaults to
    `5000`. This connector uses your local Gateway session rather than an API
    key; do not enter your brokerage username, password, cookies or login tokens.
-4. Complete the TLS setup described below, then request contract lookup before
-   selecting the exact conid for quotes or history.
+5. Complete the TLS setup described below, then choose **Recheck** in the
+   connection checklist. Request contract lookup before selecting the exact
+   conid for quotes or history.
 
 IBKR requires same-machine login and API calls; see its
 [Gateway limitations](https://www.interactivebrokers.com/docs/web-api/authentication/cpgw/limitations-of-the-client-portal-gateway).
 Its [Gateway FAQ](https://www.interactivebrokers.com/docs/web-api/authentication/cpgw/client-portal-gateway-faq)
 requires daily interactive reauthentication and does not support automated
 login. QuantLab2 does not launch, authenticate, renew or compete for a session.
+
+## OAuth scope
+
+This connector implements the local Gateway flow, with no registered OAuth
+adapter or approved third-party consumer key. Replacing the local URL with an
+IBKR website login would not authenticate this connector.
+
+IBKR's [OAuth 2.0 registration page](https://www.interactivebrokers.com/docs/web-api/authentication/oauth-2/register)
+currently excludes Individual account structures. Its
+[first-party OAuth 1.0a registration](https://www.interactivebrokers.com/docs/web-api/authentication/oauth-1a/first-party-oauth/registration-process)
+describes institution onboarding. Individual users can authorize an approved
+third-party application through IBKR's
+[third-party OAuth 1.0a workflow](https://www.interactivebrokers.com/docs/web-api/authentication/oauth-1a/third-party-oauth/third-party-o-auth-workflow);
+that requires the vendor's broker approval and consumer-key onboarding.
+QuantLab2 does not currently provide that integration.
 
 ## TLS certificate
 
@@ -84,6 +89,36 @@ There is no general-purpose option to disable TLS verification.
 Transport always connects directly to numeric `127.0.0.1` while using TLS
 identity `localhost`. A remote host, alternate URL, proxy, custom HTTP headers,
 redirect target or arbitrary API path cannot be supplied.
+
+## Reading connection status
+
+- **Unavailable:** Client Portal Gateway cannot be reached. Install or start it,
+  or check its configured port. This does not distinguish an absent installation
+  from a stopped process.
+- **Setup required:** review the port, certificate trust or independently verified
+  pin. A running Gateway with an untrusted certificate is not ready for API checks.
+- **Sign in:** the Gateway responded that local SSO login is required. Open its
+  local page and complete MFA. An HTTP 401 from the fixed, TLS-verified SSO
+  endpoint also means sign-in is required; an HTTP 403 remains unverified.
+- **SSO signed in:** SSO succeeded; brokerage-session initialization and existing
+  market-data entitlements still require their own checks.
+- **Unverified:** the response could not establish SSO readiness. It does not
+  establish logout. Checks are cached for one minute across the workspace.
+
+## Dated development validation
+
+On 2026-12-07, a development machine with separately staged Client Portal Gateway
+and portable Java passed the retained read-only IBM workflow: four contract
+listings, explicit NYSE conid 8314, a usable **delayed** quote and 19 daily OHLC
+bars. The audit passed 61 checks and 303 field comparisons; the first incomplete
+quote remains preflight evidence. This is a dated test of that machine, not an
+installation, running process, stored certificate or entitlement guarantee for
+a new QuantLab2 installation. [Validation receipt](evidence/ibkr-validation.json).
+
+The private development folder `build/ibkr-local` and its restart helper are not
+release contents. The [initial readiness receipt](evidence/ibkr-readiness.json)
+predates that login. Real-time entitlement, all-instrument coverage and current
+bar finalization are not inferred. [Session-start checks](SESSION_START.md).
 
 ## Requests and observations
 

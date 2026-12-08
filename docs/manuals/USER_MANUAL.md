@@ -84,9 +84,12 @@ complete the provider's login/MFA, then recheck supported status. A manual
 confirmation applies to the interactive session; it is not proof of a usable
 market quote. Reopen the checklist whenever a provider session expires.
 
-IBKR is a local **Client Portal Gateway** connection, not an ordinary retail API
-key. Start the Gateway, authenticate locally and verify its certificate or exact
-configured certificate fingerprint. Choose the exact stock listing/conid before
+IBKR uses the separately installed **Client Portal Gateway** and Java on the same
+computer. QuantLab2 does not install or start them. This connector uses local
+login and MFA rather than hosted OAuth or an API key. Start the Gateway,
+authenticate locally and verify its certificate or exact configured certificate
+fingerprint. An unreachable Gateway needs setup; a reachable Gateway that
+requires authentication offers **Open Gateway sign-in**. Choose the exact stock listing/conid before
 fetching a quote or history. QuantLab2's implemented adapter is read-only; the
 actual verified workflow is IBM listing selection, delayed quote and daily
 history. It neither imports brokerage positions nor submits orders. The

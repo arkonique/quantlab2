@@ -1,25 +1,25 @@
 [
   {
     "id": "ibkr_gateway",
-    "name": "IBKR local Gateway market data",
+    "name": "IBKR Client Portal Gateway market data",
     "category": "Broker market data",
     "status": "implemented",
     "key_required": false,
     "setup_required": true,
     "credential_fields": [
-      {"name": "port", "label": "Local Gateway port (default 5000)", "secret": false, "required": false},
+      {"name": "port", "label": "Client Portal Gateway port (default 5000)", "secret": false, "required": false},
       {"name": "tls_certificate_sha256", "label": "Verified local TLS certificate SHA256 (optional with trusted certificate)", "secret": false, "required": false}
     ],
     "free_tier": false,
     "docs_url": "https://www.interactivebrokers.com/docs/web-api/authentication/cpgw/installation-authentication",
     "terms_url": "https://www.interactivebrokers.com/docs/web-api/getting-started",
-    "access": "Same-computer user-authenticated Client Portal Gateway, GET-only fixed market-data endpoints",
+    "access": "Separately installed, same-computer Client Portal Gateway; user login/MFA; GET-only fixed market-data endpoints",
     "coverage": "Stock contract lookup, top-of-book quote snapshots and historical OHLC bars, subject to broker entitlements",
     "history": "Provider and exchange dependent; no historical publication times, survivorship or corporate-action basis inferred",
     "update_frequency": "On demand; delayed/frozen availability metadata retained; first quote request may only initialize its data stream",
     "cost": "Existing IBKR account and market-data permissions required; exchange subscriptions may cost money. Paid regulatory snapshots and subscription creation are not requested.",
     "sample_params": {"mode": "contracts", "symbols": ["IBM"]},
-    "integration_notes": "Start the official local Gateway, complete IBKR login/MFA and required session initialization yourself, then configure port and TLS trust or an independently verified certificate pin. No API key, password or cookie is accepted. See docs/IBKR.md.",
-    "limitations": "Read-only local market data only; no accounts, balances, positions, orders, authentication automation or session POSTs. TLS verification is strict unless an exact certificate pin was explicitly configured. Snapshots may be delayed, frozen or incomplete. Live account/entitlement validation requires your authenticated local Gateway."
+    "integration_notes": "Install Java and IBKR Client Portal Gateway separately; QuantLab2 does not bundle or start them. This is not the IB Gateway/TWS application. Start Client Portal Gateway, complete login/MFA on its same-computer HTTPS page and any required session initialization, then configure port and TLS trust or an independently verified certificate pin. No API key, password or cookie is accepted. This connector has no OAuth adapter; see docs/IBKR.md.",
+    "limitations": "Read-only local market data only; no accounts, balances, positions, orders, authentication automation or session POSTs. Client Portal Gateway and Java must be installed and started separately. TLS verification is strict unless an exact certificate pin was explicitly configured. Snapshots may be delayed, frozen or incomplete. SSO readiness does not verify brokerage-session or market-data permissions."
   }
 ]

@@ -185,6 +185,24 @@ class SessionSetupTests(unittest.TestCase):
         self.assertEqual(result["status"], "session_unknown")
         self.assertEqual(result["verification"], "unverified")
 
+    def test_verified_gateway_401_requires_local_signin_without_reading_body_and_is_cached(self):
+        response = Response(status=401, raw=b"")
+        result, connection, transport = self.probe(response=response)
+        self.assertEqual((result["status"], result["required_action"]), ("needs_signin", "signin"))
+        self.assertEqual((result["verification"], result["verification_scope"], result["http_status"]),
+                         ("provider", "ibkr_sso_only", 401))
+        self.assertEqual(result["login_url"], "https://localhost:5000")
+        self.assertIn("Client Portal Gateway is reachable", result["message"])
+        self.assertIsNone(response.read_limit)
+        self.assertEqual([(method, path) for method, path, _ in connection.calls], [("GET", "/v1/api/sso/validate")])
+        self.assertTrue(connection.closed)
+        with patch.object(ibkr, "_LoopbackConnection") as no_second_probe:
+            cached = self.only({"probe": True})
+        no_second_probe.assert_not_called()
+        self.assertTrue(cached["cached"])
+        for key in ("status", "required_action", "verification", "verification_scope", "http_status", "message"):
+            self.assertEqual(cached[key], result[key])
+
     def test_wrapped_sso_schema_and_probe_cache_obey_one_request_per_minute(self):
         result, connection, _ = self.probe({"success": {"value": {"RESULT": True, "USER_NAME": "private-name"}}})
         with patch.object(ibkr, "_LoopbackConnection") as transport:
@@ -268,6 +286,7 @@ with patch('quantlab.ibkr._LoopbackConnection',side_effect=AssertionError('A sec
                 with patch.object(ibkr, "_LoopbackConnection", return_value=connection), patch.object(connection, "connect", side_effect=error):
                     result = self.only({"probe": True})
                 self.assertEqual(result["status"], status)
+                self.assertEqual(result["required_action"], "setup")
                 self.assertNotIn("private", json.dumps(result))
                 self.assertFalse(connection.calls)
 

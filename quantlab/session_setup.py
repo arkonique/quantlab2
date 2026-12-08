@@ -70,11 +70,11 @@ def effective_config(store, source_id, credentials=None):
         from .ibkr import _credentials
         port, _ = _credentials(store.credentials(source_id) if credentials is None else credentials)
         base = {"auth_kind": "browser_session", "session_login_url": f"https://localhost:{port}",
-                "manual_instructions": "Sign in to the local IBKR Gateway and complete MFA. SSO readiness does not verify the brokerage session or market-data permissions."}
+                "manual_instructions": "Start IBKR Client Portal Gateway on this computer, then sign in on its local page and complete MFA. QuantLab2 does not install or start the Gateway. SSO sign-in does not verify brokerage-session readiness or market-data permissions."}
         if value is not None:
             supplied = normalize_config(value)
             if supplied["auth_kind"] != "browser_session" or supplied["session_login_url"].rstrip("/") != base["session_login_url"]:
-                raise ValueError("IBKR sign-in must use its configured local Gateway")
+                raise ValueError("IBKR sign-in must use its configured local Client Portal Gateway")
             base["manual_instructions"] = supplied["manual_instructions"] or base["manual_instructions"]
         return base
     return normalize_config(value) if value is not None else normalize_config({})
@@ -87,7 +87,7 @@ def prepare_config(store, source, credentials, value):
         from .ibkr import _credentials
         port, _ = _credentials(credentials)
         if config["auth_kind"] != "browser_session" or config["session_login_url"].rstrip("/") != f"https://localhost:{port}":
-            raise ValueError("IBKR sign-in must use its configured local Gateway")
+            raise ValueError("IBKR sign-in must use its configured local Client Portal Gateway")
     public_text = json.dumps(config)
     for field in source.get("credential_fields", []):
         secret = credentials.get(field["name"], "")
@@ -123,10 +123,10 @@ def _safe_probe_result(value):
     status = value.get("status")
     messages = {
         "session_ready": "IBKR SSO is authenticated. Brokerage-session initialization and market-data permissions are separate checks.",
-        "needs_signin": "IBKR reports that local SSO sign-in is required.",
-        "needs_setup": "Gateway certificate pin or connection settings need review.",
-        "unavailable": "Start the local IBKR Gateway, then check its session.",
-        "session_unknown": "Gateway SSO readiness could not be verified.",
+        "needs_signin": "Client Portal Gateway is reachable and requires IBKR sign-in. Open its local page and complete MFA.",
+        "needs_setup": "Review Client Portal Gateway port and TLS trust. Verify its certificate independently before saving a pin.",
+        "unavailable": "IBKR Client Portal Gateway is not reachable on this computer. Install or start it, check its configured port, then recheck. QuantLab2 does not bundle or launch the Gateway.",
+        "session_unknown": "Client Portal Gateway SSO readiness could not be verified; this does not prove logout.",
         "not_checked": "An IBKR SSO check is already in progress; check again shortly.",
     }
     if not isinstance(status, str) or status not in messages:
@@ -147,7 +147,7 @@ def _safe_probe_result(value):
     if type(code) is int and 100 <= code <= 599:
         result["http_status"] = code
         if status == "session_unknown":
-            result["message"] = "Gateway SSO check returned HTTP " + str(code) + "; authentication status is unverified."
+            result["message"] = "Client Portal Gateway SSO check returned HTTP " + str(code) + "; authentication status is unverified."
     return result
 
 
@@ -207,7 +207,7 @@ def _ibkr_probe(credentials, store=None):
     try:
         port, pin = ibkr._credentials(credentials)
     except ValueError:
-        return {"status": "needs_setup", "message": "Check the local Gateway port and TLS trust settings.", "verification": "configuration"}
+        return {"status": "needs_setup", "message": "Check the local Client Portal Gateway port and TLS trust settings.", "verification": "configuration"}
     cache_key = (port, pin)
     # A lock also bounds concurrent browser refreshes to one SSO request/minute.
     with _probe_lock:
@@ -222,7 +222,7 @@ def _ibkr_probe(credentials, store=None):
             cached = _probe_cache.get(cache_key)
             if cached is not None and now - cached[0] < PROBE_INTERVAL:
                 return {**cached[1], "cached": True}
-        result = {"status": "session_unknown", "message": "Gateway SSO readiness could not be verified.",
+        result = {"status": "session_unknown", "message": "Client Portal Gateway SSO readiness could not be verified; this does not prove logout.",
                   "verification": "unverified", "checked_at": utcnow(), "cached": False}
         connection = None
         try:
@@ -231,9 +231,12 @@ def _ibkr_probe(credentials, store=None):
             connection.connect()
             connection.request("GET", "/v1/api/sso/validate", headers={"Accept": "application/json", "User-Agent": "QuantLab2-session-readiness"})
             response = connection.getresponse()
-            if response.status != 200:
+            if response.status == 401:
+                result.update(status="needs_signin", verification="provider", verification_scope="ibkr_sso_only", http_status=401,
+                              message="Client Portal Gateway is reachable and requires IBKR sign-in. Open its local page and complete MFA.")
+            elif response.status != 200:
                 result["http_status"] = response.status
-                result["message"] = "Gateway SSO check returned HTTP " + str(response.status) + "; authentication status is unverified."
+                result["message"] = "Client Portal Gateway SSO check returned HTTP " + str(response.status) + "; authentication status is unverified."
             else:
                 size = response.getheader("Content-Length")
                 if size is not None and (not size.isdigit() or int(size) > MAX_SSO_BYTES):
@@ -251,15 +254,15 @@ def _ibkr_probe(credentials, store=None):
                                   message="IBKR SSO is authenticated. Brokerage-session initialization and market-data permissions are separate checks.")
                 else:
                     result.update(status="needs_signin", verification="provider", verification_scope="ibkr_sso_only",
-                                  message="IBKR reports that local SSO sign-in is required.")
+                                  message="Client Portal Gateway is reachable and requires IBKR sign-in. Open its local page and complete MFA.")
                 # EXPIRES has differing documented/live semantics. User identity,
                 # internal IDs, cookies and raw SSO responses are never retained.
         except ssl.SSLCertVerificationError:
-            result.update(status="needs_setup", verification="configuration", message="Gateway TLS trust needs review before sign-in checks.")
+            result.update(status="needs_setup", verification="configuration", message="Client Portal Gateway TLS trust needs review. Verify its certificate independently before saving a pin.")
         except ibkr.ConnectorError:
-            result.update(status="needs_setup", verification="configuration", message="Gateway certificate pin or connection settings need review.")
+            result.update(status="needs_setup", verification="configuration", message="Review Client Portal Gateway port and TLS trust. Verify its certificate independently before saving a pin.")
         except (OSError, http.client.HTTPException):
-            result.update(status="unavailable", message="Start the local IBKR Gateway, then check its session.")
+            result.update(status="unavailable", message="IBKR Client Portal Gateway is not reachable on this computer. Install or start it, check its configured port, then recheck. QuantLab2 does not bundle or launch the Gateway.")
         except (ValueError, UnicodeError):
             pass
         finally:
@@ -339,7 +342,7 @@ def build(service, *, probe=False):
                     entry.update(status="not_checked", required_action="check", message="Check the local IBKR SSO session before requesting data.")
                 else:
                     entry.update(checked)
-                    entry["required_action"] = "none" if entry["status"] == "session_ready" else "signin" if entry["status"] == "needs_signin" else "check"
+                    entry["required_action"] = "none" if entry["status"] == "session_ready" else "signin" if entry["status"] == "needs_signin" else "setup" if entry["status"] in {"unavailable", "needs_setup"} else "check"
             else:
                 previous = confirmations.get(source_id, {}) if isinstance(confirmations, dict) else {}
                 if (previous.get("session_id") == SESSION_ID and previous.get("config_hash") == digest(config)
