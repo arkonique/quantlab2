@@ -24,7 +24,21 @@ The application is a single-user research workstation. Broker order submission
 is not implemented. See the [limitations](docs/manuals/LIMITATIONS.md) for data
 coverage, product accounting and model assumptions.
 
-## Build and run
+## Install
+
+Download the [Windows installer](https://github.com/arkonique/quantlab2/releases/download/v0.12.2/QuantLab2-0.12.2-setup.exe)
+or [portable ZIP](https://github.com/arkonique/quantlab2/releases/download/v0.12.2/QuantLab2-0.12.2-windows-x64.zip)
+from the [latest release](https://github.com/arkonique/quantlab2/releases/latest).
+Both include the compiled C++ engine and native Windows host. You still need
+64-bit Python 3.12+ and Microsoft's WebView2 Runtime for the desktop window.
+The installer can install the pinned solver packages into its own environment.
+
+[Release notes](docs/releases/0.12.2.md) include setup requirements and verification
+scope. [SHA256SUMS](https://github.com/arkonique/quantlab2/releases/download/v0.12.2/SHA256SUMS)
+contains the download checksums. Personal credentials and research state are
+not included.
+
+## Build from source
 
 Use 64-bit Windows, Python 3.12 or newer, and Visual Studio Build Tools with
 **Desktop development with C++**. The native window also needs Microsoft's

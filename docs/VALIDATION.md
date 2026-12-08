@@ -2,6 +2,18 @@
 
 Platform: Windows x64, Python 3.15, MSVC 14.51 C++20. Evidence receipts retain UTC observation times.
 
+## Packaged release 0.12.2
+
+The release packages the cleaned source below. Only version metadata and release
+documentation were changed after its 1,030-test run. Windows executable file
+and product versions are 0.12.2. The C++ numerical engine remains unchanged.
+
+The release's attached validation records cover exact manifest/source hashes,
+fresh extraction, installer payload extraction, an isolated per-user install,
+the pinned solver, replay, learning and exports, and 35 native desktop checks.
+Download hashes are supplied in `SHA256SUMS`.
+[Release notes](releases/0.12.2.md).
+
 ## Source cleanup after 0.12.1
 
 The source cleanup removes redundant copies and unused imports, shares the CLI's

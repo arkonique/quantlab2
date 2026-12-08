@@ -1,5 +1,5 @@
 build/
-releases/
+/releases/
 .quantlab/
 __pycache__/
 *.pyc
