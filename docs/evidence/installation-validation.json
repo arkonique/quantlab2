@@ -141,7 +141,7 @@
   "ibkr_enabled": false,
   "default_user_state_opened": false,
   "os_settings_changed": false,
-  "sealed_at": "2026-12-08T21:06:53.262958+00:00",
+  "sealed_at": "2026-12-08T21:12:50.602374+00:00",
   "private_receipt_hash": "30923fae831eac02704f89ca58e38087bf3b734e37443c4fb6fe55fc88aa99a6",
   "candidate_non_documentation_boundary": {
     ".env.example": "873a3f250efe7fb4b581826c562457950dfa4fa8403ab0882348ff8128897d28",
@@ -641,18 +641,24 @@
     "web/workflow.js.LEGAL.txt": "001ca628ff73004bb3026ea0f0d023f6ea52a71c7be4aa5a4814632f92119a6b"
   },
   "candidate_non_documentation_boundary_hash": "ec89fa3cb10d60d096666de04e3af26cce26c32b328a2929f3f0b60e02b27b77",
-  "current_non_documentation_files_matching_candidate": 494,
+  "current_non_documentation_files_matching_candidate": 493,
   "post_candidate_build_only_changes": [
     {
       "path": "scripts/build_manual_pdfs.py",
       "candidate_sha256": "e7845ede27c581bd55be389b12fd74f3b69b44a61962249b1ae3f3491bf9fa9a",
       "current_sha256": "b1e2abfbe4e9803b24c561e710fe3b1afc0908078db29c18097f0dbb4be17bae",
       "scope": "Build-only manual picture-heading matching and image/caption pagination; final PDFs have separate structural and visual acceptance."
+    },
+    {
+      "path": "scripts/smoke_release.py",
+      "candidate_sha256": "8999cd1ba0180958648aef50086f9f7d5900f900616704ae6027be9c2b26e712",
+      "current_sha256": "7beb7ef1600c0e88d77ccec8769c212002f4eeb4cc5b5c851284a810e854a8a0",
+      "scope": "Portable validation fixture now requires the complete selectable working catalog instead of a disabled placeholder; the corrected complete portable check passed."
     }
   ],
   "scope": "Actual clean default-solver installation, prior-version upgrade, same-version reinstall and cold reopen of the frozen redesigned application. Earlier illustrations/PDFs were explicit installation placeholders while final native captures proceeded; no final visual acceptance or publication is inferred from this candidate.",
   "final_distribution_verification": "Separate versioned ZIP, installer and NuGet validation records accompany the final release assets.",
   "final_manual_visual_evidence": "manual-pdf-validation.json",
   "published": false,
-  "receipt_hash": "f916e04ef7f4671793f4d8d905d0d8134f652f6622d074a95a1e0db81b1bf9f8"
+  "receipt_hash": "8528a519a270b5421639d3fa1eba657998a31bd79b68710597319ca1e498ff16"
 }

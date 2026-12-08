@@ -165,7 +165,8 @@ fred=next(row for row in r["sources"] if row["id"]=="fred")
 assert fred["missing_fields"]==["api_key"] and fred["credential_fields"][0]["secret"]
 census=next(row for row in r["sources"] if row["id"]=="census")
 assert any(field["name"]=="api_key" and field["secret"] for field in census["credential_fields"])
-assert any(not row["selectable"] for row in r["sources"])
+assert r["sources"] and all(row["selectable"] for row in r["sources"])
+assert {row["id"] for row in r["sources"]}=={row["id"] for row in s.catalog()}
 assert s.connections()==[]
 '''
         def setup_fixture(code,description):
