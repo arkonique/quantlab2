@@ -1,8 +1,6 @@
 # QuantLab2
 
-A local quantitative research workbench for Windows. C++20 runs the numerical
-models; Python supplies the API, data connectors and experiment store. Use the
-native desktop window, browser dashboard or terminal.
+A local quantitative research workbench for Windows.
 
 ## Features
 
