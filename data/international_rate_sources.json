@@ -1,0 +1,162 @@
+[
+  {
+    "id": "boc_corra",
+    "name": "Bank of Canada CORRA fixing history",
+    "category": "Rates / official fixings",
+    "status": "implemented",
+    "key_required": false,
+    "credential_fields": [],
+    "free_tier": true,
+    "docs_url": "https://www.bankofcanada.ca/rates/interest-rates/corra/",
+    "terms_url": "https://www.bankofcanada.ca/terms/",
+    "sample_params": {
+      "start_date": "2026-04-01",
+      "end_date": "2026-12-04"
+    },
+    "limitations": "Official Valet AVG.INTWO daily CORRA, percent converted to decimal ACT/365F. Received historical snapshot can contain revisions; original publication vintage is unverified. No forward OIS curve is inferred."
+  },
+  {
+    "id": "boc_corra_index",
+    "name": "Bank of Canada CORRA Compounded Index",
+    "category": "Rates / official compounded index",
+    "status": "implemented",
+    "key_required": false,
+    "credential_fields": [],
+    "free_tier": true,
+    "docs_url": "https://www.bankofcanada.ca/rates/interest-rates/corra/",
+    "terms_url": "https://www.bankofcanada.ca/terms/",
+    "sample_params": {
+      "start_date": "2026-11-02",
+      "end_date": "2026-12-04"
+    },
+    "limitations": "Realized compounded index for rounding-aware independent checks. Index levels remain unscaled. Informational, received-vintage data; not a forward curve."
+  },
+  {
+    "id": "ecb_estr",
+    "name": "ECB euro short-term rate ESTR history",
+    "category": "Rates / official fixings",
+    "status": "implemented",
+    "key_required": false,
+    "credential_fields": [],
+    "free_tier": true,
+    "docs_url": "https://data.ecb.europa.eu/data/datasets/EST/EST.B.EU000A2X2A25.WT",
+    "terms_url": "https://www.ecb.europa.eu/services/disclaimer/html/index.en.html",
+    "sample_params": {
+      "start_date": "2026-11-02",
+      "end_date": "2026-12-04"
+    },
+    "limitations": "Official weighted-trimmed-mean ESTR, decimal ACT/360. Conservative snapshot availability; no assumed original publication timestamps or automatic OIS projection curve."
+  },
+  {
+    "id": "boe_sonia",
+    "name": "Bank of England delayed SONIA history",
+    "category": "Rates / official fixings",
+    "status": "implemented",
+    "key_required": false,
+    "credential_fields": [],
+    "free_tier": true,
+    "docs_url": "https://www.bankofengland.co.uk/statistics/details/further-details-about-wholesale-interbank-sterling-market-data/",
+    "terms_url": "https://www.bankofengland.co.uk/legal",
+    "sample_params": {
+      "start_date": "2026-11-02",
+      "end_date": "2026-12-04"
+    },
+    "limitations": "IUDSOIA daily SONIA, decimal ACT/365F. Free database data is delayed until the business day after first publication. Source terms remain applicable; observed receipt, not scheduled publication, controls fixing eligibility."
+  },
+  {
+    "id": "boj_tona",
+    "name": "Bank of Japan TONA overnight average history",
+    "category": "Rates / official fixings",
+    "status": "implemented",
+    "key_required": false,
+    "credential_fields": [],
+    "free_tier": true,
+    "docs_url": "https://www.stat-search.boj.or.jp/ssi/docs/info/nme_aphelp_en.html",
+    "terms_url": "https://www.stat-search.boj.or.jp/info/api_notice_en.html",
+    "sample_params": {
+      "start_date": "2026-11-02",
+      "end_date": "2026-12-04"
+    },
+    "limitations": "FM01 STRDCLUCON daily uncollateralized overnight average, decimal ACT/365F. No monthly average, policy target or daily high/low substitution. Snapshot receipt cannot establish original publication vintage."
+  },
+  {
+    "id": "rba_aonia",
+    "name": "RBA actual overnight cash rate AONIA history",
+    "category": "Rates / official fixings",
+    "status": "implemented",
+    "key_required": false,
+    "credential_fields": [],
+    "free_tier": true,
+    "docs_url": "https://www.rba.gov.au/statistics/cash-rate/",
+    "terms_url": "https://www.rba.gov.au/copyright/",
+    "sample_params": {
+      "start_date": "2026-11-02",
+      "end_date": "2026-12-04"
+    },
+    "limitations": "Table F1 FIRMMCRID actual interbank overnight cash rate, decimal ACT/365F, distinct from the cash-rate target. Received-vintage data only; no forward OIS curve is supplied. Uses the separately published official F1 XLSX workbook; the CSV endpoint returned HTTP 403 in this installation and is not retried automatically."
+  },
+  {
+    "id": "snb_saron",
+    "name": "SNB full-precision SARON closing history",
+    "category": "Rates / official fixings",
+    "status": "implemented",
+    "key_required": false,
+    "credential_fields": [],
+    "free_tier": true,
+    "docs_url": "https://data.snb.ch/en/topics/ziredev/cube/zirepo",
+    "terms_url": "https://www.snb.ch/en/services-events/disclaimer",
+    "sample_params": {
+      "start_date": "2026-11-02",
+      "end_date": "2026-12-04"
+    },
+    "limitations": "Exact D0(H0) closing SARON at up to six percentage decimals, separate from rounded displays. Received SNB history can be stale and excludes known administrator-correction dates. Missing/current values are not filled. Original SIX use conditions remain applicable; no institutional rights are asserted."
+  },
+  {
+    "id": "rbnz_nziona",
+    "name": "RBNZ Official Cash Rate NZIONA observations",
+    "category": "Rates / official fixings",
+    "status": "implemented",
+    "key_required": false,
+    "credential_fields": [],
+    "free_tier": true,
+    "docs_url": "https://www.rbnz.govt.nz/statistics/series/exchange-and-interest-rates/wholesale-interest-rates",
+    "terms_url": "https://www.rbnz.govt.nz/terms-and-conditions",
+    "sample_params": {
+      "start_date": "2026-11-02",
+      "end_date": "2026-12-04"
+    },
+    "limitations": "Official B2 daily OCR series INM.DP1.N, decimal ACT/365F. NZIONA contractually references OCR, distinct from overnight interbank cash rate and realized NZONIA. Daily source file from 2018, one-business-day publication lag, conservative observed-receipt eligibility; no sparse-policy-history forward fill."
+  },
+  {
+    "id": "bis_nziona",
+    "name": "BIS secondary publication of RBNZ OCR / NZIONA",
+    "category": "Rates / republished official fixings",
+    "status": "implemented",
+    "key_required": false,
+    "credential_fields": [],
+    "free_tier": true,
+    "docs_url": "https://data.bis.org/topics/CBPOL",
+    "terms_url": "https://data.bis.org/help/legal",
+    "sample_params": {
+      "start_date": "2026-11-02",
+      "end_date": "2026-12-04"
+    },
+    "limitations": "Separate BIS WS_CBPOL D.NZ publication of RBNZ Official Cash Rate, supporting the contractual NZIONA input after1999-03-17. Daily effective periods are released around mid-week; receipt availability is conservative. Can include weekends; NZFMA coupon weights are determined by the instrument calendar. This is a secondary provider, no automatic replacement of direct RBNZ data, no sparse decision-history forward fill, and no authorization to substitute policy targets for other currencies benchmark rates."
+  },
+  {
+    "id": "dbnomics_aonia",
+    "name": "DBnomics redistribution of RBA actual cash rate / AONIA",
+    "category": "Rates / republished benchmark fixings",
+    "status": "implemented",
+    "key_required": false,
+    "credential_fields": [],
+    "free_tier": true,
+    "docs_url": "https://db.nomics.world/RBA/F1/FIRMMCRID",
+    "terms_url": "https://www.rba.gov.au/copyright/",
+    "sample_params": {
+      "start_date": "2026-11-02",
+      "end_date": "2026-12-04"
+    },
+    "limitations": "Separate DBnomics redistribution of RBA/F1/FIRMMCRID actual daily interbank overnight cash rate, percent converted to decimal ACT/365F. Exact provider/dataset/series, daily frequency and percent metadata required. Can lag the original RBA and contain missing values; receipt eligibility is conservative. No automatic fallback, policy target substitution, resampling or forward fill; original RBA attribution and terms remain applicable."
+  }
+]

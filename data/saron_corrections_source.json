@@ -1,0 +1,15 @@
+[
+  {
+    "id":"six_saron_corrections",
+    "name":"SIX SARON historical corrections (14 published fixings)",
+    "category":"Official rates / fixing corrections",
+    "status":"implemented",
+    "key_required":false,
+    "credential_fields":[],
+    "free_tier":true,
+    "docs_url":"https://www.six-group.com/dam/download/market-data/news/exfeed-messages/2019/exfeed-message-2019-11.pdf",
+    "terms_url":"https://www.six-group.com/en/market-data/indices/switzerland/saron.html",
+    "sample_params":{},
+    "limitations":"Fourteen exact SARON closing fixings explicitly published in SIX Exfeed Message 11/2019. A pinned official PDF and independently verified curated table are retained as separate correction-source evidence. No API key. This repairs those historical omissions only; it supplies no later fixings and does not establish complete/current history or an original publication vintage. SIX usage terms apply. Select alongside the SNB SARON snapshot for CHF realized fixings; conflicting observations with the same availability time reject."
+  }
+]

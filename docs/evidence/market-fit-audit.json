@@ -1,0 +1,600 @@
+{
+  "checked_at": "2026-12-07T08:16:36.011880+00:00",
+  "issue_id": "E2",
+  "status": "audit_complete_model_fit_limitation",
+  "implementation_defect_demonstrated": false,
+  "acceptance_gates_changed": false,
+  "source_selection_changed": false,
+  "shipping_code_changed": false,
+  "inputs": [
+    {
+      "dataset_id": "325c591c55a04856a1696fea561d55e0",
+      "currency": "ETH",
+      "records": 864,
+      "fetched_at": "2026-12-06T16:55:25.325325Z",
+      "records_hash": "69bb6f2852544efedad65333606b63f30751bcd1c65028869c529ba74003ec1a",
+      "raw_hash": "8d37d2946015cc61d2bdc4d2731d9a9e37f52e52056d0c3bf89c6201fea99792",
+      "comparison_count": 10282,
+      "failed": 0
+    },
+    {
+      "dataset_id": "5bbed7116ac64610b44f64254cf4f064",
+      "currency": "BTC",
+      "records": 1186,
+      "fetched_at": "2026-12-06T16:55:24.409886Z",
+      "records_hash": "ff5b90ff99fa11ad36ef3ef9a9ef74e01e94b64f58fba5c9037cbfc8ae97e566",
+      "raw_hash": "ff1d37b4d94483b461f8384449fab98b15bc192670d7c9f656eefd68ca37e706",
+      "comparison_count": 13824,
+      "failed": 0
+    }
+  ],
+  "normalization_comparisons": 24106,
+  "normalization_failed": 0,
+  "current_engine_heston": {
+    "engine_version": {
+      "engine": "C++20",
+      "version": "0.11.2"
+    },
+    "engine_sha256": "cffa1841b0d4081c48d88433344878d1efe4a41060c46115f7ee633f742b90ff",
+    "same_original_params": true,
+    "exact_result_match": true,
+    "flags": {
+      "optimizer_converged": true,
+      "pricing_converged": true,
+      "fit_within_tolerance": false,
+      "converged": false
+    },
+    "training_spread_rmse": 2.07007944849207,
+    "holdout_spread_rmse": 1.9149638254769308
+  },
+  "independent_model_checks": [
+    {
+      "method": "ssvi_calibrate",
+      "experiment_id": "205fab49b757464fa64c82f1f6b4a27a",
+      "dataset_id": "325c591c55a04856a1696fea561d55e0",
+      "mode": "expiry_holdout",
+      "native_objective": 130.71338020427174,
+      "independent_price_max_error": 3.410605131648481e-13,
+      "independent_starts": [
+        {
+          "cost": 130.7133802042714,
+          "success": true,
+          "nfev": 5,
+          "optimality": 4.0783880462829763e-07
+        },
+        {
+          "cost": 130.71338020427146,
+          "success": true,
+          "nfev": 11,
+          "optimality": 9.176272405904561e-05
+        },
+        {
+          "cost": 130.71338020427228,
+          "success": true,
+          "nfev": 10,
+          "optimality": 0.0001443795612169844
+        },
+        {
+          "cost": 130.71338020427226,
+          "success": true,
+          "nfev": 13,
+          "optimality": 0.0006373884485344357
+        }
+      ],
+      "native_converged": true,
+      "native_accepted": false,
+      "training": {
+        "count": 92,
+        "max_spread_residual": 9.684402516902164,
+        "price_rmse": 1.3366695560142214,
+        "spread_rmse": 1.6857031831944775,
+        "within_bid_ask_fraction": 0.6847826086956522
+      },
+      "strike_holdout": {
+        "count": 18,
+        "max_spread_residual": 1.8817763308651136,
+        "price_rmse": 1.1525715348179777,
+        "spread_rmse": 0.9511926754599346,
+        "within_bid_ask_fraction": 0.7222222222222222
+      },
+      "whole_expiry_holdout": {
+        "count": 18,
+        "max_spread_residual": 1.630917403249297,
+        "price_rmse": 0.8636261272974347,
+        "spread_rmse": 0.8348327810536855,
+        "within_bid_ask_fraction": 0.7222222222222222
+      }
+    },
+    {
+      "method": "ssvi_calibrate",
+      "experiment_id": "d51b95c2ae0346a7a59a120ba4256dbe",
+      "dataset_id": "325c591c55a04856a1696fea561d55e0",
+      "mode": "observed_expiries",
+      "native_objective": 135.23394154642344,
+      "independent_price_max_error": 5.684341886080801e-13,
+      "independent_starts": [
+        {
+          "cost": 135.2339415464226,
+          "success": true,
+          "nfev": 3,
+          "optimality": 7.733802927342097e-07
+        },
+        {
+          "cost": 135.23394154642187,
+          "success": true,
+          "nfev": 13,
+          "optimality": 0.0003432211080700865
+        },
+        {
+          "cost": 135.2339415464218,
+          "success": true,
+          "nfev": 10,
+          "optimality": 0.0002264459563156268
+        },
+        {
+          "cost": 135.23394154642207,
+          "success": true,
+          "nfev": 13,
+          "optimality": 0.0008065036139752257
+        }
+      ],
+      "native_converged": true,
+      "native_accepted": false,
+      "training": {
+        "count": 107,
+        "max_spread_residual": 9.91644911104741,
+        "price_rmse": 1.2129036693945032,
+        "spread_rmse": 1.5898859157709377,
+        "within_bid_ask_fraction": 0.7289719626168224
+      },
+      "strike_holdout": {
+        "count": 21,
+        "max_spread_residual": 1.7360818177278283,
+        "price_rmse": 1.0682872824854566,
+        "spread_rmse": 0.8583103725300552,
+        "within_bid_ask_fraction": 0.8095238095238095
+      },
+      "whole_expiry_holdout": {
+        "count": 0,
+        "max_spread_residual": null,
+        "price_rmse": null,
+        "spread_rmse": null,
+        "within_bid_ask_fraction": null
+      }
+    },
+    {
+      "method": "ssvi_calibrate",
+      "experiment_id": "52960c7fce5347b689a0b04d53fb13e2",
+      "dataset_id": "5bbed7116ac64610b44f64254cf4f064",
+      "mode": "expiry_holdout",
+      "native_objective": 373.9466812793889,
+      "independent_price_max_error": 1.4551915228366852e-11,
+      "independent_starts": [
+        {
+          "cost": 373.9466812788479,
+          "success": true,
+          "nfev": 2,
+          "optimality": 0.001958400922146952
+        },
+        {
+          "cost": 373.94668127911893,
+          "success": true,
+          "nfev": 17,
+          "optimality": 0.0036370095805529586
+        },
+        {
+          "cost": 373.9466812789152,
+          "success": true,
+          "nfev": 21,
+          "optimality": 0.0024679717714487927
+        },
+        {
+          "cost": 373.9466812793659,
+          "success": true,
+          "nfev": 18,
+          "optimality": 0.0036844181237459073
+        }
+      ],
+      "native_converged": true,
+      "native_accepted": false,
+      "training": {
+        "count": 92,
+        "max_spread_residual": 9.648315106459572,
+        "price_rmse": 78.38002891096686,
+        "spread_rmse": 2.851188467987817,
+        "within_bid_ask_fraction": 0.32608695652173914
+      },
+      "strike_holdout": {
+        "count": 18,
+        "max_spread_residual": 4.511102961125783,
+        "price_rmse": 77.62634703637923,
+        "spread_rmse": 2.2966326501023633,
+        "within_bid_ask_fraction": 0.2777777777777778
+      },
+      "whole_expiry_holdout": {
+        "count": 18,
+        "max_spread_residual": 3.9485088542979407,
+        "price_rmse": 77.66369943872095,
+        "spread_rmse": 2.2921769968017602,
+        "within_bid_ask_fraction": 0.3888888888888889
+      }
+    },
+    {
+      "method": "ssvi_calibrate",
+      "experiment_id": "1377a50b5157455a951bfcd773eaa981",
+      "dataset_id": "5bbed7116ac64610b44f64254cf4f064",
+      "mode": "observed_expiries",
+      "native_objective": 400.7808146856044,
+      "independent_price_max_error": 1.3642420526593924e-11,
+      "independent_starts": [
+        {
+          "cost": 400.78081468485914,
+          "success": true,
+          "nfev": 2,
+          "optimality": 0.0018644379209041349
+        },
+        {
+          "cost": 400.78081468507025,
+          "success": true,
+          "nfev": 16,
+          "optimality": 0.0035768456564861887
+        },
+        {
+          "cost": 400.780814684888,
+          "success": true,
+          "nfev": 22,
+          "optimality": 0.0018723208804703334
+        },
+        {
+          "cost": 400.7808146848821,
+          "success": true,
+          "nfev": 18,
+          "optimality": 0.0018347723492995597
+        }
+      ],
+      "native_converged": true,
+      "native_accepted": false,
+      "training": {
+        "count": 107,
+        "max_spread_residual": 9.630923061200575,
+        "price_rmse": 76.35867739381752,
+        "spread_rmse": 2.7370111766376355,
+        "within_bid_ask_fraction": 0.29906542056074764
+      },
+      "strike_holdout": {
+        "count": 21,
+        "max_spread_residual": 4.516483100470258,
+        "price_rmse": 75.34728347291363,
+        "spread_rmse": 2.258907075528548,
+        "within_bid_ask_fraction": 0.23809523809523808
+      },
+      "whole_expiry_holdout": {
+        "count": 0,
+        "max_spread_residual": null,
+        "price_rmse": null,
+        "spread_rmse": null,
+        "within_bid_ask_fraction": null
+      }
+    },
+    {
+      "method": "heston_calibrate",
+      "experiment_id": "33b90889aee44b7ca7efffcccc290c2f",
+      "dataset_id": "6b89d65f52894c4c9218a1f0d37c3a17",
+      "independent_characteristic_engine": "QuantLib AnalyticHestonEngine.chF exact maturity, zero-carry unit-forward process; NumPy512/1024Gauss-Legendre Lewis inversion on[0,300]",
+      "max_512_1024_price_difference": 6.052434997627643e-09,
+      "max_native_independent_price_difference": 6.446847322649774e-08,
+      "max_native_independent_difference_spreads": 4.972333612729855e-09,
+      "optimizer_converged": true,
+      "pricing_converged": true,
+      "fit_within_tolerance": false,
+      "train_metrics": {
+        "count": 24,
+        "max_spread_residual": 4.55040917166747,
+        "price_rmse": 55.693400679570765,
+        "spread_rmse": 2.07007944849207,
+        "within_bid_ask_fraction": 0.4166666666666667
+      },
+      "holdout_metrics": {
+        "count": 6,
+        "max_spread_residual": 4.276476303975499,
+        "price_rmse": 37.175297307265005,
+        "spread_rmse": 1.9149638254769308,
+        "within_bid_ask_fraction": 0.5
+      },
+      "multi_start_results": [
+        {
+          "converged": true,
+          "iterations": 28,
+          "objective": 51.42273838427818,
+          "reason": "small_step_and_objective_change",
+          "start": 0
+        },
+        {
+          "converged": true,
+          "iterations": 15,
+          "objective": 51.42273838432983,
+          "reason": "small_step_and_objective_change",
+          "start": 1
+        },
+        {
+          "converged": true,
+          "iterations": 11,
+          "objective": 51.42273838426777,
+          "reason": "small_step_and_objective_change",
+          "start": 2
+        }
+      ],
+      "max_candidate_final_difference_spread_units": 1.515214886557138e-06,
+      "max_estimated_price_integration_error": 1.3096945458386244e-06
+    }
+  ],
+  "convex": {
+    "checked_at": "2026-12-07T08:16:06.132081+00:00",
+    "scope": "Independent interpolation and fit metrics for retained convex surfaces; no refitting, filtering, threshold changes or provider requests",
+    "checks": [
+      {
+        "case": "ETH/expiry_holdout all selected quotes evaluated",
+        "passed": true
+      },
+      {
+        "case": "ETH/expiry_holdout direct scalar interpolation agrees with native prices",
+        "passed": true
+      },
+      {
+        "case": "ETH/expiry_holdout/training exact role count",
+        "passed": true
+      },
+      {
+        "case": "ETH/expiry_holdout/training independent spreadRMSE",
+        "passed": true
+      },
+      {
+        "case": "ETH/expiry_holdout/training independent bidask fraction",
+        "passed": true
+      },
+      {
+        "case": "ETH/expiry_holdout/strike_holdout exact role count",
+        "passed": true
+      },
+      {
+        "case": "ETH/expiry_holdout/strike_holdout independent spreadRMSE",
+        "passed": true
+      },
+      {
+        "case": "ETH/expiry_holdout/strike_holdout independent bidask fraction",
+        "passed": true
+      },
+      {
+        "case": "ETH/expiry_holdout/whole_expiry_holdout exact role count",
+        "passed": true
+      },
+      {
+        "case": "ETH/expiry_holdout/whole_expiry_holdout independent spreadRMSE",
+        "passed": true
+      },
+      {
+        "case": "ETH/expiry_holdout/whole_expiry_holdout independent bidask fraction",
+        "passed": true
+      },
+      {
+        "case": "ETH/observed_expiries all selected quotes evaluated",
+        "passed": true
+      },
+      {
+        "case": "ETH/observed_expiries direct scalar interpolation agrees with native prices",
+        "passed": true
+      },
+      {
+        "case": "ETH/observed_expiries/training exact role count",
+        "passed": true
+      },
+      {
+        "case": "ETH/observed_expiries/training independent spreadRMSE",
+        "passed": true
+      },
+      {
+        "case": "ETH/observed_expiries/training independent bidask fraction",
+        "passed": true
+      },
+      {
+        "case": "ETH/observed_expiries/strike_holdout exact role count",
+        "passed": true
+      },
+      {
+        "case": "ETH/observed_expiries/strike_holdout independent spreadRMSE",
+        "passed": true
+      },
+      {
+        "case": "ETH/observed_expiries/strike_holdout independent bidask fraction",
+        "passed": true
+      },
+      {
+        "case": "ETH/observed_expiries/whole_expiry_holdout exact role count",
+        "passed": true
+      },
+      {
+        "case": "BTC/expiry_holdout all selected quotes evaluated",
+        "passed": true
+      },
+      {
+        "case": "BTC/expiry_holdout direct scalar interpolation agrees with native prices",
+        "passed": true
+      },
+      {
+        "case": "BTC/expiry_holdout/training exact role count",
+        "passed": true
+      },
+      {
+        "case": "BTC/expiry_holdout/training independent spreadRMSE",
+        "passed": true
+      },
+      {
+        "case": "BTC/expiry_holdout/training independent bidask fraction",
+        "passed": true
+      },
+      {
+        "case": "BTC/expiry_holdout/strike_holdout exact role count",
+        "passed": true
+      },
+      {
+        "case": "BTC/expiry_holdout/strike_holdout independent spreadRMSE",
+        "passed": true
+      },
+      {
+        "case": "BTC/expiry_holdout/strike_holdout independent bidask fraction",
+        "passed": true
+      },
+      {
+        "case": "BTC/expiry_holdout/whole_expiry_holdout exact role count",
+        "passed": true
+      },
+      {
+        "case": "BTC/expiry_holdout/whole_expiry_holdout independent spreadRMSE",
+        "passed": true
+      },
+      {
+        "case": "BTC/expiry_holdout/whole_expiry_holdout independent bidask fraction",
+        "passed": true
+      },
+      {
+        "case": "BTC/observed_expiries all selected quotes evaluated",
+        "passed": true
+      },
+      {
+        "case": "BTC/observed_expiries direct scalar interpolation agrees with native prices",
+        "passed": true
+      },
+      {
+        "case": "BTC/observed_expiries/training exact role count",
+        "passed": true
+      },
+      {
+        "case": "BTC/observed_expiries/training independent spreadRMSE",
+        "passed": true
+      },
+      {
+        "case": "BTC/observed_expiries/training independent bidask fraction",
+        "passed": true
+      },
+      {
+        "case": "BTC/observed_expiries/strike_holdout exact role count",
+        "passed": true
+      },
+      {
+        "case": "BTC/observed_expiries/strike_holdout independent spreadRMSE",
+        "passed": true
+      },
+      {
+        "case": "BTC/observed_expiries/strike_holdout independent bidask fraction",
+        "passed": true
+      },
+      {
+        "case": "BTC/observed_expiries/whole_expiry_holdout exact role count",
+        "passed": true
+      }
+    ],
+    "runs": [
+      {
+        "currency": "ETH",
+        "mode": "expiry_holdout",
+        "experiment_id": "5d5f393673444ec88636e984be8ebe62",
+        "accepted": false,
+        "solver_converged": true,
+        "interpolation": "sqrt_time",
+        "max_independent_price_error": 8.526512829121202e-14,
+        "metrics": {
+          "training": {
+            "spread_rmse": 2.3109313850114607e-05,
+            "within_bid_ask_fraction": 1.0
+          },
+          "strike_holdout": {
+            "spread_rmse": 0.3293849007553202,
+            "within_bid_ask_fraction": 1.0
+          },
+          "whole_expiry_holdout": {
+            "spread_rmse": 1.5986866904614045,
+            "within_bid_ask_fraction": 0.4444444444444444
+          }
+        }
+      },
+      {
+        "currency": "ETH",
+        "mode": "observed_expiries",
+        "experiment_id": "8b39eb4efc814d5c9f9091fc63b876b7",
+        "accepted": true,
+        "solver_converged": true,
+        "interpolation": "sqrt_time",
+        "max_independent_price_error": 5.684341886080802e-14,
+        "metrics": {
+          "training": {
+            "spread_rmse": 2.1699442512481397e-05,
+            "within_bid_ask_fraction": 1.0
+          },
+          "strike_holdout": {
+            "spread_rmse": 0.38711634264997746,
+            "within_bid_ask_fraction": 0.9523809523809523
+          }
+        }
+      },
+      {
+        "currency": "BTC",
+        "mode": "expiry_holdout",
+        "experiment_id": "b315d948cdaa41fc9e2ccf1a82e8cde3",
+        "accepted": false,
+        "solver_converged": true,
+        "interpolation": "sqrt_time",
+        "max_independent_price_error": 1.8189894035458565e-12,
+        "metrics": {
+          "training": {
+            "spread_rmse": 0.023156260990308358,
+            "within_bid_ask_fraction": 1.0
+          },
+          "strike_holdout": {
+            "spread_rmse": 0.288256325199212,
+            "within_bid_ask_fraction": 1.0
+          },
+          "whole_expiry_holdout": {
+            "spread_rmse": 2.7503873756313393,
+            "within_bid_ask_fraction": 0.16666666666666666
+          }
+        }
+      },
+      {
+        "currency": "BTC",
+        "mode": "observed_expiries",
+        "experiment_id": "a56ab5123c814416b38f39c31aa0865e",
+        "accepted": true,
+        "solver_converged": true,
+        "interpolation": "sqrt_time",
+        "max_independent_price_error": 1.8189894035458565e-12,
+        "metrics": {
+          "training": {
+            "spread_rmse": 0.02147190525003415,
+            "within_bid_ask_fraction": 1.0
+          },
+          "strike_holdout": {
+            "spread_rmse": 0.3429173150250782,
+            "within_bid_ask_fraction": 1.0
+          }
+        }
+      }
+    ],
+    "status": "passed",
+    "check_count": 40,
+    "failed_check_count": 0,
+    "receipt_hash": "5387dae13ed87082e0b4c356e9730bd5dbd3151d09acb9c897a70ea83520a521"
+  },
+  "private_proof_sha256": {
+    "data": "015569d526d690a5991194bac41be8bfbd0d83af64a7ecdf4d9dc03850125575",
+    "models": "843017993af470aba3fbf44f3358bcc18ea3f762670d51c0d6f00831f9953817",
+    "convex": "cee35d0ae16b066333bcf92edb52df49c911318b0d1e470e7d06336695287978"
+  },
+  "conclusion": "Retained quote normalization, pricing, local optimization and convex interpolation reproduce the observed model-fit failures; no implementation defect was demonstrated.",
+  "limits": [
+    "Specific retained single-venue crypto snapshots; no current-market or universal-fit claim",
+    "Independent local optimizers do not prove global optimality",
+    "Approved observed-expiry convex fits retain exact calibrated-maturity scope",
+    "Existing rejection and receipt-availability gates remain effective"
+  ],
+  "receipt_hash": "934a4d3726417046a3edabe91cbd1dc9bb04d6d3cf91b531b5e5482ddc5c8213"
+}

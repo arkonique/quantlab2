@@ -1,0 +1,119 @@
+{
+  "name": "HYPOTHETICAL CAD CORRA calibration, dated valuation and quote refit risk",
+  "steps": [
+    {
+      "id": "curve",
+      "method": "multicurve_bootstrap",
+      "hypothesis": "Hypothetical zero quotes; no observed market-fit claim.",
+      "rate_selection": {
+        "currency": "CAD",
+        "valuation_time": "2026-12-06T18:00:00Z"
+      },
+      "params": {
+        "discount_quotes": [
+          {
+            "kind": "zero",
+            "id": "HYPOTHETICAL-CAD-0.01",
+            "pillar_time": 0.01,
+            "end_time": 0.01,
+            "quote": 0.03,
+            "available_time": 0
+          },
+          {
+            "kind": "zero",
+            "id": "HYPOTHETICAL-CAD-0.25",
+            "pillar_time": 0.25,
+            "end_time": 0.25,
+            "quote": 0.03,
+            "available_time": 0
+          },
+          {
+            "kind": "zero",
+            "id": "HYPOTHETICAL-CAD-0.5",
+            "pillar_time": 0.5,
+            "end_time": 0.5,
+            "quote": 0.03,
+            "available_time": 0
+          },
+          {
+            "kind": "zero",
+            "id": "HYPOTHETICAL-CAD-1",
+            "pillar_time": 1,
+            "end_time": 1,
+            "quote": 0.03,
+            "available_time": 0
+          },
+          {
+            "kind": "zero",
+            "id": "HYPOTHETICAL-CAD-2",
+            "pillar_time": 2,
+            "end_time": 2,
+            "quote": 0.03,
+            "available_time": 0
+          }
+        ],
+        "discount_projection_indices": [
+          "CAD-CORRA"
+        ],
+        "projection_groups": []
+      }
+    },
+    {
+      "id": "price",
+      "method": "multicurve_swap",
+      "dated_trade": {
+        "currency": "CAD",
+        "valuation_time": "2026-12-06T18:00:00Z",
+        "notional": 1000000,
+        "legs": [
+          {
+            "kind": "fixed",
+            "direction": "pay",
+            "rate": 0.03,
+            "start": "2026-12-08",
+            "end": "2027-12-08"
+          },
+          {
+            "kind": "overnight",
+            "direction": "receive",
+            "start": "2026-12-08",
+            "end": "2027-12-08"
+          }
+        ]
+      },
+      "rate_curve_fit_id": {
+        "$ref": "curve.id"
+      }
+    },
+    {
+      "id": "quote_risk",
+      "method": "multicurve_quote_risk",
+      "dated_trade": {
+        "currency": "CAD",
+        "valuation_time": "2026-12-06T18:00:00Z",
+        "notional": 1000000,
+        "legs": [
+          {
+            "kind": "fixed",
+            "direction": "pay",
+            "rate": 0.03,
+            "start": "2026-12-08",
+            "end": "2027-12-08"
+          },
+          {
+            "kind": "overnight",
+            "direction": "receive",
+            "start": "2026-12-08",
+            "end": "2027-12-08"
+          }
+        ]
+      },
+      "rate_curve_fit_id": {
+        "$ref": "curve.id"
+      },
+      "params": {
+        "bump": 0.0001
+      }
+    }
+  ]
+}

@@ -1,0 +1,180 @@
+[
+  {
+    "id": "sharadar_tickers",
+    "name": "Sharadar security master (own subscription)",
+    "category": "Historical instrument identity",
+    "docs_url": "https://sharadar.com/docs/tickers",
+    "terms_url": "https://sharadar.com/terms",
+    "status": "implemented",
+    "key_required": true,
+    "credential_fields": [
+      {
+        "name": "api_key",
+        "label": "Your Sharadar API key (licensed scope)",
+        "required": true,
+        "secret": true
+      }
+    ],
+    "free_tier": false,
+    "access": "Authenticated HTTPS JSON; one explicit bounded page",
+    "limitations": "Optional BYO subscription. Offline-fixture validated only, no paid/live requests performed. Full historical scope, terminal outcomes and original publication vintages are not guaranteed. Prices/actions stay unbound to permanent IDs until reviewed master linkage. No automatic retries, pages or bulk redirects.",
+    "sample_params": {
+      "table": "stocks",
+      "limit": 1000,
+      "skip": 0
+    },
+    "coverage": "Provider-entitled active/delisted US stock/fund metadata",
+    "history": "Prices from December 1997; actions from January 1998; subscription history limits apply.",
+    "update_frequency": "Provider daily updates; publication/correction vintages not inferred.",
+    "cost": "Paid entitlement required for broad history. Prices Full History listed USD39/month or USD299/year on 2026-12-06; confirm current checkout and license.",
+    "integration_notes": "Direct api.sharadar.com/v1.0/data/tickers endpoint parser; explicit from/to required except tickers. No demo key and no ticker identity guess.",
+    "setup_required": true,
+    "license": {
+      "kind": "User-provided personal or separately authorized commercial license",
+      "reference": "https://sharadar.com/terms",
+      "subscription_page": "https://sharadar.com/subscribe",
+      "redistribution_included": false,
+      "retention": "License-specific; personal terms require deletion after termination.",
+      "checked_on": "2026-12-06"
+    },
+    "validation": {
+      "offline_fixture_tested": true,
+      "live_verified": false
+    }
+  },
+  {
+    "id": "sharadar_actions",
+    "name": "Sharadar corporate actions (own subscription)",
+    "category": "Corporate actions",
+    "docs_url": "https://sharadar.com/docs/actions",
+    "terms_url": "https://sharadar.com/terms",
+    "status": "implemented",
+    "key_required": true,
+    "credential_fields": [
+      {
+        "name": "api_key",
+        "label": "Your Sharadar API key (licensed scope)",
+        "required": true,
+        "secret": true
+      }
+    ],
+    "free_tier": false,
+    "access": "Authenticated HTTPS JSON; one explicit bounded page",
+    "limitations": "Optional BYO subscription. Offline-fixture validated only, no paid/live requests performed. Full historical scope, terminal outcomes and original publication vintages are not guaranteed. Prices/actions stay unbound to permanent IDs until reviewed master linkage. No automatic retries, pages or bulk redirects.",
+    "sample_params": {
+      "from": "2019-01-01",
+      "to": "2019-01-07",
+      "limit": 1000,
+      "skip": 0,
+      "ticker": "AAPL"
+    },
+    "coverage": "Provider-entitled active/delisted US corporate actions",
+    "history": "Prices from December 1997; actions from January 1998; subscription history limits apply.",
+    "update_frequency": "Provider daily updates; publication/correction vintages not inferred.",
+    "cost": "Paid entitlement required for broad history. Prices Full History listed USD39/month or USD299/year on 2026-12-06; confirm current checkout and license.",
+    "integration_notes": "Direct api.sharadar.com/v1.0/data/actions endpoint parser; explicit from/to required except tickers. No demo key and no ticker identity guess.",
+    "setup_required": true,
+    "license": {
+      "kind": "User-provided personal or separately authorized commercial license",
+      "reference": "https://sharadar.com/terms",
+      "subscription_page": "https://sharadar.com/subscribe",
+      "redistribution_included": false,
+      "retention": "License-specific; personal terms require deletion after termination.",
+      "checked_on": "2026-12-06"
+    },
+    "validation": {
+      "offline_fixture_tested": true,
+      "live_verified": false
+    }
+  },
+  {
+    "id": "sharadar_stocks",
+    "name": "Sharadar stock prices (own subscription)",
+    "category": "Historical market prices",
+    "docs_url": "https://sharadar.com/docs/stocks",
+    "terms_url": "https://sharadar.com/terms",
+    "status": "implemented",
+    "key_required": true,
+    "credential_fields": [
+      {
+        "name": "api_key",
+        "label": "Your Sharadar API key (licensed scope)",
+        "required": true,
+        "secret": true
+      }
+    ],
+    "free_tier": false,
+    "access": "Authenticated HTTPS JSON; one explicit bounded page",
+    "limitations": "Optional BYO subscription. Offline-fixture validated only, no paid/live requests performed. Full historical scope, terminal outcomes and original publication vintages are not guaranteed. Prices/actions stay unbound to permanent IDs until reviewed master linkage. No automatic retries, pages or bulk redirects.",
+    "sample_params": {
+      "from": "2019-01-01",
+      "to": "2019-01-07",
+      "limit": 1000,
+      "skip": 0,
+      "ticker": "AAPL"
+    },
+    "coverage": "Provider-entitled active/delisted US stock prices",
+    "history": "Prices from December 1997; actions from January 1998; subscription history limits apply.",
+    "update_frequency": "Provider daily updates; publication/correction vintages not inferred.",
+    "cost": "Paid entitlement required for broad history. Prices Full History listed USD39/month or USD299/year on 2026-12-06; confirm current checkout and license.",
+    "integration_notes": "Direct api.sharadar.com/v1.0/data/stocks endpoint parser; explicit from/to required except tickers. No demo key and no ticker identity guess.",
+    "setup_required": true,
+    "license": {
+      "kind": "User-provided personal or separately authorized commercial license",
+      "reference": "https://sharadar.com/terms",
+      "subscription_page": "https://sharadar.com/subscribe",
+      "redistribution_included": false,
+      "retention": "License-specific; personal terms require deletion after termination.",
+      "checked_on": "2026-12-06"
+    },
+    "validation": {
+      "offline_fixture_tested": true,
+      "live_verified": false
+    }
+  },
+  {
+    "id": "sharadar_funds",
+    "name": "Sharadar fund prices (own subscription)",
+    "category": "Historical market prices",
+    "docs_url": "https://sharadar.com/docs/funds",
+    "terms_url": "https://sharadar.com/terms",
+    "status": "implemented",
+    "key_required": true,
+    "credential_fields": [
+      {
+        "name": "api_key",
+        "label": "Your Sharadar API key (licensed scope)",
+        "required": true,
+        "secret": true
+      }
+    ],
+    "free_tier": false,
+    "access": "Authenticated HTTPS JSON; one explicit bounded page",
+    "limitations": "Optional BYO subscription. Offline-fixture validated only, no paid/live requests performed. Full historical scope, terminal outcomes and original publication vintages are not guaranteed. Prices/actions stay unbound to permanent IDs until reviewed master linkage. No automatic retries, pages or bulk redirects.",
+    "sample_params": {
+      "from": "2019-01-01",
+      "to": "2019-01-07",
+      "limit": 1000,
+      "skip": 0,
+      "ticker": "SPY"
+    },
+    "coverage": "Provider-entitled active/delisted US fund prices",
+    "history": "Prices from December 1997; actions from January 1998; subscription history limits apply.",
+    "update_frequency": "Provider daily updates; publication/correction vintages not inferred.",
+    "cost": "Paid entitlement required for broad history. Prices Full History listed USD39/month or USD299/year on 2026-12-06; confirm current checkout and license.",
+    "integration_notes": "Direct api.sharadar.com/v1.0/data/funds endpoint parser; explicit from/to required except tickers. No demo key and no ticker identity guess.",
+    "setup_required": true,
+    "license": {
+      "kind": "User-provided personal or separately authorized commercial license",
+      "reference": "https://sharadar.com/terms",
+      "subscription_page": "https://sharadar.com/subscribe",
+      "redistribution_included": false,
+      "retention": "License-specific; personal terms require deletion after termination.",
+      "checked_on": "2026-12-06"
+    },
+    "validation": {
+      "offline_fixture_tested": true,
+      "live_verified": false
+    }
+  }
+]

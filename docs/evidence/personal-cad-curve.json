@@ -1,0 +1,112 @@
+{
+  "checked_at": "2026-12-07T07:41:47.437137+00:00",
+  "status": "passed",
+  "source_id": "atlantis_cad_ois",
+  "dataset_id": "23e0918e31244850b17b4ef67a42a30b",
+  "source_curve_date": "2026-12-04",
+  "source_nodes": 32,
+  "raw_hash": "f9d065183383e6451890c5f70dfd45117e0976a4c75a568d711430278a76b1b1",
+  "records_hash": "6b9ff7dcb1e7060dd55bc04583f592acf48f02a1ef10c982c4c77f80ece081b1",
+  "original_json_sha256": "ef2e2f952c829accefe8785df50be43eebc68ba42445ef2bb84b26d4e936b8ec",
+  "fetched_at": "2026-12-07T07:41:46.379591+00:00",
+  "source_grid_years": [
+    0.25,
+    30
+  ],
+  "curve_experiment_id": "cc46ff16b9db427a8574501881d69a0d",
+  "swap_experiment_id": "9b255bd19c05438a9ac1cf8d9ca33414",
+  "engine_sha256": "cffa1841b0d4081c48d88433344878d1efe4a41060c46115f7ee633f742b90ff",
+  "check_count": 20,
+  "failed_check_count": 0,
+  "checks": [
+    {
+      "case": "32 original export coordinates retained",
+      "passed": true
+    },
+    {
+      "case": "Exact received CAD CORRA discount identity",
+      "passed": true
+    },
+    {
+      "case": "No original publication time invented",
+      "passed": true
+    },
+    {
+      "case": "Raw response hash matches receipt",
+      "passed": true
+    },
+    {
+      "case": "All normalized factors match raw coordinates",
+      "passed": true
+    },
+    {
+      "case": "C++ accepts complete 32-node curve",
+      "passed": true
+    },
+    {
+      "case": "Independent rolled log-discount reference 0",
+      "passed": true
+    },
+    {
+      "case": "Independent rolled log-discount reference 0.25",
+      "passed": true
+    },
+    {
+      "case": "Independent rolled log-discount reference 1",
+      "passed": true
+    },
+    {
+      "case": "Independent rolled log-discount reference 5",
+      "passed": true
+    },
+    {
+      "case": "Independent rolled log-discount reference 10",
+      "passed": true
+    },
+    {
+      "case": "Independent rolled log-discount reference 20",
+      "passed": true
+    },
+    {
+      "case": "Independent rolled log-discount reference 29",
+      "passed": true
+    },
+    {
+      "case": "Independent future CAD swap cashflow PV",
+      "passed": true
+    },
+    {
+      "case": "Exact archived curve replay",
+      "passed": true
+    },
+    {
+      "case": "Exact archived dated_swap replay",
+      "passed": true
+    },
+    {
+      "case": "CAD cannot supply AUD",
+      "passed": true
+    },
+    {
+      "case": "CAD cannot supply NZD",
+      "passed": true
+    },
+    {
+      "case": "Vendor nodes cannot become independent market calibration quotes",
+      "passed": true
+    },
+    {
+      "case": "Existing user paper accounts unchanged",
+      "passed": true
+    }
+  ],
+  "archived_replay": true,
+  "scope": "Personal local research; received vendor-modelled discount curve, not executable quotes or independent par-quote fit approval.",
+  "limitations": [
+    "Underlying source reconstruction and collateral convention not independently certified",
+    "Original publication vintage unknown; actual completed receipt controls availability",
+    "Frozen source-date roll, log-discount interpolation and unit epoch anchor are explicit model operations",
+    "AUD/NZD OIS curves not supplied; current SARON remains an accepted limitation"
+  ],
+  "receipt_hash": "8be39b82b5356e94f53eba4ea478b87d8756ff82c6f0aa8cf24698d9ae80b351"
+}

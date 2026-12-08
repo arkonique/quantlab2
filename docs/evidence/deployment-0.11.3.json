@@ -1,0 +1,77 @@
+{
+  "version": "0.11.3",
+  "checked_at": "2026-12-07T08:24:12.733435+00:00",
+  "status": "passed",
+  "deployment": "authenticated loopback on port8765",
+  "native_engine_sha256": "cffa1841b0d4081c48d88433344878d1efe4a41060c46115f7ee633f742b90ff",
+  "monitor_worker": {
+    "last_tick": "2026-12-07T08:24:07.582928+00:00",
+    "checked_rules": 0,
+    "state": "running",
+    "local_only": true,
+    "requires_running_service": true
+  },
+  "unauthenticated_private_api": "rejected HTTP401",
+  "served_assets_sha256": {
+    "index.html": "55d4ed4357dfd3a1e9edd3cabc6420eb8315277e41344864965ec5378bf1a692",
+    "app.js": "71e4eae8a756a0c24b2880bfa2c05fd73f62f1123ab93f8fdc654ec887c4cea7",
+    "styles.css": "1b17de53273789c6d77dd428f006e34b54060de0f2792428b9f1e513f901e28b",
+    "theme.js": "af36adf249c5af8898c5478ffd692d1f992144200185cdddd5b90fb2c7e7bed4"
+  },
+  "configured_connections": 41,
+  "user_paper_account_count": 0,
+  "catalog_entries": 98,
+  "source_nodes": 32,
+  "source_api_key_required": false,
+  "actual_curve_date": "2026-12-04",
+  "source_bound_curve_and_swap_replay": true,
+  "actual_source_validation_receipt_hash": "8be39b82b5356e94f53eba4ea478b87d8756ff82c6f0aa8cf24698d9ae80b351",
+  "published_curve_validation": {
+    "id": "1ca92f55f8db445890d503d0a5a9f245",
+    "status": "incomplete",
+    "available_curve_validation_status": "passed",
+    "check_count": 262,
+    "failed_check_count": 0,
+    "currency_count": 5,
+    "projection_curve_count": 4,
+    "projection_experiment_count": 5,
+    "saron_observation_count": 6903,
+    "missing_currencies": [
+      "AUD",
+      "NZD"
+    ],
+    "finished_at": "2026-12-07T07:43:56.560697+00:00",
+    "path": "D:\\Projects\\quantlab2\\.quantlab\\evidence\\1ca92f55f8db445890d503d0a5a9f245\\curve-market.json"
+  },
+  "limitations": [
+    "Current SARON accepted limitation; no further acquisition attempted",
+    "AUD18-month cash futures and NZD bank-bill swaps do not establish full AONIA/NZIONA OIS curves",
+    "CAD vendor-modelled discount factors are distinct from independent executable par quotes"
+  ],
+  "endpoint_repair": {
+    "bluesky_posts": 50,
+    "api_source_status": "passed",
+    "free_fixing_sources": "passed",
+    "primary_rba_rbnz": "HTTP403",
+    "native_engine_version": "0.11.2",
+    "native_binary_unchanged": true,
+    "feed_repair_receipt_hash": "5300b9728128265a2bb36e237013b6e0cafe90fa058f98a93baf96e40f11aed7"
+  },
+  "browser_qa": {
+    "status": "passed",
+    "version": "0.11.3",
+    "checks": [
+      "Bluesky source connected and no-key access displayed",
+      "Saved personal-use connection used by Fetch dialog",
+      "Fetch and store snapshot completed successfully",
+      "Saved snapshot confirmation displayed",
+      "No browser warnings or errors",
+      "No horizontal overflow"
+    ],
+    "actual_stored_dataset_id": "79a2c654b18a4817a66d7ea6d8477897",
+    "actual_stored_records": 50,
+    "raw_hash": "712e1649681668ab4a6ab1928af3b2953021ef62b17acc7f45a1c0e037cb8782",
+    "records_hash": "4945c16d0982bcb7c533ee91bf1f68a714885ce92199bb163e7b205b701c62b2"
+  },
+  "receipt_hash": "9be917fa2dcfa6e7d110811852547bf30a8dd2e3ada5ed43431fb7a16630488f"
+}

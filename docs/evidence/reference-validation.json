@@ -1,0 +1,284 @@
+{
+  "schema_version": 1,
+  "created_utc": "2026-12-07T07:39:07.896331+00:00",
+  "seed": 20261205,
+  "status": "passed",
+  "checks": 6901,
+  "failed": 0,
+  "engine_sha256": "cffa1841b0d4081c48d88433344878d1efe4a41060c46115f7ee633f742b90ff",
+  "script_sha256": "ce897d001c79f2c30c72abbf46dc0bd598da5b4e8d0f884e830d3d374abdb1a8",
+  "versions": {
+    "python": "3.15.1",
+    "quantlib": "1.44",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1"
+  },
+  "solver_runtime": {
+    "available": true,
+    "engine": "HiGHS native C++ via scipy.optimize.linprog",
+    "numpy_version": "2.5.4",
+    "scipy_version": "1.18.1",
+    "adapter_sha256": "64805ea3eff97909f13974dde26217c25bf1eb57707379abadc13e11e3bdf79d",
+    "highs_version": "1.12.0",
+    "native_runtime_sha256": "4f10187567a0e11f5c6da699fcbf82f37d489406bd3f369d71d8165f493aaa56",
+    "python_version": "3.15.1"
+  },
+  "groups": {
+    "day_counts": {
+      "checks": 5015,
+      "failed": 0,
+      "maximum_absolute_error": 8.881784197001252e-16,
+      "maximum_tolerance_ratio": 0.0008881784197001252,
+      "tolerances": [
+        {
+          "absolute": 1e-12,
+          "relative": 0
+        }
+      ],
+      "failures": []
+    },
+    "nyse_full_day_calendar": {
+      "checks": 1096,
+      "failed": 0,
+      "maximum_absolute_error": 0.0,
+      "maximum_tolerance_ratio": 0.0,
+      "tolerances": [
+        {
+          "absolute": 0,
+          "relative": 0
+        }
+      ],
+      "failures": []
+    },
+    "business_day_adjustment": {
+      "checks": 400,
+      "failed": 0,
+      "maximum_absolute_error": 0.0,
+      "maximum_tolerance_ratio": 0.0,
+      "tolerances": [
+        {
+          "absolute": 0,
+          "relative": 0
+        }
+      ],
+      "failures": []
+    },
+    "coupon_schedule": {
+      "checks": 4,
+      "failed": 0,
+      "maximum_absolute_error": 0.0,
+      "maximum_tolerance_ratio": 0.0,
+      "tolerances": [
+        {
+          "absolute": 0,
+          "relative": 0
+        }
+      ],
+      "failures": []
+    },
+    "black_scholes_prices_greeks": {
+      "checks": 180,
+      "failed": 0,
+      "maximum_absolute_error": 9.947598300641403e-14,
+      "maximum_tolerance_ratio": 1.5690414150526494e-06,
+      "tolerances": [
+        {
+          "absolute": 1e-08,
+          "relative": 1e-09
+        }
+      ],
+      "failures": []
+    },
+    "forward_option_prices": {
+      "checks": 50,
+      "failed": 0,
+      "maximum_absolute_error": 2.0816681711721685e-17,
+      "maximum_tolerance_ratio": 1.6685557759983728e-05,
+      "tolerances": [
+        {
+          "absolute": 1e-12,
+          "relative": 1e-10
+        }
+      ],
+      "failures": []
+    },
+    "sabr_volatility": {
+      "checks": 20,
+      "failed": 0,
+      "maximum_absolute_error": 4.163336342344337e-16,
+      "maximum_tolerance_ratio": 1.5940828247438534e-06,
+      "tolerances": [
+        {
+          "absolute": 1e-10,
+          "relative": 1e-09
+        }
+      ],
+      "failures": []
+    },
+    "heston_price": {
+      "checks": 6,
+      "failed": 0,
+      "maximum_absolute_error": 4.263256414560601e-13,
+      "maximum_tolerance_ratio": 1.9621996368852406e-08,
+      "tolerances": [
+        {
+          "absolute": 2e-05,
+          "relative": 1e-07
+        }
+      ],
+      "failures": []
+    },
+    "heston_convergence_flag": {
+      "checks": 6,
+      "failed": 0,
+      "maximum_absolute_error": 0.0,
+      "maximum_tolerance_ratio": 0.0,
+      "tolerances": [
+        {
+          "absolute": 0,
+          "relative": 0
+        }
+      ],
+      "failures": []
+    },
+    "curve_discount_interpolation": {
+      "checks": 4,
+      "failed": 0,
+      "maximum_absolute_error": 2.220446049250313e-16,
+      "maximum_tolerance_ratio": 1.2263699157840097e-06,
+      "tolerances": [
+        {
+          "absolute": 1e-10,
+          "relative": 1e-10
+        }
+      ],
+      "failures": []
+    },
+    "bond_explicit_cashflows": {
+      "checks": 12,
+      "failed": 0,
+      "maximum_absolute_error": 1.3322676295501878e-15,
+      "maximum_tolerance_ratio": 1.053561405609347e-06,
+      "tolerances": [
+        {
+          "absolute": 1e-09,
+          "relative": 1e-10
+        },
+        {
+          "absolute": 1e-10,
+          "relative": 1e-09
+        },
+        {
+          "absolute": 1e-09,
+          "relative": 1e-09
+        }
+      ],
+      "failures": []
+    },
+    "swap_explicit_cashflows": {
+      "checks": 4,
+      "failed": 0,
+      "maximum_absolute_error": 3.2741809263825417e-11,
+      "maximum_tolerance_ratio": 1.1356461322202148e-05,
+      "tolerances": [
+        {
+          "absolute": 1e-07,
+          "relative": 1e-10
+        }
+      ],
+      "failures": []
+    },
+    "sample_covariance_pca": {
+      "checks": 16,
+      "failed": 0,
+      "maximum_absolute_error": 4.87890977618477e-19,
+      "maximum_tolerance_ratio": 4.7399643965444416e-07,
+      "tolerances": [
+        {
+          "absolute": 1e-12,
+          "relative": 1e-10
+        }
+      ],
+      "failures": []
+    },
+    "regression_lstsq_hac": {
+      "checks": 16,
+      "failed": 0,
+      "maximum_absolute_error": 2.7755575615628914e-17,
+      "maximum_tolerance_ratio": 2.3343978687920045e-07,
+      "tolerances": [
+        {
+          "absolute": 1e-10,
+          "relative": 1e-09
+        },
+        {
+          "absolute": 1e-12,
+          "relative": 1e-09
+        }
+      ],
+      "failures": []
+    },
+    "historical_risk": {
+      "checks": 24,
+      "failed": 0,
+      "maximum_absolute_error": 5.551115123125783e-17,
+      "maximum_tolerance_ratio": 5.551115123125783e-05,
+      "tolerances": [
+        {
+          "absolute": 1e-12,
+          "relative": 0
+        }
+      ],
+      "failures": []
+    },
+    "constrained_qp_slsqp": {
+      "checks": 24,
+      "failed": 0,
+      "maximum_absolute_error": 1.626124254486272e-07,
+      "maximum_tolerance_ratio": 0.07946118489762519,
+      "tolerances": [
+        {
+          "absolute": 0,
+          "relative": 0
+        },
+        {
+          "absolute": 1e-08,
+          "relative": 1e-08
+        },
+        {
+          "absolute": 2e-06,
+          "relative": 1e-06
+        }
+      ],
+      "failures": []
+    },
+    "cvar_highs_independent_grid": {
+      "checks": 24,
+      "failed": 0,
+      "maximum_absolute_error": 4.2260968993387826e-08,
+      "maximum_tolerance_ratio": 0.021130484496693913,
+      "tolerances": [
+        {
+          "absolute": 0,
+          "relative": 0
+        },
+        {
+          "absolute": 2e-06,
+          "relative": 0
+        },
+        {
+          "absolute": 1e-07,
+          "relative": 0
+        }
+      ],
+      "failures": []
+    }
+  },
+  "limits": [
+    "Cross-checks are numerical compatibility evidence, not independent external review or production certification.",
+    "Seeded finite cases do not cover every payoff, boundary, calibration, or market convention.",
+    "NYSE checks cover only published 2026-2028 regular-core full-day sessions; early closes are separately fixture-tested.",
+    "Curve/bond/swap references match explicit cashflows and conventions; no standard OIS/ISDA instrument claim is made.",
+    "HiGHS grid reference is a finite two-asset mesh; analytical and exact KKT tests complement it."
+  ]
+}

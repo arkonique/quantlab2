@@ -1,0 +1,619 @@
+{
+  "status": "passed",
+  "version": "0.12.0",
+  "checked_at": "2026-12-08T01:03:17.018714+00:00",
+  "coverage": {
+    "methods": 58,
+    "sources": 98,
+    "commands": 63,
+    "steps": 263,
+    "chapters": 11
+  },
+  "estimated_minutes": {
+    "min": 120,
+    "max": 160
+  },
+  "tutorial_suites": [
+    {
+      "suite": "six-products-v2.json",
+      "runs": [
+        {
+          "method": "walk_forward",
+          "receipt_hash": "416428496838563842453f08cc5d790e4e84dc152128389cd5c5b072ff089cc4",
+          "replay_matches": true,
+          "diagnostics": {}
+        },
+        {
+          "method": "risk",
+          "receipt_hash": "9d7f32d58d9fe6da7cdc0001eb1479bb493900567dfce51024c31a7a507e477b",
+          "replay_matches": true,
+          "diagnostics": {}
+        },
+        {
+          "method": "pricing",
+          "receipt_hash": "2b73df43f293af7f90e0e7a7c80bb40ef7af6d6e9cf85e5a2e43e075b614ccfc",
+          "replay_matches": true,
+          "diagnostics": {}
+        },
+        {
+          "method": "binomial",
+          "receipt_hash": "99c76e46291f91faaa8c7e7bc0a4885b663d2a554bc90445862dffa6e55dd835",
+          "replay_matches": true,
+          "diagnostics": {}
+        },
+        {
+          "method": "portfolio_revalue",
+          "receipt_hash": "b95a3eabe45d1c0cfdacc04dcb8a38bef09c2adf2d788914cab8d27df8875b9a",
+          "replay_matches": true,
+          "diagnostics": {
+            "result.converged": true
+          }
+        },
+        {
+          "method": "currency_consolidation",
+          "receipt_hash": "371614a5f986d6bb25a728d06ed6d825f452fa591abe03ef8f3dbf5aa087df3d",
+          "replay_matches": true,
+          "diagnostics": {
+            "result.accepted": true,
+            "result.converged": true
+          }
+        },
+        {
+          "method": "fx_attribution",
+          "receipt_hash": "aa87629009c02efc47e924784e34a83b32a4491e9ac5a5400f7bed20650c17f0",
+          "replay_matches": true,
+          "diagnostics": {
+            "result.accepted": true,
+            "result.converged": true
+          }
+        },
+        {
+          "method": "stationarity",
+          "receipt_hash": "3fee5bf4553398dc8627fb244e26afa9718c7de88ae8cfbabeaa8b0835859da4",
+          "replay_matches": true,
+          "diagnostics": {}
+        },
+        {
+          "method": "ou_model",
+          "receipt_hash": "637f33e7f40a968d907a2900632cb9ae79de1a4148e8b5b45e2280d0d103007e",
+          "replay_matches": true,
+          "diagnostics": {}
+        },
+        {
+          "method": "option_models",
+          "receipt_hash": "25fce2f17f5806497a101a546dacc148a09a71c463b48b452342f4b00cfc1017",
+          "replay_matches": true,
+          "diagnostics": {}
+        },
+        {
+          "method": "factor",
+          "receipt_hash": "e535c3fb7932938a3eddba39be986583987b063e9fb6f5e6aadf2e3b5aabbf3f",
+          "replay_matches": true,
+          "diagnostics": {}
+        },
+        {
+          "method": "execution_model",
+          "receipt_hash": "157d1b7d5ce8a3be01c4d9809d99f87a19a4c488005b02773cbca3e27438fff4",
+          "replay_matches": true,
+          "diagnostics": {}
+        },
+        {
+          "method": "bond",
+          "receipt_hash": "425c24ce3e958195781100ee2c0414c3745fd2f73417ecbd0c0b944da9ac4696",
+          "replay_matches": true,
+          "diagnostics": {}
+        },
+        {
+          "method": "bond",
+          "receipt_hash": "2a455a397e973e10edbb0b3d6e48c654b211568834f6bd433ff47b861795e0b4",
+          "replay_matches": true,
+          "diagnostics": {}
+        },
+        {
+          "method": "multi_asset_backtest",
+          "receipt_hash": "b124a96e1a6233ac149b94d781b91f282a38b962f0e73afa587729ca1110a4b0",
+          "replay_matches": true,
+          "diagnostics": {}
+        },
+        {
+          "method": "covariance_model",
+          "receipt_hash": "2d5c51e349a0334f26b2fd94de766fbaa84dc9db2ea0a7c4ac6a2d358ca722d7",
+          "replay_matches": true,
+          "diagnostics": {}
+        }
+      ],
+      "count": 16,
+      "computational_replay_passed": true,
+      "synthetic": true,
+      "economic_null_rejected": false
+    },
+    {
+      "suite": "all-methods.json",
+      "runs": [
+        {
+          "method": "pricing",
+          "receipt_hash": "fc5899446c71a5e683b9e1b27277bd7606a3439b07b1b8fa6440a3371b4a7bd9",
+          "replay_matches": true,
+          "diagnostics": {}
+        },
+        {
+          "method": "binomial",
+          "receipt_hash": "ba83dbab0e589829a1d478fef5826c70cc9a1a59af3d9f11d603a302373783eb",
+          "replay_matches": true,
+          "diagnostics": {}
+        },
+        {
+          "method": "monte_carlo",
+          "receipt_hash": "5699c24564cc42beefd489a43d73f529eb9970f775a0ec7c9d7534ef6acc3676",
+          "replay_matches": true,
+          "diagnostics": {}
+        },
+        {
+          "method": "implied_vol",
+          "receipt_hash": "bd71527602844253c4e300c1974bcebad3d014d5416430b0032f9a6643e3e09b",
+          "replay_matches": true,
+          "diagnostics": {}
+        },
+        {
+          "method": "risk",
+          "receipt_hash": "6f4070c97197067d6b445bcb11f7ab316f43352a88b65ee598f8444882ff3bc0",
+          "replay_matches": true,
+          "diagnostics": {}
+        },
+        {
+          "method": "portfolio",
+          "receipt_hash": "0dad493d55c52a02757d46a212d72571b3d7787eb80c86708ed25fac2e2f9439",
+          "replay_matches": true,
+          "diagnostics": {
+            "result.converged": true
+          }
+        },
+        {
+          "method": "backtest",
+          "receipt_hash": "73b6f9702f90db15b532b3412d6d6ba83f192fb16cf798d4d0eaf0d15a6f6ece",
+          "replay_matches": true,
+          "diagnostics": {}
+        },
+        {
+          "method": "factor",
+          "receipt_hash": "a6183c22d87f32a8ac42c387142349a6ac5c5b318c878ed48cdd78cbb3f5ae28",
+          "replay_matches": true,
+          "diagnostics": {}
+        },
+        {
+          "method": "event_study",
+          "receipt_hash": "348b913865575a732e902618cbf05635392dd5e401f95ff939636cd0d641e950",
+          "replay_matches": true,
+          "diagnostics": {}
+        },
+        {
+          "method": "walk_forward",
+          "receipt_hash": "c945d26b147bee8d344d67da373d5f88817edd7fed016fbc382dc2e38fc14003",
+          "replay_matches": true,
+          "diagnostics": {}
+        },
+        {
+          "method": "heston",
+          "receipt_hash": "43ed1db46a787713c3adc6e17b5e4e581267d357273283e3aac2ac5bfb7b33b6",
+          "replay_matches": true,
+          "diagnostics": {
+            "result.converged": true
+          }
+        },
+        {
+          "method": "finite_difference",
+          "receipt_hash": "ea21a740317ada0345d5a1f03110b4b5816f4941a50f4eec88df9c376ffd4640",
+          "replay_matches": true,
+          "diagnostics": {
+            "result.converged": true
+          }
+        },
+        {
+          "method": "credit_survival",
+          "receipt_hash": "1397d86f10299c8c82564ece603c997fe0bbf4e1a06f0ce01bc1d4c6c2456bbd",
+          "replay_matches": true,
+          "diagnostics": {}
+        },
+        {
+          "method": "sabr_calibrate",
+          "receipt_hash": "d6a72ba55c9c31502c0bd74c88542eba0e81f410b5c198dddead0913c1e1f57b",
+          "replay_matches": true,
+          "diagnostics": {
+            "result.converged": true,
+            "result.optimizer_converged": true,
+            "result.pricing_converged": true
+          }
+        },
+        {
+          "method": "heston_calibrate",
+          "receipt_hash": "3fbab03db9c18e484eb6fea42531702183f6a11512921a4de2396e3b2f871736",
+          "replay_matches": true,
+          "diagnostics": {
+            "result.converged": true,
+            "result.optimizer_converged": true,
+            "result.pricing_converged": true
+          }
+        },
+        {
+          "method": "constrained_portfolio",
+          "receipt_hash": "d56fd2ad1d61feb696ae46ff5e869c0a62e040a044503fa82a76a9a84bafcd2c",
+          "replay_matches": true,
+          "diagnostics": {
+            "result.converged": true
+          }
+        },
+        {
+          "method": "cvar_optimize",
+          "receipt_hash": "1486eb28040fd7356245c835b170b325f2967271f6307cee4c344b765a66bfbc",
+          "replay_matches": true,
+          "diagnostics": {
+            "result.converged": true
+          }
+        },
+        {
+          "method": "convex_calibrate",
+          "receipt_hash": "d6ff1bcd8048cd124ddbd9bc12a8416212e8203c3327ffdbe0261725f76c2fa6",
+          "replay_matches": true,
+          "diagnostics": {
+            "result.accepted": true,
+            "result.converged": true,
+            "result.fit.accepted": true,
+            "result.fit.converged": true
+          }
+        },
+        {
+          "method": "convex_surface",
+          "receipt_hash": "1548af551ef27530240d2a94da76976afbac17e6a0e9c1a133ab49a9c2eefcbf",
+          "replay_matches": true,
+          "diagnostics": {}
+        },
+        {
+          "method": "currency_consolidation",
+          "receipt_hash": "dbdb3cdc583cbfadd6125f97bc59265c771c90436a1c3ff6f9f157210bdacddf",
+          "replay_matches": true,
+          "diagnostics": {
+            "result.accepted": true,
+            "result.converged": true
+          }
+        },
+        {
+          "method": "fx_attribution",
+          "receipt_hash": "bc9da60c993eded63c225156d12252859c9a27f273f4a20438835b688d04af6d",
+          "replay_matches": true,
+          "diagnostics": {
+            "result.accepted": true,
+            "result.converged": true
+          }
+        },
+        {
+          "method": "fx_ledger_attribution",
+          "receipt_hash": "7fa6ab32324dfc92c93c666c4c74ff892dc7a90571f0f27d76084717a9659b0a",
+          "replay_matches": true,
+          "diagnostics": {
+            "result.accepted": true,
+            "result.converged": true
+          }
+        },
+        {
+          "method": "paper_monitor",
+          "receipt_hash": "d0c6c30626ff0eddb05bb92ededdacae9d0e240b3c2f77531af90baa58b05bf9",
+          "replay_matches": true,
+          "diagnostics": {
+            "result.accepted": true,
+            "result.converged": true
+          }
+        },
+        {
+          "method": "overnight_coupon",
+          "receipt_hash": "522213d14380ff88e8ee15ccaa5669bb32b08c0bbe8143f7fc91e5489a118afe",
+          "replay_matches": true,
+          "diagnostics": {}
+        },
+        {
+          "method": "multicurve_swap",
+          "receipt_hash": "d56f9e3caa3d1be058d44558768cb45841b743d57891af20fa32c193b72e8201",
+          "replay_matches": true,
+          "diagnostics": {}
+        },
+        {
+          "method": "multicurve_bootstrap",
+          "receipt_hash": "bd7839c2007e0fbbb51430fec142fbf307ff23443938acd32bef3a363cd61869",
+          "replay_matches": true,
+          "diagnostics": {
+            "result.accepted": true,
+            "result.converged": true
+          }
+        },
+        {
+          "method": "multicurve_quote_risk",
+          "receipt_hash": "80fbb1ec0d20f3d1d587fae916c0069982f80f536cf6dc2a3d9541d7b73fd13c",
+          "replay_matches": true,
+          "diagnostics": {
+            "result.accepted": true,
+            "result.converged": true
+          }
+        },
+        {
+          "method": "paper_portfolio",
+          "receipt_hash": "59167f84ef49e21e4b7df07a8d4147ee84433c20a1e92298900e8fe491c3be5a",
+          "replay_matches": true,
+          "diagnostics": {
+            "result.accepted": true,
+            "result.converged": true
+          }
+        },
+        {
+          "method": "paper_rebalance",
+          "receipt_hash": "7d047183acfd07e0091507fd33e7609f26360ab97e00d9550346ac877ca21051",
+          "replay_matches": true,
+          "diagnostics": {
+            "result.accepted": true,
+            "result.converged": true
+          }
+        },
+        {
+          "method": "multi_period_portfolio",
+          "receipt_hash": "acdc130fcbf5a88ad56afb55c7f2a1c0dfc1b30c5a3fac5b0b8f55bcccd220a5",
+          "replay_matches": true,
+          "diagnostics": {
+            "result.accepted": true,
+            "result.converged": true,
+            "result.first_step.rebalance_result.accepted": true,
+            "result.first_step.rebalance_result.converged": true
+          }
+        },
+        {
+          "method": "portfolio_optimize",
+          "receipt_hash": "322453fbbbd6d8a5e195c67a86d2f8ae04e9d20036331411c3a5d418b25dd3db",
+          "replay_matches": true,
+          "diagnostics": {
+            "result.converged": true
+          }
+        },
+        {
+          "method": "black_litterman",
+          "receipt_hash": "6ee77e460100e5945c28113bdc2de859f9276b4f04b8d52846302c80cd4b525e",
+          "replay_matches": true,
+          "diagnostics": {}
+        },
+        {
+          "method": "hrp",
+          "receipt_hash": "36b50612eddf367705415f44ce89805c0151ecd44dc7a0351d3d2ef8bb7162cc",
+          "replay_matches": true,
+          "diagnostics": {}
+        },
+        {
+          "method": "multi_asset_backtest",
+          "receipt_hash": "1519c36a1cba97df0485c37bcd8096b865acd8102f77ecfe4609570f45c142b1",
+          "replay_matches": true,
+          "diagnostics": {}
+        },
+        {
+          "method": "nested_research",
+          "receipt_hash": "d99cbeb3a53d330f52431294bad6905d776cda1bb45f25ce25f0b5c5ec9e8cb4",
+          "replay_matches": true,
+          "diagnostics": {
+            "result.converged": true
+          }
+        },
+        {
+          "method": "execution_backtest",
+          "receipt_hash": "8c651b9c42d80234f3d35d86b63293139b124083467ca392467129ad843140bb",
+          "replay_matches": true,
+          "diagnostics": {}
+        },
+        {
+          "method": "portfolio_revalue",
+          "receipt_hash": "b9359a13ec3c6fa7bd2ee0e179bdc6a33bfe406912fd5cd54b8b7875882fa999",
+          "replay_matches": true,
+          "diagnostics": {
+            "result.converged": true
+          }
+        },
+        {
+          "method": "published_rates_curve",
+          "receipt_hash": "84ca1d8c23fdc58f47fb7c169a63b1d404c89ad297146a8cb842da38fbb28e72",
+          "replay_matches": true,
+          "diagnostics": {
+            "result.accepted": true,
+            "result.converged": true
+          }
+        },
+        {
+          "method": "rates_curve",
+          "receipt_hash": "bde68340b2945b77039f13d9c5a0ed6beb0965f24137df5c1a32835d5a0e51d9",
+          "replay_matches": true,
+          "diagnostics": {
+            "result.converged": true
+          }
+        },
+        {
+          "method": "bond",
+          "receipt_hash": "1c0bee68fa11bf133b61ddca2fe2ee3481fa261a9631f41b43bf52c161b8fc21",
+          "replay_matches": true,
+          "diagnostics": {}
+        },
+        {
+          "method": "swap",
+          "receipt_hash": "2c52f3617b6fe8adcab67733c8a042b7ee5af8218c7a4762157cb6ab8e954093",
+          "replay_matches": true,
+          "diagnostics": {}
+        },
+        {
+          "method": "option_models",
+          "receipt_hash": "67846369198e5e97ff44970b0cd91423adb7ea6fae8afeee960259caacbfb7c5",
+          "replay_matches": true,
+          "diagnostics": {}
+        },
+        {
+          "method": "sabr",
+          "receipt_hash": "7fb6a64c42a2dd5136637015dcfab88ce640696a1495026b6b4c766a93a9b35b",
+          "replay_matches": true,
+          "diagnostics": {}
+        },
+        {
+          "method": "performance",
+          "receipt_hash": "6c035d601f7fe9702271c5893617169d8dbdb726af175a32e9868d33e13dc229",
+          "replay_matches": true,
+          "diagnostics": {}
+        },
+        {
+          "method": "purged_cv",
+          "receipt_hash": "c1969d9a75e5567140bb6b3203925855105008ebb7466c71a7901a907c62aa12",
+          "replay_matches": true,
+          "diagnostics": {}
+        },
+        {
+          "method": "multiple_testing",
+          "receipt_hash": "02a287208abfe78f0200d3f43c4fe7a347d46a9795a8f5f9130e2cbc6b73dceb",
+          "replay_matches": true,
+          "diagnostics": {}
+        },
+        {
+          "method": "attribution",
+          "receipt_hash": "c2b0bc1c6dcf288831419d43e20aebd9f508217a1784eaf18b10d40bcdb38f99",
+          "replay_matches": true,
+          "diagnostics": {}
+        },
+        {
+          "method": "execution_model",
+          "receipt_hash": "e8100b83858fa687f99ccb115db4c61a6f504847be2242618dbfde2523a31db8",
+          "replay_matches": true,
+          "diagnostics": {}
+        },
+        {
+          "method": "risk_backtest",
+          "receipt_hash": "3fc08748858dc2c4d996caf8abdcd0b23bb6df5458bf850fd21b2e29400b7726",
+          "replay_matches": true,
+          "diagnostics": {}
+        },
+        {
+          "method": "factor_model",
+          "receipt_hash": "01983ef4e1390df422fcb295d568fa2e3a5342e18855c2439c8ccc171fe0dae9",
+          "replay_matches": true,
+          "diagnostics": {}
+        },
+        {
+          "method": "covariance_model",
+          "receipt_hash": "22e09fff4ea0777fbb6ac6ccc794c948bd466525fa43b2c8075dd892ca28511e",
+          "replay_matches": true,
+          "diagnostics": {}
+        },
+        {
+          "method": "garch",
+          "receipt_hash": "5aaa34225548a625d6219f0df1c1b4dedf65b8a9a2ba2a3bd14ba0c541361a03",
+          "replay_matches": true,
+          "diagnostics": {
+            "result.converged": true
+          }
+        },
+        {
+          "method": "risk_model",
+          "receipt_hash": "3129dbbb505cd31cadf0118b702fe8e4961223fddbaf550289aa728e83fd154f",
+          "replay_matches": true,
+          "diagnostics": {}
+        },
+        {
+          "method": "ssvi_surface",
+          "receipt_hash": "47230cf1af20f1262ae231288bd04b3be107f8c8223816391df0b98c6ad8a661",
+          "replay_matches": true,
+          "diagnostics": {}
+        },
+        {
+          "method": "ssvi_calibrate",
+          "receipt_hash": "004b1a931f92dfcc6ac940726945d1d14b9cafd7b6edf5df6d8de79d0376864f",
+          "replay_matches": true,
+          "diagnostics": {
+            "result.accepted": true,
+            "result.converged": true,
+            "result.fit.accepted": true,
+            "result.fit.converged": true
+          }
+        },
+        {
+          "method": "kalman_filter",
+          "receipt_hash": "b6d8bcb71293da41fc9aa133c1048683724fc3c8f1be9affe74c0a9967ec7969",
+          "replay_matches": true,
+          "diagnostics": {}
+        },
+        {
+          "method": "stationarity",
+          "receipt_hash": "67e86ac0b1315cc9282862f74160797a9e8d98a022a810ab8f6fc5c27d13f7b6",
+          "replay_matches": true,
+          "diagnostics": {}
+        },
+        {
+          "method": "ou_model",
+          "receipt_hash": "61522df2125aa85dde7c8f7a3a0c651c470581f8e137d3ad6656af20a023092c",
+          "replay_matches": true,
+          "diagnostics": {}
+        }
+      ],
+      "count": 58,
+      "computational_replay_passed": true,
+      "synthetic": true,
+      "economic_null_rejected": false
+    }
+  ],
+  "tutorial_runs": 74,
+  "provider_requests": 0,
+  "broker_orders_sent": 0,
+  "economic_profitability_tested": false,
+  "native_engine_sha256": "cffa1841b0d4081c48d88433344878d1efe4a41060c46115f7ee633f742b90ff",
+  "tour_content_sha256": "999e8e88c58c4473560a4274d96a598461e5839ab3cb91e4ae2288828de608a9",
+  "tutorial_source_sha256": "54d81c929216f2457f82b7123f89fc2317d20b4fa80a224d257fa1396fac62eb",
+  "manuals": {
+    "user": {
+      "filename": "USER_MANUAL.md",
+      "sha256": "605c600610f0b788c0fae05e1f931fba5173a6895d8e1772b4839ca61da56d72"
+    },
+    "research": {
+      "filename": "RESEARCH_MANUAL.md",
+      "sha256": "0840056a2d8eed8284e2f82a8284dff3d6fb8f301ee1f5c57e940ec79070e5e1"
+    },
+    "reference": {
+      "filename": "REFERENCE_MANUAL.md",
+      "sha256": "59c35f762f381fdae10e111a4de9da0568aaa17098d7dc0f8ece71b6a85923f4"
+    },
+    "limitations": {
+      "filename": "LIMITATIONS.md",
+      "sha256": "0e17d3a363515a17ec3f04788e427502e94cce2f7c3e4c8158b4bd4ed74ec0aa"
+    }
+  },
+  "exports": {
+    "supported_rule": "single-series long/cash lagged SMA",
+    "targets": [
+      "tradingview",
+      "ibkr",
+      "questrade"
+    ],
+    "broker_modes": "read-only data and signal assessment",
+    "pine_runtime_verified": false,
+    "live_broker_export_adapters_verified": false,
+    "generator_sha256": "77faae3bdfbb03dcfa72604d53d3854384bbfdf47c6a46f38d337de3b6396917",
+    "canonical_manifest_download": true
+  },
+  "browser": {
+    "status": "passed",
+    "completed_step_navigation": 263,
+    "model_selections_verified": 58,
+    "source_selections_verified": 98,
+    "duration_warning": "120-160 minutes",
+    "opt_in_verified": true,
+    "pause_resume_verified": true,
+    "full_tour_completed": true,
+    "tour_implicit_data_fetches": 0,
+    "tour_implicit_calculations": 0,
+    "tour_implicit_accounts_created": 0,
+    "persistent_decline_verified": true,
+    "resume_navigation_race_fixed_and_verified": true,
+    "manual_views_verified": [
+      "user",
+      "reference"
+    ],
+    "manual_download_via_browser": "automation did not return; exact file bytes verified through client and DOM tests",
+    "export_dialog_visual_validation": "not independently completed; DOM interaction and exact Blob bytes verified separately"
+  },
+  "ui_harness_receipt_hash": "d258c7fc4a7dc646b99410809ee404519d845974addd1297d71d50762ee57495",
+  "receipt_hash": "e1300bf01e9afff13eee075989ff8b70d59b2b14bfb3c5f1a0e3252b61228743"
+}

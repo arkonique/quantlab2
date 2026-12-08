@@ -1,0 +1,17 @@
+[
+  {
+    "id":"sec_companyfacts",
+    "name":"SEC XBRL company fundamentals ledger",
+    "category":"Filings / fundamentals",
+    "status":"implemented",
+    "key_required":false,
+    "credential_fields":[{"name":"user_agent","label":"Your name/organization and contact email for SEC User-Agent","required":true,"secret":false}],
+    "free_tier":true,
+    "docs_url":"https://www.sec.gov/search-filings/edgar-application-programming-interfaces",
+    "terms_url":"https://www.sec.gov/about/privacy-information",
+    "access":"Bounded identifying HTTPS REST",
+    "sample_params":{"cik":"0000320193","taxonomy":"us-gaap","concept":"Assets","unit":"USD"},
+    "limitations":"Typed whole-entity standardized XBRL facts, preserving accession revisions, period start/end and original units. No custom/segment dimensions, fiscal-quarter/TTM inference or fabricated filing-day publication times. Up to 10,000 filtered facts and 8 MiB source response. Exact concept required (default Assets); all matching revisions retained.",
+    "setup_required":true
+  }
+]

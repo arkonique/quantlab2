@@ -1,0 +1,12 @@
+{
+  "nasdaq": {
+    "hosts": ["m.nasdaqtrader.com", "www.nasdaqtrader.com"],
+    "kind": "exchange",
+    "basis": "Official publication hosts used for specific archived event evidence; no market-wide completeness certification"
+  },
+  "sec": {
+    "hosts": ["www.sec.gov"],
+    "kind": "regulator",
+    "basis": "Official EDGAR document host; issuer identifiers and filings are not a complete issue-level security master"
+  }
+}

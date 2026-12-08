@@ -1,0 +1,9 @@
+{
+  "spot": 100,
+  "strike": 100,
+  "rate": 0.05,
+  "dividend": 0,
+  "volatility": 0.2,
+  "maturity": 1,
+  "option": "call"
+}

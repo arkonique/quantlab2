@@ -1,0 +1,11 @@
+[
+  {
+    "id":"paper_monitor",
+    "name":"Paper portfolio and input-distribution monitoring",
+    "category":"Paper portfolios and monitoring",
+    "description":"Cash-flow-neutral drawdown, concentration, quote freshness and reference-binned PSI/KS diagnostics with explicit local alert thresholds.",
+    "parameters":["unit_nav_history","position_values","equity","quote_ages","max_quote_age_seconds","drawdown_limit","concentration_limit","reference_values","current_values","psi_threshold","min_samples","bins"],
+    "sample_params":{"unit_nav_history":[1,1.05,0.9],"position_values":{"EXAMPLE":600},"equity":1000,"quote_ages":{"EXAMPLE":60},"drawdown_limit":0.2,"concentration_limit":0.7,"max_quote_age_seconds":86400},
+    "assumptions":["Unit NAV must come from the cash-flow-neutral paper ledger; raw account NAV with deposits/withdrawals is not a return series.","PSI and KS are descriptive input-distribution diagnostics, not evidence of forecast degradation or a calibrated statistical rejection.","Thresholds are user configuration, not investment recommendations. Local alerts do not send external messages."]
+  }
+]

@@ -1,0 +1,31 @@
+{
+  "status": "passed",
+  "checked_at": "2026-12-07T18:58:11.328052+00:00",
+  "version": "0.11.5",
+  "isolated_paths_with_spaces": true,
+  "application_manifest_files_verified": 371,
+  "app_local_venv": true,
+  "global_python_changed": false,
+  "pinned_solver_installed": true,
+  "solver_available": true,
+  "synthetic_config_imported": true,
+  "environment_file_relative_resolution": true,
+  "returned_plaintext_secrets": false,
+  "configured_sources": 2,
+  "pricing_replay": true,
+  "native_desktop_self_test": {
+    "checks": 35,
+    "passed": true,
+    "runtime_available": true
+  },
+  "native_desktop_sha256": "9ce10ac71d375abfe8a76d467fca214cffb1d120dd0ad8e8a2b338a2ce7fc2eb",
+  "numerical_engine_sha256": "cffa1841b0d4081c48d88433344878d1efe4a41060c46115f7ee633f742b90ff",
+  "shortcuts_created_in_real_profile": false,
+  "provider_requests": 0,
+  "gui_observation": "Native window rendered before final Python-isolation/startup-visibility hardening; further UI automation stopped by physical Escape. Shared web wizard/import separately passed browser QA.",
+  "installed_authenticated_web_mode": true,
+  "installed_application_code_matches_release_inputs": true,
+  "matched_application_files": 121,
+  "final_config_guard_included": true,
+  "receipt_hash": "59fa74b7b9356541062ad53713ce352e43510a88efe69c50c9da013bbee352c6"
+}

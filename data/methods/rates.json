@@ -1,0 +1,47 @@
+[
+  {
+    "id": "rates_curve",
+    "name": "Deposit / swap yield-curve bootstrap",
+    "category": "Rates & fixed income",
+    "description": "Positive discount-factor bootstrap with log-linear interpolation and quote repricing diagnostics.",
+    "parameters": ["deposits", "swaps", "query_times", "extrapolate"],
+    "sample_params": {"deposits": [{"maturity": 0.5, "rate": 0.04}, {"maturity": 1, "rate": 0.041}], "swaps": [{"maturity": 2, "rate": 0.042, "payment_times": [0.5, 1, 1.5, 2], "accruals": [0.5, 0.5, 0.5, 0.5]}, {"maturity": 3, "rate": 0.043, "payment_times": [0.5, 1, 1.5, 2, 2.5, 3], "accruals": [0.5, 0.5, 0.5, 0.5, 0.5, 0.5]}], "query_times": [0.25, 0.5, 1, 1.5, 2, 2.5, 3]},
+    "assumptions": ["Spot-start single-curve deposit/par-swap valuation; accrual fractions and times are explicit inputs.", "Log-linear positive discount factors; no default extrapolation; negative rates/forwards permitted.", "Does not infer exchange calendars, OIS daily compounding, collateral or basis calibration."]
+  },
+  {
+    "id": "bond",
+    "name": "Bond cashflows, yield and key-rate risk",
+    "category": "Rates & fixed income",
+    "description": "Explicit cashflow PV, clean/dirty price, yield inversion, duration, convexity, DV01 and key-rate sensitivity.",
+    "parameters": ["cashflow_times", "cashflows", "curve_times", "discount_factors", "accrued", "yield_frequency", "market_price", "extrapolate"],
+    "sample_params": {"cashflow_times": [0.5, 1, 1.5, 2], "cashflows": [2, 2, 2, 102], "curve_times": [0.5, 1, 2, 3], "discount_factors": [0.9801986733067553, 0.9607894391523232, 0.9231163463866358, 0.8869204367171575], "accrued": 0, "yield_frequency": 2},
+    "assumptions": ["Times are years from settlement; cashflows/accrued share currency/notional units.", "YTM is nominal frequency-compounded; key-rate bumps shift continuous zero rates by one basis point.", "Nonnegative cashflows only; no embedded options, default recovery, accrued calculation or calendar generation."]
+  },
+  {
+    "id": "swap",
+    "name": "Fixed / floating interest-rate swap",
+    "category": "Rates & fixed income",
+    "description": "Explicit-schedule swap valuation with optional separate projection curve, par rate and joint curve PV01.",
+    "parameters": ["payment_times", "accruals", "curve_times", "discount_factors", "fixed_rate", "notional", "payer", "spread", "start_time", "projection_times", "projection_discounts", "extrapolate"],
+    "sample_params": {"payment_times": [0.5, 1, 1.5, 2], "accruals": [0.5, 0.5, 0.5, 0.5], "curve_times": [0.5, 1, 2, 3], "discount_factors": [0.9801986733067553, 0.9607894391523232, 0.9231163463866358, 0.8869204367171575], "fixed_rate": 0.04, "notional": 1000000, "payer": true},
+    "assumptions": ["Simple forward rates from projection discount factors; payer receives floating and pays fixed.", "Par rate includes the specified floating spread; risk jointly bumps discount and projection zero rates.", "No historic fixing, payment lag, overnight compounding or counterparty adjustments are inferred."]
+  },
+  {
+    "id": "option_models",
+    "name": "Black76 / Bachelier forward options",
+    "category": "Derivatives & volatility",
+    "description": "Shifted lognormal and normal European forward-option pricing with analytical forward Greeks.",
+    "parameters": ["model", "forward", "strike", "volatility", "maturity", "discount_factor", "option", "shift"],
+    "sample_params": {"model": "bachelier", "forward": -0.005, "strike": 0, "volatility": 0.01, "maturity": 2, "discount_factor": 0.97, "option": "call"},
+    "assumptions": ["Black76 volatility is relative per sqrt(year); Bachelier volatility is in absolute forward units per sqrt(year).", "Black76 requires positive shifted forward/strike; Bachelier directly supports negative rates.", "Theta holds the input discount factor fixed; no calibrated smile dynamics or exercise optionality."]
+  },
+  {
+    "id": "sabr",
+    "name": "SABR implied-volatility smile",
+    "category": "Derivatives & volatility",
+    "description": "Hagan shifted-lognormal asymptotic SABR smile and finite-grid strike-arbitrage diagnostics.",
+    "parameters": ["forward", "strikes", "maturity", "alpha", "beta", "rho", "nu", "shift", "discount_factor"],
+    "sample_params": {"forward": 0.03, "strikes": [0.01, 0.02, 0.03, 0.04, 0.05], "maturity": 2, "alpha": 0.035, "beta": 0.5, "rho": -0.25, "nu": 0.4, "shift": 0, "discount_factor": 0.94},
+    "assumptions": ["Hagan 2002 asymptotic shifted-lognormal implied volatility; supplied parameters are not automatically calibrated.", "Single-expiry finite-grid convexity/spread diagnostics do not certify an arbitrage-free surface.", "Large vol-of-vol times sqrt(maturity) produces an explicit approximation-validity warning."]
+  }
+]

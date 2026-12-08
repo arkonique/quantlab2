@@ -1,0 +1,131 @@
+{
+  "version": "0.11.0",
+  "checked_at": "2026-12-07T06:33:16.001664+00:00",
+  "status": "passed",
+  "deployment": "authenticated loopback on port8765",
+  "native_available": true,
+  "native_engine_sha256": "21ecbdf0a2a3aef504cc3ca2d8b111a1c919b629dae1fb70d2d49b4c583029ad",
+  "solver_available": true,
+  "monitor_worker": {
+    "last_tick": "2026-12-07T06:33:11.294300+00:00",
+    "checked_rules": 0,
+    "state": "running",
+    "local_only": true,
+    "requires_running_service": true
+  },
+  "unauthenticated_paper_api": "rejected HTTP401",
+  "served_assets_sha256": {
+    "index.html": "b44a024a28f1fb49b0f8f77c3a76f104e7d7485f3c6e02b8ab9cabde8afddd00",
+    "app.js": "8f5144613ae1a1f89b51d4e7f707c5e9429ec55ef71719261963fea918a079a3",
+    "styles.css": "1b17de53273789c6d77dd428f006e34b54060de0f2792428b9f1e513f901e28b",
+    "theme.js": "af36adf249c5af8898c5478ffd692d1f992144200185cdddd5b90fb2c7e7bed4"
+  },
+  "configured_connections_preserved": 38,
+  "datasets": 90,
+  "user_paper_account_count": 0,
+  "private_predeployment_backup_exists": true,
+  "validation_accounts": "isolated development stores only",
+  "browser_qa": [
+    "CAD account creation",
+    "costed paper fill and P&L",
+    "frozen rebalance preview and commit",
+    "archived ledger replay",
+    "monitor thresholds and concentration alert",
+    "alert acknowledgement",
+    "monitor native replay",
+    "orange light and dark modes",
+    "serif headings and sans serif body",
+    "custom scrollbar"
+  ],
+  "limits": [
+    "Local service or continuous worker must remain running for scheduled checks.",
+    "Automatic marks consume eligible saved snapshots; provider refresh is a separate ingestion operation."
+  ],
+  "currency_workflow": {
+    "authenticated_api": "passed",
+    "unauthenticated_api": "rejected HTTP401",
+    "reporting_currencies": [
+      "CAD",
+      "USD",
+      "EUR",
+      "GBP",
+      "JPY",
+      "CHF",
+      "AUD",
+      "NZD"
+    ],
+    "saved_foreign_currencies": [
+      "AUD",
+      "CHF",
+      "EUR",
+      "GBP",
+      "JPY",
+      "NZD",
+      "USD"
+    ],
+    "source_configured": true,
+    "api_key_required": false,
+    "browser_qa": [
+      "Eight-account CAD consolidation",
+      "Currency exposure and weight",
+      "USD hypothetical shock",
+      "Fixed-holding endpoints and FX dates",
+      "Asset/FX/interaction reconciliation",
+      "Trading-interval rejection",
+      "Archived FX and paper replay",
+      "Tables remain inside document viewport"
+    ]
+  },
+  "planning_workflow": {
+    "authenticated_api": "passed",
+    "unauthenticated_api": "rejected HTTP401",
+    "user_paper_account_count": 0,
+    "recent_plan_count": 0,
+    "browser_qa": [
+      "Declared three-interval forecasts and future withdrawal",
+      "Accepted native plan",
+      "Frozen first-step preview",
+      "First paper rebalance committed in isolated validation store",
+      "Account advanced from revision 2 to 3",
+      "Future withdrawal remained projected; committed cash retained",
+      "Archived forecast, paper input and native plan replay matched",
+      "Tables remain inside document viewport"
+    ],
+    "scope": "Deterministic single-currency fractional paper planning, proportional costs and first-step-only execution"
+  },
+  "ledger_fx_workflow": {
+    "authenticated_api": "passed",
+    "method_registered": true,
+    "registered_method_count": 58,
+    "source_api_key_required": false,
+    "reporting_currencies": [
+      "CAD",
+      "USD",
+      "EUR",
+      "GBP",
+      "JPY",
+      "CHF",
+      "AUD",
+      "NZD"
+    ],
+    "user_paper_account_count": 0,
+    "user_book_revision_and_latest_receipt_preserved": true,
+    "reporting_only": true,
+    "broker_orders_created": false,
+    "scope": "Retrospective daily-observation cash/share ledger P&L bridge with separately converted external flows",
+    "browser_qa": [
+      "New USD ledger interval selected from committed receipts",
+      "Accepted and reconciled CAD money bridge",
+      "External flows separated from net P&L",
+      "Signed local cost/income and roundoff categories",
+      "Archived paper/FX/native report replay matched",
+      "Saved eight-account report opened with 80 checkpoints",
+      "Checkpoint pagination advanced from 1-25 to 26-50 of 80",
+      "Fixed-holding mode retained its date controls and rejected a trading/funding interval",
+      "Tables remained within document viewport",
+      "No browser console warnings or errors"
+    ],
+    "browser_validation_accounts": "Isolated synthetic books with actual saved indicative FX only"
+  },
+  "receipt_hash": "3577f9acd8fbff89e07579e709c0b47a5db0e900c4cca481b00b3bf410f5516f"
+}

@@ -1,0 +1,52 @@
+#tour-offer, #tour-help { width: min(560px,calc(100% - 30px)); }
+.tour-estimate { font-size: 16px; font-weight: 600; color: var(--secondary); margin-bottom: 12px; }
+.tour-coverage { color: var(--muted); font-size: 13px; margin-bottom: 22px; }
+#tour-offer .dialog-actions { flex-wrap: wrap; }
+.tour-close { font-size: 22px; }
+.tour-help-actions { display: flex; gap: 9px; flex-wrap: wrap; margin-top: 20px; }
+.tour-error:not(:empty) { color: var(--red); font-size: 13px; overflow-wrap: anywhere; }
+.tour-error > .button { margin: 7px 0 0 9px; }
+#quantlab-tour { position: fixed; z-index: 1000; right: 24px; bottom: 24px; width: min(480px,calc(100vw - 32px)); max-height: calc(100vh - 90px); overflow: auto; background: var(--panel); border: 2px solid var(--rule); border-top: 4px solid var(--primary); border-bottom-width: 5px; border-radius: 18px; box-shadow: 0 8px 35px var(--shadow); }
+.tour-panel-heading { display: flex; align-items: center; gap: 12px; padding: 14px 20px; border-bottom: 2px solid var(--border); }
+.tour-eyebrow { flex: 1; color: var(--accent); font-size: 12px; font-weight: 600; }
+.tour-panel-content { padding: 22px; }
+.tour-panel-content > h2 { font-size: 24px; line-height: 1.25; margin: 22px 0 16px; }
+.tour-index { display: grid; grid-template-columns: minmax(0,1fr); gap: 8px; }
+.tour-index label { color: var(--muted); font-size: 12px; }
+.tour-index select { display: block; margin-top: 6px; font-size: 14px; }
+.tour-body { font-size: 14px; line-height: 1.65; white-space: pre-line; }
+.tour-body p:last-child { margin-bottom: 0; }
+.tour-target-status { margin: 11px 0 0; }
+#tour-step-actions:empty { display: none; }
+#tour-step-actions { margin-top: 12px; }
+.tour-panel-footer { padding: 18px 22px; border-top: 2px solid var(--border); }
+.tour-panel-footer .form-actions { gap: 9px; justify-content: space-between; margin-top: 8px; }
+#tour-progress { display: block; width: 100%; height: 5px; appearance: none; accent-color: var(--accent); border: 0; }
+#tour-progress::-webkit-progress-bar { background: var(--surface); }
+#tour-progress::-webkit-progress-value { background: var(--primary); }
+#tour-progress::-moz-progress-bar { background: var(--primary); }
+.tour-collapsed .tour-panel-content { display: none; }
+.quantlab-tour-target { outline: 3px solid var(--primary) !important; outline-offset: 5px; scroll-margin-top: 85px; scroll-margin-bottom: 100px; }
+#tour-manuals { width: min(1140px,calc(100% - 30px)); max-height: calc(100vh - 36px); }
+.tour-manual-layout { display: grid; grid-template-columns: 230px minmax(0,1fr); gap: 28px; min-height: 0; }
+#tour-manual-index { display: flex; flex-direction: column; align-items: stretch; flex: none; gap: 4px; max-height: 62vh; overflow-y: auto; padding: 0 10px 0 0; border-right: 1px solid var(--border); }
+#tour-manual-index > button { text-align: left; white-space: normal; font-size: 13px; padding: 11px 12px; }
+#tour-manual-index [aria-current="true"] { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+#tour-manual-content { min-width: 0; max-height: 62vh; overflow: auto; padding-right: 14px; font-size: 14px; line-height: 1.75; }
+#tour-manual-content h2 { font-size: 25px; margin: 0 0 18px; }
+#tour-manual-content h3 { font-size: 20px; margin: 24px 0 12px; }
+#tour-manual-content h4, #tour-manual-content h5, #tour-manual-content h6 { font-size: 16px; margin: 18px 0 9px; }
+#tour-manual-content pre { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-control); padding: 18px; max-width: 100%; overflow: auto; font: 13px/1.65 var(--mono); white-space: pre; }
+#tour-manual-content blockquote { margin: 18px 0; padding: 12px 18px; border-left: 4px solid var(--accent); color: var(--muted); }
+#tour-manual-content p, #tour-manual-content li { overflow-wrap: anywhere; }
+@media (max-width:650px) {
+  .topbar { flex-wrap: wrap; padding-top: 8px; padding-bottom: 8px; }
+  .topbar-right { flex-wrap: wrap; justify-content: flex-end; }
+  #quantlab-tour { right: 10px; bottom: 10px; max-height: 76vh; width: calc(100% - 20px); }
+  #tour-manuals { padding: 20px; }
+  .tour-manual-layout { grid-template-columns: minmax(0,1fr); gap: 12px; }
+  #tour-manual-index { flex-direction: row; max-height: 120px; padding: 0 0 10px; border-right: 0; border-bottom: 1px solid var(--border); }
+  #tour-manual-index > button { flex: 0 0 150px; }
+  #tour-manual-content { max-height: 48vh; }
+}
+@media (forced-colors:active) { .quantlab-tour-target { outline-color: Highlight !important; } }

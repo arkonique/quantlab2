@@ -1,0 +1,6 @@
+#strategy-export-dialog{width:min(960px,calc(100vw - 2rem));max-height:calc(100vh - 2rem);overflow:auto;border-top:4px solid var(--accent,#ee702a)}
+#strategy-export-dialog #export-result{margin-top:1.5rem;padding-top:1.5rem;border-top:2px solid var(--border,#aaa)}
+#export-code{width:100%;box-sizing:border-box;margin:1.25rem 0;font:13px/1.65 var(--mono);resize:vertical;white-space:pre;tab-size:4}
+#export-limitations{padding-left:1.25rem;font-size:.85rem;line-height:1.6}
+.export-error{color:var(--red,#c33);font-size:.85rem;white-space:pre-wrap}
+@media(max-width:650px){#strategy-export-dialog .form-grid{grid-template-columns:minmax(0,1fr)}}

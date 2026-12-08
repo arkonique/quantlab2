@@ -1,0 +1,206 @@
+{
+  "id": "fbd7a47677a644638f2fafbbc6850ce7",
+  "kind": "received-major-currency-overnight-validation",
+  "status": "passed",
+  "started_at": "2026-12-07T00:58:32.314332+00:00",
+  "finished_at": "2026-12-07T00:58:35.411939+00:00",
+  "engine_sha256": "16fe8c07746377a98fe2ce6570fa93a75b32aaafd96f67318e8b36f9035ffbdf",
+  "module_hashes": {
+    "rate_conventions.py": "feb9c794521da7bf5e94269239c103f3b4cac8519286c4b653974c15bd7c9bfd",
+    "rate_instruments.py": "5061d4858e2e44f99cb3f27ddf200bed0e365a80b2425639b4b948e21b55ce20",
+    "rates_workflow.py": "d15913b0131ccf40e87780931b779b16132962ed47ae57e6642af06aea4a13b0",
+    "international_rates_data.py": "13419ffc2fb706a0a8ad04cf1f4516e5b87cadf0662fb7d66b9416579e4f97e6"
+  },
+  "currencies": [
+    {
+      "currency": "USD",
+      "source": {
+        "id": "0feeddbb4983445aad9adf6ccd43948e",
+        "source_id": "nyfed_sofr_fixings",
+        "records_hash": "8cde2853958c95350f2841b9697127cad8bfedae9257978b5ad959df850404c4",
+        "raw_hash": "053cd207df962168a3b80b57305179c7d6f5c4fb6987769e2fcdd08caadf5f50",
+        "fetched_at": "2026-12-06T18:00:59.282352+00:00"
+      },
+      "status": "passed",
+      "index": "USD-SOFR",
+      "day_count": "ACT/360",
+      "start": "2026-11-17",
+      "end": "2026-12-03",
+      "observed_dates": 12,
+      "known_fixings": 11,
+      "native_factor": 1.001757751267092,
+      "independent_factor": 1.001757751267092,
+      "experiment_id": "620b248076b24b0181166aa0cbd22e6c"
+    },
+    {
+      "currency": "CAD",
+      "source": {
+        "id": "e12f2782bfe24646a50cb23a5c3a0b39",
+        "source_id": "boc_corra",
+        "records_hash": "974c0ad5adcd25f1dc569757ab80ced477daeed102224afb7ee7550e4f0f6886",
+        "raw_hash": "a40189fb710cb30adec243102bc7be243988975f55d0b031f329da09230ed52d",
+        "fetched_at": "2026-12-06T21:57:14.228535+00:00"
+      },
+      "source_calendar_dates_compared": 247,
+      "source_calendar_mismatches": [],
+      "status": "passed",
+      "index": "CAD-CORRA",
+      "day_count": "ACT/365F",
+      "start": "2026-11-18",
+      "end": "2026-12-03",
+      "observed_dates": 12,
+      "known_fixings": 11,
+      "native_factor": 1.0010481542972118,
+      "independent_factor": 1.001048154297212,
+      "experiment_id": "e56bb12dd41940cf8ac609efbd1f395e"
+    },
+    {
+      "currency": "EUR",
+      "source": {
+        "id": "b311d942e5ae403ab6a5b6352c2b8270",
+        "source_id": "ecb_estr",
+        "records_hash": "18116daed9666303a28ef3aa4e6547108bed7a86e7fb51c59aba1861a1cead97",
+        "raw_hash": "dd0ab2f4d89b0b50dc8ca737432720a21fa1379b4475c472426f7f989f1af55a",
+        "fetched_at": "2026-12-06T21:49:46.913736+00:00"
+      },
+      "status": "passed",
+      "index": "EUR-ESTR",
+      "day_count": "ACT/360",
+      "start": "2026-11-18",
+      "end": "2026-12-03",
+      "observed_dates": 12,
+      "known_fixings": 11,
+      "native_factor": 1.0010185951157913,
+      "independent_factor": 1.001018595115792,
+      "experiment_id": "de002ec80c4b4b7c826f32cad8e7b070"
+    },
+    {
+      "currency": "GBP",
+      "source": {
+        "id": "f5c2bafee8fc40ecad8fabf9e2899e37",
+        "source_id": "boe_sonia",
+        "records_hash": "e8e8f979044242fccd7691d7e114051d60a4dfead898fbfacb9b0ebc867b5ec5",
+        "raw_hash": "c098dfa2f3bbf542b2f05cdcd094d9800618df6be7519e6e8c4e6cefd14ef97e",
+        "fetched_at": "2026-12-06T21:49:44.704942+00:00"
+      },
+      "status": "passed",
+      "index": "GBP-SONIA",
+      "day_count": "ACT/365F",
+      "start": "2026-11-17",
+      "end": "2026-12-02",
+      "observed_dates": 12,
+      "known_fixings": 11,
+      "native_factor": 1.0016388188745302,
+      "independent_factor": 1.0016388188745302,
+      "experiment_id": "46db980148854e9eaaadfd6d0cc11667"
+    },
+    {
+      "currency": "JPY",
+      "source": {
+        "id": "fb916d65d8be4c9da404d3cd81a2c9ec",
+        "source_id": "boj_tona",
+        "records_hash": "b4bde38d39cab8955a12232dd189afe8cca0965b23e4c85ed27b06823129441c",
+        "raw_hash": "8da546910d767fee8fd74ea0fd2b22565fe32bc03709c74911451f18c509042a",
+        "fetched_at": "2026-12-06T21:49:45.931069+00:00"
+      },
+      "status": "passed",
+      "index": "JPY-TONA",
+      "day_count": "ACT/365F",
+      "start": "2026-11-16",
+      "end": "2026-12-02",
+      "observed_dates": 12,
+      "known_fixings": 11,
+      "native_factor": 1.000538152923194,
+      "independent_factor": 1.0005381529231938,
+      "experiment_id": "7c4a68f2fea140808857f3e3d21433db"
+    },
+    {
+      "currency": "CHF",
+      "source": {
+        "id": "e09a49d69e8f45a1b937bfb0360f34f3",
+        "source_id": "snb_saron",
+        "records_hash": "ff89e784a7ce26610642ba500ee7bf0841c90e629c1582fbb6bd65971ea98032",
+        "raw_hash": "36c2c458b6ab5fa00820af40a427f20875bdec8df85096a80791af2b755d4fca",
+        "fetched_at": "2026-12-06T23:26:09.460688+00:00"
+      },
+      "status": "passed",
+      "index": "CHF-SARON",
+      "day_count": "ACT/360",
+      "start": "2026-11-02",
+      "end": "2026-11-13",
+      "observed_dates": 10,
+      "known_fixings": 9,
+      "native_factor": 0.9999876225102692,
+      "independent_factor": 0.9999876225102691,
+      "experiment_id": "b4c84c7eee0a44e9b350da14d3aacfa2"
+    },
+    {
+      "currency": "AUD",
+      "source": {
+        "id": "571e396ef5af4c569bc9c997b8bb165c",
+        "source_id": "dbnomics_aonia",
+        "records_hash": "c2173c3d8894e89737fc54e7b5962526c1443814b640d1cdb109988f959063e9",
+        "raw_hash": "43e7035f3d68fcafe08059a71b9fb9565be59669fc90cbe4363dd8f0f3dbe988",
+        "fetched_at": "2026-12-06T22:02:41.924824+00:00"
+      },
+      "status": "passed",
+      "index": "AUD-AONIA",
+      "day_count": "ACT/365F",
+      "start": "2026-11-18",
+      "end": "2026-12-03",
+      "observed_dates": 12,
+      "known_fixings": 11,
+      "native_factor": 1.0019948995449406,
+      "independent_factor": 1.0019948995449406,
+      "experiment_id": "ae4085780cf04e06b146fd661cc4c21a"
+    },
+    {
+      "currency": "NZD",
+      "source": {
+        "id": "2eb5834e2c464cddb15a47ad74d82f98",
+        "source_id": "bis_nziona",
+        "records_hash": "23b6421f45cce4eea09b1cba8877c8bef413d6c0ffd456507c7ebc81b3426e30",
+        "raw_hash": "da946f47fb0e74f3940664687a650ec9bcdd981a579732714fc60f6734b514d7",
+        "fetched_at": "2026-12-06T22:21:44.539715+00:00"
+      },
+      "status": "passed",
+      "index": "NZD-NZIONA",
+      "day_count": "ACT/365F",
+      "start": "2026-11-12",
+      "end": "2026-11-27",
+      "observed_dates": 12,
+      "known_fixings": 11,
+      "native_factor": 1.0011306991215059,
+      "independent_factor": 1.0011306991215054,
+      "experiment_id": "dea304d3f8fb4cb4b43688e6ce541848"
+    }
+  ],
+  "limits": [
+    "Realized official overnight observations do not validate a forward OIS, term or basis curve.",
+    "Snapshot receipt is knowledge time; no original historical publication vintage is inferred.",
+    "Source tables and full rate vectors remain in private local state; exported evidence is aggregate."
+  ],
+  "check_count": 63,
+  "failed_check_count": 0,
+  "currency_count": 8,
+  "receipt_hash": "2241dc85f6a52e7c188b437cbef7527e500c7724baf867e55c948cd4964c48c7",
+  "experiment_count": 8,
+  "all_reproduced": true,
+  "scope": "Aggregate source identities, realized growth comparisons and control outcomes; complete rate vectors and raw source tables excluded.",
+  "cad_compounded_index": {
+    "source": {
+      "id": "bae887eb909841a48d0ea231a3a14025",
+      "source_id": "boc_corra_index",
+      "raw_hash": "82dc4f13cce3acd6265b2d823ee9f342b67db59ac98e159f6d0242f65ae083b3",
+      "records_hash": "c8fdbede5e1e1fafc3bc14fbeb390ca1d8318346fbe56adb22bfd12d1e1b3c72",
+      "fetched_at": "2026-12-06T21:49:43.907380+00:00"
+    },
+    "start": "2026-11-18",
+    "end": "2026-12-03",
+    "native_factor": 1.0010481542972118,
+    "factor_low": 1.0010481542431497,
+    "factor_high": 1.0010481544131764,
+    "rounding_check_passed": true,
+    "methodology": "https://www.bankofcanada.ca/rates/interest-rates/corra/methodology-calculating-corra/"
+  }
+}

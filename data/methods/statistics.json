@@ -1,0 +1,38 @@
+[
+  {
+    "id": "factor_model",
+    "name": "Multifactor regression with Newey-West inference",
+    "category": "Statistics & econometrics",
+    "description": "Column-pivoted Householder QR with Bartlett HAC coefficient covariance, residuals, and asymptotic inference.",
+    "parameters": ["factors", "y", "intercept", "hac_lags", "small_sample"],
+    "sample_params": {"factors": [[1, 0], [2, 1], [3, -1], [4, 2], [5, -2], [6, 1], [7, 0], [8, 2]], "y": [0.012, 0.021, 0.024, 0.043, 0.039, 0.053, 0.061, 0.072], "intercept": true, "hac_lags": 1, "small_sample": true},
+    "assumptions": ["Rows are consecutive equally spaced, information-aligned observations.", "Normal asymptotic HAC inference; no clustered or multiple-testing correction.", "Rank deficiency is rejected, not silently regularized."]
+  },
+  {
+    "id": "covariance_model",
+    "name": "Covariance estimation and principal components",
+    "category": "Risk models",
+    "description": "Sample, finite-history EWMA, and OAS shrinkage covariance with correlations, eigenvectors, and conditioning diagnostics.",
+    "parameters": ["returns", "method", "decay", "center", "components"],
+    "sample_params": {"returns": [[0.01, 0.02, -0.002], [-0.01, 0.02, 0.004], [0.01, -0.02, 0.001], [-0.01, -0.02, 0.003], [0.005, 0.01, -0.001]], "method": "oas", "decay": 0.94, "center": true, "components": 3},
+    "assumptions": ["Per-observation covariance; no annualization.", "OAS uses the simplified scikit-learn convention, Gaussian-moment scaled-identity shrinkage.", "EWMA is a normalized weighted population moment; sample centered covariance uses n-1."]
+  },
+  {
+    "id": "garch",
+    "name": "GARCH(1,1) conditional volatility",
+    "category": "Risk models",
+    "description": "Stationary Gaussian conditional variance filtering, deterministic multi-start QMLE, standardized residuals, and variance forecasts.",
+    "parameters": ["returns", "fit", "mean", "omega", "alpha", "beta", "forecast_steps", "max_iterations"],
+    "sample_params": {"returns": [0.01, -0.02, 0.005, 0.012, -0.008, 0.003], "fit": false, "mean": 0, "omega": 0.000002, "alpha": 0.08, "beta": 0.9, "forecast_steps": 10},
+    "assumptions": ["Fitting requires 30 observations; example filters supplied hypothetical parameters.", "Mean is supplied or a plug-in sample mean, not jointly optimized.", "Convergence is local; parameter inference and historical out-of-sample replay are not claimed."]
+  },
+  {
+    "id": "risk_model",
+    "name": "Gaussian and filtered historical portfolio risk",
+    "category": "Risk models",
+    "description": "One-period VaR and expected shortfall, Gaussian component risk, EWMA-filtered historical scenarios, and explicit stress shocks.",
+    "parameters": ["returns", "weights", "method", "covariance_method", "confidence", "decay", "portfolio_value", "scenarios", "center"],
+    "sample_params": {"returns": [[0.01, 0.02], [-0.01, 0.02], [0.01, -0.02], [-0.01, -0.02], [0.005, 0.01]], "weights": [0.6, 0.4], "method": "gaussian", "covariance_method": "oas", "confidence": 0.99, "portfolio_value": 1000000, "scenarios": [[-0.1, -0.15], [0.02, -0.08]], "center": true},
+    "assumptions": ["Linear per-observation exposures; gross exposure at most 100 times portfolio value.", "Filtered scenarios preserve empirical simultaneous residual vectors; full-sample calibration is not historical replay.", "Component diagnostics are explicitly Gaussian in both modes; no regulatory capital claim."]
+  }
+]

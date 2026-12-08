@@ -1,0 +1,390 @@
+[
+  {
+    "id": "ssvi_surface",
+    "name": "Globally controlled SSVI surface and pricing",
+    "category": "Volatility surfaces",
+    "description": "Evaluate a validated modified-power-law SSVI surface with theorem-based all-strike/static-arbitrage sufficient conditions, explicit maturity policies and analytic prices, strike density and frozen-surface Greeks.",
+    "parameters": [
+      "surface",
+      "queries"
+    ],
+    "sample_params": {
+      "surface": {
+        "rho": -0.4,
+        "eta": 0.6,
+        "gamma": 0.3,
+        "maturities": [
+          0.25,
+          1.0,
+          2.0
+        ],
+        "atm_total_variances": [
+          0.015,
+          0.045,
+          0.085
+        ],
+        "extrapolation": "none"
+      },
+      "queries": [
+        {
+          "maturity": 0.5,
+          "forward": 100,
+          "discount_factor": 1,
+          "strike": 100,
+          "option": "call"
+        }
+      ]
+    },
+    "assumptions": [
+      "Inputs are hypothetical examples. Explicit forward and discount factors are required at each query.",
+      "The certificate covers all real log-moneyness and every supported expiry; no extrapolation beyond final node unless flat_forward_variance is selected.",
+      "Calendar monotonicity is in normalized call/forward moneyness coordinates, not arbitrary caller-supplied raw carry curves.",
+      "Greeks distinguish fixed local Black volatility from frozen SSVI parameters; neither implies a calibrated spot-volatility dynamic."
+    ]
+  },
+  {
+    "id": "ssvi_calibrate",
+    "name": "Joint arbitrage-controlled SSVI calibration",
+    "category": "Calibration",
+    "description": "Fit rho, eta, gamma and monotone ATM total-variance nodes jointly to multi-expiry bid/ask midpoints. Entire expiry and strike holdouts never initialize nodes or shape parameters. Fit/convergence and analytic arbitrage certificates are distinct acceptance gates.",
+    "parameters": [
+      "quotes",
+      "holdout_expiries",
+      "extrapolation",
+      "max_iterations",
+      "starts",
+      "tolerance",
+      "price_floor",
+      "max_train_spread_rmse",
+      "min_train_within_bid_ask_fraction",
+      "max_holdout_spread_rmse",
+      "min_holdout_within_bid_ask_fraction",
+      "max_evaluations"
+    ],
+    "sample_params": {
+      "quotes": [
+        {
+          "id": "0.25-80",
+          "maturity": 0.25,
+          "forward": 100,
+          "discount_factor": 1,
+          "strike": 80,
+          "bid": 20.226713337281645,
+          "ask": 20.27671333728164,
+          "option": "call",
+          "holdout": false
+        },
+        {
+          "id": "0.25-90",
+          "maturity": 0.25,
+          "forward": 100,
+          "discount_factor": 1,
+          "strike": 90,
+          "bid": 11.382701176321524,
+          "ask": 11.432701176321524,
+          "option": "call",
+          "holdout": true
+        },
+        {
+          "id": "0.25-95",
+          "maturity": 0.25,
+          "forward": 100,
+          "discount_factor": 1,
+          "strike": 95,
+          "bid": 7.744438735258042,
+          "ask": 7.794438735258042,
+          "option": "call",
+          "holdout": false
+        },
+        {
+          "id": "0.25-100",
+          "maturity": 0.25,
+          "forward": 100,
+          "discount_factor": 1,
+          "strike": 100,
+          "bid": 4.857973070306434,
+          "ask": 4.907973070306435,
+          "option": "call",
+          "holdout": false
+        },
+        {
+          "id": "0.25-105",
+          "maturity": 0.25,
+          "forward": 100,
+          "discount_factor": 1,
+          "strike": 105,
+          "bid": 2.781675269144755,
+          "ask": 2.8316752691447546,
+          "option": "call",
+          "holdout": false
+        },
+        {
+          "id": "0.25-110",
+          "maturity": 0.25,
+          "forward": 100,
+          "discount_factor": 1,
+          "strike": 110,
+          "bid": 1.442829776445381,
+          "ask": 1.4928297764453808,
+          "option": "call",
+          "holdout": false
+        },
+        {
+          "id": "0.25-120",
+          "maturity": 0.25,
+          "forward": 100,
+          "discount_factor": 1,
+          "strike": 120,
+          "bid": 0.277941005897857,
+          "ask": 0.327941005897857,
+          "option": "call",
+          "holdout": false
+        },
+        {
+          "id": "0.5-80",
+          "maturity": 0.5,
+          "forward": 100,
+          "discount_factor": 1,
+          "strike": 80,
+          "bid": 20.68185358846346,
+          "ask": 20.73185358846346,
+          "option": "call",
+          "holdout": false
+        },
+        {
+          "id": "0.5-90",
+          "maturity": 0.5,
+          "forward": 100,
+          "discount_factor": 1,
+          "strike": 90,
+          "bid": 12.43271925013868,
+          "ask": 12.48271925013868,
+          "option": "call",
+          "holdout": true
+        },
+        {
+          "id": "0.5-95",
+          "maturity": 0.5,
+          "forward": 100,
+          "discount_factor": 1,
+          "strike": 95,
+          "bid": 9.048821658088931,
+          "ask": 9.098821658088932,
+          "option": "call",
+          "holdout": false
+        },
+        {
+          "id": "0.5-100",
+          "maturity": 0.5,
+          "forward": 100,
+          "discount_factor": 1,
+          "strike": 100,
+          "bid": 6.276266802851941,
+          "ask": 6.326266802851942,
+          "option": "call",
+          "holdout": false
+        },
+        {
+          "id": "0.5-105",
+          "maturity": 0.5,
+          "forward": 100,
+          "discount_factor": 1,
+          "strike": 105,
+          "bid": 4.135521176777237,
+          "ask": 4.185521176777238,
+          "option": "call",
+          "holdout": false
+        },
+        {
+          "id": "0.5-110",
+          "maturity": 0.5,
+          "forward": 100,
+          "discount_factor": 1,
+          "strike": 110,
+          "bid": 2.5838650415330755,
+          "ask": 2.6338650415330753,
+          "option": "call",
+          "holdout": false
+        },
+        {
+          "id": "0.5-120",
+          "maturity": 0.5,
+          "forward": 100,
+          "discount_factor": 1,
+          "strike": 120,
+          "bid": 0.8571741023852549,
+          "ask": 0.907174102385255,
+          "option": "call",
+          "holdout": false
+        },
+        {
+          "id": "1.0-80",
+          "maturity": 1.0,
+          "forward": 100,
+          "discount_factor": 1,
+          "strike": 80,
+          "bid": 21.72866546057238,
+          "ask": 21.778665460572377,
+          "option": "call",
+          "holdout": false
+        },
+        {
+          "id": "1.0-90",
+          "maturity": 1.0,
+          "forward": 100,
+          "discount_factor": 1,
+          "strike": 90,
+          "bid": 14.198008328545091,
+          "ask": 14.248008328545092,
+          "option": "call",
+          "holdout": true
+        },
+        {
+          "id": "1.0-95",
+          "maturity": 1.0,
+          "forward": 100,
+          "discount_factor": 1,
+          "strike": 95,
+          "bid": 11.073719645052085,
+          "ask": 11.123719645052086,
+          "option": "call",
+          "holdout": false
+        },
+        {
+          "id": "1.0-100",
+          "maturity": 1.0,
+          "forward": 100,
+          "discount_factor": 1,
+          "strike": 100,
+          "bid": 8.422002662322816,
+          "ask": 8.472002662322817,
+          "option": "call",
+          "holdout": false
+        },
+        {
+          "id": "1.0-105",
+          "maturity": 1.0,
+          "forward": 100,
+          "discount_factor": 1,
+          "strike": 105,
+          "bid": 6.2433085500687096,
+          "ask": 6.29330855006871,
+          "option": "call",
+          "holdout": false
+        },
+        {
+          "id": "1.0-110",
+          "maturity": 1.0,
+          "forward": 100,
+          "discount_factor": 1,
+          "strike": 110,
+          "bid": 4.511591281891937,
+          "ask": 4.561591281891937,
+          "option": "call",
+          "holdout": false
+        },
+        {
+          "id": "1.0-120",
+          "maturity": 1.0,
+          "forward": 100,
+          "discount_factor": 1,
+          "strike": 120,
+          "bid": 2.18759264046007,
+          "ask": 2.2375926404600697,
+          "option": "call",
+          "holdout": false
+        },
+        {
+          "id": "2.0-80",
+          "maturity": 2.0,
+          "forward": 100,
+          "discount_factor": 1,
+          "strike": 80,
+          "bid": 23.736478269246575,
+          "ask": 23.786478269246572,
+          "option": "call",
+          "holdout": false
+        },
+        {
+          "id": "2.0-90",
+          "maturity": 2.0,
+          "forward": 100,
+          "discount_factor": 1,
+          "strike": 90,
+          "bid": 16.959583243978564,
+          "ask": 17.00958324397856,
+          "option": "call",
+          "holdout": true
+        },
+        {
+          "id": "2.0-95",
+          "maturity": 2.0,
+          "forward": 100,
+          "discount_factor": 1,
+          "strike": 95,
+          "bid": 14.086267339592586,
+          "ask": 14.136267339592587,
+          "option": "call",
+          "holdout": false
+        },
+        {
+          "id": "2.0-100",
+          "maturity": 2.0,
+          "forward": 100,
+          "discount_factor": 1,
+          "strike": 100,
+          "bid": 11.565003841992661,
+          "ask": 11.615003841992662,
+          "option": "call",
+          "holdout": false
+        },
+        {
+          "id": "2.0-105",
+          "maturity": 2.0,
+          "forward": 100,
+          "discount_factor": 1,
+          "strike": 105,
+          "bid": 9.388247175917966,
+          "ask": 9.438247175917967,
+          "option": "call",
+          "holdout": false
+        },
+        {
+          "id": "2.0-110",
+          "maturity": 2.0,
+          "forward": 100,
+          "discount_factor": 1,
+          "strike": 110,
+          "bid": 7.538628306806961,
+          "ask": 7.588628306806962,
+          "option": "call",
+          "holdout": false
+        },
+        {
+          "id": "2.0-120",
+          "maturity": 2.0,
+          "forward": 100,
+          "discount_factor": 1,
+          "strike": 120,
+          "bid": 4.715015517552308,
+          "ask": 4.765015517552309,
+          "option": "call",
+          "holdout": false
+        }
+      ],
+      "holdout_expiries": [
+        0.5
+      ],
+      "extrapolation": "none",
+      "max_iterations": 100,
+      "starts": 4
+    },
+    "assumptions": [
+      "Hypothetical generated quotes demonstrate the contract; no market fit or investment evidence is implied.",
+      "Quotes require explicit maturity, forward, discount_factor, strike, bid and ask; option defaults to call; holdout is a boolean strike holdout.",
+      "Whole-expiry holdouts are excluded from node construction, initial estimates and optimization. Their predictions use the training surface only.",
+      "This conservative family need not fit arbitrary market quotes. Downstream approved use requires accepted=true, including optimizer, training and each present holdout group.",
+      "Parameter identification is a local diagnostic; successful local multistart fitting is not a proof of uniqueness."
+    ]
+  }
+]

@@ -1,0 +1,20 @@
+[
+  {
+    "id": "sabr_calibrate",
+    "name": "Bounded SABR bid/ask calibration",
+    "category": "Calibration",
+    "description": "Multi-start bounded least squares for alpha, rho and nu with fixed beta, held-out quotes, integration-independent Black prices and conditioning diagnostics.",
+    "parameters": ["quotes", "beta", "shift", "initial_parameters", "parameter_bounds", "max_iterations", "multi_starts", "tolerance", "price_floor", "max_spread_rmse", "integration_steps", "integration_limit", "pricing_tolerance"],
+    "sample_params": {"beta": 0.5, "multi_starts": 3, "quotes": [{"forward":100,"strike":80,"maturity":1,"bid":20.9,"ask":21.3}, {"forward":100,"strike":90,"maturity":1,"bid":13.4,"ask":13.8}, {"forward":100,"strike":100,"maturity":1,"bid":8.2,"ask":8.6}, {"forward":100,"strike":110,"maturity":1,"bid":4.9,"ask":5.3}, {"forward":100,"strike":120,"maturity":1,"bid":2.9,"ask":3.3,"holdout":true}]},
+    "assumptions": ["Sample quotes are hypothetical, not live observations or recommendations.", "One common forward and maturity per smile; bid/ask and forward must use compatible units and option convention.", "Hagan asymptotic lognormal smile; beta and shift fixed. Weighted midpoint least squares, not a global arbitrage-free surface.", "Optimization convergence, fit acceptance, held-out errors and finite-grid arbitrage checks are reported separately."]
+  },
+  {
+    "id": "heston_calibrate",
+    "name": "Bounded Heston bid/ask calibration",
+    "category": "Calibration",
+    "description": "Joint multi-expiry five-parameter Heston fit with shared characteristic functions, bounded multi-start least squares, final independent-grid integration checks and held-out diagnostics.",
+    "parameters": ["quotes", "initial_parameters", "parameter_bounds", "max_iterations", "multi_starts", "tolerance", "price_floor", "max_spread_rmse", "integration_steps", "integration_limit", "pricing_tolerance"],
+    "sample_params": {"multi_starts":3,"max_iterations":100,"quotes": [{"forward":100,"strike":90,"maturity":0.5,"bid":11.3,"ask":11.7}, {"forward":100,"strike":100,"maturity":0.5,"bid":5.2,"ask":5.6}, {"forward":100,"strike":110,"maturity":0.5,"bid":1.2,"ask":1.6}, {"forward":100,"strike":90,"maturity":1,"bid":13.4,"ask":13.8}, {"forward":100,"strike":100,"maturity":1,"bid":7.4,"ask":7.8}, {"forward":100,"strike":110,"maturity":1,"bid":3.1,"ask":3.5}, {"forward":100,"strike":120,"maturity":1,"bid":1.1,"ask":1.5,"holdout":true}]},
+    "assumptions": ["Sample quotes are hypothetical, not live observations or recommendations.", "European forward/discount representation; time in years, all premiums in compatible currency units. Parameters initial_variance, kappa, theta, vol_of_vol and rho shared across expiries.", "Feller condition is diagnostic, not imposed. Positive scale bounds and rho strictly within (-1,1).", "Local conditioning warns about weak identification; a successful fit does not establish parameter uniqueness or independent market validation."]
+  }
+]

@@ -1,0 +1,916 @@
+{
+  "version": "1",
+  "estimated_minutes": {
+    "min": 120,
+    "max": 160
+  },
+  "chapters": [
+    {
+      "id": "start",
+      "title": "Install and set up",
+      "steps": [
+        {
+          "id": "welcome",
+          "title": "Workspace and learning route",
+          "route": "overview",
+          "minutes": 1,
+          "body": "Inspect the native-engine state, saved datasets and recent runs. This tour is guided inspection; it does not fetch data or execute models automatically. Open the User manual for the complete operating sequence."
+        },
+        {
+          "id": "state",
+          "title": "Choose and protect state",
+          "route": "settings",
+          "minutes": 2,
+          "body": "Confirm which local state directory this session uses. Desktop, browser and terminal can share it. Application files, private model state and WebView2 profiles are distinct; updates should retain state, and backups contain private information."
+        },
+        {
+          "id": "wizard",
+          "title": "Select sources and supply every key",
+          "route": "settings",
+          "minutes": 2,
+          "body": "Open the setup wizard and inspect source selection, required/free API keys, optional fields and the review step. Use provider registration links for your own keys. Saved secrets stay masked; do not put credentials into research examples."
+        },
+        {
+          "id": "local-only",
+          "title": "Local-only and configuration setup",
+          "route": "settings",
+          "minutes": 1,
+          "body": "Inspect local-only setup and reopening the wizard. Prepared installations can dry-run a setup configuration before applying it, with external environment references. Unselected providers remain unconfigured rather than failing connectivity checks."
+        },
+        {
+          "id": "signins",
+          "title": "Session-start sign-ins",
+          "route": "settings",
+          "minutes": 1,
+          "body": "Review the checklist for every configured provider and custom browser feed. Complete login/MFA in the normal browser, then recheck supported status or record a session-scoped manual confirmation. A login confirmation does not prove market-data entitlement."
+        },
+        {
+          "id": "ibkr",
+          "title": "IBKR session and exact listing",
+          "route": "catalog",
+          "minutes": 1,
+          "body": "Inspect ibkr_gateway's local port, TLS identity and read-only modes. Use exact listing/conid selection. IBM delayed quote/history was the verified workflow; this does not establish universal product coverage or an order route. Read the Canadian API boundary in Limitations."
+        }
+      ]
+    },
+    {
+      "id": "data",
+      "title": "Sources, data and securities",
+      "steps": [
+        {
+          "id": "catalog-states",
+          "title": "Read source states",
+          "route": "catalog",
+          "minutes": 1,
+          "body": "Compare implemented, configurable, manual and candidate entries. Free access can still require a key and does not imply complete historical coverage. The complete provider chapter visits each current entry separately."
+        },
+        {
+          "id": "fetch",
+          "title": "Fetch a bounded request",
+          "route": "catalog",
+          "minutes": 1,
+          "body": "Inspect the selected source's allowed/sample parameters, then review a saved response's count, request identity, source date and warnings. Fetching is explicit; the tour does not spend quotas or contact providers."
+        },
+        {
+          "id": "imports",
+          "title": "Import reviewed CSV or JSON",
+          "route": "catalog",
+          "minutes": 1,
+          "body": "Inspect import controls and required event_time/close fields. Preserve symbol, raw/adjusted basis and evidenced availability. An imported publication assertion is not independent provider transport verification; never invent a timestamp to make as-of selection pass."
+        },
+        {
+          "id": "quality",
+          "title": "Inspect clocks and quality",
+          "route": "catalog",
+          "minutes": 1,
+          "body": "Distinguish observation, publication and local receipt clocks. Inspect missing/duplicate values and dataset hashes. Historical as-of selection excludes unavailable rows; missing historical fixings are not forecast or silently forward-filled."
+        },
+        {
+          "id": "universe",
+          "title": "Historical listing universes",
+          "route": "security",
+          "minutes": 1,
+          "body": "Choose exact-date retrospective versus observed universe scope. Inspect unresolved aliases, active/delisted episode coverage and retained raw evidence. Current symbol coverage does not supply permanent historical IDs or delisting outcomes."
+        },
+        {
+          "id": "events-coverage",
+          "title": "Events, reviewed IDs and coverage",
+          "route": "security",
+          "minutes": 1,
+          "body": "Inspect event reconciliation, coverage certification and reviewed identity resolution. Read rejected/unresolved rows and reproduce the retained report. An incomplete free security master is an accepted scope limit, not permission to fabricate issue identity."
+        }
+      ]
+    },
+    {
+      "id": "numerical",
+      "title": "Run and retain research",
+      "steps": [
+        {
+          "id": "contract",
+          "title": "Choose a model contract",
+          "route": "models",
+          "minutes": 1,
+          "body": "Select a model and load its complete hypothetical sample. Read allowed parameters and assumptions. All 58 current methods receive individual steps later; selecting a step loads a sample but does not run it."
+        },
+        {
+          "id": "units",
+          "title": "Check units before execution",
+          "route": "models",
+          "minutes": 1,
+          "body": "Check decimal rates, year fractions, per-period returns and matching covariance horizon. Bachelier volatility is absolute forward units; Heston variance is squared volatility. Native FX maps use pivot units per foreign unit. Unknown parameters reject."
+        },
+        {
+          "id": "diagnostics",
+          "title": "Interpret numerical diagnostics",
+          "route": "models",
+          "minutes": 1,
+          "body": "Inspect convergence, acceptance, fit error, holdout error, constraints and reconciliation separately. A result can be computed and replayable while rejected for downstream use. Do not relax a threshold just to obtain an accepted result."
+        },
+        {
+          "id": "runs-replay",
+          "title": "Runs, hypotheses and archived replay",
+          "route": "experiments",
+          "minutes": 1,
+          "body": "Inspect a run's hypothesis, resolved parameters, source binding, warnings, contract and executable hash. Reproduce the archived run. Matching computation does not verify data truth, an economic hypothesis or future returns."
+        }
+      ]
+    },
+    {
+      "id": "specialized",
+      "title": "Options, surfaces, rates and simulation",
+      "steps": [
+        {
+          "id": "option-pricing",
+          "title": "Option conventions and error",
+          "route": "pricing",
+          "minutes": 1,
+          "body": "Compare European pricing, American CRR, Monte Carlo uncertainty and implied-volatility bounds using compatible exercise/carry conventions. A model disagreement does not establish an actionable mispricing."
+        },
+        {
+          "id": "surfaces",
+          "title": "Calibration and approved surfaces",
+          "route": "surface",
+          "minutes": 1,
+          "body": "Inspect bid/ask normalization, strike/expiry holdouts, independent optimizer/pricing/arbitrage/fit gates and accepted parent binding. Some quote sets reject; accepted convex use can be restricted to calibrated maturities."
+        },
+        {
+          "id": "rates",
+          "title": "Dated currencies, curves and fixings",
+          "route": "rates",
+          "minutes": 1,
+          "body": "Select currency, index, calendars, dated trade and explicit fixing datasets. Distinguish published discount loading from par-quote calibration and full-refit quote PV01. CAD has a public model curve; current SARON and full free AUD/NZD OIS remain bounded."
+        },
+        {
+          "id": "portfolio-risk",
+          "title": "Risk, estimation and allocation",
+          "route": "risk",
+          "minutes": 1,
+          "body": "Inspect aligned returns, tail confidence, covariance horizon and exposure units. Numerical optimization does not validate forecasts. Distinguish soft L2 regularization from hard L1 turnover/cost constraints and inspect residuals."
+        },
+        {
+          "id": "backtest",
+          "title": "Backtests and causal holdouts",
+          "route": "backtest",
+          "minutes": 1,
+          "body": "Review signal availability, positive execution lag, costs, benchmark and held-out periods. Split generation alone does not make a feature causal. Daily participation assumptions do not establish live queue fills or borrow availability."
+        }
+      ]
+    },
+    {
+      "id": "paper",
+      "title": "Cash/share paper portfolios",
+      "steps": [
+        {
+          "id": "paper-create",
+          "title": "Create an explicit research account",
+          "route": "paper",
+          "minutes": 1,
+          "body": "Inspect account name, base currency, initial cash and cost policy. These are long-only single-currency cash/share accounts, not derivative margin books. Name synthetic books clearly."
+        },
+        {
+          "id": "paper-trade",
+          "title": "Quotes, buys and sells",
+          "route": "paper",
+          "minutes": 1,
+          "body": "Review instrument/source identity, raw price basis, quote freshness and expected revision. Manual quotes remain labeled manual scenarios. Post-cost cash and average-cost realized/unrealized P&L are reconciled; no broker orders are sent."
+        },
+        {
+          "id": "paper-actions",
+          "title": "Funding and corporate actions",
+          "route": "paper",
+          "minutes": 1,
+          "body": "Inspect deposits/withdrawals versus income, explicit split ratio, total-cash dividend, fee and interest controls. Unitized returns remove external funding effects. Do not combine adjusted prices with duplicate raw-price action events."
+        },
+        {
+          "id": "paper-preview",
+          "title": "Frozen rebalance preview and commit",
+          "route": "paper",
+          "minutes": 1,
+          "body": "Review target weights, quantities, reference prices, costs, lot deviations and residual cash in the preview. Commit that exact preview only if the account revision and source assertions remain valid. Reuse an unchanged logical request ID for retries."
+        },
+        {
+          "id": "paper-history",
+          "title": "All retained history pages",
+          "route": "paper",
+          "minutes": 1,
+          "body": "Switch valuations, events and receipts. Older/previous pages retain a frozen snapshot and later commits do not move them. Latest starts a new snapshot. Current and older page cursors are bound to account, section and page size."
+        },
+        {
+          "id": "paper-replay",
+          "title": "Paper receipt and ledger replay",
+          "route": "paper",
+          "minutes": 1,
+          "body": "Inspect current state, attribution and retained receipt identity. Replay one historical receipt or the account ledger. Exact arithmetic replay is separate from whether the synthetic or market marks were economically appropriate."
+        }
+      ]
+    },
+    {
+      "id": "planning-fx",
+      "title": "Planning and currency reporting",
+      "steps": [
+        {
+          "id": "plan-forecasts",
+          "title": "Declare a multi-period plan",
+          "route": "planning",
+          "minutes": 1,
+          "body": "Inspect interval expected returns/covariance, decision dates, funding/withdrawals, cash reserves and holding/turnover constraints. These are declared forecasts with one horizon; planned future decisions are not actual orders."
+        },
+        {
+          "id": "plan-first",
+          "title": "Review only the first executable paper step",
+          "route": "planning",
+          "minutes": 1,
+          "body": "Inspect native feasibility/KKT and conservation checks, then separately preview and commit the frozen first step if desired. New observations or a changed book require a new plan; later projected flows and trades are not posted."
+        },
+        {
+          "id": "fx-report",
+          "title": "CAD-pivot reporting and stress",
+          "route": "fx",
+          "minutes": 1,
+          "body": "Choose frozen accounts, reporting currency, common observed FX date and permitted lag. Inspect converted equity/exposure and explicit hypothetical shocks. Indicative daily rates are not executable conversions or original historical publication vintages."
+        },
+        {
+          "id": "fx-bridge",
+          "title": "Fixed-holding and ledger P&L bridges",
+          "route": "fx",
+          "minutes": 1,
+          "body": "Use fixed-holding attribution only for unchanged quantities/cash. Use the ledger bridge when funding, trades, income or actions occurred. Local, FX, interaction and converted external flows must reconcile; reporting-currency money attribution is not a linked percentage return."
+        }
+      ]
+    },
+    {
+      "id": "operations",
+      "title": "Monitor, automate, export and recover",
+      "steps": [
+        {
+          "id": "monitor-rules",
+          "title": "Monitoring rules and saved inputs",
+          "route": "monitoring",
+          "minutes": 1,
+          "body": "Review account and input-distribution thresholds, eligible saved observations and drift baselines. Automatic marks consume retained snapshots; provider fetching remains separate. PSI/KS diagnostics do not prove forecast deterioration."
+        },
+        {
+          "id": "monitor-alerts",
+          "title": "Evaluations and alert review",
+          "route": "monitoring",
+          "minutes": 1,
+          "body": "Inspect frozen evaluation details and replay, then acknowledge or resolve an alert with its review state. Acknowledgment is not remediation. Verify the local worker remains running for schedules."
+        },
+        {
+          "id": "source-evidence",
+          "title": "Dated source observations",
+          "route": "operations",
+          "minutes": 1,
+          "body": "Compare latest observation, last explicit check and latest successful ingestion. data_ingested is a dated stored download, not a fresh passing validation. A later failed attempt stays visible; a local/request error is not automatically a provider outage."
+        },
+        {
+          "id": "jobs",
+          "title": "Durable jobs and cancellation",
+          "route": "operations",
+          "minutes": 1,
+          "body": "Inspect queued, running, succeeded and failed jobs, payload/receipt identity and safe errors. Cancel queued work or investigate a failure before retrying. Repeated logical paper requests retain idempotent identity."
+        },
+        {
+          "id": "pipelines-scripts",
+          "title": "Pipelines and script boundaries",
+          "route": "experiments",
+          "minutes": 1,
+          "body": "Inspect retained workflow steps and failed convergence gates. Trusted local SDK scripts have your user privileges; bounded Docker scripts require their separate runtime. Exact source/engine identities remain part of replay."
+        },
+        {
+          "id": "portable-export",
+          "title": "Export the supported strategy subset",
+          "route": "backtest",
+          "minutes": 1,
+          "body": "Inspect the portable strategy specification and target manifest. Only supported retained backtests/specifications translate; arbitrary notes or every native model do not. Pine uses TradingView's simulator; broker-oriented exports remain GET-only signal/data examples."
+        },
+        {
+          "id": "backup",
+          "title": "Backup, restore and readiness review",
+          "route": "operations",
+          "minutes": 1,
+          "body": "Create a new verified backup and test it in separate state. Credentials are bound to Windows identity/machine protection. Review Limitations before external use; iOS, order routing and unsupported derivative ledgers are not delivered capabilities."
+        }
+      ]
+    },
+    {
+      "id": "product-exercises",
+      "title": "Six synthetic product studies",
+      "steps": [
+        {
+          "id": "study-stocks",
+          "title": "Stocks: momentum null and costs",
+          "route": "backtest",
+          "minutes": 1.5,
+          "body": "Read the stock study in the Research manual. The runnable exercise uses 180 synthetic prices, rolling train/test windows and explicit 5bp commission plus 5bp slippage. Define the net benchmark, untouched holdout and falsification rule before replacing inputs."
+        },
+        {
+          "id": "study-options",
+          "title": "Options: exercise and uncertainty",
+          "route": "pricing",
+          "minutes": 1.5,
+          "body": "Run the optional synthetic options exercise yourself to compare European/American values and supplied shocks. For a real study retain bid/ask, exercise, multiplier, carry and timestamps. Model differences inside spread/parameter uncertainty do not establish profit."
+        },
+        {
+          "id": "study-forex",
+          "title": "CAD reporting and FX mean-reversion exercise",
+          "route": "fx",
+          "minutes": 1.5,
+          "body": "Reconcile CAD reporting and fixed-holding FX attribution, then use only the training period for ADF and OU estimation on synthetic USD/CAD deviations. Score untouched fixed-origin forecasts against the declared random-walk benchmark. An ADF rejection or lower synthetic forecast error does not establish a profitable FX rule; real quotes, spread, carry, rolling costs and instrument permissions require separate evidence."
+        },
+        {
+          "id": "study-futures",
+          "title": "Futures: forward option and hedge research",
+          "route": "models",
+          "minutes": 1.5,
+          "body": "The futures exercise demonstrates Black76 pricing, a price-change regression and assumed-impact schedule. It does not provide futures margin, contract rolls or delivery. Obtain contract-specific data and multipliers before testing any real hedge hypothesis."
+        },
+        {
+          "id": "study-bonds",
+          "title": "Bonds: cashflows and rate scenarios",
+          "route": "rates",
+          "minutes": 1.5,
+          "body": "The bond exercise compares explicit cashflow PV with an exact +100bp continuous-zero scenario. Check accrued, settlement times and DV01 units; a local linear approximation need not match a large shock. No custody/settlement book is inferred."
+        },
+        {
+          "id": "study-etfs",
+          "title": "ETFs: delayed multi-asset rebalancing",
+          "route": "backtest",
+          "minutes": 1.5,
+          "body": "The ETF exercise uses three synthetic paths, delayed periodic targets, costs and training-only covariance. Real fund data requires distributions/splits, inception and currency conventions. Compare an aligned net benchmark and try to falsify the untouched holdout effect."
+        }
+      ]
+    },
+    {
+      "id": "all-models",
+      "title": "Every registered model",
+      "steps": [
+        {
+          "id": "model-pricing",
+          "title": "Black–Scholes–Merton",
+          "route": "models",
+          "target": "#model-select",
+          "method_id": "pricing",
+          "minutes": 0.5,
+          "body": "Price a European vanilla option under flat GBM and inspect analytical sensitivities. Match dividend, rate, maturity and currency units; no discrete dividends or observed mispricing is inferred. Inspect the complete sample and assumptions in the reference. Running is optional and preserves diagnostic flags."
+        },
+        {
+          "id": "model-binomial",
+          "title": "American / European CRR",
+          "route": "models",
+          "target": "#model-select",
+          "method_id": "binomial",
+          "minutes": 0.5,
+          "body": "Compare European versus American CRR exercise. Refine the step count and inspect numerical behavior before interpreting early-exercise value; flat carry assumptions remain explicit. Inspect the complete sample and assumptions in the reference. Running is optional and preserves diagnostic flags."
+        },
+        {
+          "id": "model-monte_carlo",
+          "title": "Antithetic Monte Carlo",
+          "route": "models",
+          "target": "#model-select",
+          "method_id": "monte_carlo",
+          "minutes": 0.5,
+          "body": "Simulate a European terminal GBM payoff with antithetic sampling, a retained seed and reported uncertainty. More paths reduce sampling error but do not validate the process assumption. Inspect the complete sample and assumptions in the reference. Running is optional and preserves diagnostic flags."
+        },
+        {
+          "id": "model-implied_vol",
+          "title": "European implied volatility",
+          "route": "models",
+          "target": "#model-select",
+          "method_id": "implied_vol",
+          "minutes": 0.5,
+          "body": "Invert a compatible European price under the declared bounds and root tolerance. Implied volatility is model-dependent and is not a realized-volatility forecast. Inspect the complete sample and assumptions in the reference. Running is optional and preserves diagnostic flags."
+        },
+        {
+          "id": "model-risk",
+          "title": "Historical portfolio risk",
+          "route": "models",
+          "target": "#model-select",
+          "method_id": "risk",
+          "minutes": 0.5,
+          "body": "Describe historical return tails, moments and drawdown using the declared confidence and sampling frequency. Small or dependent samples limit tail inference. Inspect the complete sample and assumptions in the reference. Running is optional and preserves diagnostic flags."
+        },
+        {
+          "id": "model-portfolio",
+          "title": "Baseline allocation",
+          "route": "models",
+          "target": "#model-select",
+          "method_id": "portfolio",
+          "minutes": 0.5,
+          "body": "Compare baseline long-only allocations from the supplied aligned return matrix. Covariance/shrinkage and annualization assumptions do not validate future expected returns. Inspect the complete sample and assumptions in the reference. Running is optional and preserves diagnostic flags."
+        },
+        {
+          "id": "model-backtest",
+          "title": "Single-asset SMA backtest",
+          "route": "models",
+          "target": "#model-select",
+          "method_id": "backtest",
+          "minutes": 0.5,
+          "body": "Replay a lagged single-asset SMA rule with explicit proportional fees and slippage. Treat results as retrospective unless source identity and information availability are independently supported. Inspect the complete sample and assumptions in the reference. Running is optional and preserves diagnostic flags."
+        },
+        {
+          "id": "model-factor",
+          "title": "Single-factor regression",
+          "route": "models",
+          "target": "#model-select",
+          "method_id": "factor",
+          "minutes": 0.5,
+          "body": "Fit a supplied single-factor relationship and inspect coefficients and residuals. Correlation/regression does not establish causality, economic identity or a stable hedge. Inspect the complete sample and assumptions in the reference. Running is optional and preserves diagnostic flags."
+        },
+        {
+          "id": "model-event_study",
+          "title": "Event-study aggregation",
+          "route": "models",
+          "target": "#model-select",
+          "method_id": "event_study",
+          "minutes": 0.5,
+          "body": "Aggregate supplied abnormal returns around an explicit event offset. The caller must construct a valid benchmark, event sample and information clock before economic inference. Inspect the complete sample and assumptions in the reference. Running is optional and preserves diagnostic flags."
+        },
+        {
+          "id": "model-walk_forward",
+          "title": "Rolling walk-forward selection",
+          "route": "models",
+          "target": "#model-select",
+          "method_id": "walk_forward",
+          "minutes": 0.5,
+          "body": "Select only within each training window and evaluate the subsequent held-out window. Log the complete candidate family and compare net outcomes to a predeclared benchmark. Inspect the complete sample and assumptions in the reference. Running is optional and preserves diagnostic flags."
+        },
+        {
+          "id": "model-heston",
+          "title": "Heston stochastic-volatility European options",
+          "route": "models",
+          "target": "#model-select",
+          "method_id": "heston",
+          "minutes": 0.5,
+          "body": "Stable characteristic-function Fourier valuation with deterministic variance limits and empirical quadrature/domain convergence diagnostics. Risk-neutral variance process dv=kappa*(theta-v)dt+vol_of_vol*sqrt(v)dW; variance inputs are squared volatility. Little-trap characteristic function and Lewis single-integral representation; no parameter calibration or stochastic-volatility Greeks. Inspect the complete sample and assumptions in the reference. Running is optional and preserves diagnostic flags."
+        },
+        {
+          "id": "model-finite_difference",
+          "title": "European / American option PDE",
+          "route": "models",
+          "target": "#model-select",
+          "method_id": "finite_difference",
+          "minutes": 0.5,
+          "body": "Monotone implicit log-price finite differences with American PSOR complementarity and independent mesh/domain checks. Flat rates/dividends and constant volatility; explicit European/American vanilla exercise only. American exercise uses a linear complementarity solve at every time step; grid refinement and domain expansion independently gate convergence. Inspect the complete sample and assumptions in the reference. Running is optional and preserves diagnostic flags."
+        },
+        {
+          "id": "model-credit_survival",
+          "title": "Hazard survival, defaultable bonds and CDS",
+          "route": "models",
+          "target": "#model-select",
+          "method_id": "credit_survival",
+          "minutes": 0.5,
+          "body": "Piecewise-constant hazard survival with exact discounted recovery/protection integrals and CDS default-premium accrual. Risk-neutral hazard inputs are supplied; no CDS-quote calibration or issuer default forecast is inferred. Recovery of notional at default; scheduled bond cashflows require survival. Piecewise default and accrued-premium integrals are analytical. Inspect the complete sample and assumptions in the reference. Running is optional and preserves diagnostic flags."
+        },
+        {
+          "id": "model-sabr_calibrate",
+          "title": "Bounded SABR bid/ask calibration",
+          "route": "models",
+          "target": "#model-select",
+          "method_id": "sabr_calibrate",
+          "minutes": 0.5,
+          "body": "Multi-start bounded least squares for alpha, rho and nu with fixed beta, held-out quotes, integration-independent Black prices and conditioning diagnostics. Sample quotes are hypothetical, not live observations or recommendations. One common forward and maturity per smile; bid/ask and forward must use compatible units and option convention. Inspect the complete sample and assumptions in the reference. Running is optional and preserves diagnostic flags."
+        },
+        {
+          "id": "model-heston_calibrate",
+          "title": "Bounded Heston bid/ask calibration",
+          "route": "models",
+          "target": "#model-select",
+          "method_id": "heston_calibrate",
+          "minutes": 0.5,
+          "body": "Joint multi-expiry five-parameter Heston fit with shared characteristic functions, bounded multi-start least squares, final independent-grid integration checks and held-out diagnostics. Sample quotes are hypothetical, not live observations or recommendations. European forward/discount representation; time in years, all premiums in compatible currency units. Parameters initial_variance, kappa, theta, vol_of_vol and rho shared across expiries. Inspect the complete sample and assumptions in the reference. Running is optional and preserves diagnostic flags."
+        },
+        {
+          "id": "model-constrained_portfolio",
+          "title": "General constrained allocation with L1 costs",
+          "route": "models",
+          "target": "#model-select",
+          "method_id": "constrained_portfolio",
+          "minutes": 0.5,
+          "body": "Convex ADMM mean-variance allocation with signed box bounds, net budget, linear exposure bands, gross leverage and L1 turnover constraints/costs, plus numerical residual acceptance. Original ADMM implementation with explicit primal/dual/stationarity and feasibility checks; not an externally reviewed solver. No infeasibility certificate is claimed; unresolved cases remain nonconverged and must not feed accepted allocations. Inspect the complete sample and assumptions in the reference. Running is optional and preserves diagnostic flags."
+        },
+        {
+          "id": "model-cvar_optimize",
+          "title": "HiGHS CVaR and constrained portfolio allocation",
+          "route": "models",
+          "target": "#model-select",
+          "method_id": "cvar_optimize",
+          "minutes": 0.5,
+          "body": "Native C++ HiGHS linear programming through SciPy for scenario CVaR, expected return, signed exposures, gross leverage and hard L1 turnover/cost constraints. Requires the pinned native SciPy/HiGHS runtime; no handwritten optimization fallback. Scenarios, expected returns and trading costs share one horizon; the statistical quality of scenarios is not inferred. Inspect the complete sample and assumptions in the reference. Running is optional and preserves diagnostic flags."
+        },
+        {
+          "id": "model-convex_calibrate",
+          "title": "Convex normalized-call surface calibration",
+          "route": "models",
+          "target": "#model-select",
+          "method_id": "convex_calibrate",
+          "minutes": 0.5,
+          "body": "Native HiGHS fits a common-strike normalized call grid with slope, convexity, calendar and mean-one terminal-distribution constraints. Three fixed LP objectives use training quotes only; strict held-out price gates remain separate from arbitrage feasibility. Hypothetical planted atomic-mixture quote example; no market observation or economic forecasting claim. Requires the pinned native HiGHS/SciPy runtime. All three optimization stages must solve and pass KKT checks within one total time budget; no approximate solver fallback. Inspect the complete sample and assumptions in the reference. Running is optional and preserves diagnostic flags."
+        },
+        {
+          "id": "model-convex_surface",
+          "title": "Global convex-call surface evaluation",
+          "route": "models",
+          "target": "#model-select",
+          "method_id": "convex_surface",
+          "minutes": 0.5,
+          "body": "Evaluate a shared-grid normalized-call surface with global convexity/calendar controls and an explicit finite-support atomic distribution. Supplies prices, implied volatility, one-sided Greeks and atom measures without inventing smooth densities. Hypothetical sample node calls are mathematical examples, not observed market data. Shared strike-ratio knots include 0, 1 and an explicit finite upper support X. Piecewise-linear calls imply an atomic marginal law. Inspect the complete sample and assumptions in the reference. Running is optional and preserves diagnostic flags."
+        },
+        {
+          "id": "model-currency_consolidation",
+          "title": "Cross-currency portfolio consolidation",
+          "route": "models",
+          "target": "#model-select",
+          "method_id": "currency_consolidation",
+          "minutes": 0.5,
+          "body": "Convert frozen long-only account marks into one reporting currency, reconcile exposures and apply explicit FX-only shocks. Synthetic example. FX inputs are quote_currency units per one currency unit; native reporting cross rates divide each pivot quote by the reporting currency quote. quote_currency must have rate exactly one. Supported currencies: CAD, USD, EUR, GBP, JPY, CHF, AUD, NZD. Long-only nonnegative cash and marked positions; no currency trading, borrowing, settlement, funding, tax or cross-currency derivative valuation. Inspect the complete sample and assumptions in the reference. Running is optional and preserves diagnostic flags."
+        },
+        {
+          "id": "model-fx_attribution",
+          "title": "Fixed-holdings asset and FX attribution",
+          "route": "models",
+          "target": "#model-select",
+          "method_id": "fx_attribution",
+          "minutes": 0.5,
+          "body": "Exact endpoint P&L decomposition into local asset, FX and interaction terms for unchanged quantities. Quantities are frozen over the endpoint interval; host workflows reject intervening trades, flows, fees, income or corporate actions. Cash is represented by its local balance as quantity with both prices equal to one. P&L identity: Q*(P1-P0)*F0 + Q*P0*(F1-F0) + Q*(P1-P0)*(F1-F0). F denotes native reporting cross rates; interaction is reported separately rather than assigned implicitly. Inspect the complete sample and assumptions in the reference. Running is optional and preserves diagnostic flags."
+        },
+        {
+          "id": "model-fx_ledger_attribution",
+          "title": "Ledger-aware local and FX P&L bridge",
+          "route": "models",
+          "target": "#model-select",
+          "method_id": "fx_ledger_attribution",
+          "minutes": 0.5,
+          "body": "Replay cash/share events and reconcile reporting-currency wealth changes into external funding, local P&L, FX and interaction. Synthetic example, not market data or investment advice. Every account is an existing single-currency long-only cash/share ledger. Start contains full native paper events, initial cash and boundary marks. Each stage contains original appended native events, final valuation marks and an explicit FX map. The host verifies every committed valuation in order and source availability. Native code replays original start/end ledgers and a shadow event path with start/stage boundary marks. Source clocks, legal identity and missing events cannot be inferred from numerical inputs alone. Inspect the complete sample and assumptions in the reference. Running is optional and preserves diagnostic flags."
+        },
+        {
+          "id": "model-paper_monitor",
+          "title": "Paper portfolio and input-distribution monitoring",
+          "route": "models",
+          "target": "#model-select",
+          "method_id": "paper_monitor",
+          "minutes": 0.5,
+          "body": "Cash-flow-neutral drawdown, concentration, quote freshness and reference-binned PSI/KS diagnostics with explicit local alert thresholds. Unit NAV must come from the cash-flow-neutral paper ledger; raw account NAV with deposits/withdrawals is not a return series. PSI and KS are descriptive input-distribution diagnostics, not evidence of forecast degradation or a calibrated statistical rejection. Inspect the complete sample and assumptions in the reference. Running is optional and preserves diagnostic flags."
+        },
+        {
+          "id": "model-overnight_coupon",
+          "title": "Fixing-aware compounded overnight coupon",
+          "route": "models",
+          "target": "#model-select",
+          "method_id": "overnight_coupon",
+          "minutes": 0.5,
+          "body": "Resolve available known fixings and explicit future observation forwards; support lookback/observation-shift/lockout mappings, both observation- and interest-period weighting, and exact plain future telescopic projection. Hypothetical numerical schedules and rates are examples, not observed markets. Dates and publication cutoffs belong to the dated adapter. Missing/late historical fixings fail closed. Future rate projections use each supplied observation interval/accrual; no last-known or retrospective fixing fill. Inspect the complete sample and assumptions in the reference. Running is optional and preserves diagnostic flags."
+        },
+        {
+          "id": "model-multicurve_swap",
+          "title": "Dated fixing-aware multi-curve swap valuation",
+          "route": "models",
+          "target": "#model-select",
+          "method_id": "multicurve_swap",
+          "minutes": 0.5,
+          "body": "Value explicitly signed fixed, term-floating and compounded overnight legs on independent discount/projection curves with actual payment lags and optional separate zero-curve sensitivities. Constant notional, single currency, European cashflows; legal trade terms and calendars are explicit rather than inferred. Projection aliases use the explicit string discount. Independent curve objects otherwise supply index forwards. No historic fixing may be forecast. Inspect the complete sample and assumptions in the reference. Running is optional and preserves diagnostic flags."
+        },
+        {
+          "id": "model-multicurve_bootstrap",
+          "title": "OIS discount, term and basis curve calibration",
+          "route": "models",
+          "target": "#model-select",
+          "method_id": "multicurve_bootstrap",
+          "minutes": 0.5,
+          "body": "Calibrate positive log-linear discount and ordered projection pseudo-discount curves from explicit zero/deposit/OIS/fixed-swap/basis coupon equations, with strict availability, identifiability and full final repricing gates. Hypothetical sample quotes do not claim live OIS/basis market data. Zero anchors are explicitly zero-rate quotes, not mislabeled observed deposits. Discount curve calibrates first; ordered projection groups may depend only on discount aliases, themselves and earlier groups. Each new quote must identify a unique new pillar. Inspect the complete sample and assumptions in the reference. Running is optional and preserves diagnostic flags."
+        },
+        {
+          "id": "model-multicurve_quote_risk",
+          "title": "Multi-curve full-refit quote PV01",
+          "route": "models",
+          "target": "#model-select",
+          "method_id": "multicurve_quote_risk",
+          "minutes": 0.5,
+          "body": "Bump each original calibration quote and rebuild the complete dependent discount/projection framework before repricing a fixing-aware instrument. Central currency risk is (PV(down)-PV(up))/2 for the stated quote bump, default one basis point. Up-change is reported separately. Every scenario refits all dependent curves and must independently pass repricing. Supplied known historical fixings are unchanged. Inspect the complete sample and assumptions in the reference. Running is optional and preserves diagnostic flags."
+        },
+        {
+          "id": "model-paper_portfolio",
+          "title": "Paper cash/share ledger and attribution",
+          "route": "models",
+          "target": "#model-select",
+          "method_id": "paper_portfolio",
+          "minutes": 0.5,
+          "body": "Long-only single-currency event replay with weighted-average cost, cashflow-neutral unitized returns, marked drawdowns and P&L reconciliation. Synthetic sample; no broker orders are placed. Marks, fills, event ordering and source availability are supplied explicitly. Single currency, long only, no margin or implicit FX. Fees are expensed separately from weighted-average trade-price cost. Inspect the complete sample and assumptions in the reference. Running is optional and preserves diagnostic flags."
+        },
+        {
+          "id": "model-paper_rebalance",
+          "title": "Post-cost paper rebalance proposal",
+          "route": "models",
+          "target": "#model-select",
+          "method_id": "paper_rebalance",
+          "minutes": 0.5,
+          "body": "Cash-feasible long-only target sizing with slippage, commission, fixed fees, optional lot rounding and sell-before-buy ordering. Simulated orders only. Input prices are explicit reference marks, not inferred executable liquidity or guaranteed fill prices. All holdings and targets share the declared base currency. Long-only target weights sum to at most one; remaining weight is cash. Inspect the complete sample and assumptions in the reference. Running is optional and preserves diagnostic flags."
+        },
+        {
+          "id": "model-multi_period_portfolio",
+          "title": "Multi-period cost-aware portfolio plan",
+          "route": "models",
+          "target": "#model-select",
+          "method_id": "multi_period_portfolio",
+          "minutes": 0.5,
+          "body": "Deterministic convex planning with declared interval moments, known future cash flows, fixed-initial-NAV exposure/turnover limits and an exact native first paper rebalance. Declared per-interval simple return means/covariances; no annualization or statistical forecast validity is inferred. The objective rewards forecast terminal NAV minus a sum of stage covariance risk penalties, not a claimed exact terminal variance or stochastic recourse solution. Long-only single currency, 1 to 12 assets and 1 to 8 decision dates. All holdings/exposure/turnover bounds use frozen initial NAV units. Cash has lower bounds only; withdrawals must be financed before trading. First-date cash flow is zero. Inspect the complete sample and assumptions in the reference. Running is optional and preserves diagnostic flags."
+        },
+        {
+          "id": "model-portfolio_optimize",
+          "title": "Constrained mean-variance allocation",
+          "route": "models",
+          "target": "#model-select",
+          "method_id": "portfolio_optimize",
+          "minutes": 0.5,
+          "body": "Convex mean-variance allocation with fully invested long-only box bounds, optional minimum expected return, and quadratic regularization toward prior holdings. Reports constraint and projected-gradient residuals. Input expected returns and covariance share the same horizon. Fully invested long-only allocation; no implicit sector/leverage/turnover cap. Inspect the complete sample and assumptions in the reference. Running is optional and preserves diagnostic flags."
+        },
+        {
+          "id": "model-black_litterman",
+          "title": "Black-Litterman posterior estimates",
+          "route": "models",
+          "target": "#model-select",
+          "method_id": "black_litterman",
+          "minutes": 0.5,
+          "body": "Combines a market-equilibrium excess-return prior with absolute or relative Gaussian views, separating posterior mean uncertainty from predictive return covariance. Covariance is positive definite and all expectations/views use one horizon. Outputs expected excess returns, not absolute total returns. Inspect the complete sample and assumptions in the reference. Running is optional and preserves diagnostic flags."
+        },
+        {
+          "id": "model-hrp",
+          "title": "Hierarchical risk parity",
+          "route": "models",
+          "target": "#model-select",
+          "method_id": "hrp",
+          "minutes": 0.5,
+          "body": "Single-link correlation clustering and recursive bisection using inverse-variance cluster portfolios, with full linkage and leaf-order diagnostics. Positive-definite covariance with positive marginal variances. Correlation distance is sqrt((1-rho)/2); linkage uses condensed pairwise distances conceptually. Inspect the complete sample and assumptions in the reference. Running is optional and preserves diagnostic flags."
+        },
+        {
+          "id": "model-multi_asset_backtest",
+          "title": "Publication-aware multi-asset simulation",
+          "route": "models",
+          "target": "#model-select",
+          "method_id": "multi_asset_backtest",
+          "minutes": 0.5,
+          "body": "Long-only cash/share accounting with drifting holdings, explicitly published target signals, delayed execution, post-fee target solving, and absorbing total-loss delistings. Targets are long-only fractions summing to at most one; null means no new target. A target executes only after its availability close plus positive execution_lag. Inspect the complete sample and assumptions in the reference. Running is optional and preserves diagnostic flags."
+        },
+        {
+          "id": "model-nested_research",
+          "title": "Nested purged ridge research protocol",
+          "route": "models",
+          "target": "#model-select",
+          "method_id": "nested_research",
+          "minutes": 0.5,
+          "body": "Automated rolling outer prediction with training-only feature standardization, inner forward-purged hyperparameter validation, and complete candidate/fold evidence. Features and targets are supplied indexed observations; feature construction and true label endpoints remain user/provider assertions. Feature standardization and every fitted model use only their own eligible training rows. Labels must mature strictly before the validation/test start minus gap. Inspect the complete sample and assumptions in the reference. Running is optional and preserves diagnostic flags."
+        },
+        {
+          "id": "model-execution_backtest",
+          "title": "Capacity-constrained multi-asset execution ledger",
+          "route": "models",
+          "target": "#model-select",
+          "method_id": "execution_backtest",
+          "minutes": 0.5,
+          "body": "Cash/share simulation with explicit publication lag, partial carried orders, volume participation, spread/impact/commission, stale/halting masks, and split/dividend cashflows. Daily-bar volume capacity is retrospective realized capacity, not a live queue/fill model. Impact coefficients and daily volatility are supplied, not fitted here. Long-only fractional holdings and nonnegative cash; no borrow/shorting, permanent impact, stochastic fills or endogenous volume. Inspect the complete sample and assumptions in the reference. Running is optional and preserves diagnostic flags."
+        },
+        {
+          "id": "model-portfolio_revalue",
+          "title": "Portfolio-wide full-revaluation stress",
+          "route": "models",
+          "target": "#model-select",
+          "method_id": "portfolio_revalue",
+          "minutes": 0.5,
+          "body": "Instantaneous same-currency repricing of supported option, rate and credit positions under explicit underlying, volatility, rate and hazard shocks. All instrument values/quantities use consistent currency and notional units; no FX, time roll, funding, netting/closeout, XVA or scenario probabilities. Supports pricing, Heston, Black76/Bachelier, explicit bond/swap and credit-survival valuation; model calibration is not performed. Inspect the complete sample and assumptions in the reference. Running is optional and preserves diagnostic flags."
+        },
+        {
+          "id": "model-published_rates_curve",
+          "title": "Published discount-curve loading and dated roll",
+          "route": "models",
+          "target": "#model-select",
+          "method_id": "published_rates_curve",
+          "minutes": 0.5,
+          "body": "Load complete observed discount grids or explicitly continuous zero rates, convert and rebase in C++, retain original knots and evaluate requested discounts. Numerical loading is separate from market-par quote calibration. Published source grids and their economic identities must be verified by the source adapter; this method performs numerical loading, not an observed par-quote fit. All original nodes are retained; discount interpolation is log-linear with D(0)=1. A frozen-curve roll D(t+roll)/D(roll) is a model transformation, not a new market observation. Inspect the complete sample and assumptions in the reference. Running is optional and preserves diagnostic flags."
+        },
+        {
+          "id": "model-rates_curve",
+          "title": "Deposit / swap yield-curve bootstrap",
+          "route": "models",
+          "target": "#model-select",
+          "method_id": "rates_curve",
+          "minutes": 0.5,
+          "body": "Positive discount-factor bootstrap with log-linear interpolation and quote repricing diagnostics. Spot-start single-curve deposit/par-swap valuation; accrual fractions and times are explicit inputs. Log-linear positive discount factors; no default extrapolation; negative rates/forwards permitted. Inspect the complete sample and assumptions in the reference. Running is optional and preserves diagnostic flags."
+        },
+        {
+          "id": "model-bond",
+          "title": "Bond cashflows, yield and key-rate risk",
+          "route": "models",
+          "target": "#model-select",
+          "method_id": "bond",
+          "minutes": 0.5,
+          "body": "Explicit cashflow PV, clean/dirty price, yield inversion, duration, convexity, DV01 and key-rate sensitivity. Times are years from settlement; cashflows/accrued share currency/notional units. YTM is nominal frequency-compounded; key-rate bumps shift continuous zero rates by one basis point. Inspect the complete sample and assumptions in the reference. Running is optional and preserves diagnostic flags."
+        },
+        {
+          "id": "model-swap",
+          "title": "Fixed / floating interest-rate swap",
+          "route": "models",
+          "target": "#model-select",
+          "method_id": "swap",
+          "minutes": 0.5,
+          "body": "Explicit-schedule swap valuation with optional separate projection curve, par rate and joint curve PV01. Simple forward rates from projection discount factors; payer receives floating and pays fixed. Par rate includes the specified floating spread; risk jointly bumps discount and projection zero rates. Inspect the complete sample and assumptions in the reference. Running is optional and preserves diagnostic flags."
+        },
+        {
+          "id": "model-option_models",
+          "title": "Black76 / Bachelier forward options",
+          "route": "models",
+          "target": "#model-select",
+          "method_id": "option_models",
+          "minutes": 0.5,
+          "body": "Shifted lognormal and normal European forward-option pricing with analytical forward Greeks. Black76 volatility is relative per sqrt(year); Bachelier volatility is in absolute forward units per sqrt(year). Black76 requires positive shifted forward/strike; Bachelier directly supports negative rates. Inspect the complete sample and assumptions in the reference. Running is optional and preserves diagnostic flags."
+        },
+        {
+          "id": "model-sabr",
+          "title": "SABR implied-volatility smile",
+          "route": "models",
+          "target": "#model-select",
+          "method_id": "sabr",
+          "minutes": 0.5,
+          "body": "Hagan shifted-lognormal asymptotic SABR smile and finite-grid strike-arbitrage diagnostics. Hagan 2002 asymptotic shifted-lognormal implied volatility; supplied parameters are not automatically calibrated. Single-expiry finite-grid convexity/spread diagnostics do not certify an arbitrage-free surface. Inspect the complete sample and assumptions in the reference. Running is optional and preserves diagnostic flags."
+        },
+        {
+          "id": "model-performance",
+          "title": "Performance, PSR / DSR & block bootstrap",
+          "route": "models",
+          "target": "#model-select",
+          "method_id": "performance",
+          "minutes": 0.5,
+          "body": "Performance attribution against a benchmark, nonnormal Sharpe diagnostics, and seeded circular moving-block percentile intervals. benchmark_sharpe and trial_sharpes are PER-OBSERVATION Sharpe estimates; reported Sharpe and its bootstrap interval are annualized. PSR/DSR moment formulas assume serial independence. DSR additionally assumes comparable independent trials and the complete trial history. Inspect the complete sample and assumptions in the reference. Running is optional and preserves diagnostic flags."
+        },
+        {
+          "id": "model-purged_cv",
+          "title": "Purged and embargoed validation splits",
+          "route": "models",
+          "target": "#model-select",
+          "method_id": "purged_cv",
+          "minutes": 0.5,
+          "body": "Chronological folds with closed-label-interval purging, optional gaps, embargo, and a default causal training policy. Integer input indices represent information intervals; provide the true label end, including forward outcome horizons. Splits do not fit estimators. All transformations and tuning must be fit within training folds. Inspect the complete sample and assumptions in the reference. Running is optional and preserves diagnostic flags."
+        },
+        {
+          "id": "model-multiple_testing",
+          "title": "Multiple-testing error control",
+          "route": "models",
+          "target": "#model-select",
+          "method_id": "multiple_testing",
+          "minutes": 0.5,
+          "body": "Benjamini-Hochberg, Benjamini-Yekutieli, or Holm adjusted p-values and rejection decisions. Supply valid marginal p-values for the complete testing family, including failed research trials. BH requires independence or suitable positive dependence; BY and Holm support arbitrary dependence with different error targets. Inspect the complete sample and assumptions in the reference. Running is optional and preserves diagnostic flags."
+        },
+        {
+          "id": "model-attribution",
+          "title": "Brinson-Fachler attribution",
+          "route": "models",
+          "target": "#model-select",
+          "method_id": "attribution",
+          "minutes": 0.5,
+          "body": "Reconciled single-period allocation, selection, and interaction effects against a bucketed benchmark. Both weight vectors must sum to one and represent beginning-of-period exposures. Bucket return observations must be aligned. Multi-period linking and costs are not inferred. Inspect the complete sample and assumptions in the reference. Running is optional and preserves diagnostic flags."
+        },
+        {
+          "id": "model-execution_model",
+          "title": "Execution impact & Almgren-Chriss schedules",
+          "route": "models",
+          "target": "#model-select",
+          "method_id": "execution_model",
+          "minutes": 0.5,
+          "body": "Parameterized square-root transaction-cost scenarios or a discrete linear-impact risk/cost liquidation schedule. Impact coefficients and liquidity are explicit user assumptions, not measured fills or calibrated venue estimates. Almgren-Chriss mode omits permanent impact, drift, volume caps and stochastic liquidity. Inspect the complete sample and assumptions in the reference. Running is optional and preserves diagnostic flags."
+        },
+        {
+          "id": "model-risk_backtest",
+          "title": "VaR coverage and exception-independence validation",
+          "route": "models",
+          "target": "#model-select",
+          "method_id": "risk_backtest",
+          "minutes": 0.5,
+          "body": "Kupiec coverage and Christoffersen first-order independence/conditional coverage, with explicit sparse-state diagnostics. Each loss and VaR forecast must be aligned in the same units; forecasts must be generated before their loss periods. One-period, nonoverlapping outcomes and constant nominal confidence; strict loss>VaR breaches. Inspect the complete sample and assumptions in the reference. Running is optional and preserves diagnostic flags."
+        },
+        {
+          "id": "model-factor_model",
+          "title": "Multifactor regression with Newey-West inference",
+          "route": "models",
+          "target": "#model-select",
+          "method_id": "factor_model",
+          "minutes": 0.5,
+          "body": "Column-pivoted Householder QR with Bartlett HAC coefficient covariance, residuals, and asymptotic inference. Rows are consecutive equally spaced, information-aligned observations. Normal asymptotic HAC inference; no clustered or multiple-testing correction. Inspect the complete sample and assumptions in the reference. Running is optional and preserves diagnostic flags."
+        },
+        {
+          "id": "model-covariance_model",
+          "title": "Covariance estimation and principal components",
+          "route": "models",
+          "target": "#model-select",
+          "method_id": "covariance_model",
+          "minutes": 0.5,
+          "body": "Sample, finite-history EWMA, and OAS shrinkage covariance with correlations, eigenvectors, and conditioning diagnostics. Per-observation covariance; no annualization. OAS uses the simplified scikit-learn convention, Gaussian-moment scaled-identity shrinkage. Inspect the complete sample and assumptions in the reference. Running is optional and preserves diagnostic flags."
+        },
+        {
+          "id": "model-garch",
+          "title": "GARCH(1,1) conditional volatility",
+          "route": "models",
+          "target": "#model-select",
+          "method_id": "garch",
+          "minutes": 0.5,
+          "body": "Stationary Gaussian conditional variance filtering, deterministic multi-start QMLE, standardized residuals, and variance forecasts. Fitting requires 30 observations; example filters supplied hypothetical parameters. Mean is supplied or a plug-in sample mean, not jointly optimized. Inspect the complete sample and assumptions in the reference. Running is optional and preserves diagnostic flags."
+        },
+        {
+          "id": "model-risk_model",
+          "title": "Gaussian and filtered historical portfolio risk",
+          "route": "models",
+          "target": "#model-select",
+          "method_id": "risk_model",
+          "minutes": 0.5,
+          "body": "One-period VaR and expected shortfall, Gaussian component risk, EWMA-filtered historical scenarios, and explicit stress shocks. Linear per-observation exposures; gross exposure at most 100 times portfolio value. Filtered scenarios preserve empirical simultaneous residual vectors; full-sample calibration is not historical replay. Inspect the complete sample and assumptions in the reference. Running is optional and preserves diagnostic flags."
+        },
+        {
+          "id": "model-ssvi_surface",
+          "title": "Globally controlled SSVI surface and pricing",
+          "route": "models",
+          "target": "#model-select",
+          "method_id": "ssvi_surface",
+          "minutes": 0.5,
+          "body": "Evaluate a validated modified-power-law SSVI surface with theorem-based all-strike/static-arbitrage sufficient conditions, explicit maturity policies and analytic prices, strike density and frozen-surface Greeks. Inputs are hypothetical examples. Explicit forward and discount factors are required at each query. The certificate covers all real log-moneyness and every supported expiry; no extrapolation beyond final node unless flat_forward_variance is selected. Inspect the complete sample and assumptions in the reference. Running is optional and preserves diagnostic flags."
+        },
+        {
+          "id": "model-ssvi_calibrate",
+          "title": "Joint arbitrage-controlled SSVI calibration",
+          "route": "models",
+          "target": "#model-select",
+          "method_id": "ssvi_calibrate",
+          "minutes": 0.5,
+          "body": "Fit rho, eta, gamma and monotone ATM total-variance nodes jointly to multi-expiry bid/ask midpoints. Entire expiry and strike holdouts never initialize nodes or shape parameters. Fit/convergence and analytic arbitrage certificates are distinct acceptance gates. Hypothetical generated quotes demonstrate the contract; no market fit or investment evidence is implied. Quotes require explicit maturity, forward, discount_factor, strike, bid and ask; option defaults to call; holdout is a boolean strike holdout. Inspect the complete sample and assumptions in the reference. Running is optional and preserves diagnostic flags."
+        },
+        {
+          "id": "model-kalman_filter",
+          "title": "Local-level Kalman filter and RTS smoother",
+          "route": "models",
+          "target": "#model-select",
+          "method_id": "kalman_filter",
+          "minutes": 0.5,
+          "body": "Gaussian local-level filtering with missing measurements, innovation likelihood, and explicitly retrospective optional smoothing. Gaussian random-walk latent level with independent Gaussian measurement noise. Parameters are supplied; filtered state uses the current observation, predicted state does not. Inspect the complete sample and assumptions in the reference. Running is optional and preserves diagnostic flags."
+        },
+        {
+          "id": "model-stationarity",
+          "title": "Augmented Dickey-Fuller unit-root test",
+          "route": "models",
+          "target": "#model-select",
+          "method_id": "stationarity",
+          "minutes": 0.5,
+          "body": "ADF regression with constant or trend, fixed/AIC lag selection, and MacKinnon unit-root response-surface inference. Equally spaced univariate series; standard ADF null is a unit root. MacKinnon N=1 inference is not calibrated for cointegration-regression residuals. Inspect the complete sample and assumptions in the reference. Running is optional and preserves diagnostic flags."
+        },
+        {
+          "id": "model-ou_model",
+          "title": "Ornstein-Uhlenbeck exact-transition calibration",
+          "route": "models",
+          "target": "#model-select",
+          "method_id": "ou_model",
+          "minutes": 0.5,
+          "body": "Conditional AR(1) Gaussian estimation mapped to exact continuous-time mean-reversion parameters and forecasts when admissible. dt is equal observation spacing in caller-chosen time units. Only fitted phi in (0,1) has a stationary scalar OU mapping; invalid conversions are null. Inspect the complete sample and assumptions in the reference. Running is optional and preserves diagnostic flags."
+        }
+      ]
+    }
+  ],
+  "manuals": [
+    {
+      "id": "user",
+      "title": "User manual",
+      "filename": "USER_MANUAL.md"
+    },
+    {
+      "id": "research",
+      "title": "Research manual",
+      "filename": "RESEARCH_MANUAL.md"
+    },
+    {
+      "id": "reference",
+      "title": "Reference manual",
+      "filename": "REFERENCE_MANUAL.md"
+    },
+    {
+      "id": "limitations",
+      "title": "Readiness and limitations",
+      "filename": "LIMITATIONS.md"
+    }
+  ],
+  "estimate_note": "Reading and navigation estimate. Model runs, data downloads and provider sign-ins can take longer. Pause and resume at any point."
+}

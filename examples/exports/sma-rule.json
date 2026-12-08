@@ -1,0 +1,11 @@
+{
+  "schema": "quantlab2.sma.v1",
+  "fast": 1,
+  "slow": 2,
+  "commission_bps": 20,
+  "slippage_bps": 10,
+  "initial_cash": 100,
+  "periods_per_year": 252,
+  "confidence": 0.95,
+  "symbol": "SYNTH"
+}

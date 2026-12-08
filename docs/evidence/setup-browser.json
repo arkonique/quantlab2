@@ -1,0 +1,14 @@
+{
+  "status": "passed",
+  "checked_at": "2026-12-07T18:37:35.251778+00:00",
+  "isolated_state": true,
+  "first_run_wizard": true,
+  "masked_key_field": true,
+  "back_review_saved_correct_key": true,
+  "local_only_preserves_connections": true,
+  "config_json_env_browser_import": true,
+  "light_dark_visual_check": true,
+  "console_errors_warnings": 0,
+  "provider_requests": 0,
+  "receipt_hash": "e2a5011166180642024eb090444e21164c1d518b0cbb337ccd2d1bd94a1d3c5a"
+}

@@ -1,0 +1,1541 @@
+{
+  "id": "a81f625f9abe4f2fbfa4d63b0f290641",
+  "policy": {
+    "surface_selection": {},
+    "params": {},
+    "selection": "adapter defaults fixed before fitting; no residual-based quote or expiry removal",
+    "acceptance": "native default spread RMSE <= 1 and within-bid/ask fraction >= .8 for training, strike holdouts and whole-expiry holdouts; optimizer must converge"
+  },
+  "status": "verified",
+  "workflow_verified": true,
+  "accepted_fits": 2,
+  "rejected_fits": 6,
+  "accepted_calibrated_expiry_fits": 2,
+  "accepted_expiry_holdout_fits": 0,
+  "finished_at": "2026-12-07T00:58:39.972078+00:00",
+  "receipt_hash": "8c65fe5b46fa3efaff713483d06e4d4ba639ac2653cfa379c7874b1e24463462",
+  "limitations": [
+    "Observed current single-venue BTC/ETH inverse options; no historical or equity option coverage claim.",
+    "Index/forward discounting is the venue quote convention, not an independently observed USD curve.",
+    "The analytic model certificate and empirical quote-fit acceptance are separate results.",
+    "Rejected fits are preserved and cannot be used by accepted-fit-bound evaluation."
+  ],
+  "runs": [
+    {
+      "dataset_id": "325c591c55a04856a1696fea561d55e0",
+      "method": "ssvi_calibrate",
+      "mode": "expiry_holdout",
+      "fetched_at": "2026-12-06T16:55:25.325325Z",
+      "records_hash": "69bb6f2852544efedad65333606b63f30751bcd1c65028869c529ba74003ec1a",
+      "raw_hash": "8d37d2946015cc61d2bdc4d2731d9a9e37f52e52056d0c3bf89c6201fea99792",
+      "accepted": false,
+      "converged": true,
+      "reproduced": true,
+      "workflow_verified": true,
+      "receipt_hash": "4dee3e28ba1b5b2fbfd949e0b3453ffff7e2e4885025999a096383e959569081",
+      "error": null,
+      "approval_scope": {
+        "accepted": false,
+        "pricing_scope": "supported_model_domain_with_finite_holdout_checks",
+        "calibrated_maturities": [
+          0.03185802494530061,
+          0.05103610713708143,
+          0.14692651809598553,
+          0.3003511756302321,
+          0.5496662441233827,
+          0.7989813126165335
+        ],
+        "tested_whole_expiry_maturities": [
+          0.22363884686310884
+        ],
+        "note": "Finite held-out quote checks assess these observations only; the static-arbitrage certificate is separate from economic fit and predictive accuracy."
+      },
+      "currency": "ETH",
+      "selected_quote_count": 128,
+      "split_counts": {
+        "training": 92,
+        "strike_holdout": 18,
+        "whole_expiry_holdout": 18
+      },
+      "engine": {
+        "language": "C++20",
+        "sha256": "16fe8c07746377a98fe2ce6570fa93a75b32aaafd96f67318e8b36f9035ffbdf",
+        "platform_version": "0.8.0"
+      },
+      "fit": {
+        "accepted": false,
+        "attempts": [
+          {
+            "converged": true,
+            "iterations": 8,
+            "objective": 130.71338020429096,
+            "reason": "small_step_and_objective_change",
+            "start": 0
+          },
+          {
+            "converged": true,
+            "iterations": 11,
+            "objective": 130.71338020427174,
+            "reason": "small_step_and_objective_change",
+            "start": 1
+          },
+          {
+            "converged": true,
+            "iterations": 6,
+            "objective": 130.7133802043136,
+            "reason": "small_step_and_objective_change",
+            "start": 2
+          },
+          {
+            "converged": true,
+            "iterations": 9,
+            "objective": 130.71338020427322,
+            "reason": "small_step_and_objective_change",
+            "start": 3
+          }
+        ],
+        "conditioning": {
+          "available": true,
+          "column_norms": [
+            833.9380201411437,
+            224.78004158675992,
+            618.7144962298,
+            4144.524850401919,
+            1155.2571867353836,
+            3316.7361571006218,
+            3865.485462718367,
+            3604.464200965953,
+            2352.776367824899
+          ],
+          "condition_estimate": 36.34005651987687,
+          "normalized_gram_eigenvalues": [
+            0.002837159306894837,
+            0.21731612488827118,
+            0.263028991241151,
+            0.348835372451488,
+            0.48102626770981316,
+            0.6703200966112524,
+            1.144315055501435,
+            2.1255691804298413,
+            3.74675175185986
+          ],
+          "parameter_count": 9,
+          "rank": 9,
+          "scope": "Local finite-difference Jacobian of training spread residuals in bounded optimizer coordinates; columns normalized before rank/conditioning. Not parameter confidence intervals or proof of uniqueness.",
+          "weakly_identified": false
+        },
+        "converged": true,
+        "holdout": {
+          "count": 36,
+          "max_spread_residual": 1.8817763308651136,
+          "price_rmse": 1.0183985542564937,
+          "spread_rmse": 0.8949059386802781,
+          "within_bid_ask_fraction": 0.7222222222222222
+        },
+        "holdout_passed": false,
+        "iterations": 11,
+        "loss": "sum of squared training midpoint errors scaled by max(half bid/ask spread,price_floor); no held-out targets used for nodes, seeds, or optimization",
+        "max_evaluations": 20000,
+        "objective": 130.71338020427174,
+        "objective_evaluations": 682,
+        "parameter_count": 9,
+        "reason": "small_step_and_objective_change",
+        "strike_holdout": {
+          "count": 18,
+          "max_spread_residual": 1.8817763308651136,
+          "price_rmse": 1.1525715348179777,
+          "spread_rmse": 0.9511926754599346,
+          "within_bid_ask_fraction": 0.7222222222222222
+        },
+        "thresholds": {
+          "max_holdout_spread_rmse": 1,
+          "max_train_spread_rmse": 1,
+          "min_holdout_within_bid_ask_fraction": 0.8,
+          "min_train_within_bid_ask_fraction": 0.8
+        },
+        "training": {
+          "count": 92,
+          "max_spread_residual": 9.684402516902164,
+          "price_rmse": 1.3366695560142214,
+          "spread_rmse": 1.6857031831944775,
+          "within_bid_ask_fraction": 0.6847826086956522
+        },
+        "training_only_construction": true,
+        "training_passed": false,
+        "whole_expiry_holdout": {
+          "count": 18,
+          "max_spread_residual": 1.630917403249297,
+          "price_rmse": 0.8636261272974347,
+          "spread_rmse": 0.8348327810536855,
+          "within_bid_ask_fraction": 0.7222222222222222
+        }
+      },
+      "certificate": {
+        "M_gamma": 1,
+        "all_positive_expiries": false,
+        "all_real_log_moneyness": true,
+        "all_supported_expiries": true,
+        "calendar_coordinates": "Monotone total variance and normalized call prices at fixed k=log(K/F(T)). Arbitrary caller-supplied F(T),discount curves are not certified by this surface.",
+        "calendar_ratio_upper_bound": 0.5,
+        "curvature_global_bound": 1.4334082751138475,
+        "curvature_margin": 2.5665917248861527,
+        "family": "constant-rho modified-power-law SSVI",
+        "kind": "analytic_sufficient_conditions",
+        "lee_wing_slope_global_upper_bound": 0.7020595215734445,
+        "maximum_maturity": 0.7989813126165335,
+        "minimum_maturity": 0,
+        "passed": true,
+        "proof_scope": "Theorem-based sufficient bounds for the entire mathematical family, not a finite-strike or finite-expiry grid test. Nonsmooth term knots have nonnegative one-sided calendar slopes.",
+        "short_end": "ATM total variance linear through origin; w(k,T) tends to zero at fixed finite k",
+        "source": "https://arxiv.org/html/1204.0646v4#S4",
+        "wing_global_bound": 1.404119043146889,
+        "wing_margin": 2.5958809568531107
+      },
+      "bound_evaluation": null,
+      "rejected_fit_use_blocked": true
+    },
+    {
+      "dataset_id": "325c591c55a04856a1696fea561d55e0",
+      "method": "ssvi_calibrate",
+      "mode": "observed_expiries",
+      "fetched_at": "2026-12-06T16:55:25.325325Z",
+      "records_hash": "69bb6f2852544efedad65333606b63f30751bcd1c65028869c529ba74003ec1a",
+      "raw_hash": "8d37d2946015cc61d2bdc4d2731d9a9e37f52e52056d0c3bf89c6201fea99792",
+      "accepted": false,
+      "converged": true,
+      "reproduced": true,
+      "workflow_verified": true,
+      "receipt_hash": "4d0f433cfe648bae08f4e06a2c7d86bb366319f672a037553babf2ba4921c714",
+      "error": null,
+      "approval_scope": {
+        "accepted": false,
+        "pricing_scope": "calibrated_expiries",
+        "calibrated_maturities": [
+          0.03185802494530061,
+          0.05103610713708143,
+          0.14692651809598553,
+          0.22363884686310884,
+          0.3003511756302321,
+          0.5496662441233827,
+          0.7989813126165335
+        ],
+        "tested_whole_expiry_maturities": [],
+        "note": "Finite held-out quote checks assess these observations only; the static-arbitrage certificate is separate from economic fit and predictive accuracy."
+      },
+      "currency": "ETH",
+      "selected_quote_count": 128,
+      "split_counts": {
+        "training": 107,
+        "strike_holdout": 21,
+        "whole_expiry_holdout": 0
+      },
+      "engine": {
+        "language": "C++20",
+        "sha256": "16fe8c07746377a98fe2ce6570fa93a75b32aaafd96f67318e8b36f9035ffbdf",
+        "platform_version": "0.8.0"
+      },
+      "fit": {
+        "accepted": false,
+        "attempts": [
+          {
+            "converged": true,
+            "iterations": 8,
+            "objective": 135.2339415464506,
+            "reason": "small_step_and_objective_change",
+            "start": 0
+          },
+          {
+            "converged": true,
+            "iterations": 9,
+            "objective": 135.23394154642477,
+            "reason": "small_step_and_objective_change",
+            "start": 1
+          },
+          {
+            "converged": true,
+            "iterations": 8,
+            "objective": 135.23394154642344,
+            "reason": "small_step_and_objective_change",
+            "start": 2
+          },
+          {
+            "converged": true,
+            "iterations": 8,
+            "objective": 135.2339415464502,
+            "reason": "small_step_and_objective_change",
+            "start": 3
+          }
+        ],
+        "conditioning": {
+          "available": true,
+          "column_norms": [
+            886.0330915366774,
+            250.35027996771416,
+            689.4252242855379,
+            4290.250864758151,
+            1228.6411364487828,
+            3848.440904814085,
+            2559.121870764331,
+            1955.866736457788,
+            3604.6907427828587,
+            2351.09390325105
+          ],
+          "condition_estimate": 42.782679360873445,
+          "normalized_gram_eigenvalues": [
+            0.002341194710873409,
+            0.16376150995606173,
+            0.2115707964699567,
+            0.2908074880736477,
+            0.36722878996736363,
+            0.511303300778266,
+            0.7646542201461415,
+            1.2105586484332076,
+            2.192550394562854,
+            4.285223656901636
+          ],
+          "parameter_count": 10,
+          "rank": 10,
+          "scope": "Local finite-difference Jacobian of training spread residuals in bounded optimizer coordinates; columns normalized before rank/conditioning. Not parameter confidence intervals or proof of uniqueness.",
+          "weakly_identified": false
+        },
+        "converged": true,
+        "holdout": {
+          "count": 21,
+          "max_spread_residual": 1.7360818177278283,
+          "price_rmse": 1.0682872824854566,
+          "spread_rmse": 0.8583103725300552,
+          "within_bid_ask_fraction": 0.8095238095238095
+        },
+        "holdout_passed": true,
+        "iterations": 8,
+        "loss": "sum of squared training midpoint errors scaled by max(half bid/ask spread,price_floor); no held-out targets used for nodes, seeds, or optimization",
+        "max_evaluations": 20000,
+        "objective": 135.23394154642344,
+        "objective_evaluations": 732,
+        "parameter_count": 10,
+        "reason": "small_step_and_objective_change",
+        "strike_holdout": {
+          "count": 21,
+          "max_spread_residual": 1.7360818177278283,
+          "price_rmse": 1.0682872824854566,
+          "spread_rmse": 0.8583103725300552,
+          "within_bid_ask_fraction": 0.8095238095238095
+        },
+        "thresholds": {
+          "max_holdout_spread_rmse": 1,
+          "max_train_spread_rmse": 1,
+          "min_holdout_within_bid_ask_fraction": 0.8,
+          "min_train_within_bid_ask_fraction": 0.8
+        },
+        "training": {
+          "count": 107,
+          "max_spread_residual": 9.91644911104741,
+          "price_rmse": 1.2129036693945032,
+          "spread_rmse": 1.5898859157709377,
+          "within_bid_ask_fraction": 0.7289719626168224
+        },
+        "training_only_construction": true,
+        "training_passed": false,
+        "whole_expiry_holdout": {
+          "count": 0,
+          "max_spread_residual": null,
+          "price_rmse": null,
+          "spread_rmse": null,
+          "within_bid_ask_fraction": null
+        }
+      },
+      "certificate": {
+        "M_gamma": 1,
+        "all_positive_expiries": false,
+        "all_real_log_moneyness": true,
+        "all_supported_expiries": true,
+        "calendar_coordinates": "Monotone total variance and normalized call prices at fixed k=log(K/F(T)). Arbitrary caller-supplied F(T),discount curves are not certified by this surface.",
+        "calendar_ratio_upper_bound": 0.5,
+        "curvature_global_bound": 1.402499945976106,
+        "curvature_margin": 2.597500054023894,
+        "family": "constant-rho modified-power-law SSVI",
+        "kind": "analytic_sufficient_conditions",
+        "lee_wing_slope_global_upper_bound": 0.694759971615851,
+        "maximum_maturity": 0.7989813126165335,
+        "minimum_maturity": 0,
+        "passed": true,
+        "proof_scope": "Theorem-based sufficient bounds for the entire mathematical family, not a finite-strike or finite-expiry grid test. Nonsmooth term knots have nonnegative one-sided calendar slopes.",
+        "short_end": "ATM total variance linear through origin; w(k,T) tends to zero at fixed finite k",
+        "source": "https://arxiv.org/html/1204.0646v4#S4",
+        "wing_global_bound": 1.389519943231702,
+        "wing_margin": 2.610480056768298
+      },
+      "bound_evaluation": null,
+      "rejected_fit_use_blocked": true
+    },
+    {
+      "dataset_id": "325c591c55a04856a1696fea561d55e0",
+      "method": "convex_calibrate",
+      "mode": "expiry_holdout",
+      "fetched_at": "2026-12-06T16:55:25.325325Z",
+      "records_hash": "69bb6f2852544efedad65333606b63f30751bcd1c65028869c529ba74003ec1a",
+      "raw_hash": "8d37d2946015cc61d2bdc4d2731d9a9e37f52e52056d0c3bf89c6201fea99792",
+      "accepted": false,
+      "converged": true,
+      "reproduced": true,
+      "workflow_verified": true,
+      "receipt_hash": "bc143ef7ca2399441aa142c4ef999068e16659ef470100cda9e21cd1ec358757",
+      "error": null,
+      "approval_scope": {
+        "accepted": false,
+        "pricing_scope": "supported_model_domain_with_finite_holdout_checks",
+        "calibrated_maturities": [
+          0.03185802494530061,
+          0.05103610713708143,
+          0.14692651809598553,
+          0.3003511756302321,
+          0.5496662441233827,
+          0.7989813126165335
+        ],
+        "tested_whole_expiry_maturities": [
+          0.22363884686310884
+        ],
+        "note": "Finite held-out quote checks assess these observations only; the static-arbitrage certificate is separate from economic fit and predictive accuracy."
+      },
+      "currency": "ETH",
+      "selected_quote_count": 128,
+      "split_counts": {
+        "training": 92,
+        "strike_holdout": 18,
+        "whole_expiry_holdout": 18
+      },
+      "engine": {
+        "language": "C++ HiGHS with Python adapter",
+        "runtime_kind": "scipy-highs",
+        "runtime": {
+          "available": true,
+          "engine": "HiGHS native C++ via scipy.optimize.linprog",
+          "numpy_version": "2.5.4",
+          "scipy_version": "1.18.1",
+          "adapter_sha256": "64805ea3eff97909f13974dde26217c25bf1eb57707379abadc13e11e3bdf79d",
+          "highs_version": "1.12.0",
+          "native_runtime_sha256": "4f10187567a0e11f5c6da699fcbf82f37d489406bd3f369d71d8165f493aaa56",
+          "python_version": "3.15.1"
+        },
+        "sha256": "64805ea3eff97909f13974dde26217c25bf1eb57707379abadc13e11e3bdf79d",
+        "platform_version": "0.8.0"
+      },
+      "fit": {
+        "accepted": false,
+        "converged": true,
+        "attempts": [
+          {
+            "stage": "minimax_spread",
+            "solver_status": 0,
+            "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+            "iterations": 985,
+            "converged": true,
+            "status": "optimal",
+            "objective": 0.0,
+            "primal_residual": 1.1368683772161603e-13,
+            "dual_stationarity_residual": 0.0,
+            "dual_sign_residual": -0.0,
+            "complementarity_residual": 0.0
+          },
+          {
+            "stage": "l1_spread",
+            "solver_status": 0,
+            "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+            "iterations": 983,
+            "converged": true,
+            "status": "optimal",
+            "objective": 0.0,
+            "primal_residual": 7.105427357601002e-14,
+            "dual_stationarity_residual": 0.0,
+            "dual_sign_residual": -0.0,
+            "complementarity_residual": 0.0
+          },
+          {
+            "stage": "curvature_variation",
+            "solver_status": 0,
+            "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+            "iterations": 1803,
+            "converged": true,
+            "status": "optimal",
+            "objective": 0.00251969558939287,
+            "primal_residual": 1.1368683772161603e-13,
+            "dual_stationarity_residual": 4.99184027447086e-14,
+            "dual_sign_residual": -0.0,
+            "complementarity_residual": 7.005596988086611e-15
+          }
+        ],
+        "time_limit": 20.0,
+        "hierarchy": [
+          {
+            "stage": "minimax_spread",
+            "optimum": 0.0,
+            "tie_tolerance": 1e-08
+          },
+          {
+            "stage": "l1_spread",
+            "optimum": 0.0,
+            "tie_tolerance": 1e-08
+          },
+          {
+            "stage": "curvature_variation",
+            "optimum": 0.00251969558939287,
+            "tie_tolerance": 1.002519695589393e-08
+          }
+        ],
+        "training_only_construction": true,
+        "thresholds": {
+          "max_train_spread_rmse": 1.0,
+          "min_train_within_bid_ask_fraction": 0.8,
+          "max_holdout_spread_rmse": 1.0,
+          "min_holdout_within_bid_ask_fraction": 0.8
+        },
+        "loss": "Fixed hierarchy: minimax training spread residual; L1 training residual with numerical tie bound; weighted adjacent curvature-mass variation with numerical tie bound.",
+        "floating_feasibility_mix": {
+          "mixing_weight": 2.2976153017975842e-07,
+          "max_normalized_call_shift": 1.7125913541471416e-08,
+          "initial_minimum_constraint_margin": -1.0430545316353346e-13,
+          "maximum_mixing_weight": 1e-05,
+          "reference": "(1-a_i)*intrinsic+a_i*(1-x/X)^X; a_i=.25+.5*(i+1)/(nT+1); fixed training-only support X"
+        },
+        "training": {
+          "count": 92,
+          "price_rmse": 1.4402056386687629e-05,
+          "spread_rmse": 2.3109313850584778e-05,
+          "max_spread_residual": 9.690800002741907e-05,
+          "within_bid_ask_fraction": 1.0
+        },
+        "holdout": {
+          "count": 36,
+          "price_rmse": 1.1512231981836432,
+          "spread_rmse": 1.154186628562304,
+          "max_spread_residual": 3.9345692680540556,
+          "within_bid_ask_fraction": 0.7222222222222222
+        },
+        "strike_holdout": {
+          "count": 18,
+          "price_rmse": 0.33000189908881905,
+          "spread_rmse": 0.32938490075531723,
+          "max_spread_residual": 0.8216295706479858,
+          "within_bid_ask_fraction": 1.0
+        },
+        "whole_expiry_holdout": {
+          "count": 18,
+          "price_rmse": 1.5942799160342338,
+          "spread_rmse": 1.5986866904614063,
+          "max_spread_residual": 3.9345692680540556,
+          "within_bid_ask_fraction": 0.4444444444444444
+        },
+        "training_passed": true,
+        "holdout_passed": false,
+        "reason": "heldout_price_gate_failed",
+        "construction": {
+          "training_expiries": [
+            0.03185802494530061,
+            0.05103610713708143,
+            0.14692651809598553,
+            0.3003511756302321,
+            0.5496662441233827,
+            0.7989813126165335
+          ],
+          "training_ratio_count": 92,
+          "grid_knots": 95,
+          "tail": 3.6330119687560973,
+          "time_interpolation": "sqrt_time"
+        }
+      },
+      "certificate": {
+        "passed": true,
+        "kind": "piecewise_linear_call_constraints",
+        "all_nonnegative_strike_ratios": true,
+        "all_supported_expiries": true,
+        "all_positive_expiries": false,
+        "minimum_maturity": 0.0,
+        "maximum_maturity": 0.7989813126165335,
+        "minimum_atom_probability": 1.506422764308013e-11,
+        "minimum_calendar_margin": 0.0003425418673496177,
+        "maximum_mass_error": 2.220446049250313e-16,
+        "maximum_first_moment_error": 2.220446049250313e-16,
+        "terminal_support": [
+          0.0,
+          3.6330119687560973
+        ],
+        "tail_rule": "X=max(2,2*maximum training strike ratio); calls identically zero for x>=X",
+        "calendar_coordinates": "Pointwise normalized calls at the same K/F. Explicit F/DF curves supplied by users are not certified.",
+        "proof_scope": "Slope bounds and monotone slope jumps define nonnegative mean-one atomic distributions. Common-grid pointwise calendar order and positive sqrt-time mixtures preserve these constraints for every supported maturity and strike.",
+        "density_convention": "Atomic distribution: smooth density and gamma are undefined; knot probabilities and one-sided slopes are the native evaluator's outputs."
+      },
+      "bound_evaluation": null,
+      "rejected_fit_use_blocked": true
+    },
+    {
+      "dataset_id": "325c591c55a04856a1696fea561d55e0",
+      "method": "convex_calibrate",
+      "mode": "observed_expiries",
+      "fetched_at": "2026-12-06T16:55:25.325325Z",
+      "records_hash": "69bb6f2852544efedad65333606b63f30751bcd1c65028869c529ba74003ec1a",
+      "raw_hash": "8d37d2946015cc61d2bdc4d2731d9a9e37f52e52056d0c3bf89c6201fea99792",
+      "accepted": true,
+      "converged": true,
+      "reproduced": true,
+      "workflow_verified": true,
+      "receipt_hash": "c67c789aaff4dccb45992058d628e2d0f8ff48fef2e17e59e0446fe101177dbe",
+      "error": null,
+      "approval_scope": {
+        "accepted": true,
+        "pricing_scope": "calibrated_expiries",
+        "calibrated_maturities": [
+          0.03185802494530061,
+          0.05103610713708143,
+          0.14692651809598553,
+          0.22363884686310884,
+          0.3003511756302321,
+          0.5496662441233827,
+          0.7989813126165335
+        ],
+        "tested_whole_expiry_maturities": [],
+        "note": "Finite held-out quote checks assess these observations only; the static-arbitrage certificate is separate from economic fit and predictive accuracy."
+      },
+      "currency": "ETH",
+      "selected_quote_count": 128,
+      "split_counts": {
+        "training": 107,
+        "strike_holdout": 21,
+        "whole_expiry_holdout": 0
+      },
+      "engine": {
+        "language": "C++ HiGHS with Python adapter",
+        "runtime_kind": "scipy-highs",
+        "runtime": {
+          "available": true,
+          "engine": "HiGHS native C++ via scipy.optimize.linprog",
+          "numpy_version": "2.5.4",
+          "scipy_version": "1.18.1",
+          "adapter_sha256": "64805ea3eff97909f13974dde26217c25bf1eb57707379abadc13e11e3bdf79d",
+          "highs_version": "1.12.0",
+          "native_runtime_sha256": "4f10187567a0e11f5c6da699fcbf82f37d489406bd3f369d71d8165f493aaa56",
+          "python_version": "3.15.1"
+        },
+        "sha256": "64805ea3eff97909f13974dde26217c25bf1eb57707379abadc13e11e3bdf79d",
+        "platform_version": "0.8.0"
+      },
+      "fit": {
+        "accepted": true,
+        "converged": true,
+        "attempts": [
+          {
+            "stage": "minimax_spread",
+            "solver_status": 0,
+            "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+            "iterations": 1379,
+            "converged": true,
+            "status": "optimal",
+            "objective": 0.0,
+            "primal_residual": 1.902124291408569e-14,
+            "dual_stationarity_residual": 0.0,
+            "dual_sign_residual": -0.0,
+            "complementarity_residual": 0.0
+          },
+          {
+            "stage": "l1_spread",
+            "solver_status": 0,
+            "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+            "iterations": 1391,
+            "converged": true,
+            "status": "optimal",
+            "objective": 0.0,
+            "primal_residual": 2.842170943040401e-14,
+            "dual_stationarity_residual": 0.0,
+            "dual_sign_residual": -0.0,
+            "complementarity_residual": 0.0
+          },
+          {
+            "stage": "curvature_variation",
+            "solver_status": 0,
+            "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+            "iterations": 2420,
+            "converged": true,
+            "status": "optimal",
+            "objective": 0.001773399829296978,
+            "primal_residual": 2.842170943040401e-14,
+            "dual_stationarity_residual": 1.4210854715202004e-14,
+            "dual_sign_residual": -0.0,
+            "complementarity_residual": 2.4289435165392808e-15
+          }
+        ],
+        "time_limit": 20.0,
+        "hierarchy": [
+          {
+            "stage": "minimax_spread",
+            "optimum": 0.0,
+            "tie_tolerance": 1e-08
+          },
+          {
+            "stage": "l1_spread",
+            "optimum": 0.0,
+            "tie_tolerance": 1e-08
+          },
+          {
+            "stage": "curvature_variation",
+            "optimum": 0.001773399829296978,
+            "tie_tolerance": 1.0017733998292971e-08
+          }
+        ],
+        "training_only_construction": true,
+        "thresholds": {
+          "max_train_spread_rmse": 1.0,
+          "min_train_within_bid_ask_fraction": 0.8,
+          "max_holdout_spread_rmse": 1.0,
+          "min_holdout_within_bid_ask_fraction": 0.8
+        },
+        "loss": "Fixed hierarchy: minimax training spread residual; L1 training residual with numerical tie bound; weighted adjacent curvature-mass variation with numerical tie bound.",
+        "floating_feasibility_mix": {
+          "mixing_weight": 2.3777085131853064e-07,
+          "max_normalized_call_shift": 1.6745015589403334e-08,
+          "initial_minimum_constraint_margin": -5.016820292524926e-15,
+          "maximum_mixing_weight": 1e-05,
+          "reference": "(1-a_i)*intrinsic+a_i*(1-x/X)^X; a_i=.25+.5*(i+1)/(nT+1); fixed training-only support X"
+        },
+        "training": {
+          "count": 107,
+          "price_rmse": 1.4036959492686886e-05,
+          "spread_rmse": 2.1699442512035583e-05,
+          "max_spread_residual": 9.563041203747664e-05,
+          "within_bid_ask_fraction": 1.0
+        },
+        "holdout": {
+          "count": 21,
+          "price_rmse": 0.3938051839061889,
+          "spread_rmse": 0.3871163426499805,
+          "max_spread_residual": 1.0644396807295728,
+          "within_bid_ask_fraction": 0.9523809523809523
+        },
+        "strike_holdout": {
+          "count": 21,
+          "price_rmse": 0.3938051839061889,
+          "spread_rmse": 0.3871163426499805,
+          "max_spread_residual": 1.0644396807295728,
+          "within_bid_ask_fraction": 0.9523809523809523
+        },
+        "whole_expiry_holdout": {
+          "count": 0,
+          "price_rmse": null,
+          "spread_rmse": null,
+          "max_spread_residual": null,
+          "within_bid_ask_fraction": null
+        },
+        "training_passed": true,
+        "holdout_passed": true,
+        "reason": "hierarchical_optimal_and_price_gates_passed",
+        "construction": {
+          "training_expiries": [
+            0.03185802494530061,
+            0.05103610713708143,
+            0.14692651809598553,
+            0.22363884686310884,
+            0.3003511756302321,
+            0.5496662441233827,
+            0.7989813126165335
+          ],
+          "training_ratio_count": 107,
+          "grid_knots": 110,
+          "tail": 3.6330119687560973,
+          "time_interpolation": "sqrt_time"
+        }
+      },
+      "certificate": {
+        "passed": true,
+        "kind": "piecewise_linear_call_constraints",
+        "all_nonnegative_strike_ratios": true,
+        "all_supported_expiries": true,
+        "all_positive_expiries": false,
+        "minimum_maturity": 0.0,
+        "maximum_maturity": 0.7989813126165335,
+        "minimum_atom_probability": 1.4979684159754925e-11,
+        "minimum_calendar_margin": 0.00018489557456178205,
+        "maximum_mass_error": 2.220446049250313e-16,
+        "maximum_first_moment_error": 2.220446049250313e-16,
+        "terminal_support": [
+          0.0,
+          3.6330119687560973
+        ],
+        "tail_rule": "X=max(2,2*maximum training strike ratio); calls identically zero for x>=X",
+        "calendar_coordinates": "Pointwise normalized calls at the same K/F. Explicit F/DF curves supplied by users are not certified.",
+        "proof_scope": "Slope bounds and monotone slope jumps define nonnegative mean-one atomic distributions. Common-grid pointwise calendar order and positive sqrt-time mixtures preserve these constraints for every supported maturity and strike.",
+        "density_convention": "Atomic distribution: smooth density and gamma are undefined; knot probabilities and one-sided slopes are the native evaluator's outputs."
+      },
+      "bound_evaluation": {
+        "experiment_id": "7ef8668f1459479d86c13b1f448c79f9",
+        "queries": 98,
+        "reproduced": true,
+        "nonnegative_price_density": true
+      },
+      "rejected_fit_use_blocked": null
+    },
+    {
+      "dataset_id": "5bbed7116ac64610b44f64254cf4f064",
+      "method": "ssvi_calibrate",
+      "mode": "expiry_holdout",
+      "fetched_at": "2026-12-06T16:55:24.409886Z",
+      "records_hash": "ff5b90ff99fa11ad36ef3ef9a9ef74e01e94b64f58fba5c9037cbfc8ae97e566",
+      "raw_hash": "ff1d37b4d94483b461f8384449fab98b15bc192670d7c9f656eefd68ca37e706",
+      "accepted": false,
+      "converged": true,
+      "reproduced": true,
+      "workflow_verified": true,
+      "receipt_hash": "0a30873b5e3b1d5343d13b77fd4869b904e5edc353ac0e9b9c0c98fbdb09ef85",
+      "error": null,
+      "approval_scope": {
+        "accepted": false,
+        "pricing_scope": "supported_model_domain_with_finite_holdout_checks",
+        "calibrated_maturities": [
+          0.031858053973680876,
+          0.051036136165461696,
+          0.14692654712436581,
+          0.30035120465861237,
+          0.5496662731517631,
+          0.7989813416449137
+        ],
+        "tested_whole_expiry_maturities": [
+          0.2236388758914891
+        ],
+        "note": "Finite held-out quote checks assess these observations only; the static-arbitrage certificate is separate from economic fit and predictive accuracy."
+      },
+      "currency": "BTC",
+      "selected_quote_count": 128,
+      "split_counts": {
+        "training": 92,
+        "strike_holdout": 18,
+        "whole_expiry_holdout": 18
+      },
+      "engine": {
+        "language": "C++20",
+        "sha256": "16fe8c07746377a98fe2ce6570fa93a75b32aaafd96f67318e8b36f9035ffbdf",
+        "platform_version": "0.8.0"
+      },
+      "fit": {
+        "accepted": false,
+        "attempts": [
+          {
+            "converged": true,
+            "iterations": 16,
+            "objective": 373.94668127947006,
+            "reason": "projected_gradient",
+            "start": 0
+          },
+          {
+            "converged": true,
+            "iterations": 26,
+            "objective": 373.9466812793889,
+            "reason": "projected_gradient",
+            "start": 1
+          },
+          {
+            "converged": true,
+            "iterations": 16,
+            "objective": 373.94668127992685,
+            "reason": "projected_gradient",
+            "start": 2
+          },
+          {
+            "converged": true,
+            "iterations": 20,
+            "objective": 373.9466812796062,
+            "reason": "projected_gradient",
+            "start": 3
+          }
+        ],
+        "conditioning": {
+          "available": true,
+          "column_norms": [
+            739.8336390850255,
+            180.91473872048525,
+            112.68070353582264,
+            4821.198519926249,
+            997.4927510826471,
+            3080.665237117309,
+            3061.7068684446913,
+            2929.4436300388425,
+            2230.9002189190114
+          ],
+          "condition_estimate": 10.34590830947941,
+          "normalized_gram_eigenvalues": [
+            0.038017269541324984,
+            0.19372879958947653,
+            0.24589933386256854,
+            0.2982380531957449,
+            0.35501953615637116,
+            0.6413377242921859,
+            1.0881962397693028,
+            2.070277437128932,
+            4.069285606464102
+          ],
+          "parameter_count": 9,
+          "rank": 9,
+          "scope": "Local finite-difference Jacobian of training spread residuals in bounded optimizer coordinates; columns normalized before rank/conditioning. Not parameter confidence intervals or proof of uniqueness.",
+          "weakly_identified": false
+        },
+        "converged": true,
+        "holdout": {
+          "count": 36,
+          "max_spread_residual": 4.511102961125783,
+          "price_rmse": 77.64502548367273,
+          "spread_rmse": 2.2944059050420162,
+          "within_bid_ask_fraction": 0.3333333333333333
+        },
+        "holdout_passed": false,
+        "iterations": 26,
+        "loss": "sum of squared training midpoint errors scaled by max(half bid/ask spread,price_floor); no held-out targets used for nodes, seeds, or optimization",
+        "max_evaluations": 20000,
+        "objective": 373.9466812793889,
+        "objective_evaluations": 1516,
+        "parameter_count": 9,
+        "reason": "projected_gradient",
+        "strike_holdout": {
+          "count": 18,
+          "max_spread_residual": 4.511102961125783,
+          "price_rmse": 77.62634703637923,
+          "spread_rmse": 2.2966326501023633,
+          "within_bid_ask_fraction": 0.2777777777777778
+        },
+        "thresholds": {
+          "max_holdout_spread_rmse": 1,
+          "max_train_spread_rmse": 1,
+          "min_holdout_within_bid_ask_fraction": 0.8,
+          "min_train_within_bid_ask_fraction": 0.8
+        },
+        "training": {
+          "count": 92,
+          "max_spread_residual": 9.648315106459572,
+          "price_rmse": 78.38002891096686,
+          "spread_rmse": 2.851188467987817,
+          "within_bid_ask_fraction": 0.32608695652173914
+        },
+        "training_only_construction": true,
+        "training_passed": false,
+        "whole_expiry_holdout": {
+          "count": 18,
+          "max_spread_residual": 3.9485088542979407,
+          "price_rmse": 77.66369943872095,
+          "spread_rmse": 2.2921769968017602,
+          "within_bid_ask_fraction": 0.3888888888888889
+        }
+      },
+      "certificate": {
+        "M_gamma": 0.318427023920482,
+        "all_positive_expiries": false,
+        "all_real_log_moneyness": true,
+        "all_supported_expiries": true,
+        "calendar_coordinates": "Monotone total variance and normalized call prices at fixed k=log(K/F(T)). Arbitrary caller-supplied F(T),discount curves are not certified by this surface.",
+        "calendar_ratio_upper_bound": 0.8458584931862455,
+        "curvature_global_bound": 1.2213997891488466,
+        "curvature_margin": 2.7786002108511534,
+        "family": "constant-rho modified-power-law SSVI",
+        "kind": "analytic_sufficient_conditions",
+        "lee_wing_slope_global_upper_bound": 1.2155902359693689,
+        "maximum_maturity": 0.7989813416449137,
+        "minimum_maturity": 0,
+        "passed": true,
+        "proof_scope": "Theorem-based sufficient bounds for the entire mathematical family, not a finite-strike or finite-expiry grid test. Nonsmooth term knots have nonnegative one-sided calendar slopes.",
+        "short_end": "ATM total variance linear through origin; w(k,T) tends to zero at fixed finite k",
+        "source": "https://arxiv.org/html/1204.0646v4#S4",
+        "wing_global_bound": 2.4311804719387378,
+        "wing_margin": 1.5688195280612622
+      },
+      "bound_evaluation": null,
+      "rejected_fit_use_blocked": true
+    },
+    {
+      "dataset_id": "5bbed7116ac64610b44f64254cf4f064",
+      "method": "ssvi_calibrate",
+      "mode": "observed_expiries",
+      "fetched_at": "2026-12-06T16:55:24.409886Z",
+      "records_hash": "ff5b90ff99fa11ad36ef3ef9a9ef74e01e94b64f58fba5c9037cbfc8ae97e566",
+      "raw_hash": "ff1d37b4d94483b461f8384449fab98b15bc192670d7c9f656eefd68ca37e706",
+      "accepted": false,
+      "converged": true,
+      "reproduced": true,
+      "workflow_verified": true,
+      "receipt_hash": "5f795b3b221bfdacf0330fb2887f0fe222f05d142f7dff90a868a8698f7ca8d5",
+      "error": null,
+      "approval_scope": {
+        "accepted": false,
+        "pricing_scope": "calibrated_expiries",
+        "calibrated_maturities": [
+          0.031858053973680876,
+          0.051036136165461696,
+          0.14692654712436581,
+          0.2236388758914891,
+          0.30035120465861237,
+          0.5496662731517631,
+          0.7989813416449137
+        ],
+        "tested_whole_expiry_maturities": [],
+        "note": "Finite held-out quote checks assess these observations only; the static-arbitrage certificate is separate from economic fit and predictive accuracy."
+      },
+      "currency": "BTC",
+      "selected_quote_count": 128,
+      "split_counts": {
+        "training": 107,
+        "strike_holdout": 21,
+        "whole_expiry_holdout": 0
+      },
+      "engine": {
+        "language": "C++20",
+        "sha256": "16fe8c07746377a98fe2ce6570fa93a75b32aaafd96f67318e8b36f9035ffbdf",
+        "platform_version": "0.8.0"
+      },
+      "fit": {
+        "accepted": false,
+        "attempts": [
+          {
+            "converged": true,
+            "iterations": 14,
+            "objective": 400.78081468707165,
+            "reason": "projected_gradient",
+            "start": 0
+          },
+          {
+            "converged": true,
+            "iterations": 21,
+            "objective": 400.7808146856044,
+            "reason": "projected_gradient",
+            "start": 1
+          },
+          {
+            "converged": true,
+            "iterations": 15,
+            "objective": 400.7808146857686,
+            "reason": "projected_gradient",
+            "start": 2
+          },
+          {
+            "converged": true,
+            "iterations": 16,
+            "objective": 400.78081468879,
+            "reason": "projected_gradient",
+            "start": 3
+          }
+        ],
+        "conditioning": {
+          "available": true,
+          "column_norms": [
+            802.8878588605097,
+            203.19610681725666,
+            128.4634130415791,
+            5085.819795654018,
+            1113.7004493227632,
+            3782.9129147545896,
+            2058.9025969780173,
+            1596.080554872404,
+            2933.8992730361724,
+            2235.4765060028267
+          ],
+          "condition_estimate": 11.897250468334164,
+          "normalized_gram_eigenvalues": [
+            0.031381934546879334,
+            0.12656504039223804,
+            0.2127246334388508,
+            0.27574401573560015,
+            0.30289980679283607,
+            0.40255840629605993,
+            0.6924352053415335,
+            1.168595868446199,
+            2.345152698403156,
+            4.441942390606665
+          ],
+          "parameter_count": 10,
+          "rank": 10,
+          "scope": "Local finite-difference Jacobian of training spread residuals in bounded optimizer coordinates; columns normalized before rank/conditioning. Not parameter confidence intervals or proof of uniqueness.",
+          "weakly_identified": false
+        },
+        "converged": true,
+        "holdout": {
+          "count": 21,
+          "max_spread_residual": 4.516483100470258,
+          "price_rmse": 75.34728347291363,
+          "spread_rmse": 2.258907075528548,
+          "within_bid_ask_fraction": 0.23809523809523808
+        },
+        "holdout_passed": false,
+        "iterations": 21,
+        "loss": "sum of squared training midpoint errors scaled by max(half bid/ask spread,price_floor); no held-out targets used for nodes, seeds, or optimization",
+        "max_evaluations": 20000,
+        "objective": 400.7808146856044,
+        "objective_evaluations": 1422,
+        "parameter_count": 10,
+        "reason": "projected_gradient",
+        "strike_holdout": {
+          "count": 21,
+          "max_spread_residual": 4.516483100470258,
+          "price_rmse": 75.34728347291363,
+          "spread_rmse": 2.258907075528548,
+          "within_bid_ask_fraction": 0.23809523809523808
+        },
+        "thresholds": {
+          "max_holdout_spread_rmse": 1,
+          "max_train_spread_rmse": 1,
+          "min_holdout_within_bid_ask_fraction": 0.8,
+          "min_train_within_bid_ask_fraction": 0.8
+        },
+        "training": {
+          "count": 107,
+          "max_spread_residual": 9.630923061200575,
+          "price_rmse": 76.35867739381752,
+          "spread_rmse": 2.7370111766376355,
+          "within_bid_ask_fraction": 0.29906542056074764
+        },
+        "training_only_construction": true,
+        "training_passed": false,
+        "whole_expiry_holdout": {
+          "count": 0,
+          "max_spread_residual": null,
+          "price_rmse": null,
+          "spread_rmse": null,
+          "within_bid_ask_fraction": null
+        }
+      },
+      "certificate": {
+        "M_gamma": 0.325462434165769,
+        "all_positive_expiries": false,
+        "all_real_log_moneyness": true,
+        "all_supported_expiries": true,
+        "calendar_coordinates": "Monotone total variance and normalized call prices at fixed k=log(K/F(T)). Arbitrary caller-supplied F(T),discount curves are not certified by this surface.",
+        "calendar_ratio_upper_bound": 0.8337821451907961,
+        "curvature_global_bound": 1.2467828287377076,
+        "curvature_margin": 2.7532171712622926,
+        "family": "constant-rho modified-power-law SSVI",
+        "kind": "analytic_sufficient_conditions",
+        "lee_wing_slope_global_upper_bound": 1.2147901382877697,
+        "maximum_maturity": 0.7989813416449137,
+        "minimum_maturity": 0,
+        "passed": true,
+        "proof_scope": "Theorem-based sufficient bounds for the entire mathematical family, not a finite-strike or finite-expiry grid test. Nonsmooth term knots have nonnegative one-sided calendar slopes.",
+        "short_end": "ATM total variance linear through origin; w(k,T) tends to zero at fixed finite k",
+        "source": "https://arxiv.org/html/1204.0646v4#S4",
+        "wing_global_bound": 2.4295802765755394,
+        "wing_margin": 1.5704197234244606
+      },
+      "bound_evaluation": null,
+      "rejected_fit_use_blocked": true
+    },
+    {
+      "dataset_id": "5bbed7116ac64610b44f64254cf4f064",
+      "method": "convex_calibrate",
+      "mode": "expiry_holdout",
+      "fetched_at": "2026-12-06T16:55:24.409886Z",
+      "records_hash": "ff5b90ff99fa11ad36ef3ef9a9ef74e01e94b64f58fba5c9037cbfc8ae97e566",
+      "raw_hash": "ff1d37b4d94483b461f8384449fab98b15bc192670d7c9f656eefd68ca37e706",
+      "accepted": false,
+      "converged": true,
+      "reproduced": true,
+      "workflow_verified": true,
+      "receipt_hash": "29c85ca9215a64f11e75d6b3444f5e41817d77c5c5c71c12390efee84b7ca9d0",
+      "error": null,
+      "approval_scope": {
+        "accepted": false,
+        "pricing_scope": "supported_model_domain_with_finite_holdout_checks",
+        "calibrated_maturities": [
+          0.031858053973680876,
+          0.051036136165461696,
+          0.14692654712436581,
+          0.30035120465861237,
+          0.5496662731517631,
+          0.7989813416449137
+        ],
+        "tested_whole_expiry_maturities": [
+          0.2236388758914891
+        ],
+        "note": "Finite held-out quote checks assess these observations only; the static-arbitrage certificate is separate from economic fit and predictive accuracy."
+      },
+      "currency": "BTC",
+      "selected_quote_count": 128,
+      "split_counts": {
+        "training": 92,
+        "strike_holdout": 18,
+        "whole_expiry_holdout": 18
+      },
+      "engine": {
+        "language": "C++ HiGHS with Python adapter",
+        "runtime_kind": "scipy-highs",
+        "runtime": {
+          "available": true,
+          "engine": "HiGHS native C++ via scipy.optimize.linprog",
+          "numpy_version": "2.5.4",
+          "scipy_version": "1.18.1",
+          "adapter_sha256": "64805ea3eff97909f13974dde26217c25bf1eb57707379abadc13e11e3bdf79d",
+          "highs_version": "1.12.0",
+          "native_runtime_sha256": "4f10187567a0e11f5c6da699fcbf82f37d489406bd3f369d71d8165f493aaa56",
+          "python_version": "3.15.1"
+        },
+        "sha256": "64805ea3eff97909f13974dde26217c25bf1eb57707379abadc13e11e3bdf79d",
+        "platform_version": "0.8.0"
+      },
+      "fit": {
+        "accepted": false,
+        "converged": true,
+        "attempts": [
+          {
+            "stage": "minimax_spread",
+            "solver_status": 0,
+            "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+            "iterations": 933,
+            "converged": true,
+            "status": "optimal",
+            "objective": 0.1282051282051287,
+            "primal_residual": 9.71445146547012e-15,
+            "dual_stationarity_residual": 1.1368683772161603e-12,
+            "dual_sign_residual": -0.0,
+            "complementarity_residual": 3.3360066845707695e-15
+          },
+          {
+            "stage": "l1_spread",
+            "solver_status": 0,
+            "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+            "iterations": 938,
+            "converged": true,
+            "status": "optimal",
+            "objective": 0.38461535560439863,
+            "primal_residual": 1.1249681741709594e-14,
+            "dual_stationarity_residual": 1.8189894035458565e-12,
+            "dual_sign_residual": -0.0,
+            "complementarity_residual": 1.144056510961891e-14
+          },
+          {
+            "stage": "curvature_variation",
+            "solver_status": 0,
+            "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+            "iterations": 1666,
+            "converged": true,
+            "status": "optimal",
+            "objective": 0.0023527586840219137,
+            "primal_residual": 2.098321516541546e-14,
+            "dual_stationarity_residual": 1.9761969838327786e-14,
+            "dual_sign_residual": -0.0,
+            "complementarity_residual": 1.3769578235186922e-15
+          }
+        ],
+        "time_limit": 20.0,
+        "hierarchy": [
+          {
+            "stage": "minimax_spread",
+            "optimum": 0.1282051282051287,
+            "tie_tolerance": 1.1282051282051287e-08
+          },
+          {
+            "stage": "l1_spread",
+            "optimum": 0.38461535560439863,
+            "tie_tolerance": 1.3846153556043986e-08
+          },
+          {
+            "stage": "curvature_variation",
+            "optimum": 0.0023527586840219137,
+            "tie_tolerance": 1.0023527586840219e-08
+          }
+        ],
+        "training_only_construction": true,
+        "thresholds": {
+          "max_train_spread_rmse": 1.0,
+          "min_train_within_bid_ask_fraction": 0.8,
+          "max_holdout_spread_rmse": 1.0,
+          "min_holdout_within_bid_ask_fraction": 0.8
+        },
+        "loss": "Fixed hierarchy: minimax training spread residual; L1 training residual with numerical tie bound; weighted adjacent curvature-mass variation with numerical tie bound.",
+        "floating_feasibility_mix": {
+          "mixing_weight": 2.98488190416195e-07,
+          "max_normalized_call_shift": 2.1068759046422025e-08,
+          "initial_minimum_constraint_margin": -5.051514762044462e-15,
+          "maximum_mixing_weight": 1e-05,
+          "reference": "(1-a_i)*intrinsic+a_i*(1-x/X)^X; a_i=.25+.5*(i+1)/(nT+1); fixed training-only support X"
+        },
+        "training": {
+          "count": 92,
+          "price_rmse": 0.35379164320606543,
+          "spread_rmse": 0.02315626099030816,
+          "max_spread_residual": 0.12828717313601365,
+          "within_bid_ask_fraction": 1.0
+        },
+        "holdout": {
+          "count": 36,
+          "price_rmse": 65.59061891891864,
+          "spread_rmse": 1.9554695631803642,
+          "max_spread_residual": 4.2064828060742485,
+          "within_bid_ask_fraction": 0.5833333333333334
+        },
+        "strike_holdout": {
+          "count": 18,
+          "price_rmse": 12.505181778734258,
+          "spread_rmse": 0.2882563251992139,
+          "max_spread_residual": 0.556605115241755,
+          "within_bid_ask_fraction": 1.0
+        },
+        "whole_expiry_holdout": {
+          "count": 18,
+          "price_rmse": 91.91234416015307,
+          "spread_rmse": 2.7503873756313406,
+          "max_spread_residual": 4.2064828060742485,
+          "within_bid_ask_fraction": 0.16666666666666666
+        },
+        "training_passed": true,
+        "holdout_passed": false,
+        "reason": "heldout_price_gate_failed",
+        "construction": {
+          "training_expiries": [
+            0.031858053973680876,
+            0.051036136165461696,
+            0.14692654712436581,
+            0.30035120465861237,
+            0.5496662731517631,
+            0.7989813416449137
+          ],
+          "training_ratio_count": 92,
+          "grid_knots": 95,
+          "tail": 3.63404173632804,
+          "time_interpolation": "sqrt_time"
+        }
+      },
+      "certificate": {
+        "passed": true,
+        "kind": "piecewise_linear_call_constraints",
+        "all_nonnegative_strike_ratios": true,
+        "all_supported_expiries": true,
+        "all_positive_expiries": false,
+        "minimum_maturity": 0.0,
+        "maximum_maturity": 0.7989813416449137,
+        "minimum_atom_probability": 1.500028400103215e-11,
+        "minimum_calendar_margin": 1.7172896375327457e-09,
+        "maximum_mass_error": 2.220446049250313e-16,
+        "maximum_first_moment_error": 2.220446049250313e-16,
+        "terminal_support": [
+          0.0,
+          3.63404173632804
+        ],
+        "tail_rule": "X=max(2,2*maximum training strike ratio); calls identically zero for x>=X",
+        "calendar_coordinates": "Pointwise normalized calls at the same K/F. Explicit F/DF curves supplied by users are not certified.",
+        "proof_scope": "Slope bounds and monotone slope jumps define nonnegative mean-one atomic distributions. Common-grid pointwise calendar order and positive sqrt-time mixtures preserve these constraints for every supported maturity and strike.",
+        "density_convention": "Atomic distribution: smooth density and gamma are undefined; knot probabilities and one-sided slopes are the native evaluator's outputs."
+      },
+      "bound_evaluation": null,
+      "rejected_fit_use_blocked": true
+    },
+    {
+      "dataset_id": "5bbed7116ac64610b44f64254cf4f064",
+      "method": "convex_calibrate",
+      "mode": "observed_expiries",
+      "fetched_at": "2026-12-06T16:55:24.409886Z",
+      "records_hash": "ff5b90ff99fa11ad36ef3ef9a9ef74e01e94b64f58fba5c9037cbfc8ae97e566",
+      "raw_hash": "ff1d37b4d94483b461f8384449fab98b15bc192670d7c9f656eefd68ca37e706",
+      "accepted": true,
+      "converged": true,
+      "reproduced": true,
+      "workflow_verified": true,
+      "receipt_hash": "8738841f898ba82ef0858d8acbcbb91de66cec502974236ccee4dcdf7bfb0ccd",
+      "error": null,
+      "approval_scope": {
+        "accepted": true,
+        "pricing_scope": "calibrated_expiries",
+        "calibrated_maturities": [
+          0.031858053973680876,
+          0.051036136165461696,
+          0.14692654712436581,
+          0.2236388758914891,
+          0.30035120465861237,
+          0.5496662731517631,
+          0.7989813416449137
+        ],
+        "tested_whole_expiry_maturities": [],
+        "note": "Finite held-out quote checks assess these observations only; the static-arbitrage certificate is separate from economic fit and predictive accuracy."
+      },
+      "currency": "BTC",
+      "selected_quote_count": 128,
+      "split_counts": {
+        "training": 107,
+        "strike_holdout": 21,
+        "whole_expiry_holdout": 0
+      },
+      "engine": {
+        "language": "C++ HiGHS with Python adapter",
+        "runtime_kind": "scipy-highs",
+        "runtime": {
+          "available": true,
+          "engine": "HiGHS native C++ via scipy.optimize.linprog",
+          "numpy_version": "2.5.4",
+          "scipy_version": "1.18.1",
+          "adapter_sha256": "64805ea3eff97909f13974dde26217c25bf1eb57707379abadc13e11e3bdf79d",
+          "highs_version": "1.12.0",
+          "native_runtime_sha256": "4f10187567a0e11f5c6da699fcbf82f37d489406bd3f369d71d8165f493aaa56",
+          "python_version": "3.15.1"
+        },
+        "sha256": "64805ea3eff97909f13974dde26217c25bf1eb57707379abadc13e11e3bdf79d",
+        "platform_version": "0.8.0"
+      },
+      "fit": {
+        "accepted": true,
+        "converged": true,
+        "attempts": [
+          {
+            "stage": "minimax_spread",
+            "solver_status": 0,
+            "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+            "iterations": 1336,
+            "converged": true,
+            "status": "optimal",
+            "objective": 0.1282051282051287,
+            "primal_residual": 1.7319479184152442e-14,
+            "dual_stationarity_residual": 1.1368683772161603e-12,
+            "dual_sign_residual": -0.0,
+            "complementarity_residual": 2.0199943608351283e-15
+          },
+          {
+            "stage": "l1_spread",
+            "solver_status": 0,
+            "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+            "iterations": 1320,
+            "converged": true,
+            "status": "optimal",
+            "objective": 0.38461535560439863,
+            "primal_residual": 1.0769163338864018e-14,
+            "dual_stationarity_residual": 4.547473508864641e-13,
+            "dual_sign_residual": -0.0,
+            "complementarity_residual": 1.1440565109618913e-14
+          },
+          {
+            "stage": "curvature_variation",
+            "solver_status": 0,
+            "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+            "iterations": 2365,
+            "converged": true,
+            "status": "optimal",
+            "objective": 0.0015357125382859538,
+            "primal_residual": 8.604228440844963e-15,
+            "dual_stationarity_residual": 1.0658141036401503e-14,
+            "dual_sign_residual": -0.0,
+            "complementarity_residual": 1.540643683795719e-15
+          }
+        ],
+        "time_limit": 20.0,
+        "hierarchy": [
+          {
+            "stage": "minimax_spread",
+            "optimum": 0.1282051282051287,
+            "tie_tolerance": 1.1282051282051287e-08
+          },
+          {
+            "stage": "l1_spread",
+            "optimum": 0.38461535560439863,
+            "tie_tolerance": 1.3846153556043986e-08
+          },
+          {
+            "stage": "curvature_variation",
+            "optimum": 0.0015357125382859538,
+            "tie_tolerance": 1.001535712538286e-08
+          }
+        ],
+        "training_only_construction": true,
+        "thresholds": {
+          "max_train_spread_rmse": 1.0,
+          "min_train_within_bid_ask_fraction": 0.8,
+          "max_holdout_spread_rmse": 1.0,
+          "min_holdout_within_bid_ask_fraction": 0.8
+        },
+        "loss": "Fixed hierarchy: minimax training spread residual; L1 training residual with numerical tie bound; weighted adjacent curvature-mass variation with numerical tie bound.",
+        "floating_feasibility_mix": {
+          "mixing_weight": 3.075074545519039e-07,
+          "max_normalized_call_shift": 2.0425443142402244e-08,
+          "initial_minimum_constraint_margin": -2.1871393585115584e-14,
+          "maximum_mixing_weight": 1e-05,
+          "reference": "(1-a_i)*intrinsic+a_i*(1-x/X)^X; a_i=.25+.5*(i+1)/(nT+1); fixed training-only support X"
+        },
+        "training": {
+          "count": 107,
+          "price_rmse": 0.32805733378926416,
+          "spread_rmse": 0.021471905250034146,
+          "max_spread_residual": 0.1282872368406175,
+          "within_bid_ask_fraction": 1.0
+        },
+        "holdout": {
+          "count": 21,
+          "price_rmse": 15.163104387466877,
+          "spread_rmse": 0.34291731502507583,
+          "max_spread_residual": 0.8219299249890193,
+          "within_bid_ask_fraction": 1.0
+        },
+        "strike_holdout": {
+          "count": 21,
+          "price_rmse": 15.163104387466877,
+          "spread_rmse": 0.34291731502507583,
+          "max_spread_residual": 0.8219299249890193,
+          "within_bid_ask_fraction": 1.0
+        },
+        "whole_expiry_holdout": {
+          "count": 0,
+          "price_rmse": null,
+          "spread_rmse": null,
+          "max_spread_residual": null,
+          "within_bid_ask_fraction": null
+        },
+        "training_passed": true,
+        "holdout_passed": true,
+        "reason": "hierarchical_optimal_and_price_gates_passed",
+        "construction": {
+          "training_expiries": [
+            0.031858053973680876,
+            0.051036136165461696,
+            0.14692654712436581,
+            0.2236388758914891,
+            0.30035120465861237,
+            0.5496662731517631,
+            0.7989813416449137
+          ],
+          "training_ratio_count": 107,
+          "grid_knots": 110,
+          "tail": 3.643712634530693,
+          "time_interpolation": "sqrt_time"
+        }
+      },
+      "certificate": {
+        "passed": true,
+        "kind": "piecewise_linear_call_constraints",
+        "all_nonnegative_strike_ratios": true,
+        "all_supported_expiries": true,
+        "all_positive_expiries": false,
+        "minimum_maturity": 0.0,
+        "maximum_maturity": 0.7989813416449137,
+        "minimum_atom_probability": 1.500306519644501e-11,
+        "minimum_calendar_margin": 1.5376902730724479e-09,
+        "maximum_mass_error": 1.1102230246251565e-16,
+        "maximum_first_moment_error": 2.220446049250313e-16,
+        "terminal_support": [
+          0.0,
+          3.643712634530693
+        ],
+        "tail_rule": "X=max(2,2*maximum training strike ratio); calls identically zero for x>=X",
+        "calendar_coordinates": "Pointwise normalized calls at the same K/F. Explicit F/DF curves supplied by users are not certified.",
+        "proof_scope": "Slope bounds and monotone slope jumps define nonnegative mean-one atomic distributions. Common-grid pointwise calendar order and positive sqrt-time mixtures preserve these constraints for every supported maturity and strike.",
+        "density_convention": "Atomic distribution: smooth density and gamma are undefined; knot probabilities and one-sided slopes are the native evaluator's outputs."
+      },
+      "bound_evaluation": {
+        "experiment_id": "3acc4250d4b74f96b973ea48184722e8",
+        "queries": 98,
+        "reproduced": true,
+        "nonnegative_price_density": true
+      },
+      "rejected_fit_use_blocked": null
+    }
+  ],
+  "independent": [
+    {
+      "file": "surface-reference.json",
+      "checks": 32988,
+      "status": "passed",
+      "engine_sha256": "16fe8c07746377a98fe2ce6570fa93a75b32aaafd96f67318e8b36f9035ffbdf"
+    },
+    {
+      "file": "convex-reference.json",
+      "checks": 3272,
+      "status": "passed",
+      "engine_sha256": "16fe8c07746377a98fe2ce6570fa93a75b32aaafd96f67318e8b36f9035ffbdf"
+    }
+  ],
+  "engine_sha256": "16fe8c07746377a98fe2ce6570fa93a75b32aaafd96f67318e8b36f9035ffbdf",
+  "scope": "Sanitized diagnostics only; complete quote chains, raw responses, credentials and user registry excluded."
+}

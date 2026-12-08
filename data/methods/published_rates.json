@@ -1,0 +1,11 @@
+[
+  {
+    "id":"published_rates_curve",
+    "name":"Published discount-curve loading and dated roll",
+    "category":"Rates & fixed income",
+    "description":"Load complete observed discount grids or explicitly continuous zero rates, convert and rebase in C++, retain original knots and evaluate requested discounts. Numerical loading is separate from market-par quote calibration.",
+    "parameters":["curve","projection_curves","projection_indices","roll_time","query_times"],
+    "sample_params":{"curve":{"times":[0.25,1,2],"discount_factors":[0.9925280548191384,0.9704455335485082,0.9417645335842487]},"projection_indices":["CAD-CORRA"],"roll_time":0,"query_times":[0,0.5,1.5]},
+    "assumptions":["Published source grids and their economic identities must be verified by the source adapter; this method performs numerical loading, not an observed par-quote fit.","All original nodes are retained; discount interpolation is log-linear with D(0)=1. A frozen-curve roll D(t+roll)/D(roll) is a model transformation, not a new market observation.","Zero-rate inputs are annual decimal continuous rates on their explicitly supplied time axis. Negative rates and increasing positive discounts are permitted.","At most100000 nodes per curve and200000 total source nodes. No automatic extrapolation; query and roll coverage are enforced."]
+  }
+]

@@ -1,0 +1,389 @@
+{
+  "id": "d3d7c1a62c494d5eb32de178b3e297cb",
+  "created_at": "2026-12-06T05:39:38.988691+00:00",
+  "kind": "historical-instrument-validation",
+  "adapter_sha256": "eb3ec1abf26a2fc5b41ecc2e398a3d14a72959dec7b694fce3dce6a1e802e851",
+  "queries": [
+    {
+      "date": "2019-12-31",
+      "state": "active",
+      "evidence_source": "saved_snapshot",
+      "input_dataset_id": "8278c2e42d354e9fafdab3420ff503d2",
+      "input_raw_hash": "4a8c849e797f60cfb972c37ad792f2a0e1141dcf055ab8b519396eef8a6564df",
+      "reparsed": true,
+      "status": "passed",
+      "dataset_id": "0b5653f37af1436fb84d79779b280942",
+      "count": 8561,
+      "quarantine_count": 106,
+      "raw_hash": "4a8c849e797f60cfb972c37ad792f2a0e1141dcf055ab8b519396eef8a6564df",
+      "records_hash": "7cb011f78b678a70fcc298c93c43e5b9431b16d61b86606ab3ee90c0e646cd56"
+    },
+    {
+      "date": "2019-12-31",
+      "state": "delisted",
+      "evidence_source": "saved_snapshot",
+      "input_dataset_id": "d1b2e38fafd14459b2293c8c50ad4b25",
+      "input_raw_hash": "bf94e0e4e1eb45238b0ba8583ba36b91e1e4102a51ed965c6f93660f28e50029",
+      "reparsed": true,
+      "status": "passed",
+      "dataset_id": "cfc0f8cfd7fb418d8e7f7d1cbf765d73",
+      "count": 3646,
+      "quarantine_count": 113,
+      "raw_hash": "bf94e0e4e1eb45238b0ba8583ba36b91e1e4102a51ed965c6f93660f28e50029",
+      "records_hash": "fcee7461d44fdeaebce7e492f5f33c3090fbcbd6aa8e2bfccdf7f29f75daede1"
+    },
+    {
+      "date": "2022-06-08",
+      "state": "active",
+      "evidence_source": "rejected_response",
+      "input_raw_hash": "c89a148be40e6752261e3038609a4b68de22fa3bfdaf32f884edffb8480b9bbe",
+      "original_adapter_sha256": "493d4c1f8c2c68a2ee9ca913d9a887d40dd1384ccb98f8144a3d1b4514065859",
+      "replay_error": "Alpha Vantage returned JSON instead of listings; check your own key, endpoint entitlement and request allowance",
+      "status": "failed",
+      "error": "Saved exact-query evidence failed local validation; a fresh request requires --fetch --retry-rejected. Alpha Vantage returned JSON instead of listings; check your own key, endpoint entitlement and request allowance"
+    },
+    {
+      "date": "2022-06-08",
+      "state": "delisted",
+      "evidence_source": "saved_snapshot",
+      "input_dataset_id": "0fe87b08115b4f82a0ee3f21c410c9d9",
+      "input_raw_hash": "a07b52481f931dab10ab9da2e2fd62d518d5feb27cc22e915f8858f117ab54d4",
+      "reparsed": true,
+      "status": "passed",
+      "dataset_id": "6cd895234a57436bbc7b54b1d3daec9a",
+      "count": 5681,
+      "quarantine_count": 168,
+      "raw_hash": "a07b52481f931dab10ab9da2e2fd62d518d5feb27cc22e915f8858f117ab54d4",
+      "records_hash": "b2d5002072124d52b4ea246359fa64c6cc03387818469f9af3408fb5b9db32f7"
+    },
+    {
+      "date": "2022-06-09",
+      "state": "active",
+      "evidence_source": "rejected_response",
+      "input_raw_hash": "c89a148be40e6752261e3038609a4b68de22fa3bfdaf32f884edffb8480b9bbe",
+      "original_adapter_sha256": "493d4c1f8c2c68a2ee9ca913d9a887d40dd1384ccb98f8144a3d1b4514065859",
+      "replay_error": "Alpha Vantage returned JSON instead of listings; check your own key, endpoint entitlement and request allowance",
+      "status": "failed",
+      "error": "Saved exact-query evidence failed local validation; a fresh request requires --fetch --retry-rejected. Alpha Vantage returned JSON instead of listings; check your own key, endpoint entitlement and request allowance"
+    },
+    {
+      "date": "2022-06-09",
+      "state": "delisted",
+      "evidence_source": "rejected_response",
+      "input_raw_hash": "c89a148be40e6752261e3038609a4b68de22fa3bfdaf32f884edffb8480b9bbe",
+      "original_adapter_sha256": "493d4c1f8c2c68a2ee9ca913d9a887d40dd1384ccb98f8144a3d1b4514065859",
+      "replay_error": "Alpha Vantage returned JSON instead of listings; check your own key, endpoint entitlement and request allowance",
+      "status": "failed",
+      "error": "Saved exact-query evidence failed local validation; a fresh request requires --fetch --retry-rejected. Alpha Vantage returned JSON instead of listings; check your own key, endpoint entitlement and request allowance"
+    },
+    {
+      "date": "2022-10-27",
+      "state": "active",
+      "evidence_source": "saved_snapshot",
+      "input_dataset_id": "55da6fea2efb4a39aed4988ce88f90f5",
+      "input_raw_hash": "52fabb288bc00447f2c597ea36a327c3c083feca182aa7527b290552e1641f80",
+      "reparsed": true,
+      "status": "passed",
+      "dataset_id": "60df3f33510b44ca98610f0339725867",
+      "count": 11118,
+      "quarantine_count": 184,
+      "raw_hash": "52fabb288bc00447f2c597ea36a327c3c083feca182aa7527b290552e1641f80",
+      "records_hash": "5a8f28003deac74ab23401075e4e86667edc2a138087c5eaf4284d215719ba4f"
+    },
+    {
+      "date": "2022-10-27",
+      "state": "delisted",
+      "evidence_source": "rejected_response",
+      "input_raw_hash": "c89a148be40e6752261e3038609a4b68de22fa3bfdaf32f884edffb8480b9bbe",
+      "original_adapter_sha256": "493d4c1f8c2c68a2ee9ca913d9a887d40dd1384ccb98f8144a3d1b4514065859",
+      "replay_error": "Alpha Vantage returned JSON instead of listings; check your own key, endpoint entitlement and request allowance",
+      "status": "failed",
+      "error": "Saved exact-query evidence failed local validation; a fresh request requires --fetch --retry-rejected. Alpha Vantage returned JSON instead of listings; check your own key, endpoint entitlement and request allowance"
+    },
+    {
+      "date": "2022-11-09",
+      "state": "active",
+      "evidence_source": "rejected_response",
+      "input_raw_hash": "c89a148be40e6752261e3038609a4b68de22fa3bfdaf32f884edffb8480b9bbe",
+      "original_adapter_sha256": "493d4c1f8c2c68a2ee9ca913d9a887d40dd1384ccb98f8144a3d1b4514065859",
+      "replay_error": "Alpha Vantage returned JSON instead of listings; check your own key, endpoint entitlement and request allowance",
+      "status": "failed",
+      "error": "Saved exact-query evidence failed local validation; a fresh request requires --fetch --retry-rejected. Alpha Vantage returned JSON instead of listings; check your own key, endpoint entitlement and request allowance"
+    },
+    {
+      "date": "2022-11-09",
+      "state": "delisted",
+      "evidence_source": "saved_snapshot",
+      "input_dataset_id": "2f38d30b0de64291afea341008de375c",
+      "input_raw_hash": "1f24032fe50e1c7792b03fac205da52b68593c2ffd7117466d31dde6424dd58e",
+      "reparsed": true,
+      "status": "passed",
+      "dataset_id": "69084a273546451e87082c6252a13c55",
+      "count": 6124,
+      "quarantine_count": 179,
+      "raw_hash": "1f24032fe50e1c7792b03fac205da52b68593c2ffd7117466d31dde6424dd58e",
+      "records_hash": "6ae181607cce20daefadd65462630e71f813ab87ea595b1429e909881cf03f59"
+    },
+    {
+      "date": "2026-12-04",
+      "state": "active",
+      "evidence_source": "rejected_response",
+      "input_raw_hash": "c89a148be40e6752261e3038609a4b68de22fa3bfdaf32f884edffb8480b9bbe",
+      "original_adapter_sha256": "493d4c1f8c2c68a2ee9ca913d9a887d40dd1384ccb98f8144a3d1b4514065859",
+      "replay_error": "Alpha Vantage returned JSON instead of listings; check your own key, endpoint entitlement and request allowance",
+      "status": "failed",
+      "error": "Saved exact-query evidence failed local validation; a fresh request requires --fetch --retry-rejected. Alpha Vantage returned JSON instead of listings; check your own key, endpoint entitlement and request allowance"
+    },
+    {
+      "date": "2026-12-04",
+      "state": "delisted",
+      "evidence_source": "rejected_response",
+      "input_raw_hash": "c89a148be40e6752261e3038609a4b68de22fa3bfdaf32f884edffb8480b9bbe",
+      "original_adapter_sha256": "493d4c1f8c2c68a2ee9ca913d9a887d40dd1384ccb98f8144a3d1b4514065859",
+      "replay_error": "Alpha Vantage returned JSON instead of listings; check your own key, endpoint entitlement and request allowance",
+      "status": "failed",
+      "error": "Saved exact-query evidence failed local validation; a fresh request requires --fetch --retry-rejected. Alpha Vantage returned JSON instead of listings; check your own key, endpoint entitlement and request allowance"
+    }
+  ],
+  "views": [
+    {
+      "effective_date": "2019-12-31",
+      "status": "ready",
+      "active_count": 8416,
+      "delisted_count": 3588,
+      "quarantined_count": 422,
+      "exceptions_count": 482,
+      "coverage": {
+        "complete": false,
+        "original_point_in_time": false,
+        "historical_vendor_assertion": true,
+        "historical_aliases_verified": false,
+        "materialization": {
+          "snapshot_limit": 32,
+          "row_limit": 250000,
+          "planned_snapshots": 12,
+          "planned_rows": 88827,
+          "loaded_snapshots": 12,
+          "loaded_rows": 88827
+        },
+        "permanent_identity_resolved": false,
+        "paired_status_snapshots": true,
+        "blocked_reasons": [],
+        "active_count": 8416,
+        "delisted_count": 3588,
+        "quarantined_count": 422,
+        "source_quarantine_count": 219,
+        "available_subset_only": true,
+        "exact_date": "2019-12-31",
+        "knowledge_cutoff_enforced": false,
+        "membership_basis": "Exact-date active query with delisted counterpart; ambiguous identities excluded"
+      },
+      "view_hash": "47c3a809181d69ef0adcb58118141294b8558238bf5480f2922eb77361e667e7",
+      "selected_cases": [
+        {
+          "symbol": "GM",
+          "provider_symbol": "GM",
+          "alias_basis": "provider_query_alias_may_be_retrospectively_renamed",
+          "name": "General Motors Company",
+          "exchange": "NYSE",
+          "ipo_date": "2010-11-18",
+          "delisting_date": null,
+          "listing_id": "a6749b082cb00ff3d3775cbfe8c3c199bd918ee6e3f24f792c48244079d87640",
+          "identity_flags": null
+        },
+        {
+          "symbol": "META",
+          "provider_symbol": "META",
+          "alias_basis": "provider_query_alias_may_be_retrospectively_renamed",
+          "name": "Meta Platforms Inc - Class A",
+          "exchange": "NASDAQ",
+          "ipo_date": "2012-05-18",
+          "delisting_date": null,
+          "listing_id": "bd713976f9843c64003e1ed08394d77bca6349fb15bd32c50c72053b3d1764e3",
+          "identity_flags": null
+        },
+        {
+          "symbol": "S",
+          "provider_symbol": "S",
+          "alias_basis": "provider_query_alias_may_be_retrospectively_renamed",
+          "name": "Sprint Corp",
+          "exchange": "NYSE",
+          "ipo_date": "1984-11-08",
+          "delisting_date": null,
+          "listing_id": "3fe3a7c66d623cc3f951e6cc8514091f94d7dc81890bfb57a53ff1162e22c6b4",
+          "identity_flags": null
+        },
+        {
+          "symbol": "TWTR",
+          "provider_symbol": "TWTR",
+          "alias_basis": "provider_query_alias_may_be_retrospectively_renamed",
+          "name": "Twitter Inc",
+          "exchange": "NYSE",
+          "ipo_date": "2013-11-07",
+          "delisting_date": null,
+          "listing_id": "1291648f64754684f021632db3194d7d4e4905a51568482069c162fb596d9009",
+          "identity_flags": null
+        }
+      ]
+    },
+    {
+      "effective_date": "2022-06-08",
+      "status": "blocked",
+      "active_count": 0,
+      "delisted_count": 0,
+      "quarantined_count": 0,
+      "exceptions_count": 1,
+      "coverage": {
+        "complete": false,
+        "original_point_in_time": false,
+        "historical_vendor_assertion": true,
+        "historical_aliases_verified": false,
+        "materialization": {
+          "snapshot_limit": 32,
+          "row_limit": 250000,
+          "planned_snapshots": 0,
+          "planned_rows": 0,
+          "loaded_snapshots": 0,
+          "loaded_rows": 0
+        },
+        "permanent_identity_resolved": false,
+        "paired_status_snapshots": false,
+        "blocked_reasons": [
+          "missing_exact_date_status_snapshot"
+        ]
+      },
+      "view_hash": "5153be236d4dbae7f986764f9707dee0c9281ef93185423da0c298f4f2349d10",
+      "selected_cases": []
+    },
+    {
+      "effective_date": "2022-06-09",
+      "status": "blocked",
+      "active_count": 0,
+      "delisted_count": 0,
+      "quarantined_count": 0,
+      "exceptions_count": 2,
+      "coverage": {
+        "complete": false,
+        "original_point_in_time": false,
+        "historical_vendor_assertion": true,
+        "historical_aliases_verified": false,
+        "materialization": {
+          "snapshot_limit": 32,
+          "row_limit": 250000,
+          "planned_snapshots": 0,
+          "planned_rows": 0,
+          "loaded_snapshots": 0,
+          "loaded_rows": 0
+        },
+        "permanent_identity_resolved": false,
+        "paired_status_snapshots": false,
+        "blocked_reasons": [
+          "missing_exact_date_status_snapshot",
+          "missing_exact_date_status_snapshot"
+        ]
+      },
+      "view_hash": "2860cfa3c9b8e752571f71379b9f03707f201c6026b2c9e2cbf805d1c2dbfd9d",
+      "selected_cases": []
+    },
+    {
+      "effective_date": "2022-10-27",
+      "status": "blocked",
+      "active_count": 0,
+      "delisted_count": 0,
+      "quarantined_count": 0,
+      "exceptions_count": 1,
+      "coverage": {
+        "complete": false,
+        "original_point_in_time": false,
+        "historical_vendor_assertion": true,
+        "historical_aliases_verified": false,
+        "materialization": {
+          "snapshot_limit": 32,
+          "row_limit": 250000,
+          "planned_snapshots": 0,
+          "planned_rows": 0,
+          "loaded_snapshots": 0,
+          "loaded_rows": 0
+        },
+        "permanent_identity_resolved": false,
+        "paired_status_snapshots": false,
+        "blocked_reasons": [
+          "missing_exact_date_status_snapshot"
+        ]
+      },
+      "view_hash": "6c3feb819ba4c5bb29b49630eacb63339dafe35aa55a842516452c964ee50cb5",
+      "selected_cases": []
+    },
+    {
+      "effective_date": "2022-11-09",
+      "status": "blocked",
+      "active_count": 0,
+      "delisted_count": 0,
+      "quarantined_count": 0,
+      "exceptions_count": 1,
+      "coverage": {
+        "complete": false,
+        "original_point_in_time": false,
+        "historical_vendor_assertion": true,
+        "historical_aliases_verified": false,
+        "materialization": {
+          "snapshot_limit": 32,
+          "row_limit": 250000,
+          "planned_snapshots": 0,
+          "planned_rows": 0,
+          "loaded_snapshots": 0,
+          "loaded_rows": 0
+        },
+        "permanent_identity_resolved": false,
+        "paired_status_snapshots": false,
+        "blocked_reasons": [
+          "missing_exact_date_status_snapshot"
+        ]
+      },
+      "view_hash": "806c68a9379551f1bd55bf580ec3b62920b7afa23a76d66df0b93b50ab8e7469",
+      "selected_cases": []
+    },
+    {
+      "effective_date": "2026-12-04",
+      "status": "blocked",
+      "active_count": 0,
+      "delisted_count": 0,
+      "quarantined_count": 0,
+      "exceptions_count": 2,
+      "coverage": {
+        "complete": false,
+        "original_point_in_time": false,
+        "historical_vendor_assertion": true,
+        "historical_aliases_verified": false,
+        "materialization": {
+          "snapshot_limit": 32,
+          "row_limit": 250000,
+          "planned_snapshots": 0,
+          "planned_rows": 0,
+          "loaded_snapshots": 0,
+          "loaded_rows": 0
+        },
+        "permanent_identity_resolved": false,
+        "paired_status_snapshots": false,
+        "blocked_reasons": [
+          "missing_exact_date_status_snapshot",
+          "missing_exact_date_status_snapshot"
+        ]
+      },
+      "view_hash": "38de64bd4103c9c2fcdabf03791f4312f3f654ce99de814096ddf8c4b0e0d714",
+      "selected_cases": []
+    }
+  ],
+  "network_requests": 0,
+  "network_attempts": 0,
+  "fetch_enabled": false,
+  "retry_rejected": false,
+  "max_network_attempts": 0,
+  "pacing_seconds": 12.5,
+  "network_circuit_open": false,
+  "view_building_enabled": true,
+  "attempt_count_basis": "Reserved Service.fetch calls; listing transport does not retry. Preflight errors may make fewer HTTP requests.",
+  "finished_at": "2026-12-06T05:39:41.546642+00:00",
+  "status": "failed",
+  "receipt_hash": "8b1b881765577d997a3f508c76395fa51fc1099347d0e003d8d76d9101aec38c"
+}

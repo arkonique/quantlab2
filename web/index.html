@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark"><meta name="theme-color" content="#faf8f3">
+  <title>QuantLab2 · Research workstation</title><script src="/theme.js"></script><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/tour.css">
+</head>
+<body>
+  <a class="skip" href="#workspace">Skip to workspace</a>
+  <aside class="sidebar">
+    <a class="brand" href="#overview">QuantLab<span class="brand-two">2</span></a>
+    <div class="workspace-label"><span class="dot"></span> Local <span class="version">v0.11.4</span></div>
+    <nav aria-label="Workspace navigation">
+      <a href="#overview" data-view="overview">Workspace</a>
+      <div class="nav-group">DATA</div>
+      <a href="#catalog" data-view="catalog">Sources <span id="catalog-count" class="nav-count">—</span></a>
+      <a href="#security" data-view="security">Securities</a>
+      <div class="nav-group">MODELS</div>
+      <a href="#models" data-view="models">Model library</a>
+      <a href="#pricing" data-view="pricing">Options</a>
+      <a href="#risk" data-view="risk">Portfolio risk</a>
+      <a href="#backtest" data-view="backtest">Backtest</a>
+      <div class="nav-group">WORKSPACE</div>
+      <a href="#paper" data-view="paper">Paper portfolios</a>
+      <a href="#planning" data-view="planning">Portfolio planner</a>
+      <a href="#fx" data-view="fx">Currencies</a>
+      <a href="#monitoring" data-view="monitoring">Monitoring</a>
+      <a href="#experiments" data-view="experiments">Runs</a>
+      <a href="#operations" data-view="operations">Operations</a>
+      <a href="#settings" data-view="settings">Setup</a>
+      <a href="#manuals" id="manuals-open">Manuals</a>
+    </nav>
+    <div class="sidebar-bottom">Local workspace</div>
+  </aside>
+  <div class="main-shell">
+    <header class="topbar"><div><span id="breadcrumb">Workspace</span></div><div class="topbar-right"><span id="engine-state" class="engine-state"><span class="dot"></span> Checking engine</span><label class="theme-control" for="theme-select"><span>Appearance</span><select id="theme-select" aria-label="Appearance"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label><button class="button ghost small" id="help-tour" type="button">Help / Tour</button><button class="icon-button" id="refresh" aria-label="Refresh workspace">↻</button></div></header>
+    <main id="workspace" tabindex="-1"></main>
+    <footer><span>QuantLab2</span><span id="clock">UTC</span></footer>
+  </div>
+  <div id="toast" role="status" aria-live="polite" hidden></div>
+  <dialog id="connection-dialog"><form id="connection-form"><div class="dialog-heading"><div><h2 id="connection-title">Connect a source</h2></div><button class="icon-button" type="button" id="close-dialog" aria-label="Close">×</button></div><div id="connection-content"></div><div class="dialog-actions"><button type="button" class="button ghost" id="cancel-dialog">Cancel</button><button class="button primary" type="submit">Save connection</button></div></form></dialog>
+  <link rel="stylesheet" href="/exports.css">
+  <script src="/tour.js" defer></script><script src="/exports.js" defer></script><script src="/app.js" defer></script>
+</body>
+</html>

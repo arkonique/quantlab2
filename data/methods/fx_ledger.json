@@ -1,0 +1,26 @@
+[
+  {
+    "id": "fx_ledger_attribution",
+    "name": "Ledger-aware local and FX P&L bridge",
+    "category": "Currency risk",
+    "description": "Replay cash/share events and reconcile reporting-currency wealth changes into external funding, local P&L, FX and interaction.",
+    "parameters": ["reporting_currency", "quote_currency", "accounts"],
+    "sample_params": {
+      "reporting_currency": "CAD", "quote_currency": "CAD",
+      "accounts": [{
+        "id": "synthetic-usd", "currency": "USD",
+        "start": {"initial_cash": 1000, "events": [], "marks": {}},
+        "start_fx": {"CAD": 1, "USD": 1.4},
+        "stages": [{"id": "declared-funding-and-fee", "events": [{"type": "external_flow", "amount": 100}, {"type": "fee", "amount": 2}], "marks": {}, "fx_rates": {"CAD": 1, "USD": 1.5}}]
+      }]
+    },
+    "assumptions": [
+      "Synthetic example, not market data or investment advice. Every account is an existing single-currency long-only cash/share ledger. Start contains full native paper events, initial cash and boundary marks. Each stage contains original appended native events, final valuation marks and an explicit FX map.",
+      "The host verifies every committed valuation in order and source availability. Native code replays original start/end ledgers and a shadow event path with start/stage boundary marks. Source clocks, legal identity and missing events cannot be inferred from numerical inputs alone.",
+      "Stage FX applies to the first stage event, or its boundary mark when empty, and remains fixed for subsequent stage events. For local wealth E, external flow C and cross rate F: local=(E1-E0-C)*F0, FX=E0*(F1-F0), interaction=(E1-E0-C)*(F1-F0), converted flow=C*F1. The four terms reconcile to E1*F1-E0*F0. External funding is excluded from total P&L.",
+      "price_pnl, execution_pnl, fee_pnl, dividend_pnl, interest_pnl, split_roundoff_pnl and flow_roundoff_pnl partition local_pnl at previous event FX. Fill local effects are separated into execution/mark effects and expensed fees. Dividends and interest are income, not external flows; splits preserve wealth within native floating-point tolerance. Split and external-flow cancellation residues are labeled non-economic roundoff. FX and interaction remain separate from these local categories.",
+      "Supported currencies CAD/USD/EUR/GBP/JPY/CHF/AUD/NZD; quote_currency must have rate exactly one. Pivot and derived FX rates lie in [1e-12,1e12], converted values/aggregates at most 1e24, and native paper input/wealth limits apply. At most 20 accounts, 500 stages total and 20000 shadow events total, counting original prefix/appended events plus inserted start/stage boundary marks. Empty stage lists give a zero-interval bridge.",
+      "This is additive money attribution with an explicit valuation/event ordering. It is not a linked percentage return, benchmark-relative attribution, inferred intraday FX path, executable liquidity model, currency-trading ledger or GIPS-compliance claim. Daily observed source rates can be asynchronous with share marks. Different retained checkpoint/FX conventions can change component allocations while the wealth bridge remains exact."
+    ]
+  }
+]

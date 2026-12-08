@@ -1,0 +1,377 @@
+{
+  "schema_version": 1,
+  "created_utc": "2026-12-07T07:39:41.737474+00:00",
+  "status": "passed",
+  "checks": 3272,
+  "failed": 0,
+  "groups": {
+    "global_certificate": {
+      "checks": 1,
+      "failed": 0,
+      "maximum_absolute_error": 0.0,
+      "tolerances": [
+        {
+          "absolute": 0,
+          "relative": 0
+        }
+      ],
+      "failures": []
+    },
+    "atomic_payoff_prices": {
+      "checks": 240,
+      "failed": 0,
+      "maximum_absolute_error": 1.4210854715202004e-14,
+      "tolerances": [
+        {
+          "absolute": 3e-11,
+          "relative": 2e-12
+        }
+      ],
+      "failures": []
+    },
+    "probability_and_mean": {
+      "checks": 240,
+      "failed": 0,
+      "maximum_absolute_error": 0.0,
+      "tolerances": [
+        {
+          "absolute": 2e-13,
+          "relative": 2e-13
+        }
+      ],
+      "failures": []
+    },
+    "explicit_atoms": {
+      "checks": 240,
+      "failed": 0,
+      "maximum_absolute_error": 0.0,
+      "tolerances": [
+        {
+          "absolute": 2e-13,
+          "relative": 2e-12
+        }
+      ],
+      "failures": []
+    },
+    "returned_atom_payoff_repricing": {
+      "checks": 240,
+      "failed": 0,
+      "maximum_absolute_error": 1.4210854715202004e-14,
+      "tolerances": [
+        {
+          "absolute": 3e-11,
+          "relative": 2e-12
+        }
+      ],
+      "failures": []
+    },
+    "one_sided_payoff_greeks": {
+      "checks": 240,
+      "failed": 0,
+      "maximum_absolute_error": 1.1102230246251565e-16,
+      "tolerances": [
+        {
+          "absolute": 2e-12,
+          "relative": 2e-12
+        }
+      ],
+      "failures": []
+    },
+    "digital_probabilities": {
+      "checks": 240,
+      "failed": 0,
+      "maximum_absolute_error": 0.0,
+      "tolerances": [
+        {
+          "absolute": 2e-12,
+          "relative": 2e-12
+        }
+      ],
+      "failures": []
+    },
+    "atomic_density_labels": {
+      "checks": 240,
+      "failed": 0,
+      "maximum_absolute_error": 0.0,
+      "tolerances": [
+        {
+          "absolute": 0,
+          "relative": 0
+        }
+      ],
+      "failures": []
+    },
+    "gamma_measure_masses": {
+      "checks": 240,
+      "failed": 0,
+      "maximum_absolute_error": 0.0,
+      "tolerances": [
+        {
+          "absolute": 2e-12,
+          "relative": 2e-12
+        }
+      ],
+      "failures": []
+    },
+    "atom_measure_units": {
+      "checks": 888,
+      "failed": 0,
+      "maximum_absolute_error": 0.0,
+      "tolerances": [
+        {
+          "absolute": 2e-12,
+          "relative": 2e-12
+        }
+      ],
+      "failures": []
+    },
+    "expiry_limits": {
+      "checks": 24,
+      "failed": 0,
+      "maximum_absolute_error": 0.0,
+      "tolerances": [
+        {
+          "absolute": 0,
+          "relative": 0
+        }
+      ],
+      "failures": []
+    },
+    "implied_vol_scipy": {
+      "checks": 112,
+      "failed": 0,
+      "maximum_absolute_error": 3.4638958368304884e-14,
+      "tolerances": [
+        {
+          "absolute": 2e-10,
+          "relative": 2e-10
+        }
+      ],
+      "failures": []
+    },
+    "implied_vol_quantlib": {
+      "checks": 112,
+      "failed": 0,
+      "maximum_absolute_error": 2.5845992013273644e-12,
+      "tolerances": [
+        {
+          "absolute": 2e-09,
+          "relative": 2e-09
+        }
+      ],
+      "failures": []
+    },
+    "continuous_strike_shape": {
+      "checks": 7,
+      "failed": 0,
+      "maximum_absolute_error": 0.0,
+      "tolerances": [
+        {
+          "absolute": 0,
+          "relative": 0
+        }
+      ],
+      "failures": []
+    },
+    "continuous_calendar_shape": {
+      "checks": 7,
+      "failed": 0,
+      "maximum_absolute_error": 0.0,
+      "tolerances": [
+        {
+          "absolute": 0,
+          "relative": 0
+        }
+      ],
+      "failures": []
+    },
+    "finite_difference_sided_greeks": {
+      "checks": 56,
+      "failed": 0,
+      "maximum_absolute_error": 1.566613505588066e-11,
+      "tolerances": [
+        {
+          "absolute": 3e-08,
+          "relative": 2e-08
+        }
+      ],
+      "failures": []
+    },
+    "ordinary_gamma_off_atoms": {
+      "checks": 32,
+      "failed": 0,
+      "maximum_absolute_error": 1.4210854715202004e-08,
+      "tolerances": [
+        {
+          "absolute": 4e-07,
+          "relative": 0
+        }
+      ],
+      "failures": []
+    },
+    "one_sided_time_derivatives": {
+      "checks": 7,
+      "failed": 0,
+      "maximum_absolute_error": 4.080117502525127e-06,
+      "tolerances": [
+        {
+          "absolute": 2e-05,
+          "relative": 2e-05
+        }
+      ],
+      "failures": []
+    },
+    "invalid_surfaces_rejected": {
+      "checks": 3,
+      "failed": 0,
+      "maximum_absolute_error": 0.0,
+      "tolerances": [
+        {
+          "absolute": 0,
+          "relative": 0
+        }
+      ],
+      "failures": []
+    },
+    "support_and_resource_limits": {
+      "checks": 3,
+      "failed": 0,
+      "maximum_absolute_error": 0.0,
+      "tolerances": [
+        {
+          "absolute": 0,
+          "relative": 0
+        }
+      ],
+      "failures": []
+    },
+    "planted_atomic_calibration": {
+      "checks": 2,
+      "failed": 0,
+      "maximum_absolute_error": 0.0,
+      "tolerances": [
+        {
+          "absolute": 0,
+          "relative": 0
+        }
+      ],
+      "failures": []
+    },
+    "calibration_native_repricing": {
+      "checks": 44,
+      "failed": 0,
+      "maximum_absolute_error": 7.105427357601002e-15,
+      "tolerances": [
+        {
+          "absolute": 3e-10,
+          "relative": 2e-10
+        }
+      ],
+      "failures": []
+    },
+    "planted_known_prices": {
+      "checks": 44,
+      "failed": 0,
+      "maximum_absolute_error": 3.248939783873084e-09,
+      "tolerances": [
+        {
+          "absolute": 3e-05,
+          "relative": 3e-06
+        }
+      ],
+      "failures": []
+    },
+    "heldout_price_nonleakage": {
+      "checks": 3,
+      "failed": 0,
+      "maximum_absolute_error": 0.0,
+      "tolerances": [
+        {
+          "absolute": 0,
+          "relative": 0
+        }
+      ],
+      "failures": []
+    },
+    "heldout_covariate_nonleakage": {
+      "checks": 2,
+      "failed": 0,
+      "maximum_absolute_error": 0.0,
+      "tolerances": [
+        {
+          "absolute": 0,
+          "relative": 0
+        }
+      ],
+      "failures": []
+    },
+    "observed_expiry_construction": {
+      "checks": 2,
+      "failed": 0,
+      "maximum_absolute_error": 0.0,
+      "tolerances": [
+        {
+          "absolute": 0,
+          "relative": 0
+        }
+      ],
+      "failures": []
+    },
+    "inconsistent_training_not_approved": {
+      "checks": 1,
+      "failed": 0,
+      "maximum_absolute_error": 0.0,
+      "tolerances": [
+        {
+          "absolute": 0,
+          "relative": 0
+        }
+      ],
+      "failures": []
+    },
+    "resource_failure_injection": {
+      "checks": 2,
+      "failed": 0,
+      "maximum_absolute_error": 0.0,
+      "tolerances": [
+        {
+          "absolute": 0,
+          "relative": 0
+        }
+      ],
+      "failures": []
+    }
+  },
+  "native_only": false,
+  "engine_sha256": "cffa1841b0d4081c48d88433344878d1efe4a41060c46115f7ee633f742b90ff",
+  "reference_script_sha256": "a47aa03e9cfdc28de531471e4b688ff363b7412986f01105dec159dfbaf9dadb",
+  "versions": {
+    "python": "3.15.1",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "quantlib": "1.44"
+  },
+  "solver_runtime": {
+    "available": true,
+    "engine": "HiGHS native C++ via scipy.optimize.linprog",
+    "numpy_version": "2.5.4",
+    "scipy_version": "1.18.1",
+    "adapter_sha256": "64805ea3eff97909f13974dde26217c25bf1eb57707379abadc13e11e3bdf79d",
+    "highs_version": "1.12.0",
+    "native_runtime_sha256": "4f10187567a0e11f5c6da699fcbf82f37d489406bd3f369d71d8165f493aaa56",
+    "python_version": "3.15.1"
+  },
+  "basis": {
+    "reference": "Explicit planted terminal atoms; payoff sums, independent one-sided payoff Greeks, numerical repricing and SciPy/QuantLib Black implied-volatility inversion.",
+    "global_argument": "Increasing segment slopes in [-1,0] and c(0)=1,c(X)=0 imply nonnegative atom probabilities with total mass and first moment one. Shared strike knots and positive time mixtures preserve convexity and pointwise normalized calendar order.",
+    "interpolation": "Fixed sqrt-time, intrinsic origin, explicit none/flat_call long-end policy.",
+    "nonleakage": "Changed held-out targets, held-out strikes and whole-expiry dates leave the training surface and hierarchy objectives exactly unchanged."
+  },
+  "limits": [
+    "Finite numerical checks supplement the algebraic static shape proof; they do not establish empirical market fit.",
+    "The marginal distribution is atomic with finite support; smooth density, local volatility and smooth gamma are not established.",
+    "Caller-supplied forward and discount curves require separate consistency checks.",
+    "Observed-expiry approval and unseen-expiry accuracy are distinct application scopes; this synthetic reference report grants neither to live data.",
+    "Operational solver/time-limit tests are explicit deterministic fault injections, not elapsed-time performance benchmarks."
+  ]
+}

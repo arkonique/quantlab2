@@ -1,0 +1,11 @@
+{
+  "action": "pipeline",
+  "max_attempts": 1,
+  "payload": {
+    "name": "Hypothetical constrained allocation and risk",
+    "steps": [
+      {"id":"allocate","method":"constrained_portfolio","params":{"covariance":[[0.04,0.006],[0.006,0.09]],"expected_returns":[0.05,0.07],"risk_aversion":3,"lower_bounds":[-0.1,-0.1],"upper_bounds":[0.8,0.8],"gross_limit":1.2,"prior_weights":[0.5,0.5],"turnover_limit":0.5}},
+      {"id":"stress","method":"risk_model","params":{"returns":[[0.01,0.02],[-0.01,0.02],[0.01,-0.02],[-0.01,-0.02],[0.005,0.01]],"weights":{"$ref":"allocate.result.weights"},"scenarios":[[-0.1,-0.2],[0.03,-0.02]]}}
+    ]
+  }
+}

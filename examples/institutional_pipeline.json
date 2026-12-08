@@ -1,0 +1,8 @@
+{
+  "name": "Hypothetical covariance to constrained allocation and stress",
+  "steps": [
+    {"id":"cov","method":"covariance_model","params":{"returns":[[0.01,0.02],[-0.01,0.02],[0.01,-0.02],[-0.01,-0.02],[0.005,0.01]],"method":"oas"}},
+    {"id":"weights","method":"portfolio_optimize","params":{"covariance":{"$ref":"cov.result.covariance"},"lower_bounds":[0,0],"upper_bounds":[0.7,0.7]}},
+    {"id":"stress","method":"risk_model","params":{"returns":[[0.01,0.02],[-0.01,0.02],[0.01,-0.02],[-0.01,-0.02],[0.005,0.01]],"weights":{"$ref":"weights.result.weights"},"covariance_method":"oas","confidence":0.99,"portfolio_value":1000000,"scenarios":[[-0.1,-0.15],[0.02,-0.08]]}}
+  ]
+}

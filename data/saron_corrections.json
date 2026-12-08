@@ -1,0 +1,33 @@
+{
+  "source_id": "six_saron_corrections",
+  "document_title": "SIX Exfeed Message No. 11/2019",
+  "document_subject": "Amendment of historical data for Swiss Reference Rates",
+  "document_url": "https://www.six-group.com/dam/download/market-data/news/exfeed-messages/2019/exfeed-message-2019-11.pdf",
+  "document_publication_date": "2019-07-19",
+  "document_publication_time_known": false,
+  "document_sha256": "af95fb70aa3ff0eff385f4e6d87f23c9705490e404d3ab6b1cf9a2adb617f524",
+  "document_bytes": 161382,
+  "table_location": "SARON column under DATE / SARON / SCRON, pages 1 and 2",
+  "table_mapping": "Manually transcribed administrator correction table; verified against the hash-pinned original PDF, not parsed from PDF at runtime",
+  "benchmark_isin": "CH0049613687",
+  "benchmark_index": "CHF-SARON",
+  "benchmark_symbol": "SARON",
+  "benchmark_fixing": "SRFXON3 final 18:00 Europe/Zurich close",
+  "provider_unit": "percent annualized ACT/360",
+  "corrections": [
+    {"fixing_date": "1999-07-06", "value_percent": "0.731828"},
+    {"fixing_date": "1999-07-08", "value_percent": "0.75"},
+    {"fixing_date": "1999-07-09", "value_percent": "0.75"},
+    {"fixing_date": "1999-07-16", "value_percent": "0.611538"},
+    {"fixing_date": "1999-07-22", "value_percent": "0.45"},
+    {"fixing_date": "1999-07-30", "value_percent": "0.65"},
+    {"fixing_date": "1999-09-09", "value_percent": "0.571429"},
+    {"fixing_date": "1999-09-14", "value_percent": "0.7"},
+    {"fixing_date": "1999-09-22", "value_percent": "0.999661"},
+    {"fixing_date": "1999-12-31", "value_percent": "1.437788"},
+    {"fixing_date": "2000-01-03", "value_percent": "1.437788"},
+    {"fixing_date": "2001-12-31", "value_percent": "1.469348"},
+    {"fixing_date": "2011-09-27", "value_percent": "0.012741"},
+    {"fixing_date": "2012-10-31", "value_percent": "-0.027541"}
+  ]
+}

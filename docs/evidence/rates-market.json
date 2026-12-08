@@ -1,0 +1,84 @@
+{
+  "id": "2f6653a4904349158c2a3dfdbc0116b2",
+  "status": "passed",
+  "sources": {
+    "eris_sofr": {
+      "id": "90bfc57389714ce39d3698e890846154",
+      "source_id": "eris_sofr",
+      "raw_hash": "14824ce6133a997c230e9312fd5e18cf53158dc054e6bf28da2ee0fb57ab7e64",
+      "records_hash": "10737298fd825d401140201a95de5c1b63673ad75cbd80884c16a469445bd06e",
+      "fetched_at": "2026-12-06T17:09:58.066591+00:00"
+    },
+    "nyfed_sofr_fixings": {
+      "id": "7a34db9e80544954a36ac68939b2f669",
+      "source_id": "nyfed_sofr_fixings",
+      "raw_hash": "053cd207df962168a3b80b57305179c7d6f5c4fb6987769e2fcdd08caadf5f50",
+      "records_hash": "ee639440e061989f6a924477fac91f80d8c7d89b3e44417ae67873ef4f32a0b4",
+      "fetched_at": "2026-12-06T17:09:58.066591+00:00"
+    },
+    "nyfed_sofr_index": {
+      "id": "0d801b7a5bdf457ca1ffd8fec8161f53",
+      "source_id": "nyfed_sofr_index",
+      "raw_hash": "35ec57427c87ff27955e1c7b85a977e4c4ff2b10459da570ebdceabdf25860b5",
+      "records_hash": "503a858235e9e8417f03cf7617bdb170d42be6a2779337e9397daadddfc9e075",
+      "fetched_at": "2026-12-06T17:09:58.066591+00:00"
+    }
+  },
+  "adapter_hashes": {
+    "rates_workflow": "d15913b0131ccf40e87780931b779b16132962ed47ae57e6642af06aea4a13b0",
+    "rate_instruments": "5061d4858e2e44f99cb3f27ddf200bed0e365a80b2425639b4b948e21b55ce20",
+    "rates_data": "62e54aba15fa2d36969b63bc9c45189530f9652ed6ccaffb641d2621e76eac39",
+    "instruments": "093742bdc6841003a12b4e69522bc960b831b3bedaedfc10b9d0769d2e6ca048"
+  },
+  "curve_epoch": {
+    "valuation_time": "2026-12-06T17:09:58.066591Z",
+    "valuation_date": "2026-12-06",
+    "source_evaluation_date": "2026-12-04",
+    "curve_epoch_policy": "frozen_vendor_curve_rolled_to_valuation_date",
+    "roll_anchor_discount_factor": 0.9997773406876899
+  },
+  "limitations": [
+    "Eris end-of-day par quotes, cashflows and discount factors are vendor models, not independent executable prices.",
+    "A frozen EOD curve rolled to its observed receipt date is not a newly observed weekend or intraday market curve.",
+    "Source receipts establish present knowledge of retrospective fixings; no original publication timestamp or historical revision-vintage claim is made.",
+    "This live-data validation covers SOFR discounting only. Independent term/basis curve comparisons are synthetic QuantLib evidence elsewhere."
+  ],
+  "finished_at": "2026-12-07T00:58:45.064228+00:00",
+  "check_count": 2110,
+  "failed_check_count": 0,
+  "receipt_hash": "327fb2264eacaefab6b771a46e69169d35ac2e25097f3e0c0070149dc29bb4eb",
+  "engine_sha256": "16fe8c07746377a98fe2ce6570fa93a75b32aaafd96f67318e8b36f9035ffbdf",
+  "independent_reference_checks": 3051,
+  "vendor_cashflows": {
+    "source_curve_hash": "01dca1fbfd2d43529fcbd2fe43d500d6d4df3d6bd49d7c26167616ee662e21b1",
+    "exact_source_discount_nodes": 115,
+    "instrument_count": 24,
+    "cashflow_count": 510,
+    "rounding_policy": "Bounds from original CSV half-last-printed-digit precision, quote/discount propagation and64 binary64 eps arithmetic allowance; no residual-derived tolerance.",
+    "sign_convention": "Provider fixed-receiver/overnight-payer PVCFs are compared unsigned; native validation instruments use fixed payer/overnight receiver."
+  },
+  "calibration": {
+    "experiment_id": "de62f19c8b2c43ca967e757a35d24bb8",
+    "accepted": true,
+    "max_quote_residual": 9.873220296885421e-12,
+    "quote_count": 25
+  },
+  "quote_risk": {
+    "experiment_id": "5bc8069c6e8d4d78bc00b823c802a5e7",
+    "trade_symbol": "SOFR5Y",
+    "notional": 1000000.0,
+    "bump": 0.0001
+  },
+  "quote_risk_bucket_count": 25,
+  "realized_sofr": {
+    "start": "2026-11-02",
+    "end": "2026-12-04",
+    "known_fixing_count": 22,
+    "factor_rounding_test_passed": true,
+    "availability_policy": "All fixing and index records are known only from their saved observed receipts; this is a retrospective realized-coupon calculation, not a historical original-vintage valuation.",
+    "failure_control_policy": "In-memory copies remove one required observation or move its receipt one second past valuation; saved source snapshots remain intact."
+  },
+  "experiment_count": 35,
+  "all_reproduced": true,
+  "scope": "Aggregate validation only. Source quote vectors, vendor cashflow/discount tables, complete fixings and credentials excluded."
+}

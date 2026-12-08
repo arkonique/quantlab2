@@ -1,0 +1,23 @@
+{
+  "checked_at": "2026-12-07T15:10:20.613681+00:00",
+  "issue_id": "E4",
+  "status": "awaiting_user_gateway_login",
+  "gateway_staged": true,
+  "portable_java_checksum_verified": true,
+  "certificate_matches_independent_local_keytool_export": true,
+  "certificate_sha256": "93d298fc545c384358031e4edb01dc941c9ec5d79b1fd15f02912766ac98d6fa",
+  "gateway_landing_http_status": 302,
+  "landing_content_type": null,
+  "gateway_archive_sha256": "2f2d380b2f9424520ff5f9c11fe45e82ef39459329ac056258a3274bea6f76f9",
+  "java_archive_sha256": "739d8f2fd286dc2736d55cc8c9260980baefd275ad48cda242335bb0f08e0795",
+  "local_access_allowlist": [
+    "127.0.0.1"
+  ],
+  "connection_configured": true,
+  "port": 5000,
+  "login_or_mfa_automated": false,
+  "account_market_data_verified": false,
+  "required_next_step": "User completes same-machine official Gateway login/MFA and any required IBKR session initialization",
+  "market_data_contract": "GET-only contracts/snapshot/history; no orders or paid regulatory snapshots",
+  "receipt_hash": "cb7ae3ff9fd808e2132c53bd44c67b165726e261bde3a5d0b560e963846608e5"
+}

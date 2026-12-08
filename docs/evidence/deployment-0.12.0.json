@@ -1,0 +1,106 @@
+{
+  "version": "0.12.0",
+  "checked_at": "2026-12-08T01:02:47.722243+00:00",
+  "status": "passed",
+  "native_engine_sha256": "cffa1841b0d4081c48d88433344878d1efe4a41060c46115f7ee633f742b90ff",
+  "deployment": "authenticated loopback on port8765",
+  "catalog_entries": 98,
+  "configured_connections": 42,
+  "user_paper_account_count": 0,
+  "personal_config_dry_run": {
+    "schema": "quantlab2.setup.v1",
+    "valid": true,
+    "dry_run": true,
+    "source_ids": [
+      "alfred",
+      "alpha_listings",
+      "alpha_vantage",
+      "atlantis_cad_ois",
+      "bank_of_canada",
+      "bea",
+      "binance",
+      "bis_nziona",
+      "bls",
+      "bluesky",
+      "boc_corra",
+      "boc_corra_index",
+      "boe_sonia",
+      "boj_tona",
+      "census",
+      "cftc",
+      "clinicaltrials",
+      "coinbase",
+      "dbnomics_aonia",
+      "defillama",
+      "deribit_options",
+      "ecb",
+      "ecb_estr",
+      "eris_sofr",
+      "federal_register",
+      "fred",
+      "gdelt",
+      "github",
+      "ibkr_gateway",
+      "kraken",
+      "nasdaq_symbols",
+      "npm",
+      "nyfed_rates",
+      "nyfed_sofr_fixings",
+      "nyfed_sofr_index",
+      "openfigi",
+      "sec_companyfacts",
+      "sec_edgar",
+      "six_saron_corrections",
+      "tfl",
+      "usaspending",
+      "world_bank"
+    ],
+    "source_count": 42,
+    "env_references_resolved": 8
+  },
+  "provider_requests": 0,
+  "broker_orders_sent": 0,
+  "learning_coverage": {
+    "methods": 58,
+    "sources": 98,
+    "commands": 63,
+    "steps": 263,
+    "chapters": 11
+  },
+  "estimated_minutes": {
+    "min": 120,
+    "max": 160
+  },
+  "manuals_authenticated": 4,
+  "export_artifacts": {
+    "tradingview": {
+      "filename": "quantlab2-sma-tradingview.pine",
+      "content_sha256": "c997633ab0c843a11b2c1e13a8d2a2be8999862849403e254ca26fec5f475796",
+      "mode": "simulated_strategy_and_alerts"
+    },
+    "ibkr": {
+      "filename": "quantlab2-sma-ibkr.py",
+      "content_sha256": "21e1ee96990dc231590e19533fa363db53e4a92b70b59270cf11b8688064a52e",
+      "mode": "read_only_signals_and_historical_data"
+    },
+    "questrade": {
+      "filename": "quantlab2-sma-questrade.py",
+      "content_sha256": "cb6643c2a8188ce9d7948a8444b7e8d60b3161aef0e374db2c85b5e63a24c139",
+      "mode": "read_only_signals_and_historical_data"
+    }
+  },
+  "production_learning_progress_unchanged": true,
+  "served_assets_sha256": {
+    "index.html": "4319052adce218b58cd7d24207153a5a7aaa850cb41df636adb4e486edd1d4c5",
+    "app.js": "d5e11db314f7f4b0861641a97fa1e6ac247a61aeb6b706e83d3a468a2bade4d7",
+    "styles.css": "126cb8d9ec4184b27990edc8f62acc91842c0d7dc1537981e62d4242d7739a6c",
+    "theme.js": "af36adf249c5af8898c5478ffd692d1f992144200185cdddd5b90fb2c7e7bed4",
+    "tour.js": "4627d23b76ac4b48d8887439473a2cc45866f21a25443806a2a5d5e9731117e0",
+    "tour.css": "b7bc3b819ddf8d78f482e3efdaa347a9efc298b6c0ee89a094ff5877e9af4ba3",
+    "exports.js": "a6b8f09c5d45e625f383399d03484f407b37ed7b2a29d732916d3b567a7b4026",
+    "exports.css": "2cab8b65fa091681fd5634a631e67cf11284ba8bf30a0e8a8dcc91124b0f1c3d"
+  },
+  "native_binary_unchanged": true,
+  "anonymous_new_routes_rejected": true,
+  "receipt_hash": "f105378d2ed2827576f141af700fcc20e6af045ba5d3319341179ac677afbf6d"
+}

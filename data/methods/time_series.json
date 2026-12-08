@@ -1,0 +1,29 @@
+[
+  {
+    "id": "kalman_filter",
+    "name": "Local-level Kalman filter and RTS smoother",
+    "category": "Time series & state estimation",
+    "description": "Gaussian local-level filtering with missing measurements, innovation likelihood, and explicitly retrospective optional smoothing.",
+    "parameters": ["observations", "process_variance", "observation_variance", "initial_mean", "initial_variance", "smooth"],
+    "sample_params": {"observations": [100, 100.5, 99.8, null, 100.2, 101.1, 100.9], "process_variance": 0.05, "observation_variance": 0.5, "initial_mean": 100, "initial_variance": 1, "smooth": false},
+    "assumptions": ["Gaussian random-walk latent level with independent Gaussian measurement noise.", "Parameters are supplied; filtered state uses the current observation, predicted state does not.", "Optional RTS smoothing explicitly uses future observations and is unsuitable as a causal feature."]
+  },
+  {
+    "id": "stationarity",
+    "name": "Augmented Dickey-Fuller unit-root test",
+    "category": "Time series & state estimation",
+    "description": "ADF regression with constant or trend, fixed/AIC lag selection, and MacKinnon unit-root response-surface inference.",
+    "parameters": ["series", "regression", "lags", "max_lags"],
+    "sample_params": {"series": [1.2, 0.9, 0.4, -0.1, 0.3, 0.5, 0.1, -0.3, -0.2, 0.2, 0.6, 0.1, -0.1, 0.2, 0.4, 0.3, -0.2, 0.1, -0.4, -0.1, 0.3, 0.2, 0.1, -0.3, -0.1, 0.2, 0.1, 0.4, 0.2, -0.2], "regression": "constant", "lags": "aic", "max_lags": 3},
+    "assumptions": ["Equally spaced univariate series; standard ADF null is a unit root.", "MacKinnon N=1 inference is not calibrated for cointegration-regression residuals.", "Finite-sample critical values and asymptotic p approximations are reported separately; structural breaks/repeated tests remain concerns."]
+  },
+  {
+    "id": "ou_model",
+    "name": "Ornstein-Uhlenbeck exact-transition calibration",
+    "category": "Time series & state estimation",
+    "description": "Conditional AR(1) Gaussian estimation mapped to exact continuous-time mean-reversion parameters and forecasts when admissible.",
+    "parameters": ["series", "dt", "forecast_steps"],
+    "sample_params": {"series": [1.2, 0.9, 0.4, -0.1, 0.3, 0.5, 0.1, -0.3, -0.2, 0.2, 0.6, 0.1, -0.1, 0.2, 0.4, 0.3], "dt": 1, "forecast_steps": 10},
+    "assumptions": ["dt is equal observation spacing in caller-chosen time units.", "Only fitted phi in (0,1) has a stationary scalar OU mapping; invalid conversions are null.", "Fitted mean reversion is not a calibrated stationarity/cointegration test or executable trading signal."]
+  }
+]

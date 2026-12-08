@@ -1,0 +1,90 @@
+{
+  "version": "0.11.4",
+  "checked_at": "2026-12-07T16:22:05.071698+00:00",
+  "status": "passed",
+  "deployment": "authenticated loopback on port8765",
+  "native_engine_sha256": "cffa1841b0d4081c48d88433344878d1efe4a41060c46115f7ee633f742b90ff",
+  "monitor_worker": {
+    "last_tick": "2026-12-07T16:22:01.344985+00:00",
+    "checked_rules": 0,
+    "state": "running",
+    "local_only": true,
+    "requires_running_service": true
+  },
+  "unauthenticated_private_api": "rejected HTTP401",
+  "served_assets_sha256": {
+    "index.html": "92d296848806bd62192c06ce3c5d95eea5da8b7b89f1ce8ed873fcac4f43b0af",
+    "app.js": "4d6951e4d8c308eb389edfc0ed6f0e0344a3a54ee32ceb3dd2707d5105cd6e0a",
+    "styles.css": "28deea7f18c346d05c61c6f46725a5f2ff273f438b4827a4422e059e6a3015d2",
+    "theme.js": "af36adf249c5af8898c5478ffd692d1f992144200185cdddd5b90fb2c7e7bed4"
+  },
+  "configured_connections": 42,
+  "user_paper_account_count": 0,
+  "catalog_entries": 98,
+  "source_nodes": 32,
+  "source_api_key_required": false,
+  "actual_curve_date": "2026-12-04",
+  "source_bound_curve_and_swap_replay": true,
+  "actual_source_validation_receipt_hash": "8be39b82b5356e94f53eba4ea478b87d8756ff82c6f0aa8cf24698d9ae80b351",
+  "published_curve_validation": {
+    "id": "1ca92f55f8db445890d503d0a5a9f245",
+    "status": "incomplete",
+    "available_curve_validation_status": "passed",
+    "check_count": 262,
+    "failed_check_count": 0,
+    "currency_count": 5,
+    "projection_curve_count": 4,
+    "projection_experiment_count": 5,
+    "saron_observation_count": 6903,
+    "missing_currencies": [
+      "AUD",
+      "NZD"
+    ],
+    "finished_at": "2026-12-07T07:43:56.560697+00:00",
+    "path": "D:\\Projects\\quantlab2\\.quantlab\\evidence\\1ca92f55f8db445890d503d0a5a9f245\\curve-market.json"
+  },
+  "limitations": [
+    "Current SARON accepted limitation; no further acquisition attempted",
+    "AUD18-month cash futures and NZD bank-bill swaps do not establish full AONIA/NZIONA OIS curves",
+    "CAD vendor-modelled discount factors are distinct from independent executable par quotes"
+  ],
+  "endpoint_repair": {
+    "bluesky_posts": 50,
+    "api_source_status": "passed",
+    "free_fixing_sources": "passed",
+    "primary_rba_rbnz": "HTTP403",
+    "native_engine_version": "0.11.2",
+    "native_binary_unchanged": true,
+    "feed_repair_receipt_hash": "5300b9728128265a2bb36e237013b6e0cafe90fa058f98a93baf96e40f11aed7"
+  },
+  "session_startup": {
+    "configured_connections": 42,
+    "pending_count": 0,
+    "ibkr_sso_status": "session_ready",
+    "api_probe_scope": "SSO only",
+    "public_connection_auth_metadata": true
+  },
+  "ibkr_actual_validation_receipt_hash": "3aab9f3604f1c610295a3069de06d1ecbd69c613e6cd43fba069422e19e40e36",
+  "browser_qa": {
+    "status": "passed",
+    "version": "0.11.4",
+    "production": [
+      "Workspace loads current version",
+      "No automatic dialog when all42connections are configured and IBKR SSO is valid",
+      "Sign-ins control opens grouped checklist",
+      "IBKR SSO signed in shown without redundant login instructions",
+      "No browser warnings/errors"
+    ],
+    "isolated_synthetic": [
+      "3startup requirements grouped together",
+      "Custom feed links and missing-key setup visible",
+      "Manual confirmation labelled Confirmed by you",
+      "Changed custom loginURL prompts again",
+      "Saved key retained during blank-key metadata update",
+      "Light and dark layouts fit viewport",
+      "No browser warnings/errors or horizontal overflow"
+    ],
+    "source_setup_qa_separate_from_user_data": true
+  },
+  "receipt_hash": "888a229855bc8c9df645d46c69109310961de9b9398875237a74da85aaacbbbc"
+}

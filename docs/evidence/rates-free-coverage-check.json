@@ -1,0 +1,135 @@
+{
+  "checked_at": "2026-12-07T07:42:45.116154+00:00",
+  "issue_id": "E1",
+  "status": "partially_fixed",
+  "saron_corrections": {
+    "status": "fixed",
+    "published_observations": 14,
+    "source": "six_saron_corrections",
+    "evidence": "saron-corrections.json"
+  },
+  "snb_exact_history": {
+    "received_at": "2026-12-07T07:06:45.206488+00:00",
+    "raw_sha256": "e12b6d0924e11e300169c8d7dfc04d8bd67237ebb14cf1f9b621be2c43fdc6bd",
+    "provider_publishing_date": "2026-11-23 09:00",
+    "coverage": {
+      "first_observation": "1999-06-30",
+      "last_observation": "2026-11-13",
+      "observation_count": 6903,
+      "complete_history_asserted": false,
+      "missing_administrator_2019_correction_dates": [
+        "1999-07-06",
+        "1999-07-08",
+        "1999-07-09",
+        "1999-07-16",
+        "1999-07-22",
+        "1999-07-30",
+        "1999-09-09",
+        "1999-09-14",
+        "1999-09-22",
+        "1999-12-31",
+        "2000-01-03",
+        "2001-12-31",
+        "2011-09-27",
+        "2012-10-31"
+      ],
+      "correction_notice_reference": "https://www.six-group.com/dam/download/market-data/news/exfeed-messages/2019/exfeed-message-2019-11.pdf"
+    }
+  },
+  "snb_recent_query": {
+    "url": "https://data.snb.ch/api/cube/zirepo/data/json/en?dimSel=D0(H0)&fromDate=2026-11-14&toDate=2026-12-04",
+    "sha256": "46315fd4a5327fd7c0d1fedf0db831239d8ec94ae56d4c55f7c5ce595f70e438",
+    "non_null_observations": 0
+  },
+  "six_delayed_history": {
+    "public_history_advertised_free": true,
+    "faq": "https://www.six-group.com/en/market-data/indices/switzerland/saron.html",
+    "access_check": {
+      "historical_csv_link": "redirected to HTML landing page; not CSV",
+      "indexdata_page": "HTTP 403"
+    },
+    "classification": "access/integration blocker here; not proof of paywall"
+  },
+  "cad_candidate": {
+    "checked_at": "2026-12-07T07:12:26.013385+00:00",
+    "status": "connected_for_personal_research_in_0.11.2",
+    "http_status": 200,
+    "credential_required_for_verified_request": false,
+    "request": {
+      "url": "https://atlantisdatasolutions.com/v1/swap-curves",
+      "params": {
+        "view": "rates",
+        "currency": "CAD",
+        "type": "discount"
+      },
+      "method": "GET",
+      "body": null
+    },
+    "fetched_at": "2026-12-07T07:11:40.777359+00:00",
+    "raw_sha256": "ef2e2f952c829accefe8785df50be43eebc68ba42445ef2bb84b26d4e936b8ec",
+    "actual_curve_date": "2026-12-04",
+    "currency": "CAD",
+    "curve": "CAD-CORRA",
+    "export_grid": {
+      "points": 32,
+      "first_years": 0.25,
+      "last_years": 30,
+      "nodes_preserved": true
+    },
+    "source_response_terms": "Attribution required for re-distribution.",
+    "licensing_status": "user_authorized_personal_use_of_public_data; no_broader_redistribution_rights_asserted",
+    "primary_references": {
+      "curve_page": "https://atlantisdatasolutions.com/swap-curves",
+      "api_docs": "https://atlantisdatasolutions.com/api",
+      "terms": "https://atlantisdatasolutions.com/terms-of-service",
+      "nzfma_data": "https://www.nzfma.org/nzdata/",
+      "checkmyswap": "https://www.checkmyswap.com/rates"
+    },
+    "decision": "Connected in 0.11.2 for the user's authorized personal research without a key. Preserve provider attribution, redistribution notice, vendor-model scope, unknown original publication time and collateral conventions. Not independent executable par quotes; no broader redistribution rights asserted.",
+    "live_integration_evidence": {
+      "file": "personal-cad-curve.json",
+      "sha256": "28c4adf85701b807aac4bb26763a75911f37387c35e3bea273761b98088f4c08",
+      "source_id": "atlantis_cad_ois",
+      "dataset_id": "23e0918e31244850b17b4ef67a42a30b",
+      "source_curve_date": "2026-12-04",
+      "source_nodes": 32,
+      "source_grid_years": [
+        0.25,
+        30
+      ],
+      "status": "passed",
+      "check_count": 20,
+      "failed_check_count": 0,
+      "validated_workflow": [
+        "C++ source-bound curve",
+        "independent swap PV",
+        "exact archived replay"
+      ]
+    }
+  },
+  "aud_nzd": {
+    "status": "bounded_source_verification_complete",
+    "classification": "Verified ASX cash futures and NZD BKBM data do not establish complete AONIA/NZIONA OIS curves in the checked sources; no universal absence claim.",
+    "evidence": "aud-nzd-free-coverage.json",
+    "evidence_receipt_hash": "8e03f2e2c3e69ed3bcda1c4efa78351ae0d5a4f349fcdec3e7b88793cb4ef273",
+    "evidence_sha256": "a5c0c3a21ff63f081a62be41d1f6d8e070d6ff94c29225efcb65a6f5d12c8041",
+    "existing_transaction_audit": "curve-market.json",
+    "complete_free_ois_verified": {
+      "AUD": false,
+      "NZD": false
+    }
+  },
+  "notes": [
+    "The user authorized personal use of public CAD data. The no-key CORRA vendor-model curve is connected for personal research in 0.11.2; live C++ curve/swap and exact replay checks passed. Attribution and vendor-model limitations remain explicit.",
+    "Current SARON coverage is an accepted limitation; no further SARON acquisition work is active.",
+    "AUD/NZD verification is complete for the checked sources. Verified cash futures and BKBM swaps are not relabelled as full OIS curves.",
+    "No paid source, trial, guessed fixing or fabricated full curve was used.",
+    "Exact SNB H0 and rounded monetary-policy display remain distinct."
+  ],
+  "saron_user_decision": {
+    "status": "accepted_current_coverage_limitation",
+    "further_acquisition_work": "stopped",
+    "historical_corrections_remain_fixed": true
+  },
+  "receipt_hash": "ef35d3133f334c67d027bfb930f7e450f9472b5c532cc21ad15a605cbb24b422"
+}

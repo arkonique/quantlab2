@@ -1,0 +1,41 @@
+{
+  "checked_at": "2026-12-07T16:20:35.945833+00:00",
+  "status": "passed",
+  "version": "0.11.4",
+  "configured_connections": 42,
+  "production_pending_count": 0,
+  "ibkr_sso_status": "session_ready",
+  "verification_scope": "ibkr_sso_only",
+  "credential_values_checked_absent": 6,
+  "required_browser_signins_grouped_at_startup": true,
+  "stored_keys_not_reprompted": true,
+  "custom_browser_session_declarations": true,
+  "ibkr_probe": "Fixed pinned GET /v1/api/sso/validate; workspace-wide atomic lease and one-minute cache; no identities or raw SSO persisted",
+  "manual_confirmations": "Current workspace/shell session only; self-reported rather than independently provider-verified",
+  "browser_qa": {
+    "isolated_synthetic_connections": 3,
+    "startup_pending_requirements": 3,
+    "all_requirements_shown_together": true,
+    "missing_key_setup_action": true,
+    "manual_confirmation_honest_label": true,
+    "new_login_settings_reprompted": true,
+    "existing_key_preserved_during_ui_metadata_edit": true,
+    "light_and_dark_layout": "passed",
+    "browser_console_errors_or_warnings": 0,
+    "horizontal_overflow": false
+  },
+  "test_evidence": {
+    "full_regression": 902,
+    "backend_session_tests": 21,
+    "api_and_cli_interface_tests": 5,
+    "failure_count": 0,
+    "skipped": 0
+  },
+  "scope_limits": [
+    "Configured connections only; unused catalog providers are not requested",
+    "API-key presence is configuration readiness, not proof of live provider acceptance",
+    "Generic browser-login declarations are reminders/self-reports; they add no OAuth or cookie ingestion adapter",
+    "Market-data permissions and brokerage-session initialization remain distinct from SSO status"
+  ],
+  "receipt_hash": "6938863758ce4e1ae021b915884ebd998579d3e9e651f716284299ca31cf76ad"
+}

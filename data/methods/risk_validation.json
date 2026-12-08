@@ -1,0 +1,11 @@
+[
+  {
+    "id": "risk_backtest",
+    "name": "VaR coverage and exception-independence validation",
+    "category": "Risk validation",
+    "description": "Kupiec coverage and Christoffersen first-order independence/conditional coverage, with explicit sparse-state diagnostics.",
+    "parameters": ["losses", "var_forecasts", "confidence", "test_level"],
+    "sample_params": {"losses": [0.01, -0.005, 0.025, 0.008, 0.012, 0.03, -0.01, 0.009, 0.011, 0.024, 0.005, 0.006], "var_forecasts": [0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02], "confidence": 0.95, "test_level": 0.05},
+    "assumptions": ["Each loss and VaR forecast must be aligned in the same units; forecasts must be generated before their loss periods.", "One-period, nonoverlapping outcomes and constant nominal confidence; strict loss>VaR breaches.", "P values use chi-square asymptotics. Unvisited or uninformative transition states give null independence/conditional results; no ES or regulatory approval claim."]
+  }
+]

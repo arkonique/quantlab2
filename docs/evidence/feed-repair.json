@@ -1,0 +1,326 @@
+{
+  "checked_at": "2026-12-07T08:22:34.425994+00:00",
+  "issue_id": "E3",
+  "version": "0.11.3",
+  "status": "repair_verified_with_primary_access_limits",
+  "bluesky_repaired": true,
+  "bluesky_source_id": "bluesky",
+  "live_validation_id": "b70b611081534dbb9b3afeaaafade1d4",
+  "check_count": 61,
+  "failed_check_count": 0,
+  "checks": [
+    {
+      "case": "bluesky live fetch passed",
+      "passed": true
+    },
+    {
+      "case": "dbnomics_aonia live fetch passed",
+      "passed": true
+    },
+    {
+      "case": "bis_nziona live fetch passed",
+      "passed": true
+    },
+    {
+      "case": "rba_aonia primary access limit remains explicit",
+      "passed": true
+    },
+    {
+      "case": "rbnz_nziona primary access limit remains explicit",
+      "passed": true
+    },
+    {
+      "case": "Official working Bluesky host retained",
+      "passed": true
+    },
+    {
+      "case": "No credentials required or sent",
+      "passed": true
+    },
+    {
+      "case": "Every source post retained",
+      "passed": true
+    },
+    {
+      "case": "Normalized post schema and exact retrieval receipt valid",
+      "passed": true
+    },
+    {
+      "case": "Unknown original publication time not manufactured",
+      "passed": true
+    },
+    {
+      "case": "Exact original post identity/text 10",
+      "passed": true
+    },
+    {
+      "case": "Exact original post identity/text 11",
+      "passed": true
+    },
+    {
+      "case": "Exact original post identity/text 12",
+      "passed": true
+    },
+    {
+      "case": "Exact original post identity/text 13",
+      "passed": true
+    },
+    {
+      "case": "Exact original post identity/text 14",
+      "passed": true
+    },
+    {
+      "case": "Exact original post identity/text 15",
+      "passed": true
+    },
+    {
+      "case": "Exact original post identity/text 16",
+      "passed": true
+    },
+    {
+      "case": "Exact original post identity/text 17",
+      "passed": true
+    },
+    {
+      "case": "Exact original post identity/text 18",
+      "passed": true
+    },
+    {
+      "case": "Exact original post identity/text 19",
+      "passed": true
+    },
+    {
+      "case": "Exact original post identity/text 20",
+      "passed": true
+    },
+    {
+      "case": "Exact original post identity/text 21",
+      "passed": true
+    },
+    {
+      "case": "Exact original post identity/text 22",
+      "passed": true
+    },
+    {
+      "case": "Exact original post identity/text 23",
+      "passed": true
+    },
+    {
+      "case": "Exact original post identity/text 24",
+      "passed": true
+    },
+    {
+      "case": "Exact original post identity/text 25",
+      "passed": true
+    },
+    {
+      "case": "Exact original post identity/text 26",
+      "passed": true
+    },
+    {
+      "case": "Exact original post identity/text 27",
+      "passed": true
+    },
+    {
+      "case": "Exact original post identity/text 28",
+      "passed": true
+    },
+    {
+      "case": "Exact original post identity/text 29",
+      "passed": true
+    },
+    {
+      "case": "Exact original post identity/text 30",
+      "passed": true
+    },
+    {
+      "case": "Exact original post identity/text 31",
+      "passed": true
+    },
+    {
+      "case": "Exact original post identity/text 32",
+      "passed": true
+    },
+    {
+      "case": "Exact original post identity/text 33",
+      "passed": true
+    },
+    {
+      "case": "Exact original post identity/text 34",
+      "passed": true
+    },
+    {
+      "case": "Exact original post identity/text 35",
+      "passed": true
+    },
+    {
+      "case": "Exact original post identity/text 36",
+      "passed": true
+    },
+    {
+      "case": "Exact original post identity/text 37",
+      "passed": true
+    },
+    {
+      "case": "Exact original post identity/text 38",
+      "passed": true
+    },
+    {
+      "case": "Exact original post identity/text 39",
+      "passed": true
+    },
+    {
+      "case": "Exact original post identity/text 40",
+      "passed": true
+    },
+    {
+      "case": "Exact original post identity/text 41",
+      "passed": true
+    },
+    {
+      "case": "Exact original post identity/text 42",
+      "passed": true
+    },
+    {
+      "case": "Exact original post identity/text 43",
+      "passed": true
+    },
+    {
+      "case": "Exact original post identity/text 44",
+      "passed": true
+    },
+    {
+      "case": "Exact original post identity/text 45",
+      "passed": true
+    },
+    {
+      "case": "Exact original post identity/text 46",
+      "passed": true
+    },
+    {
+      "case": "Exact original post identity/text 47",
+      "passed": true
+    },
+    {
+      "case": "Exact original post identity/text 48",
+      "passed": true
+    },
+    {
+      "case": "Exact original post identity/text 49",
+      "passed": true
+    },
+    {
+      "case": "Exact original post identity/text 50",
+      "passed": true
+    },
+    {
+      "case": "Exact original post identity/text 51",
+      "passed": true
+    },
+    {
+      "case": "Exact original post identity/text 52",
+      "passed": true
+    },
+    {
+      "case": "Exact original post identity/text 53",
+      "passed": true
+    },
+    {
+      "case": "Exact original post identity/text 54",
+      "passed": true
+    },
+    {
+      "case": "Exact original post identity/text 55",
+      "passed": true
+    },
+    {
+      "case": "Exact original post identity/text 56",
+      "passed": true
+    },
+    {
+      "case": "Exact original post identity/text 57",
+      "passed": true
+    },
+    {
+      "case": "Exact original post identity/text 58",
+      "passed": true
+    },
+    {
+      "case": "Exact original post identity/text 59",
+      "passed": true
+    },
+    {
+      "case": "Existing paper accounts unchanged",
+      "passed": true
+    }
+  ],
+  "sources": [
+    {
+      "source_id": "bis_nziona",
+      "status": "passed",
+      "checked_at": "2026-12-07T08:20:57.412225+00:00",
+      "count": 20,
+      "dataset_id": "79f17ca878964b1c8d606dee4a2bd15f",
+      "raw_hash": "625b751cb403ac1d0af898ae06c4395ed9ac426f20dc771c5f15074cecf9ed5c",
+      "records_hash": "f9e9376f159a610e1f6791f0d6539f22627ffbf8307430113a5721909a9bfab0",
+      "observed_range": [
+        "2026-11-02",
+        "2026-11-27"
+      ],
+      "source_url": "https://stats.bis.org/api/v1/data/WS_CBPOL/D.NZ/all"
+    },
+    {
+      "source_id": "bluesky",
+      "status": "passed",
+      "checked_at": "2026-12-07T08:20:57.199781+00:00",
+      "count": 50,
+      "dataset_id": "7f4bda32b304414bad3af16b880397d1",
+      "raw_hash": "f33cef9977a99c5803ec24732b9c6d32109efcb9c4e304fc77be8791a7670f11",
+      "records_hash": "e2749ac92ab55ee6096a099b11f1d9ed67f9027b63f31201e2278339bf688d8b",
+      "observed_range": [
+        "2026-12-07T06:54:35.934113+00:00",
+        "2026-12-07T08:20:17.162000+00:00"
+      ],
+      "source_url": "https://api.bsky.app/xrpc/app.bsky.feed.searchPosts"
+    },
+    {
+      "source_id": "dbnomics_aonia",
+      "status": "passed",
+      "checked_at": "2026-12-07T08:20:57.422821+00:00",
+      "count": 25,
+      "dataset_id": "918139b8d8f8400389aee75f2e2baaee",
+      "raw_hash": "67778f1ff453c145304e1e5f7c1a1c859038c94f5a4e161298fca12fea86907e",
+      "records_hash": "8af3af9f51ebfbc898e46e586d9d4af313b65c573a0df983303f86fa94f99e04",
+      "observed_range": [
+        "2026-11-02",
+        "2026-12-04"
+      ],
+      "source_url": "https://api.db.nomics.world/v22/series/RBA/F1/FIRMMCRID"
+    },
+    {
+      "source_id": "rba_aonia",
+      "status": "failed",
+      "checked_at": "2026-12-07T08:20:57.199959+00:00",
+      "error": "Official spreadsheet returned HTTP 403; check source access"
+    },
+    {
+      "source_id": "rbnz_nziona",
+      "status": "failed",
+      "checked_at": "2026-12-07T08:20:57.200120+00:00",
+      "error": "Official spreadsheet returned HTTP 403; check source access"
+    }
+  ],
+  "native_engine_version": "0.11.2",
+  "native_engine_sha256": "cffa1841b0d4081c48d88433344878d1efe4a41060c46115f7ee633f742b90ff",
+  "source_changes": [
+    "Bluesky uses the successful documented official AppView host",
+    "RBNZ uses the official canonical www workbook URL"
+  ],
+  "limits": [
+    "RBA and canonical RBNZ primary workbooks still return403 from this installation",
+    "DBnomics AONIA and BIS NZIONA/OCR are separate sources; no silent primary fallback or fabricated missing dates",
+    "BIS source can lag current decisions; report actual last observation",
+    "No paid data, new model, authentication bypass or API key was introduced"
+  ],
+  "receipt_hash": "5300b9728128265a2bb36e237013b6e0cafe90fa058f98a93baf96e40f11aed7"
+}

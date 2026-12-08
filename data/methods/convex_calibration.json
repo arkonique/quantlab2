@@ -1,0 +1,40 @@
+[
+  {
+    "id":"convex_calibrate",
+    "name":"Convex normalized-call surface calibration",
+    "category":"Calibration",
+    "runtime":"scipy-highs",
+    "description":"Native HiGHS fits a common-strike normalized call grid with slope, convexity, calendar and mean-one terminal-distribution constraints. Three fixed LP objectives use training quotes only; strict held-out price gates remain separate from arbitrage feasibility.",
+    "parameters":["quotes","holdout_expiries","extrapolation","time_limit","price_floor","max_train_spread_rmse","min_train_within_bid_ask_fraction","max_holdout_spread_rmse","min_holdout_within_bid_ask_fraction"],
+    "sample_params":{
+      "quotes":[
+        {"id":"quarter-75","maturity":0.25,"forward":100,"discount_factor":1,"strike":75,"bid":26.23,"ask":26.27},
+        {"id":"quarter-100","maturity":0.25,"forward":100,"discount_factor":1,"strike":100,"bid":2.48,"ask":2.52},
+        {"id":"quarter-112","maturity":0.25,"forward":100,"discount_factor":1,"strike":112.5,"bid":1.855,"ask":1.895,"holdout":true},
+        {"id":"quarter-125","maturity":0.25,"forward":100,"discount_factor":1,"strike":125,"bid":1.23,"ask":1.27},
+        {"id":"half-75","maturity":0.5,"forward":100,"discount_factor":1,"strike":75,"bid":26.747766953,"ask":26.787766953},
+        {"id":"half-100","maturity":0.5,"forward":100,"discount_factor":1,"strike":100,"bid":3.515533906,"ask":3.555533906},
+        {"id":"half-112","maturity":0.5,"forward":100,"discount_factor":1,"strike":112.5,"bid":2.631650429,"ask":2.671650429,"holdout":true},
+        {"id":"half-125","maturity":0.5,"forward":100,"discount_factor":1,"strike":125,"bid":1.747766953,"ask":1.787766953},
+        {"id":"one-75","maturity":1,"forward":100,"discount_factor":1,"strike":75,"bid":27.48,"ask":27.52},
+        {"id":"one-100","maturity":1,"forward":100,"discount_factor":1,"strike":100,"bid":4.98,"ask":5.02},
+        {"id":"one-112","maturity":1,"forward":100,"discount_factor":1,"strike":112.5,"bid":3.73,"ask":3.77,"holdout":true},
+        {"id":"one-125","maturity":1,"forward":100,"discount_factor":1,"strike":125,"bid":2.48,"ask":2.52},
+        {"id":"two-75","maturity":2,"forward":100,"discount_factor":1,"strike":75,"bid":28.515533906,"ask":28.555533906},
+        {"id":"two-100","maturity":2,"forward":100,"discount_factor":1,"strike":100,"bid":7.051067812,"ask":7.091067812},
+        {"id":"two-112","maturity":2,"forward":100,"discount_factor":1,"strike":112.5,"bid":5.283300859,"ask":5.323300859,"holdout":true},
+        {"id":"two-125","maturity":2,"forward":100,"discount_factor":1,"strike":125,"bid":3.515533906,"ask":3.555533906}
+      ],
+      "holdout_expiries":[0.5],"extrapolation":"none","time_limit":20
+    },
+    "assumptions":[
+      "Hypothetical planted atomic-mixture quote example; no market observation or economic forecasting claim.",
+      "Requires the pinned native HiGHS/SciPy runtime. All three optimization stages must solve and pass KKT checks within one total time budget; no approximate solver fallback.",
+      "Training-only grid includes every training K/F ratio plus 0,1,X, where X=max(2,2*max training ratio). At most 32 expiry nodes and 256 strike knots; terminal support is explicitly bounded at X.",
+      "Fixed hierarchy: minimax training spread error, L1 spread error, then weighted adjacent curvature-mass variation. Fixed numerical tie bounds and any tiny strict-feasibility safety mix are disclosed; all price gates are recomputed afterward.",
+      "Calendar interpolation uses the predeclared square-root-time mixture, including intrinsic at time zero. It preserves normalized-call ordering, but does not establish predictive accuracy at an unseen expiry.",
+      "The result is an atomic terminal-distribution model. Smooth density and smooth gamma are not supplied; use native convex_surface for atom masses and one-sided Greeks.",
+      "Whole-expiry holdouts never create expiry nodes or strike knots. Observed-expiry mode has no whole-expiry validation and bound approved use is restricted by the receipt's declared scope."
+    ]
+  }
+]

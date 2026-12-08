@@ -1,0 +1,36 @@
+{
+  "source_id": "snb_saron",
+  "currency": "CHF",
+  "index": "CHF-SARON",
+  "tenor": "ON",
+  "day_count": "ACT/360",
+  "benchmark_isin": "CH0049613687",
+  "provider": "Swiss National Bank",
+  "original_publisher": "SIX Index Ltd",
+  "csv_url": "https://data.snb.ch/api/cube/zirepo/data/csv/en",
+  "cube": "zirepo",
+  "dimension": "D0",
+  "member": "H0",
+  "series_name": "Overnight (SARON), close of trading",
+  "provider_unit": "In percent",
+  "maximum_percentage_decimal_places": 6,
+  "official_history_start": "1999-06-30",
+  "dimensions_proof": {
+    "url": "https://data.snb.ch/api/cube/zirepo/dimensions/en",
+    "received_at": "2026-12-06T23:12:23.8408657+00:00",
+    "sha256": "dbfbb58514b1b49aa7ab11314c06578e938d3d8db36949058b8527a07795db54",
+    "body_utf8": "{\"cubeId\": \"zirepo\", \"dimensions\": [{\"id\":\"D0\",\"name\":\"Overview\",\"dimensionItems\":[{\"id\":\"H0\",\"name\":\"Overnight (SARON), close of trading\"},{\"id\":\"H6\",\"name\":\"SARON 1M Compound Rate\"},{\"id\":\"H7\",\"name\":\"SARON 3M Compound Rate\"},{\"id\":\"H8\",\"name\":\"SARON 6M Compound Rate\"},{\"id\":\"H1\",\"name\":\"Tomorrow Next (SARTN), close of trading\"},{\"id\":\"H2\",\"name\":\"1-week (SAR1W), close of trading\"},{\"id\":\"H3\",\"name\":\"2-week (SAR2W), close of trading\"},{\"id\":\"H4\",\"name\":\"1-month (SAR1M), close of trading\"},{\"id\":\"H5\",\"name\":\"3-month (SAR3M), close of trading\"}]}]}"
+  },
+  "series_metadata_proof": {
+    "url": "https://data.snb.ch/api/cube/zirepo/data/json/en?dimSel=D0%28H0%29&fromDate=2026-11-13&toDate=2026-11-13",
+    "received_at": "2026-12-06T23:12:24.3441813+00:00",
+    "sha256": "928ee8d7e034cf60cab10c1737c3483b16bf2fec07d245d9271e474630686d5d",
+    "body_utf8": "{\"timeseries\":[{\"header\":[{\"dim\":\"Overview\",\"dimItem\":\"Overnight (SARON), close of trading\"}],\"metadata\":{\"key\":\"EPB@SNB.zirepo{H0}\",\"frequency\":\"P1D_L\",\"scale\":\"\",\"unit\":\"In percent\"},\"values\":[{\"date\":\"2026-11-13\",\"value\":-0.036638}]}]}"
+  },
+  "limitations": [
+    "Secondary historical snapshot; may lag the administrator or omit corrected observations.",
+    "Actual receipt controls availability; original publication vintages are not established.",
+    "Other cube members and rounded policy-display series are not substitutes.",
+    "Administrator usage and licensing terms continue to apply."
+  ]
+}

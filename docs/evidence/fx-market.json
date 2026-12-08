@@ -1,0 +1,5002 @@
+{
+  "id": "e26bbc6940a045179887925d8488375a",
+  "kind": "saved-official-fx-and-synthetic-paper-validation",
+  "started_at": "2026-12-07T07:43:55.450411+00:00",
+  "engine_sha256": "cffa1841b0d4081c48d88433344878d1efe4a41060c46115f7ee633f742b90ff",
+  "validator_sha256": "bd598df4346a686dff0d9e3bfbb3d8eff9cecec56e2c7549bd4ff3dcd4e92074",
+  "paper_accounts_and_share_marks": "Explicit synthetic fixtures; not user holdings or observed equity prices",
+  "fx_source": "Actual saved Bank of Canada indicative daily exchange rates",
+  "checks": [
+    {
+      "case": "Official source identity",
+      "passed": true
+    },
+    {
+      "case": "Single original FX series",
+      "passed": true
+    },
+    {
+      "case": "Exact CAD-pivot series identity",
+      "passed": true
+    },
+    {
+      "case": "Exact retained source endpoint",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Copied raw hash unchanged",
+      "passed": true
+    },
+    {
+      "case": "Copied normalized hash unchanged",
+      "passed": true
+    },
+    {
+      "case": "Copied source receipt unchanged",
+      "passed": true
+    },
+    {
+      "case": "Official source identity",
+      "passed": true
+    },
+    {
+      "case": "Single original FX series",
+      "passed": true
+    },
+    {
+      "case": "Exact CAD-pivot series identity",
+      "passed": true
+    },
+    {
+      "case": "Exact retained source endpoint",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Copied raw hash unchanged",
+      "passed": true
+    },
+    {
+      "case": "Copied normalized hash unchanged",
+      "passed": true
+    },
+    {
+      "case": "Copied source receipt unchanged",
+      "passed": true
+    },
+    {
+      "case": "Official source identity",
+      "passed": true
+    },
+    {
+      "case": "Single original FX series",
+      "passed": true
+    },
+    {
+      "case": "Exact CAD-pivot series identity",
+      "passed": true
+    },
+    {
+      "case": "Exact retained source endpoint",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Copied raw hash unchanged",
+      "passed": true
+    },
+    {
+      "case": "Copied normalized hash unchanged",
+      "passed": true
+    },
+    {
+      "case": "Copied source receipt unchanged",
+      "passed": true
+    },
+    {
+      "case": "Official source identity",
+      "passed": true
+    },
+    {
+      "case": "Single original FX series",
+      "passed": true
+    },
+    {
+      "case": "Exact CAD-pivot series identity",
+      "passed": true
+    },
+    {
+      "case": "Exact retained source endpoint",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Copied raw hash unchanged",
+      "passed": true
+    },
+    {
+      "case": "Copied normalized hash unchanged",
+      "passed": true
+    },
+    {
+      "case": "Copied source receipt unchanged",
+      "passed": true
+    },
+    {
+      "case": "Official source identity",
+      "passed": true
+    },
+    {
+      "case": "Single original FX series",
+      "passed": true
+    },
+    {
+      "case": "Exact CAD-pivot series identity",
+      "passed": true
+    },
+    {
+      "case": "Exact retained source endpoint",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Copied raw hash unchanged",
+      "passed": true
+    },
+    {
+      "case": "Copied normalized hash unchanged",
+      "passed": true
+    },
+    {
+      "case": "Copied source receipt unchanged",
+      "passed": true
+    },
+    {
+      "case": "Official source identity",
+      "passed": true
+    },
+    {
+      "case": "Single original FX series",
+      "passed": true
+    },
+    {
+      "case": "Exact CAD-pivot series identity",
+      "passed": true
+    },
+    {
+      "case": "Exact retained source endpoint",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Copied raw hash unchanged",
+      "passed": true
+    },
+    {
+      "case": "Copied normalized hash unchanged",
+      "passed": true
+    },
+    {
+      "case": "Copied source receipt unchanged",
+      "passed": true
+    },
+    {
+      "case": "Official source identity",
+      "passed": true
+    },
+    {
+      "case": "Single original FX series",
+      "passed": true
+    },
+    {
+      "case": "Exact CAD-pivot series identity",
+      "passed": true
+    },
+    {
+      "case": "Exact retained source endpoint",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Original normalized daily FX parity",
+      "passed": true
+    },
+    {
+      "case": "Declared FX series retained",
+      "passed": true
+    },
+    {
+      "case": "Copied raw hash unchanged",
+      "passed": true
+    },
+    {
+      "case": "Copied normalized hash unchanged",
+      "passed": true
+    },
+    {
+      "case": "Copied source receipt unchanged",
+      "passed": true
+    },
+    {
+      "case": "All seven foreign currencies",
+      "passed": true
+    },
+    {
+      "case": "Two actual common observation dates",
+      "passed": true
+    },
+    {
+      "case": "Decimal consolidated equity CAD",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal consolidated cash CAD",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal consolidated share value CAD",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal currency exposure CAD/CAD",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal FX cross-rate CAD/CAD",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-11
+    },
+    {
+      "case": "Decimal currency exposure USD/CAD",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal FX cross-rate USD/CAD",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-11
+    },
+    {
+      "case": "Decimal currency exposure EUR/CAD",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal FX cross-rate EUR/CAD",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-11
+    },
+    {
+      "case": "Decimal currency exposure GBP/CAD",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal FX cross-rate GBP/CAD",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-11
+    },
+    {
+      "case": "Decimal currency exposure JPY/CAD",
+      "passed": true,
+      "absolute_error": 1e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal FX cross-rate JPY/CAD",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-11
+    },
+    {
+      "case": "Decimal currency exposure CHF/CAD",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal FX cross-rate CHF/CAD",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-11
+    },
+    {
+      "case": "Decimal currency exposure AUD/CAD",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal FX cross-rate AUD/CAD",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-11
+    },
+    {
+      "case": "Decimal currency exposure NZD/CAD",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal FX cross-rate NZD/CAD",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-11
+    },
+    {
+      "case": "Decimal FX-only scenario CAD",
+      "passed": true,
+      "absolute_error": 1.4e-12,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Archived consolidation replay",
+      "passed": true
+    },
+    {
+      "case": "Decimal fixed-holdings asset_pnl CAD",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal fixed-holdings fx_pnl CAD",
+      "passed": true,
+      "absolute_error": 1.7e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal fixed-holdings interaction_pnl CAD",
+      "passed": true,
+      "absolute_error": 2.24e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal fixed-holdings total_pnl CAD",
+      "passed": true,
+      "absolute_error": 1.1e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Archived attribution replay",
+      "passed": true
+    },
+    {
+      "case": "Decimal consolidated equity USD",
+      "passed": true,
+      "absolute_error": 5.372898051079997e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal consolidated cash USD",
+      "passed": true,
+      "absolute_error": 6.529937381270668e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal consolidated share value USD",
+      "passed": true,
+      "absolute_error": 9.716456764933512e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal currency exposure CAD/USD",
+      "passed": true,
+      "absolute_error": 2.7418560472806584e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal FX cross-rate CAD/USD",
+      "passed": true,
+      "absolute_error": 2.136776190811229e-17,
+      "absolute_tolerance": 1e-11
+    },
+    {
+      "case": "Decimal currency exposure USD/USD",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal FX cross-rate USD/USD",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-11
+    },
+    {
+      "case": "Decimal currency exposure EUR/USD",
+      "passed": true,
+      "absolute_error": 1.25026384296067e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal FX cross-rate EUR/USD",
+      "passed": true,
+      "absolute_error": 1.1685780623372968e-16,
+      "absolute_tolerance": 1e-11
+    },
+    {
+      "case": "Decimal currency exposure GBP/USD",
+      "passed": true,
+      "absolute_error": 5.5716597481179204e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal FX cross-rate GBP/USD",
+      "passed": true,
+      "absolute_error": 1.414198269190178e-17,
+      "absolute_tolerance": 1e-11
+    },
+    {
+      "case": "Decimal currency exposure JPY/USD",
+      "passed": true,
+      "absolute_error": 7.408710335608246e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal FX cross-rate JPY/USD",
+      "passed": true,
+      "absolute_error": 3.241046928867938e-19,
+      "absolute_tolerance": 1e-11
+    },
+    {
+      "case": "Decimal currency exposure CHF/USD",
+      "passed": true,
+      "absolute_error": 1.5971293885879124e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal FX cross-rate CHF/USD",
+      "passed": true,
+      "absolute_error": 1.2587068177021037e-17,
+      "absolute_tolerance": 1e-11
+    },
+    {
+      "case": "Decimal currency exposure AUD/USD",
+      "passed": true,
+      "absolute_error": 3.3201998170688806e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal FX cross-rate AUD/USD",
+      "passed": true,
+      "absolute_error": 6.613663547456553e-17,
+      "absolute_tolerance": 1e-11
+    },
+    {
+      "case": "Decimal currency exposure NZD/USD",
+      "passed": true,
+      "absolute_error": 1.131006824737916e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal FX cross-rate NZD/USD",
+      "passed": true,
+      "absolute_error": 9.712938858791248e-17,
+      "absolute_tolerance": 1e-11
+    },
+    {
+      "case": "Decimal FX-only scenario USD",
+      "passed": true,
+      "absolute_error": 4.981355097446001e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Archived consolidation replay",
+      "passed": true
+    },
+    {
+      "case": "Decimal fixed-holdings asset_pnl USD",
+      "passed": true,
+      "absolute_error": 6.891910836954998e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal fixed-holdings fx_pnl USD",
+      "passed": true,
+      "absolute_error": 7.899774943056823e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal fixed-holdings interaction_pnl USD",
+      "passed": true,
+      "absolute_error": 7.545770542858044e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal fixed-holdings total_pnl USD",
+      "passed": true,
+      "absolute_error": 9.831153540115853e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Archived attribution replay",
+      "passed": true
+    },
+    {
+      "case": "Decimal consolidated equity EUR",
+      "passed": true,
+      "absolute_error": 5.149389451805664e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal consolidated cash EUR",
+      "passed": true,
+      "absolute_error": 4.372564302416212e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal consolidated share value EUR",
+      "passed": true,
+      "absolute_error": 5.219537542218758e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal currency exposure CAD/EUR",
+      "passed": true,
+      "absolute_error": 6.030137698103403e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal FX cross-rate CAD/EUR",
+      "passed": true,
+      "absolute_error": 6.861522473369707e-17,
+      "absolute_tolerance": 1e-11
+    },
+    {
+      "case": "Decimal currency exposure USD/EUR",
+      "passed": true,
+      "absolute_error": 1.0493634710314368e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal FX cross-rate USD/EUR",
+      "passed": true,
+      "absolute_error": 5.835281891400364e-17,
+      "absolute_tolerance": 1e-11
+    },
+    {
+      "case": "Decimal currency exposure EUR/EUR",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal FX cross-rate EUR/EUR",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-11
+    },
+    {
+      "case": "Decimal currency exposure GBP/EUR",
+      "passed": true,
+      "absolute_error": 3.1644583008573656e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal FX cross-rate GBP/EUR",
+      "passed": true,
+      "absolute_error": 4.598597038191738e-18,
+      "absolute_tolerance": 1e-11
+    },
+    {
+      "case": "Decimal currency exposure JPY/EUR",
+      "passed": true,
+      "absolute_error": 6.095089633671084e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal FX cross-rate JPY/EUR",
+      "passed": true,
+      "absolute_error": 3.57755261106781e-19,
+      "absolute_tolerance": 1e-11
+    },
+    {
+      "case": "Decimal currency exposure CHF/EUR",
+      "passed": true,
+      "absolute_error": 3.9750584567420106e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal FX cross-rate CHF/EUR",
+      "passed": true,
+      "absolute_error": 2.774746687451286e-17,
+      "absolute_tolerance": 1e-11
+    },
+    {
+      "case": "Decimal currency exposure AUD/EUR",
+      "passed": true,
+      "absolute_error": 3.2190179267342164e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal FX cross-rate AUD/EUR",
+      "passed": true,
+      "absolute_error": 3.842556508183944e-17,
+      "absolute_tolerance": 1e-11
+    },
+    {
+      "case": "Decimal currency exposure NZD/EUR",
+      "passed": true,
+      "absolute_error": 8.937386334112756e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal FX cross-rate NZD/EUR",
+      "passed": true,
+      "absolute_error": 2.3824369966224994e-17,
+      "absolute_tolerance": 1e-11
+    },
+    {
+      "case": "Decimal FX-only scenario EUR",
+      "passed": true,
+      "absolute_error": 6.342530527409717e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Archived consolidation replay",
+      "passed": true
+    },
+    {
+      "case": "Decimal fixed-holdings asset_pnl EUR",
+      "passed": true,
+      "absolute_error": 7.147300887823212e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal fixed-holdings fx_pnl EUR",
+      "passed": true,
+      "absolute_error": 6.484422581712448e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal fixed-holdings interaction_pnl EUR",
+      "passed": true,
+      "absolute_error": 5.7859031221697965e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal fixed-holdings total_pnl EUR",
+      "passed": true,
+      "absolute_error": 6.780608604055913e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Archived attribution replay",
+      "passed": true
+    },
+    {
+      "case": "Decimal consolidated equity GBP",
+      "passed": true,
+      "absolute_error": 2.3543426467403075e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal consolidated cash GBP",
+      "passed": true,
+      "absolute_error": 1.8323586744639377e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal consolidated share value GBP",
+      "passed": true,
+      "absolute_error": 8.132986787957548e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal currency exposure CAD/GBP",
+      "passed": true,
+      "absolute_error": 8.88022525449426e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal FX cross-rate CAD/GBP",
+      "passed": true,
+      "absolute_error": 3.279185618366905e-17,
+      "absolute_tolerance": 1e-11
+    },
+    {
+      "case": "Decimal currency exposure USD/GBP",
+      "passed": true,
+      "absolute_error": 5.77214641542127e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal FX cross-rate USD/GBP",
+      "passed": true,
+      "absolute_error": 1.314706519384882e-17,
+      "absolute_tolerance": 1e-11
+    },
+    {
+      "case": "Decimal currency exposure EUR/GBP",
+      "passed": true,
+      "absolute_error": 7.712800519818064e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal FX cross-rate EUR/GBP",
+      "passed": true,
+      "absolute_error": 3.833658219623132e-18,
+      "absolute_tolerance": 1e-11
+    },
+    {
+      "case": "Decimal currency exposure GBP/GBP",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal FX cross-rate GBP/GBP",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-11
+    },
+    {
+      "case": "Decimal currency exposure JPY/GBP",
+      "passed": true,
+      "absolute_error": 3.7128005198180636e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal FX cross-rate JPY/GBP",
+      "passed": true,
+      "absolute_error": 1.202079272254711e-19,
+      "absolute_tolerance": 1e-11
+    },
+    {
+      "case": "Decimal currency exposure CHF/GBP",
+      "passed": true,
+      "absolute_error": 3.677712800519818e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal FX cross-rate CHF/GBP",
+      "passed": true,
+      "absolute_error": 3.1903833658219625e-17,
+      "absolute_tolerance": 1e-11
+    },
+    {
+      "case": "Decimal currency exposure AUD/GBP",
+      "passed": true,
+      "absolute_error": 4.1585445094217024e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal FX cross-rate AUD/GBP",
+      "passed": true,
+      "absolute_error": 3.424301494476933e-17,
+      "absolute_tolerance": 1e-11
+    },
+    {
+      "case": "Decimal currency exposure NZD/GBP",
+      "passed": true,
+      "absolute_error": 4.719514836473901e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal FX cross-rate NZD/GBP",
+      "passed": true,
+      "absolute_error": 4.747671648256444e-18,
+      "absolute_tolerance": 1e-11
+    },
+    {
+      "case": "Decimal FX-only scenario GBP",
+      "passed": true,
+      "absolute_error": 1.6177171323370153e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Archived consolidation replay",
+      "passed": true
+    },
+    {
+      "case": "Decimal fixed-holdings asset_pnl GBP",
+      "passed": true,
+      "absolute_error": 2.1684767925649756e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal fixed-holdings fx_pnl GBP",
+      "passed": true,
+      "absolute_error": 2.359555762982821e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal fixed-holdings interaction_pnl GBP",
+      "passed": true,
+      "absolute_error": 7.166465997991101e-16,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal fixed-holdings total_pnl GBP",
+      "passed": true,
+      "absolute_error": 1.2844372743706234e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Archived attribution replay",
+      "passed": true
+    },
+    {
+      "case": "Decimal consolidated equity JPY",
+      "passed": true,
+      "absolute_error": 5.480225988700565e-11,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal consolidated cash JPY",
+      "passed": true,
+      "absolute_error": 2.542372881355932e-11,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal consolidated share value JPY",
+      "passed": true,
+      "absolute_error": 9.774011299435029e-12,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal currency exposure CAD/JPY",
+      "passed": true,
+      "absolute_error": 4.463276836158192e-12,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal FX cross-rate CAD/JPY",
+      "passed": true,
+      "absolute_error": 5.7062146892655366e-15,
+      "absolute_tolerance": 1e-11
+    },
+    {
+      "case": "Decimal currency exposure USD/JPY",
+      "passed": true,
+      "absolute_error": 3.1073446327683615e-12,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal FX cross-rate USD/JPY",
+      "passed": true,
+      "absolute_error": 1.5141242937853108e-14,
+      "absolute_tolerance": 1e-11
+    },
+    {
+      "case": "Decimal currency exposure EUR/JPY",
+      "passed": true,
+      "absolute_error": 2.3220338983050847e-11,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal FX cross-rate EUR/JPY",
+      "passed": true,
+      "absolute_error": 1.576271186440678e-14,
+      "absolute_tolerance": 1e-11
+    },
+    {
+      "case": "Decimal currency exposure GBP/JPY",
+      "passed": true,
+      "absolute_error": 4.406779661016949e-12,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal FX cross-rate GBP/JPY",
+      "passed": true,
+      "absolute_error": 4.745762711864407e-15,
+      "absolute_tolerance": 1e-11
+    },
+    {
+      "case": "Decimal currency exposure JPY/JPY",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal FX cross-rate JPY/JPY",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-11
+    },
+    {
+      "case": "Decimal currency exposure CHF/JPY",
+      "passed": true,
+      "absolute_error": 2.2033898305084746e-11,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal FX cross-rate CHF/JPY",
+      "passed": true,
+      "absolute_error": 6.271186440677966e-15,
+      "absolute_tolerance": 1e-11
+    },
+    {
+      "case": "Decimal currency exposure AUD/JPY",
+      "passed": true,
+      "absolute_error": 9.322033898305085e-12,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal FX cross-rate AUD/JPY",
+      "passed": true,
+      "absolute_error": 4.576271186440678e-15,
+      "absolute_tolerance": 1e-11
+    },
+    {
+      "case": "Decimal currency exposure NZD/JPY",
+      "passed": true,
+      "absolute_error": 4.011299435028249e-12,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal FX cross-rate NZD/JPY",
+      "passed": true,
+      "absolute_error": 2.0903954802259888e-15,
+      "absolute_tolerance": 1e-11
+    },
+    {
+      "case": "Decimal FX-only scenario JPY",
+      "passed": true,
+      "absolute_error": 8.774011299435028e-11,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Archived consolidation replay",
+      "passed": true
+    },
+    {
+      "case": "Decimal fixed-holdings asset_pnl JPY",
+      "passed": true,
+      "absolute_error": 9.009009009009009e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal fixed-holdings fx_pnl JPY",
+      "passed": true,
+      "absolute_error": 1.0865907008703619e-10,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal fixed-holdings interaction_pnl JPY",
+      "passed": true,
+      "absolute_error": 1.0870907008703618e-12,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal fixed-holdings total_pnl JPY",
+      "passed": true,
+      "absolute_error": 8.179325087799664e-11,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Archived attribution replay",
+      "passed": true
+    },
+    {
+      "case": "Decimal consolidated equity CHF",
+      "passed": true,
+      "absolute_error": 2.966690630242032e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal consolidated cash CHF",
+      "passed": true,
+      "absolute_error": 3.634076204169662e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal consolidated share value CHF",
+      "passed": true,
+      "absolute_error": 3.3261442607237e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal currency exposure CAD/CHF",
+      "passed": true,
+      "absolute_error": 3.915648214713635e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal FX cross-rate CAD/CHF",
+      "passed": true,
+      "absolute_error": 8.075724898154804e-18,
+      "absolute_tolerance": 1e-11
+    },
+    {
+      "case": "Decimal currency exposure USD/CHF",
+      "passed": true,
+      "absolute_error": 3.61131080757249e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal FX cross-rate USD/CHF",
+      "passed": true,
+      "absolute_error": 3.949197220225258e-17,
+      "absolute_tolerance": 1e-11
+    },
+    {
+      "case": "Decimal currency exposure EUR/CHF",
+      "passed": true,
+      "absolute_error": 6.139468008626888e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal FX cross-rate EUR/CHF",
+      "passed": true,
+      "absolute_error": 5.880661394680086e-17,
+      "absolute_tolerance": 1e-11
+    },
+    {
+      "case": "Decimal currency exposure GBP/CHF",
+      "passed": true,
+      "absolute_error": 1.751258087706686e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal FX cross-rate GBP/CHF",
+      "passed": true,
+      "absolute_error": 1.1200575125808772e-16,
+      "absolute_tolerance": 1e-11
+    },
+    {
+      "case": "Decimal currency exposure JPY/CHF",
+      "passed": true,
+      "absolute_error": 5.334291876347951e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal FX cross-rate JPY/CHF",
+      "passed": true,
+      "absolute_error": 6.4701653486700214e-21,
+      "absolute_tolerance": 1e-11
+    },
+    {
+      "case": "Decimal currency exposure CHF/CHF",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal FX cross-rate CHF/CHF",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-11
+    },
+    {
+      "case": "Decimal currency exposure AUD/CHF",
+      "passed": true,
+      "absolute_error": 6.987778576563624e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal FX cross-rate AUD/CHF",
+      "passed": true,
+      "absolute_error": 3.0913012221423436e-18,
+      "absolute_tolerance": 1e-11
+    },
+    {
+      "case": "Decimal currency exposure NZD/CHF",
+      "passed": true,
+      "absolute_error": 3.780254013898874e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal FX cross-rate NZD/CHF",
+      "passed": true,
+      "absolute_error": 5.0299544692068054e-17,
+      "absolute_tolerance": 1e-11
+    },
+    {
+      "case": "Decimal FX-only scenario CHF",
+      "passed": true,
+      "absolute_error": 4.548334531512101e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Archived consolidation replay",
+      "passed": true
+    },
+    {
+      "case": "Decimal fixed-holdings asset_pnl CHF",
+      "passed": true,
+      "absolute_error": 6.132927629616371e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal fixed-holdings fx_pnl CHF",
+      "passed": true,
+      "absolute_error": 2.344066486633176e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal fixed-holdings interaction_pnl CHF",
+      "passed": true,
+      "absolute_error": 1.4146146653220987e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal fixed-holdings total_pnl CHF",
+      "passed": true,
+      "absolute_error": 4.009283356990233e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Archived attribution replay",
+      "passed": true
+    },
+    {
+      "case": "Decimal consolidated equity AUD",
+      "passed": true,
+      "absolute_error": 2.7886361209014205e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal consolidated cash AUD",
+      "passed": true,
+      "absolute_error": 3.0855495033643064e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal consolidated share value AUD",
+      "passed": true,
+      "absolute_error": 2.969133824628858e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal currency exposure CAD/AUD",
+      "passed": true,
+      "absolute_error": 6.092064509238493e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal FX cross-rate CAD/AUD",
+      "passed": true,
+      "absolute_error": 1.8733311972658336e-17,
+      "absolute_tolerance": 1e-11
+    },
+    {
+      "case": "Decimal currency exposure USD/AUD",
+      "passed": true,
+      "absolute_error": 4.1546512869806687e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal FX cross-rate USD/AUD",
+      "passed": true,
+      "absolute_error": 4.6085656306739295e-17,
+      "absolute_tolerance": 1e-11
+    },
+    {
+      "case": "Decimal currency exposure EUR/AUD",
+      "passed": true,
+      "absolute_error": 2.2611342518423582e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal FX cross-rate EUR/AUD",
+      "passed": true,
+      "absolute_error": 9.516180711310477e-17,
+      "absolute_tolerance": 1e-11
+    },
+    {
+      "case": "Decimal currency exposure GBP/AUD",
+      "passed": true,
+      "absolute_error": 4.706824735661647e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal FX cross-rate GBP/AUD",
+      "passed": true,
+      "absolute_error": 8.843319448894585e-18,
+      "absolute_tolerance": 1e-11
+    },
+    {
+      "case": "Decimal currency exposure JPY/AUD",
+      "passed": true,
+      "absolute_error": 5.1297661006087795e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal FX cross-rate JPY/AUD",
+      "passed": true,
+      "absolute_error": 6.642101890419737e-19,
+      "absolute_tolerance": 1e-11
+    },
+    {
+      "case": "Decimal currency exposure CHF/AUD",
+      "passed": true,
+      "absolute_error": 1.0567125921179109e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal FX cross-rate CHF/AUD",
+      "passed": true,
+      "absolute_error": 5.809035565523871e-17,
+      "absolute_tolerance": 1e-11
+    },
+    {
+      "case": "Decimal currency exposure AUD/AUD",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal FX cross-rate AUD/AUD",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-11
+    },
+    {
+      "case": "Decimal currency exposure NZD/AUD",
+      "passed": true,
+      "absolute_error": 2.4564776246929403e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal FX cross-rate NZD/AUD",
+      "passed": true,
+      "absolute_error": 2.817473032147816e-17,
+      "absolute_tolerance": 1e-11
+    },
+    {
+      "case": "Decimal FX-only scenario AUD",
+      "passed": true,
+      "absolute_error": 3.360568193954929e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Archived consolidation replay",
+      "passed": true
+    },
+    {
+      "case": "Decimal fixed-holdings asset_pnl AUD",
+      "passed": true,
+      "absolute_error": 5.263603641753123e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal fixed-holdings fx_pnl AUD",
+      "passed": true,
+      "absolute_error": 1.5611736965018943e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal fixed-holdings interaction_pnl AUD",
+      "passed": true,
+      "absolute_error": 1.27197256245493e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal fixed-holdings total_pnl AUD",
+      "passed": true,
+      "absolute_error": 1.1947313169226997e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Archived attribution replay",
+      "passed": true
+    },
+    {
+      "case": "Decimal consolidated equity NZD",
+      "passed": true,
+      "absolute_error": 5.20125457396759e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal consolidated cash NZD",
+      "passed": true,
+      "absolute_error": 6.011500261369577e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal consolidated share value NZD",
+      "passed": true,
+      "absolute_error": 1.9759539989545217e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal currency exposure CAD/NZD",
+      "passed": true,
+      "absolute_error": 8.849973863042342e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal FX cross-rate CAD/NZD",
+      "passed": true,
+      "absolute_error": 9.158389963408259e-17,
+      "absolute_tolerance": 1e-11
+    },
+    {
+      "case": "Decimal currency exposure USD/NZD",
+      "passed": true,
+      "absolute_error": 9.414532148457919e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal FX cross-rate USD/NZD",
+      "passed": true,
+      "absolute_error": 7.93518034500784e-17,
+      "absolute_tolerance": 1e-11
+    },
+    {
+      "case": "Decimal currency exposure EUR/NZD",
+      "passed": true,
+      "absolute_error": 2.553058024046001e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal FX cross-rate EUR/NZD",
+      "passed": true,
+      "absolute_error": 1.4683742812336645e-16,
+      "absolute_tolerance": 1e-11
+    },
+    {
+      "case": "Decimal currency exposure GBP/NZD",
+      "passed": true,
+      "absolute_error": 9.796131730266596e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal FX cross-rate GBP/NZD",
+      "passed": true,
+      "absolute_error": 1.4558285415577626e-16,
+      "absolute_tolerance": 1e-11
+    },
+    {
+      "case": "Decimal currency exposure JPY/NZD",
+      "passed": true,
+      "absolute_error": 3.920543648719289e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal FX cross-rate JPY/NZD",
+      "passed": true,
+      "absolute_error": 7.70517511761631e-19,
+      "absolute_tolerance": 1e-11
+    },
+    {
+      "case": "Decimal currency exposure CHF/NZD",
+      "passed": true,
+      "absolute_error": 1.6560376372190278e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal FX cross-rate CHF/NZD",
+      "passed": true,
+      "absolute_error": 5.880815473078933e-17,
+      "absolute_tolerance": 1e-11
+    },
+    {
+      "case": "Decimal currency exposure AUD/NZD",
+      "passed": true,
+      "absolute_error": 2.1432305279665446e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal FX cross-rate AUD/NZD",
+      "passed": true,
+      "absolute_error": 1.2023000522739153e-16,
+      "absolute_tolerance": 1e-11
+    },
+    {
+      "case": "Decimal currency exposure NZD/NZD",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal FX cross-rate NZD/NZD",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-11
+    },
+    {
+      "case": "Decimal FX-only scenario NZD",
+      "passed": true,
+      "absolute_error": 1.123993727130162e-12,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Archived consolidation replay",
+      "passed": true
+    },
+    {
+      "case": "Decimal fixed-holdings asset_pnl NZD",
+      "passed": true,
+      "absolute_error": 2.0374220374220376e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal fixed-holdings fx_pnl NZD",
+      "passed": true,
+      "absolute_error": 5.108509041431154e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal fixed-holdings interaction_pnl NZD",
+      "passed": true,
+      "absolute_error": 2.3426197817102156e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Decimal fixed-holdings total_pnl NZD",
+      "passed": true,
+      "absolute_error": 2.386909459622476e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Archived attribution replay",
+      "passed": true
+    },
+    {
+      "case": "Saved workflow never fetches providers",
+      "passed": true
+    },
+    {
+      "case": "No credentials in isolated state",
+      "passed": true
+    },
+    {
+      "case": "All eight synthetic books remain unchanged",
+      "passed": true
+    }
+  ],
+  "runs": [
+    {
+      "id": "dcb071f0f34942bdb86ed70d7cc6d3a9",
+      "method": "currency_consolidation",
+      "reporting_currency": "CAD",
+      "receipt_hash": "d6f3120639bdcb0f3f55ea205fb54cf4f51fab69a246aa14691996b5bfd2620c",
+      "reproduced": true
+    },
+    {
+      "id": "a39d66645aae4ae48f7f27bf232b14e2",
+      "method": "fx_attribution",
+      "reporting_currency": "CAD",
+      "receipt_hash": "f0a7d586507e9bf9c20e66492204845c60f92b8084ec93ed11dcf2cdc129564b",
+      "reproduced": true
+    },
+    {
+      "id": "4fc4ca7e6b174fd8a49c09cd70ec2516",
+      "method": "currency_consolidation",
+      "reporting_currency": "USD",
+      "receipt_hash": "eb765dcb32817e7e49fc9722b3f28496a07263cb60290eaf2f49bd43fcc72289",
+      "reproduced": true
+    },
+    {
+      "id": "7d53523e60fd40f48b5beca4da45d745",
+      "method": "fx_attribution",
+      "reporting_currency": "USD",
+      "receipt_hash": "e510dbcbbc9250480c37a7fbaf05dd44fd71a65500ce99117f04c27ffcfafb4b",
+      "reproduced": true
+    },
+    {
+      "id": "161e8dfce1ad4a44946adb0b918fa805",
+      "method": "currency_consolidation",
+      "reporting_currency": "EUR",
+      "receipt_hash": "6e4e3ea4bf273957cc8f72bfdcc3d3652109f2d7eb66b714bdf6b002af516c16",
+      "reproduced": true
+    },
+    {
+      "id": "c089be5c7e164163b676a10f88c54385",
+      "method": "fx_attribution",
+      "reporting_currency": "EUR",
+      "receipt_hash": "1381b2dfb76326ea5bdcb7a4bd9eb3429a40b880e578a0d1e5ff89ec0bd0d716",
+      "reproduced": true
+    },
+    {
+      "id": "fde34650f33e46e2b135ba8f23d6f68e",
+      "method": "currency_consolidation",
+      "reporting_currency": "GBP",
+      "receipt_hash": "efbb6fe34dcd40f9a99a1c850c20c550d6eb6ebc9a34725014781acb77640c4a",
+      "reproduced": true
+    },
+    {
+      "id": "3740f2d8e8e543e0b97ca9105e7b8638",
+      "method": "fx_attribution",
+      "reporting_currency": "GBP",
+      "receipt_hash": "58891dd70eb8c550778994013838872a97b8ef430161c3aaabff368cd18d1655",
+      "reproduced": true
+    },
+    {
+      "id": "c4500687206249c490b923435cdaf7e6",
+      "method": "currency_consolidation",
+      "reporting_currency": "JPY",
+      "receipt_hash": "c8af812d7c9340fd1af07571f44b5b565bf14235a18245c868c9c233a4d05948",
+      "reproduced": true
+    },
+    {
+      "id": "81507eb2ba9a4c1d973b74f9b1ecc524",
+      "method": "fx_attribution",
+      "reporting_currency": "JPY",
+      "receipt_hash": "b3aa09aca7bf0d13ade519e6872c321d48afe45a17bbff55bb41babebaa5dee6",
+      "reproduced": true
+    },
+    {
+      "id": "2bd04835ae37467eb6645856ee518983",
+      "method": "currency_consolidation",
+      "reporting_currency": "CHF",
+      "receipt_hash": "5dcb639c2df1d8dd8ba37d9361efd27ac4343247262a1f96ccb09aa9fe7a32cc",
+      "reproduced": true
+    },
+    {
+      "id": "ad6d1e078bad4c9ab8c432d79526105b",
+      "method": "fx_attribution",
+      "reporting_currency": "CHF",
+      "receipt_hash": "62d67c7b8b4be029ea445b97772d6298647b68075b53e4dd7c7d2d4562db7a99",
+      "reproduced": true
+    },
+    {
+      "id": "a3d11dee6f7243e9a06729e2aee154f8",
+      "method": "currency_consolidation",
+      "reporting_currency": "AUD",
+      "receipt_hash": "d132a99209a864e901c4ae68128b4ffb92f7ec97bbdeec7350671751babcab2b",
+      "reproduced": true
+    },
+    {
+      "id": "1ae969313582458eb882eb5705a37ca6",
+      "method": "fx_attribution",
+      "reporting_currency": "AUD",
+      "receipt_hash": "9758195da046aecf9602b2419e7830de1ae185d038c07b52f5bd4577e7b0a904",
+      "reproduced": true
+    },
+    {
+      "id": "88220528ef73441083a1a5b28511a36b",
+      "method": "currency_consolidation",
+      "reporting_currency": "NZD",
+      "receipt_hash": "1acd3815951a7ef02495ed6e6e8a5f29502989bd20b9137a670f1bbc0467badb",
+      "reproduced": true
+    },
+    {
+      "id": "5039fb079ff34a32a95265f854d9f5c5",
+      "method": "fx_attribution",
+      "reporting_currency": "NZD",
+      "receipt_hash": "8ed21735647f6c75580e6aa3ba61eeeb52e70c3a1db5c4690532880e21ef72f5",
+      "reproduced": true
+    }
+  ],
+  "sources": [
+    {
+      "id": "48fcfd93c2db4cb491a903b762ff9ba2",
+      "source_id": "bank_of_canada",
+      "raw_hash": "9fa8a4c159bd939eafb531716394bc125b7d0520564e80322025d2dbf404da52",
+      "records_hash": "56a647900e31ea9458036fc67a192ba102b4e7c854abac7b49ef3ed06d3a563c",
+      "fetched_at": "2026-12-07T02:51:27.624772Z",
+      "count": 60,
+      "currency": "USD",
+      "copied_dataset_id": "e30efa844da549219c9771c19307560c"
+    },
+    {
+      "id": "39b78251256c4cf585c2fb537dd4a4ef",
+      "source_id": "bank_of_canada",
+      "raw_hash": "8f9bd084aec907f144681232ff2c5fb0f06ec430f383578eeaff51dba4574611",
+      "records_hash": "05aacaf3d577e1bf77d0db39a718102f3a7d96fe5084742d575f3d41f9053b91",
+      "fetched_at": "2026-12-07T02:51:28.252728Z",
+      "count": 60,
+      "currency": "EUR",
+      "copied_dataset_id": "24b7cd50fb4144b9807e6e9f82c57bd0"
+    },
+    {
+      "id": "7e0f58ec36c34ee7897d5690fbea6076",
+      "source_id": "bank_of_canada",
+      "raw_hash": "1fe7e46dfe21b2cff1a849288812ae88ece22f4b151facd3df17c8ff74367d0e",
+      "records_hash": "180e22635c321341431082faf81e281f43c091bd16a8ab0dd25aacfd49e8059e",
+      "fetched_at": "2026-12-07T02:51:28.995059Z",
+      "count": 60,
+      "currency": "GBP",
+      "copied_dataset_id": "76dd73207eb24cc5828633dd0bbb9aa1"
+    },
+    {
+      "id": "77067fdf0248481db95322d0a93f4c50",
+      "source_id": "bank_of_canada",
+      "raw_hash": "aad8417fa616d2b0456e79bf59fe8086db67c4d0c5b78c88fc46efd2ae2e05c6",
+      "records_hash": "1a424296adacb441cc69c3b80286d5098a56a7807455ec9608156423111fe7a9",
+      "fetched_at": "2026-12-07T02:51:29.778252Z",
+      "count": 60,
+      "currency": "JPY",
+      "copied_dataset_id": "0ed4ce9093a74e65931220078aeaa7c9"
+    },
+    {
+      "id": "6a150e1269034453ad8dd7cd3dd853d2",
+      "source_id": "bank_of_canada",
+      "raw_hash": "9faf99801af95fb8e913036faabab6ba7dbc094e699684a4197a80f0096101e8",
+      "records_hash": "319d309228f41f00aa72f214f77c8c3c5391b6b6ab2af89f6759cc44c1f4a2c4",
+      "fetched_at": "2026-12-07T02:51:30.642274Z",
+      "count": 60,
+      "currency": "CHF",
+      "copied_dataset_id": "d4947822d085436894ebc5ded2063ab6"
+    },
+    {
+      "id": "676a273755594fbc94f2cfa4689c2092",
+      "source_id": "bank_of_canada",
+      "raw_hash": "6e5bc241c564dcac759022e975b6cf61df903099703162717d43ead6952e5d28",
+      "records_hash": "befac8474f005f14b551ac06b235b99130cfa478a7f7dfe50381a07bbf7adda4",
+      "fetched_at": "2026-12-07T02:51:31.330647Z",
+      "count": 60,
+      "currency": "AUD",
+      "copied_dataset_id": "03356da0bbfc445b9eee19fc54a2e3e4"
+    },
+    {
+      "id": "f313ddd1f26c4d3fbdc42f60b0d7aecb",
+      "source_id": "bank_of_canada",
+      "raw_hash": "068f9dcd1704f670150d171f3d53c47bde4d6254aa82f76ead4474e455dc7e43",
+      "records_hash": "0e9f7d90034bbd683df122504d43dae84e13f5b3e4171858774b2c51e88f591f",
+      "fetched_at": "2026-12-07T02:51:32.026109Z",
+      "count": 60,
+      "currency": "NZD",
+      "copied_dataset_id": "6a820919ecf9485bad472b8bb83e2cd5"
+    }
+  ],
+  "fx_start_date": "2026-12-03",
+  "fx_end_date": "2026-12-04",
+  "finished_at": "2026-12-07T07:44:25.562684+00:00",
+  "check_count": 1102,
+  "failed_check_count": 0,
+  "replay_count": 16,
+  "status": "passed",
+  "limitations": [
+    "Local share marks and paper holdings are synthetic; only the FX source observations are actual market data.",
+    "Official FX rates are indicative daily averages, not executable quotes. Original publication vintage is unknown; actual snapshot receipt controls knowledge.",
+    "Two-day fixed-holdings decomposition is retrospective valuation arithmetic, not investment performance, trading, FX basis, swaps or XVA validation."
+  ],
+  "receipt_hash": "986babdb2a86187cbd55cd229c19f6b46f18830825b35d340b169353346d93ff"
+}

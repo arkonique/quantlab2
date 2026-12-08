@@ -1,0 +1,7 @@
+{
+  "queries": [
+    {"maturity": 0.25, "forward": 100, "discount_factor": 1, "strike": 90, "option": "put"},
+    {"maturity": 0.5, "forward": 100, "discount_factor": 1, "strike": 100, "option": "call"},
+    {"maturity": 1, "forward": 100, "discount_factor": 1, "strike": 110, "option": "call"}
+  ]
+}

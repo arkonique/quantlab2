@@ -1,0 +1,406 @@
+{
+  "schema_version": 1,
+  "created_utc": "2026-12-07T07:39:40.824510+00:00",
+  "status": "passed",
+  "checks": 32988,
+  "failed": 0,
+  "reference_only": false,
+  "versions": {
+    "python": "3.15.1",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "quantlib": "1.44"
+  },
+  "engine_sha256": "cffa1841b0d4081c48d88433344878d1efe4a41060c46115f7ee633f742b90ff",
+  "reference_script_sha256": "a909b3bd23c1c160855e4993fa684aad57bee3ef0718458024c1d0f9ca9ba23a",
+  "groups": {
+    "global_supremum_derivation": {
+      "checks": 15,
+      "failed": 0,
+      "maximum_absolute_error": 5.972999872483342e-14,
+      "maximum_tolerance_ratio": 1.5125340992892936e-05,
+      "tolerances": [
+        {
+          "absolute": 1e-10,
+          "relative": 1e-08
+        }
+      ],
+      "failures": []
+    },
+    "complex_step_variance_derivatives": {
+      "checks": 600,
+      "failed": 0,
+      "maximum_absolute_error": 2.2737367544323206e-13,
+      "maximum_tolerance_ratio": 2.4089724763957924e-07,
+      "tolerances": [
+        {
+          "absolute": 2e-10,
+          "relative": 2e-08
+        },
+        {
+          "absolute": 2e-09,
+          "relative": 2e-08
+        }
+      ],
+      "failures": []
+    },
+    "positive_density_calendar": {
+      "checks": 300,
+      "failed": 0,
+      "maximum_absolute_error": 0.0,
+      "maximum_tolerance_ratio": 0.0,
+      "tolerances": [
+        {
+          "absolute": 0,
+          "relative": 0
+        }
+      ],
+      "failures": []
+    },
+    "density_full_line_integral": {
+      "checks": 12,
+      "failed": 0,
+      "maximum_absolute_error": 6.661338147750939e-16,
+      "maximum_tolerance_ratio": 1.0342674264613217e-09,
+      "tolerances": [
+        {
+          "absolute": 2e-07,
+          "relative": 2e-06
+        }
+      ],
+      "failures": []
+    },
+    "independent_strike_price_curvature": {
+      "checks": 12,
+      "failed": 0,
+      "maximum_absolute_error": 0.0002739297508895788,
+      "maximum_tolerance_ratio": 0.03168441867813767,
+      "tolerances": [
+        {
+          "absolute": 2e-06,
+          "relative": 0.0002
+        }
+      ],
+      "failures": []
+    },
+    "independent_numerical_cdf": {
+      "checks": 12,
+      "failed": 0,
+      "maximum_absolute_error": 5.32023591237607e-06,
+      "maximum_tolerance_ratio": 0.6178188028953935,
+      "tolerances": [
+        {
+          "absolute": 2e-07,
+          "relative": 2e-05
+        }
+      ],
+      "failures": []
+    },
+    "smile_repricing_forward_greeks": {
+      "checks": 6,
+      "failed": 0,
+      "maximum_absolute_error": 4.0580388572034054e-10,
+      "maximum_tolerance_ratio": 0.001557430452746173,
+      "tolerances": [
+        {
+          "absolute": 2e-07,
+          "relative": 3e-05
+        }
+      ],
+      "failures": []
+    },
+    "native_global_certificate": {
+      "checks": 30,
+      "failed": 0,
+      "maximum_absolute_error": 0.0,
+      "maximum_tolerance_ratio": 0.0,
+      "tolerances": [
+        {
+          "absolute": 0,
+          "relative": 0
+        },
+        {
+          "absolute": 1e-13,
+          "relative": 1e-12
+        }
+      ],
+      "failures": []
+    },
+    "native_expiry_limit": {
+      "checks": 660,
+      "failed": 0,
+      "maximum_absolute_error": 0.0,
+      "maximum_tolerance_ratio": 0.0,
+      "tolerances": [
+        {
+          "absolute": 1e-09,
+          "relative": 1e-12
+        },
+        {
+          "absolute": 0,
+          "relative": 0
+        }
+      ],
+      "failures": []
+    },
+    "native_variance_derivatives": {
+      "checks": 3960,
+      "failed": 0,
+      "maximum_absolute_error": 9.094947017729282e-13,
+      "maximum_tolerance_ratio": 2.8059698110789085e-06,
+      "tolerances": [
+        {
+          "absolute": 1e-09,
+          "relative": 2e-09
+        }
+      ],
+      "failures": []
+    },
+    "native_black_prices_scipy": {
+      "checks": 3960,
+      "failed": 0,
+      "maximum_absolute_error": 1744830464.0,
+      "maximum_tolerance_ratio": 0.0016011711352949011,
+      "tolerances": [
+        {
+          "absolute": 1e-08,
+          "relative": 2e-12
+        }
+      ],
+      "failures": []
+    },
+    "native_density_units": {
+      "checks": 3960,
+      "failed": 0,
+      "maximum_absolute_error": 3.2741809263825417e-11,
+      "maximum_tolerance_ratio": 8.206948768336278e-08,
+      "tolerances": [
+        {
+          "absolute": 1e-08,
+          "relative": 2e-08
+        }
+      ],
+      "failures": []
+    },
+    "native_density_calendar_signs": {
+      "checks": 3960,
+      "failed": 0,
+      "maximum_absolute_error": 0.0,
+      "maximum_tolerance_ratio": 0.0,
+      "tolerances": [
+        {
+          "absolute": 0,
+          "relative": 0
+        }
+      ],
+      "failures": []
+    },
+    "native_one_sided_time_derivatives": {
+      "checks": 3960,
+      "failed": 0,
+      "maximum_absolute_error": 2.842170943040401e-14,
+      "maximum_tolerance_ratio": 1.7378161833873534e-07,
+      "tolerances": [
+        {
+          "absolute": 1e-08,
+          "relative": 2e-09
+        }
+      ],
+      "failures": []
+    },
+    "native_labeled_forward_greeks": {
+      "checks": 3960,
+      "failed": 0,
+      "maximum_absolute_error": 6.106226635438361e-16,
+      "maximum_tolerance_ratio": 1.5416870660564775e-07,
+      "tolerances": [
+        {
+          "absolute": 1e-09,
+          "relative": 2e-08
+        }
+      ],
+      "failures": []
+    },
+    "native_price_bounds": {
+      "checks": 3960,
+      "failed": 0,
+      "maximum_absolute_error": 0.0,
+      "maximum_tolerance_ratio": 0.0,
+      "tolerances": [
+        {
+          "absolute": 0,
+          "relative": 0
+        }
+      ],
+      "failures": []
+    },
+    "native_black_prices_quantlib": {
+      "checks": 1260,
+      "failed": 0,
+      "maximum_absolute_error": 1.8863230178160426e-11,
+      "maximum_tolerance_ratio": 0.018863219128012056,
+      "tolerances": [
+        {
+          "absolute": 1e-09,
+          "relative": 2e-11
+        }
+      ],
+      "failures": []
+    },
+    "native_put_call_parity": {
+      "checks": 2145,
+      "failed": 0,
+      "maximum_absolute_error": 1.0017756308385525e-16,
+      "maximum_tolerance_ratio": 0.00010017756308385525,
+      "tolerances": [
+        {
+          "absolute": 1e-12,
+          "relative": 0
+        }
+      ],
+      "failures": []
+    },
+    "dense_calendar_normalized": {
+      "checks": 75,
+      "failed": 0,
+      "maximum_absolute_error": 0.0,
+      "maximum_tolerance_ratio": 0.0,
+      "tolerances": [
+        {
+          "absolute": 0,
+          "relative": 0
+        }
+      ],
+      "failures": []
+    },
+    "native_greeks_independent_repricing": {
+      "checks": 9,
+      "failed": 0,
+      "maximum_absolute_error": 3.6872737805768163e-10,
+      "maximum_tolerance_ratio": 0.00137043652701672,
+      "tolerances": [
+        {
+          "absolute": 2e-07,
+          "relative": 3e-05
+        }
+      ],
+      "failures": []
+    },
+    "negative_calendar_rejected": {
+      "checks": 1,
+      "failed": 0,
+      "maximum_absolute_error": 0.0,
+      "maximum_tolerance_ratio": 0.0,
+      "tolerances": [
+        {
+          "absolute": 0,
+          "relative": 0
+        }
+      ],
+      "failures": []
+    },
+    "negative_calendar_fit_not_accepted": {
+      "checks": 1,
+      "failed": 0,
+      "maximum_absolute_error": 0.0,
+      "maximum_tolerance_ratio": 0.0,
+      "tolerances": [
+        {
+          "absolute": 0,
+          "relative": 0
+        }
+      ],
+      "failures": []
+    },
+    "positive_calibration_control": {
+      "checks": 2,
+      "failed": 0,
+      "maximum_absolute_error": 0.0,
+      "maximum_tolerance_ratio": 0.0,
+      "tolerances": [
+        {
+          "absolute": 0,
+          "relative": 0
+        }
+      ],
+      "failures": []
+    },
+    "whole_expiry_holdout_no_leakage": {
+      "checks": 6,
+      "failed": 0,
+      "maximum_absolute_error": 0.0,
+      "maximum_tolerance_ratio": 0.0,
+      "tolerances": [
+        {
+          "absolute": 0,
+          "relative": 0
+        }
+      ],
+      "failures": []
+    },
+    "whole_expiry_holdout_independent_gate": {
+      "checks": 1,
+      "failed": 0,
+      "maximum_absolute_error": 0.0,
+      "maximum_tolerance_ratio": 0.0,
+      "tolerances": [
+        {
+          "absolute": 0,
+          "relative": 0
+        }
+      ],
+      "failures": []
+    },
+    "whole_expiry_holdout_role": {
+      "checks": 1,
+      "failed": 0,
+      "maximum_absolute_error": 0.0,
+      "maximum_tolerance_ratio": 0.0,
+      "tolerances": [
+        {
+          "absolute": 0,
+          "relative": 0
+        }
+      ],
+      "failures": []
+    },
+    "native_boundary_families": {
+      "checks": 120,
+      "failed": 0,
+      "maximum_absolute_error": 2.128297538206425e-13,
+      "maximum_tolerance_ratio": 8.510134509107278e-07,
+      "tolerances": [
+        {
+          "absolute": 2e-07,
+          "relative": 2e-07
+        },
+        {
+          "absolute": 0,
+          "relative": 0
+        }
+      ],
+      "failures": []
+    }
+  },
+  "mathematical_basis": {
+    "primary_url": "https://arxiv.org/pdf/1204.0646",
+    "sections": [
+      "2.1",
+      "2.2",
+      "4",
+      "5.3"
+    ],
+    "parameterization": "phi=eta/(theta^gamma*(1+theta)^(1-gamma)); constant rho; gamma in [0,.5]",
+    "calendar_ratio": "(theta*phi)'/phi=(1-gamma)/(1+theta)",
+    "global_supremum": "a=1-2gamma; sup theta*phi^2=eta^2*a^a/(1+a)^(1+a), limit M=1 when a=0; sup theta*phi=eta",
+    "sufficient_eta_cap": "min(4/(1+abs(rho)),2/sqrt((1+abs(rho))*M))",
+    "scope": "Proportional dividends/deterministic forward normalization, same log-forward moneyness; not raw fixed-strike calls with changing forward/discount.",
+    "time_smoothness": "Piecewise-linear monotone theta has derivative knots: left/right derivatives reported separately; monotonicity still holds.",
+    "greek_dynamics": "Frozen SSVI parameters/ATM curve under forward changes; adjusted smile Greeks differ from fixed-Black-volatility Greeks and are not a calibrated hedge-dynamics model."
+  },
+  "limits": [
+    "Theorem-derived sufficient conditions support global model claims; finite numerical sweeps are compatibility checks, not a global numerical proof.",
+    "Quadrature truncation/error estimates and finite-difference tolerances are reported evidence, not exact mathematical certificates.",
+    "No live prices, API credentials or economic fit claims are established by synthetic reference fixtures."
+  ]
+}

@@ -1,0 +1,113 @@
+{
+  "historical_replay": {
+    "id": "4fcf4eef4b774ffe8a9de23a1fe37569",
+    "matches": true,
+    "replay_engine": "archived",
+    "data_matches": true,
+    "source_artifacts_verified": 12,
+    "source_artifacts_not_materialized": 0,
+    "original_view_hash": "47c3a809181d69ef0adcb58118141294b8558238bf5480f2922eb77361e667e7",
+    "rerun_view_hash": "47c3a809181d69ef0adcb58118141294b8558238bf5480f2922eb77361e667e7",
+    "status": "ready"
+  },
+  "observed_cutoff_replay": {
+    "id": "b9ea1e6258ec42aab850e63c4dcc54b9",
+    "matches": true,
+    "replay_engine": "archived",
+    "data_matches": true,
+    "source_artifacts_verified": 0,
+    "source_artifacts_not_materialized": 0,
+    "original_view_hash": "c2a7dd5bd666493f20f1fbf8a47287975a6de7faaaad795c627005d62a06a29b",
+    "rerun_view_hash": "c2a7dd5bd666493f20f1fbf8a47287975a6de7faaaad795c627005d62a06a29b",
+    "status": "blocked"
+  },
+  "observed_cutoff_view": {
+    "id": "b9ea1e6258ec42aab850e63c4dcc54b9",
+    "created_at": "2026-12-06T00:40:22.376283-05:00",
+    "status": "blocked",
+    "effective_date": "2019-12-31",
+    "knowledge_as_of": "2019-12-31T23:59:59Z",
+    "policy": "observed",
+    "view_hash": "c2a7dd5bd666493f20f1fbf8a47287975a6de7faaaad795c627005d62a06a29b",
+    "engine": {
+      "source_sha256": "0aa126de27c28279fba008640d1054023ff27ad79e844127c49aa2558e133598",
+      "source_path": "quantlab/security_master.py",
+      "source_blob_hash": "996acefb15c987ffbb44bdf9362198ff0216497a336226a97ccfb559cb4af6b2"
+    },
+    "coverage": {
+      "complete": false,
+      "original_point_in_time": false,
+      "historical_vendor_assertion": true,
+      "historical_aliases_verified": false,
+      "materialization": {
+        "snapshot_limit": 32,
+        "row_limit": 250000,
+        "planned_snapshots": 0,
+        "planned_rows": 0,
+        "loaded_snapshots": 0,
+        "loaded_rows": 0
+      },
+      "permanent_identity_resolved": false,
+      "paired_status_snapshots": false,
+      "blocked_reasons": [
+        "snapshot_after_knowledge_cutoff",
+        "snapshot_after_knowledge_cutoff"
+      ]
+    },
+    "counts": {
+      "universe": 0,
+      "delisted": 0,
+      "quarantined": 0,
+      "exceptions": 2
+    },
+    "payload_hash": "bab25d1b4816c1c5ae24d62be093cec62e608849f323519463c901facc3a2343",
+    "receipt_hash": "20be108a7b74c4cb2358be4b87b14034a0343407b5558c269003130f1f7f7190"
+  },
+  "historical_view": {
+    "id": "4fcf4eef4b774ffe8a9de23a1fe37569",
+    "created_at": "2026-12-06T00:40:20.838397-05:00",
+    "status": "ready",
+    "effective_date": "2019-12-31",
+    "knowledge_as_of": null,
+    "policy": "retrospective",
+    "view_hash": "47c3a809181d69ef0adcb58118141294b8558238bf5480f2922eb77361e667e7",
+    "engine": {
+      "source_sha256": "0aa126de27c28279fba008640d1054023ff27ad79e844127c49aa2558e133598",
+      "source_path": "quantlab/security_master.py",
+      "source_blob_hash": "996acefb15c987ffbb44bdf9362198ff0216497a336226a97ccfb559cb4af6b2"
+    },
+    "coverage": {
+      "complete": false,
+      "original_point_in_time": false,
+      "historical_vendor_assertion": true,
+      "historical_aliases_verified": false,
+      "materialization": {
+        "snapshot_limit": 32,
+        "row_limit": 250000,
+        "planned_snapshots": 12,
+        "planned_rows": 88827,
+        "loaded_snapshots": 12,
+        "loaded_rows": 88827
+      },
+      "permanent_identity_resolved": false,
+      "paired_status_snapshots": true,
+      "blocked_reasons": [],
+      "active_count": 8416,
+      "delisted_count": 3588,
+      "quarantined_count": 422,
+      "source_quarantine_count": 219,
+      "available_subset_only": true,
+      "exact_date": "2019-12-31",
+      "knowledge_cutoff_enforced": false,
+      "membership_basis": "Exact-date active query with delisted counterpart; ambiguous identities excluded"
+    },
+    "counts": {
+      "universe": 8416,
+      "delisted": 3588,
+      "quarantined": 422,
+      "exceptions": 482
+    },
+    "payload_hash": "be5f4bb3e27a12f5a78f33bbc3ff3e04ae79c7867553efa1ad9ec729e2351d1c",
+    "receipt_hash": "6690cfb2b514ec7cfcc6fa8350adcf0b415cea03a1568e2820a8a45cce314b96"
+  }
+}

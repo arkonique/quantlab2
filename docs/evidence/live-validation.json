@@ -1,0 +1,2242 @@
+{
+  "created_at": "2026-12-07T18:38:37.417512+00:00",
+  "sources": [
+    {
+      "source_id": "airbus",
+      "status": "not_implemented",
+      "checked_at": "2026-12-05T18:57:37.431919+00:00",
+      "reason": "BYO contract/account. Configure an authorized JSON REST endpoint with custom_rest; provider-specific OAuth, pagination and schema mapping may require an additional adapter. No prepaid entitlement or automatic redistribution rights.",
+      "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "airbus",
+        "status": "not_implemented",
+        "checked_at": "2026-12-05T18:57:37.431919+00:00",
+        "reason": "BYO contract/account. Configure an authorized JSON REST endpoint with custom_rest; provider-specific OAuth, pagination and schema mapping may require an additional adapter. No prepaid entitlement or automatic redistribution rights.",
+        "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "alfred",
+      "status": "passed",
+      "checked_at": "2026-12-05T19:18:46.085384+00:00",
+      "count": 100,
+      "records_hash": "a426964bc5988ef46bba029b69d0a20df5dbff523d055cc937491dc77f272c2f",
+      "raw_hash": "c17c32cedf312b289fcecd29aa560ee898e1ec2e7191ce2aaa321adbde967380",
+      "validation_id": "66524daf4b2a45fd92c4b5a1cda3e398",
+      "dataset_id": "a3870f97549c40a4b9c17391107ace6c",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "alfred",
+        "status": "passed",
+        "checked_at": "2026-12-05T19:18:46.085384+00:00",
+        "count": 100,
+        "records_hash": "a426964bc5988ef46bba029b69d0a20df5dbff523d055cc937491dc77f272c2f",
+        "raw_hash": "c17c32cedf312b289fcecd29aa560ee898e1ec2e7191ce2aaa321adbde967380",
+        "validation_id": "66524daf4b2a45fd92c4b5a1cda3e398",
+        "dataset_id": "a3870f97549c40a4b9c17391107ace6c"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "alpaca",
+      "status": "blocked_credentials",
+      "checked_at": "2026-12-05T18:57:35.404890+00:00",
+      "reason": "Configure your own free/paid key or identity in local setup; no placeholder credential was sent.",
+      "missing_fields": [
+        "api_key",
+        "api_secret"
+      ],
+      "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "alpaca",
+        "status": "blocked_credentials",
+        "checked_at": "2026-12-05T18:57:35.404890+00:00",
+        "reason": "Configure your own free/paid key or identity in local setup; no placeholder credential was sent.",
+        "missing_fields": [
+          "api_key",
+          "api_secret"
+        ],
+        "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "alpha_vantage",
+      "status": "data_ingested",
+      "checked_at": "2026-12-07T00:58:14.631291Z",
+      "count": 100,
+      "reason": "A later retained source-bound download was verified offline; no new provider request or validation query was performed.",
+      "records_hash": "28f4638042c9effb9fea037c4e064abb3422ada89a41ce391943458129f58635",
+      "raw_hash": "ac104580dcb29e9c86c136dcc8e6e95636f26f727ca9032ee29cc140310025db",
+      "dataset_id": "c5429cefdd7c486bbfcce2a070750bf3",
+      "fetched_at": "2026-12-07T00:58:14.631291Z",
+      "basis": "verified_retained_ingestion",
+      "provider_outage_established": false,
+      "scope": "Dated stored ingestion only; current availability and complete coverage are not established.",
+      "verified_at": "2026-12-07T18:38:27.981225+00:00",
+      "id": "8343e564c73c4c56ac42c0834b455399",
+      "kind": "source-ingestion",
+      "receipt_hash": "9f5e0ed440bea0270ce9dccf1de34e42f56ccbd21c038fadcfc45e8e8028909b",
+      "proof": {
+        "adapter_sha256": "745c8205e3af0c6d5b1d37915108fc181d41546d26f934f8e04d9b163c5bf395",
+        "adapter_artifact": "retained_release_adapter",
+        "normalizer_contract_unchanged": true,
+        "original_response_reproduces_records": true,
+        "request_hash": "0f4880517c3f22792d5035f76586632fbb94c8ac93c3f4097523c379651dea15",
+        "provenance_hash": "852dd35dcc47997907f5c90ab541b96f760fa16216197c3cd386b1f93fab043c",
+        "adapter_blob_hash": "348758e8313ffa03235fe37dd600ccd9db1428f6f2c91d51273eb017ed40a7be",
+        "normalizer_ast_sha256": "76d4b41380bd2d3d8f1f2bceb3b67bc0563bdb5cece1e5f05bf9cdf8b56afb84",
+        "verification_policy": "retained-alpha-daily-v1"
+      },
+      "last_explicit_check": {
+        "source_id": "alpha_vantage",
+        "status": "blocked_credentials",
+        "checked_at": "2026-12-05T18:57:35.404886+00:00",
+        "reason": "Configure your own free/paid key or identity in local setup; no placeholder credential was sent.",
+        "missing_fields": [
+          "api_key"
+        ],
+        "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50"
+      },
+      "latest_ingestion": {
+        "source_id": "alpha_vantage",
+        "status": "data_ingested",
+        "checked_at": "2026-12-07T00:58:14.631291Z",
+        "count": 100,
+        "reason": "A later retained source-bound download was verified offline; no new provider request or validation query was performed.",
+        "records_hash": "28f4638042c9effb9fea037c4e064abb3422ada89a41ce391943458129f58635",
+        "raw_hash": "ac104580dcb29e9c86c136dcc8e6e95636f26f727ca9032ee29cc140310025db",
+        "dataset_id": "c5429cefdd7c486bbfcce2a070750bf3",
+        "fetched_at": "2026-12-07T00:58:14.631291Z",
+        "basis": "verified_retained_ingestion",
+        "provider_outage_established": false,
+        "scope": "Dated stored ingestion only; current availability and complete coverage are not established.",
+        "verified_at": "2026-12-07T18:38:27.981225+00:00",
+        "id": "8343e564c73c4c56ac42c0834b455399",
+        "kind": "source-ingestion",
+        "receipt_hash": "9f5e0ed440bea0270ce9dccf1de34e42f56ccbd21c038fadcfc45e8e8028909b",
+        "proof": {
+          "adapter_sha256": "745c8205e3af0c6d5b1d37915108fc181d41546d26f934f8e04d9b163c5bf395",
+          "adapter_artifact": "retained_release_adapter",
+          "normalizer_contract_unchanged": true,
+          "original_response_reproduces_records": true,
+          "request_hash": "0f4880517c3f22792d5035f76586632fbb94c8ac93c3f4097523c379651dea15",
+          "provenance_hash": "852dd35dcc47997907f5c90ab541b96f760fa16216197c3cd386b1f93fab043c",
+          "adapter_blob_hash": "348758e8313ffa03235fe37dd600ccd9db1428f6f2c91d51273eb017ed40a7be",
+          "normalizer_ast_sha256": "76d4b41380bd2d3d8f1f2bceb3b67bc0563bdb5cece1e5f05bf9cdf8b56afb84",
+          "verification_policy": "retained-alpha-daily-v1"
+        }
+      },
+      "latest_successful_ingestion": {
+        "source_id": "alpha_vantage",
+        "status": "data_ingested",
+        "checked_at": "2026-12-07T00:58:14.631291Z",
+        "count": 100,
+        "reason": "A later retained source-bound download was verified offline; no new provider request or validation query was performed.",
+        "records_hash": "28f4638042c9effb9fea037c4e064abb3422ada89a41ce391943458129f58635",
+        "raw_hash": "ac104580dcb29e9c86c136dcc8e6e95636f26f727ca9032ee29cc140310025db",
+        "dataset_id": "c5429cefdd7c486bbfcce2a070750bf3",
+        "fetched_at": "2026-12-07T00:58:14.631291Z",
+        "basis": "verified_retained_ingestion",
+        "provider_outage_established": false,
+        "scope": "Dated stored ingestion only; current availability and complete coverage are not established.",
+        "verified_at": "2026-12-07T18:38:27.981225+00:00",
+        "id": "8343e564c73c4c56ac42c0834b455399",
+        "kind": "source-ingestion",
+        "receipt_hash": "9f5e0ed440bea0270ce9dccf1de34e42f56ccbd21c038fadcfc45e8e8028909b",
+        "proof": {
+          "adapter_sha256": "745c8205e3af0c6d5b1d37915108fc181d41546d26f934f8e04d9b163c5bf395",
+          "adapter_artifact": "retained_release_adapter",
+          "normalizer_contract_unchanged": true,
+          "original_response_reproduces_records": true,
+          "request_hash": "0f4880517c3f22792d5035f76586632fbb94c8ac93c3f4097523c379651dea15",
+          "provenance_hash": "852dd35dcc47997907f5c90ab541b96f760fa16216197c3cd386b1f93fab043c",
+          "adapter_blob_hash": "348758e8313ffa03235fe37dd600ccd9db1428f6f2c91d51273eb017ed40a7be",
+          "normalizer_ast_sha256": "76d4b41380bd2d3d8f1f2bceb3b67bc0563bdb5cece1e5f05bf9cdf8b56afb84",
+          "verification_policy": "retained-alpha-daily-v1"
+        }
+      },
+      "explicit_check_superseded": true
+    },
+    {
+      "source_id": "aqr",
+      "status": "not_implemented",
+      "checked_at": "2026-12-05T18:57:37.431867+00:00",
+      "reason": "Import permitted downloaded research datasets. Dataset-specific terms apply; not a live price feed.",
+      "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "aqr",
+        "status": "not_implemented",
+        "checked_at": "2026-12-05T18:57:37.431867+00:00",
+        "reason": "Import permitted downloaded research datasets. Dataset-specific terms apply; not a live price feed.",
+        "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "bank_of_canada",
+      "status": "passed",
+      "checked_at": "2026-12-05T18:57:34.588204+00:00",
+      "count": 60,
+      "records_hash": "e7f0831b22a3786ed8231f96ed524d2b94faea0c567cc502d5ecd8b4de1e6dfa",
+      "raw_hash": "9fa8a4c159bd939eafb531716394bc125b7d0520564e80322025d2dbf404da52",
+      "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50",
+      "dataset_id": "68138c5df5dd4c9d816bb98cef5f5e12",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "bank_of_canada",
+        "status": "passed",
+        "checked_at": "2026-12-05T18:57:34.588204+00:00",
+        "count": 60,
+        "records_hash": "e7f0831b22a3786ed8231f96ed524d2b94faea0c567cc502d5ecd8b4de1e6dfa",
+        "raw_hash": "9fa8a4c159bd939eafb531716394bc125b7d0520564e80322025d2dbf404da52",
+        "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50",
+        "dataset_id": "68138c5df5dd4c9d816bb98cef5f5e12"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "bea",
+      "status": "passed",
+      "checked_at": "2026-12-05T20:01:17.532319+00:00",
+      "count": 100,
+      "records_hash": "680d0232c7038356dc211e1b0729afdb151c174f22a58d917c1af92bef0cdfc9",
+      "raw_hash": "a0c8d1b74625cd88e1eea88a43f7cf45f6e74093b2d1976aaaf832c3090473b8",
+      "validation_id": "a0864bb146114f3b82559690ccf9cb5c",
+      "dataset_id": "a9c56b36fb8446ecae91e49a0144a567",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "bea",
+        "status": "passed",
+        "checked_at": "2026-12-05T20:01:17.532319+00:00",
+        "count": 100,
+        "records_hash": "680d0232c7038356dc211e1b0729afdb151c174f22a58d917c1af92bef0cdfc9",
+        "raw_hash": "a0c8d1b74625cd88e1eea88a43f7cf45f6e74093b2d1976aaaf832c3090473b8",
+        "validation_id": "a0864bb146114f3b82559690ccf9cb5c",
+        "dataset_id": "a9c56b36fb8446ecae91e49a0144a567"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "binance",
+      "status": "passed",
+      "checked_at": "2026-12-05T18:57:35.349035+00:00",
+      "count": 99,
+      "records_hash": "eb7bb62aee429ce372d708766faa86ba83db99d6f0de3863afe35e21d5c1af38",
+      "raw_hash": "1cd370019b1bd9032d8a9a6226e9f0abadc47c431504fe36bea385a4caa0b39e",
+      "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50",
+      "dataset_id": "2d028950df334eb4b27ac8e01fbc7bdb",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "binance",
+        "status": "passed",
+        "checked_at": "2026-12-05T18:57:35.349035+00:00",
+        "count": 99,
+        "records_hash": "eb7bb62aee429ce372d708766faa86ba83db99d6f0de3863afe35e21d5c1af38",
+        "raw_hash": "1cd370019b1bd9032d8a9a6226e9f0abadc47c431504fe36bea385a4caa0b39e",
+        "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50",
+        "dataset_id": "2d028950df334eb4b27ac8e01fbc7bdb"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "bis_nziona",
+      "status": "passed",
+      "checked_at": "2026-12-07T08:20:57.412225+00:00",
+      "count": 20,
+      "records_hash": "f9e9376f159a610e1f6791f0d6539f22627ffbf8307430113a5721909a9bfab0",
+      "raw_hash": "625b751cb403ac1d0af898ae06c4395ed9ac426f20dc771c5f15074cecf9ed5c",
+      "validation_id": "b70b611081534dbb9b3afeaaafade1d4",
+      "dataset_id": "79f17ca878964b1c8d606dee4a2bd15f",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "bis_nziona",
+        "status": "passed",
+        "checked_at": "2026-12-07T08:20:57.412225+00:00",
+        "count": 20,
+        "records_hash": "f9e9376f159a610e1f6791f0d6539f22627ffbf8307430113a5721909a9bfab0",
+        "raw_hash": "625b751cb403ac1d0af898ae06c4395ed9ac426f20dc771c5f15074cecf9ed5c",
+        "validation_id": "b70b611081534dbb9b3afeaaafade1d4",
+        "dataset_id": "79f17ca878964b1c8d606dee4a2bd15f"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "bls",
+      "status": "passed",
+      "checked_at": "2026-12-05T18:57:35.451696+00:00",
+      "count": 22,
+      "records_hash": "a92cae568f33fedb648f3b41b53fbb35161cd895213cb5b6efd00e203856b9e6",
+      "raw_hash": "a3576d475af9f89a444ac184a1c1faf8fa46196c951972e53a3a489d299f411c",
+      "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50",
+      "dataset_id": "d79d5bc69c81401bab5428a67876615a",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "bls",
+        "status": "passed",
+        "checked_at": "2026-12-05T18:57:35.451696+00:00",
+        "count": 22,
+        "records_hash": "a92cae568f33fedb648f3b41b53fbb35161cd895213cb5b6efd00e203856b9e6",
+        "raw_hash": "a3576d475af9f89a444ac184a1c1faf8fa46196c951972e53a3a489d299f411c",
+        "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50",
+        "dataset_id": "d79d5bc69c81401bab5428a67876615a"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "bluesky",
+      "status": "passed",
+      "checked_at": "2026-12-07T08:20:57.199781+00:00",
+      "count": 50,
+      "records_hash": "e2749ac92ab55ee6096a099b11f1d9ed67f9027b63f31201e2278339bf688d8b",
+      "raw_hash": "f33cef9977a99c5803ec24732b9c6d32109efcb9c4e304fc77be8791a7670f11",
+      "validation_id": "b70b611081534dbb9b3afeaaafade1d4",
+      "dataset_id": "7f4bda32b304414bad3af16b880397d1",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "bluesky",
+        "status": "passed",
+        "checked_at": "2026-12-07T08:20:57.199781+00:00",
+        "count": 50,
+        "records_hash": "e2749ac92ab55ee6096a099b11f1d9ed67f9027b63f31201e2278339bf688d8b",
+        "raw_hash": "f33cef9977a99c5803ec24732b9c6d32109efcb9c4e304fc77be8791a7670f11",
+        "validation_id": "b70b611081534dbb9b3afeaaafade1d4",
+        "dataset_id": "7f4bda32b304414bad3af16b880397d1"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "boc_corra",
+      "status": "passed",
+      "checked_at": "2026-12-06T21:57:13.257186+00:00",
+      "count": 169,
+      "records_hash": "974c0ad5adcd25f1dc569757ab80ced477daeed102224afb7ee7550e4f0f6886",
+      "raw_hash": "a40189fb710cb30adec243102bc7be243988975f55d0b031f329da09230ed52d",
+      "validation_id": "5d105f9519a84ee792e4aff8a62f1cc6",
+      "dataset_id": "e12f2782bfe24646a50cb23a5c3a0b39",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "boc_corra",
+        "status": "passed",
+        "checked_at": "2026-12-06T21:57:13.257186+00:00",
+        "count": 169,
+        "records_hash": "974c0ad5adcd25f1dc569757ab80ced477daeed102224afb7ee7550e4f0f6886",
+        "raw_hash": "a40189fb710cb30adec243102bc7be243988975f55d0b031f329da09230ed52d",
+        "validation_id": "5d105f9519a84ee792e4aff8a62f1cc6",
+        "dataset_id": "e12f2782bfe24646a50cb23a5c3a0b39"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "boc_corra_index",
+      "status": "passed",
+      "checked_at": "2026-12-06T21:49:43.057166+00:00",
+      "count": 24,
+      "records_hash": "c8fdbede5e1e1fafc3bc14fbeb390ca1d8318346fbe56adb22bfd12d1e1b3c72",
+      "raw_hash": "82dc4f13cce3acd6265b2d823ee9f342b67db59ac98e159f6d0242f65ae083b3",
+      "validation_id": "b8d845a664424bf29a33f7e8f54a56b5",
+      "dataset_id": "bae887eb909841a48d0ea231a3a14025",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "boc_corra_index",
+        "status": "passed",
+        "checked_at": "2026-12-06T21:49:43.057166+00:00",
+        "count": 24,
+        "records_hash": "c8fdbede5e1e1fafc3bc14fbeb390ca1d8318346fbe56adb22bfd12d1e1b3c72",
+        "raw_hash": "82dc4f13cce3acd6265b2d823ee9f342b67db59ac98e159f6d0242f65ae083b3",
+        "validation_id": "b8d845a664424bf29a33f7e8f54a56b5",
+        "dataset_id": "bae887eb909841a48d0ea231a3a14025"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "boe_ois_curve",
+      "status": "passed",
+      "checked_at": "2026-12-06T23:26:18.114559+00:00",
+      "count": 50,
+      "records_hash": "4292e98bc56b178cdcde96cc057f164cc19713d83d5e36beefe8f78d558eaa75",
+      "raw_hash": "e5f11874baedec82ea246ee654001dd8dd5d122e33685b4138368d91a09b49c2",
+      "validation_id": "d98eb3a0dbbb4157a0021d26783e8c9a",
+      "dataset_id": "dfabd90de19741d18e1ac263c106499f",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "boe_ois_curve",
+        "status": "passed",
+        "checked_at": "2026-12-06T23:26:18.114559+00:00",
+        "count": 50,
+        "records_hash": "4292e98bc56b178cdcde96cc057f164cc19713d83d5e36beefe8f78d558eaa75",
+        "raw_hash": "e5f11874baedec82ea246ee654001dd8dd5d122e33685b4138368d91a09b49c2",
+        "validation_id": "d98eb3a0dbbb4157a0021d26783e8c9a",
+        "dataset_id": "dfabd90de19741d18e1ac263c106499f"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "boe_sonia",
+      "status": "passed",
+      "checked_at": "2026-12-06T21:49:44.038404+00:00",
+      "count": 23,
+      "records_hash": "e8e8f979044242fccd7691d7e114051d60a4dfead898fbfacb9b0ebc867b5ec5",
+      "raw_hash": "c098dfa2f3bbf542b2f05cdcd094d9800618df6be7519e6e8c4e6cefd14ef97e",
+      "validation_id": "b8d845a664424bf29a33f7e8f54a56b5",
+      "dataset_id": "f5c2bafee8fc40ecad8fabf9e2899e37",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "boe_sonia",
+        "status": "passed",
+        "checked_at": "2026-12-06T21:49:44.038404+00:00",
+        "count": 23,
+        "records_hash": "e8e8f979044242fccd7691d7e114051d60a4dfead898fbfacb9b0ebc867b5ec5",
+        "raw_hash": "c098dfa2f3bbf542b2f05cdcd094d9800618df6be7519e6e8c4e6cefd14ef97e",
+        "validation_id": "b8d845a664424bf29a33f7e8f54a56b5",
+        "dataset_id": "f5c2bafee8fc40ecad8fabf9e2899e37"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "boj_tona",
+      "status": "passed",
+      "checked_at": "2026-12-06T21:49:44.829179+00:00",
+      "count": 21,
+      "records_hash": "b4bde38d39cab8955a12232dd189afe8cca0965b23e4c85ed27b06823129441c",
+      "raw_hash": "8da546910d767fee8fd74ea0fd2b22565fe32bc03709c74911451f18c509042a",
+      "validation_id": "b8d845a664424bf29a33f7e8f54a56b5",
+      "dataset_id": "fb916d65d8be4c9da404d3cd81a2c9ec",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "boj_tona",
+        "status": "passed",
+        "checked_at": "2026-12-06T21:49:44.829179+00:00",
+        "count": 21,
+        "records_hash": "b4bde38d39cab8955a12232dd189afe8cca0965b23e4c85ed27b06823129441c",
+        "raw_hash": "8da546910d767fee8fd74ea0fd2b22565fe32bc03709c74911451f18c509042a",
+        "validation_id": "b8d845a664424bf29a33f7e8f54a56b5",
+        "dataset_id": "fb916d65d8be4c9da404d3cd81a2c9ec"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "broker_apis",
+      "status": "not_implemented",
+      "checked_at": "2026-12-05T18:57:37.431903+00:00",
+      "reason": "Account-specific gateway/OAuth setup and exchange permissions. No order routes or broker execution implemented.",
+      "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "broker_apis",
+        "status": "not_implemented",
+        "checked_at": "2026-12-05T18:57:37.431903+00:00",
+        "reason": "Account-specific gateway/OAuth setup and exchange permissions. No order routes or broker execution implemented.",
+        "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "canadabuys",
+      "status": "not_implemented",
+      "checked_at": "2026-12-05T18:57:37.431897+00:00",
+      "reason": "Import official export files or configure an authorized documented feed; no scraping.",
+      "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "canadabuys",
+        "status": "not_implemented",
+        "checked_at": "2026-12-05T18:57:37.431897+00:00",
+        "reason": "Import official export files or configure an authorized documented feed; no scraping.",
+        "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "census",
+      "status": "passed",
+      "checked_at": "2026-12-05T20:01:17.532500+00:00",
+      "count": 52,
+      "records_hash": "d4bc4c665c6976042893a0b3e3431d14693a008bfa8126268764a183170d7b0c",
+      "raw_hash": "2930ef6d9ac7ca36ec1b860b084ca145591240a52363494d07af5a485f246fe2",
+      "validation_id": "a0864bb146114f3b82559690ccf9cb5c",
+      "dataset_id": "13e6e4775b424449b8b3900e34e5b979",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "census",
+        "status": "passed",
+        "checked_at": "2026-12-05T20:01:17.532500+00:00",
+        "count": 52,
+        "records_hash": "d4bc4c665c6976042893a0b3e3431d14693a008bfa8126268764a183170d7b0c",
+        "raw_hash": "2930ef6d9ac7ca36ec1b860b084ca145591240a52363494d07af5a485f246fe2",
+        "validation_id": "a0864bb146114f3b82559690ccf9cb5c",
+        "dataset_id": "13e6e4775b424449b8b3900e34e5b979"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "cftc",
+      "status": "passed",
+      "checked_at": "2026-12-05T18:57:35.744092+00:00",
+      "count": 100,
+      "records_hash": "cd1c22090885cbb279fe0694b33855767e4dc4319ce0f299686b92c8611107bf",
+      "raw_hash": "5f01f2ddf03eda446e4bf8469016ec01ffe4e84083f39c8bda35e6a92370b22b",
+      "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50",
+      "dataset_id": "17b72beb139f43d595ff1c3c87392f9e",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "cftc",
+        "status": "passed",
+        "checked_at": "2026-12-05T18:57:35.744092+00:00",
+        "count": 100,
+        "records_hash": "cd1c22090885cbb279fe0694b33855767e4dc4319ce0f299686b92c8611107bf",
+        "raw_hash": "5f01f2ddf03eda446e4bf8469016ec01ffe4e84083f39c8bda35e6a92370b22b",
+        "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50",
+        "dataset_id": "17b72beb139f43d595ff1c3c87392f9e"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "clinicaltrials",
+      "status": "passed",
+      "checked_at": "2026-12-05T18:57:36.596572+00:00",
+      "count": 50,
+      "records_hash": "bfbd1af2945d61c157d84057daa7b92d6cebd484c8c11230d9baedbbc504b394",
+      "raw_hash": "97c773fa99be73a79d0243a8e120e82c902ac2ade37c99bb5c26f8866b9cf648",
+      "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50",
+      "dataset_id": "18709195d1f14e59917120a99b631adc",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "clinicaltrials",
+        "status": "passed",
+        "checked_at": "2026-12-05T18:57:36.596572+00:00",
+        "count": 50,
+        "records_hash": "bfbd1af2945d61c157d84057daa7b92d6cebd484c8c11230d9baedbbc504b394",
+        "raw_hash": "97c773fa99be73a79d0243a8e120e82c902ac2ade37c99bb5c26f8866b9cf648",
+        "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50",
+        "dataset_id": "18709195d1f14e59917120a99b631adc"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "coinbase",
+      "status": "passed",
+      "checked_at": "2026-12-05T18:57:34.589138+00:00",
+      "count": 350,
+      "records_hash": "278f9fb836bc794f2b8778cacd25a3c99bc2ef6fb7010d2dde37ff881f5cbded",
+      "raw_hash": "0deffef5f44acdc4794a19b51178dfb2634779d6d73b7c976e84cd4e3e03fc3b",
+      "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50",
+      "dataset_id": "20db53ca56be464eb3746e58111efa13",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "coinbase",
+        "status": "passed",
+        "checked_at": "2026-12-05T18:57:34.589138+00:00",
+        "count": 350,
+        "records_hash": "278f9fb836bc794f2b8778cacd25a3c99bc2ef6fb7010d2dde37ff881f5cbded",
+        "raw_hash": "0deffef5f44acdc4794a19b51178dfb2634779d6d73b7c976e84cd4e3e03fc3b",
+        "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50",
+        "dataset_id": "20db53ca56be464eb3746e58111efa13"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "consumer_edge",
+      "status": "not_implemented",
+      "checked_at": "2026-12-05T18:57:37.431929+00:00",
+      "reason": "BYO contract/account. Configure an authorized JSON REST endpoint with custom_rest; provider-specific OAuth, pagination and schema mapping may require an additional adapter. No prepaid entitlement or automatic redistribution rights.",
+      "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "consumer_edge",
+        "status": "not_implemented",
+        "checked_at": "2026-12-05T18:57:37.431929+00:00",
+        "reason": "BYO contract/account. Configure an authorized JSON REST endpoint with custom_rest; provider-specific OAuth, pagination and schema mapping may require an additional adapter. No prepaid entitlement or automatic redistribution rights.",
+        "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "copernicus",
+      "status": "not_implemented",
+      "checked_at": "2026-12-05T18:57:37.431884+00:00",
+      "reason": "Connect an authorized STAC/OData endpoint using custom_rest or import metadata/files. Raster processing and authenticated asset downloads are pending.",
+      "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "copernicus",
+        "status": "not_implemented",
+        "checked_at": "2026-12-05T18:57:37.431884+00:00",
+        "reason": "Connect an authorized STAC/OData endpoint using custom_rest or import metadata/files. Raster processing and authenticated asset downloads are pending.",
+        "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "crucix_live",
+      "status": "not_implemented",
+      "checked_at": "2026-12-05T18:57:37.431934+00:00",
+      "reason": "A public website is not a documented reusable feed. Verify API stability, provenance, history and reuse rights before enabling. No scraper or presumed connector.",
+      "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "crucix_live",
+        "status": "not_implemented",
+        "checked_at": "2026-12-05T18:57:37.431934+00:00",
+        "reason": "A public website is not a documented reusable feed. Verify API stability, provenance, history and reuse rights before enabling. No scraper or presumed connector.",
+        "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "custom_rest",
+      "status": "blocked_configuration",
+      "checked_at": "2026-12-05T20:43:33.546206+00:00",
+      "reason": "Generic REST adapter is implemented; configure an authorized endpoint, credentials and response mapping before a provider-specific check.",
+      "validation_id": "eee846c3f89b434e870a7d85b1cb7c3c",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "custom_rest",
+        "status": "blocked_configuration",
+        "checked_at": "2026-12-05T20:43:33.546206+00:00",
+        "reason": "Generic REST adapter is implemented; configure an authorized endpoint, credentials and response mapping before a provider-specific check.",
+        "validation_id": "eee846c3f89b434e870a7d85b1cb7c3c"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "dbnomics_aonia",
+      "status": "passed",
+      "checked_at": "2026-12-07T08:20:57.422821+00:00",
+      "count": 25,
+      "records_hash": "8af3af9f51ebfbc898e46e586d9d4af313b65c573a0df983303f86fa94f99e04",
+      "raw_hash": "67778f1ff453c145304e1e5f7c1a1c859038c94f5a4e161298fca12fea86907e",
+      "validation_id": "b70b611081534dbb9b3afeaaafade1d4",
+      "dataset_id": "918139b8d8f8400389aee75f2e2baaee",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "dbnomics_aonia",
+        "status": "passed",
+        "checked_at": "2026-12-07T08:20:57.422821+00:00",
+        "count": 25,
+        "records_hash": "8af3af9f51ebfbc898e46e586d9d4af313b65c573a0df983303f86fa94f99e04",
+        "raw_hash": "67778f1ff453c145304e1e5f7c1a1c859038c94f5a4e161298fca12fea86907e",
+        "validation_id": "b70b611081534dbb9b3afeaaafade1d4",
+        "dataset_id": "918139b8d8f8400389aee75f2e2baaee"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "defillama",
+      "status": "passed",
+      "checked_at": "2026-12-05T18:57:35.372217+00:00",
+      "count": 3357,
+      "records_hash": "1c045be6606e03f619a6b73113b30e6e7145058b7491b531c34e909964fdf2a7",
+      "raw_hash": "616756c23414ae5884ecbf0f36f1a320ad7f73c038bc1a6eaf1b06021478aa0f",
+      "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50",
+      "dataset_id": "7dd7714e6a2d4df893b8cb54537fe3e8",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "defillama",
+        "status": "passed",
+        "checked_at": "2026-12-05T18:57:35.372217+00:00",
+        "count": 3357,
+        "records_hash": "1c045be6606e03f619a6b73113b30e6e7145058b7491b531c34e909964fdf2a7",
+        "raw_hash": "616756c23414ae5884ecbf0f36f1a320ad7f73c038bc1a6eaf1b06021478aa0f",
+        "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50",
+        "dataset_id": "7dd7714e6a2d4df893b8cb54537fe3e8"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "deribit_options",
+      "status": "passed",
+      "checked_at": "2026-12-05T20:01:40.227709+00:00",
+      "count": 1246,
+      "records_hash": "16822463b5ec1be9e9539c144ffb8ced890f5a3c7897ea918d4ede03fe50694d",
+      "raw_hash": "c0c00e12f9603e2bf22366d515a8e56eb656daae5d21cac3bfdc995fdb6a2cfc",
+      "validation_id": "055b667a40ba49ea8b2934e158fe894a",
+      "dataset_id": "6b89d65f52894c4c9218a1f0d37c3a17",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "deribit_options",
+        "status": "passed",
+        "checked_at": "2026-12-05T20:01:40.227709+00:00",
+        "count": 1246,
+        "records_hash": "16822463b5ec1be9e9539c144ffb8ced890f5a3c7897ea918d4ede03fe50694d",
+        "raw_hash": "c0c00e12f9603e2bf22366d515a8e56eb656daae5d21cac3bfdc995fdb6a2cfc",
+        "validation_id": "055b667a40ba49ea8b2934e158fe894a",
+        "dataset_id": "6b89d65f52894c4c9218a1f0d37c3a17"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "earnings_calendar",
+      "status": "not_implemented",
+      "checked_at": "2026-12-05T18:57:37.431906+00:00",
+      "reason": "BYO contract/account. Configure an authorized JSON REST endpoint with custom_rest; provider-specific OAuth, pagination and schema mapping may require an additional adapter. No prepaid entitlement or automatic redistribution rights.",
+      "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "earnings_calendar",
+        "status": "not_implemented",
+        "checked_at": "2026-12-05T18:57:37.431906+00:00",
+        "reason": "BYO contract/account. Configure an authorized JSON REST endpoint with custom_rest; provider-specific OAuth, pagination and schema mapping may require an additional adapter. No prepaid entitlement or automatic redistribution rights.",
+        "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "ecb",
+      "status": "passed",
+      "checked_at": "2026-12-05T19:16:39.267778+00:00",
+      "count": 100,
+      "records_hash": "dd10cc12c1269e6a4c4d68c5784215697c11f1e18741c278f38b85916e486f2d",
+      "raw_hash": "82abd825704e71412b4e7c023c7be1164946caf34fc688df954497ce972c714c",
+      "validation_id": "6e06a5dec0a640728e2f9a9e308e3076",
+      "dataset_id": "0aa7456e35e749469372a49f27805fd5",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "ecb",
+        "status": "passed",
+        "checked_at": "2026-12-05T19:16:39.267778+00:00",
+        "count": 100,
+        "records_hash": "dd10cc12c1269e6a4c4d68c5784215697c11f1e18741c278f38b85916e486f2d",
+        "raw_hash": "82abd825704e71412b4e7c023c7be1164946caf34fc688df954497ce972c714c",
+        "validation_id": "6e06a5dec0a640728e2f9a9e308e3076",
+        "dataset_id": "0aa7456e35e749469372a49f27805fd5"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "ecb_estr",
+      "status": "passed",
+      "checked_at": "2026-12-06T21:49:43.057302+00:00",
+      "count": 24,
+      "records_hash": "18116daed9666303a28ef3aa4e6547108bed7a86e7fb51c59aba1861a1cead97",
+      "raw_hash": "dd0ab2f4d89b0b50dc8ca737432720a21fa1379b4475c472426f7f989f1af55a",
+      "validation_id": "b8d845a664424bf29a33f7e8f54a56b5",
+      "dataset_id": "b311d942e5ae403ab6a5b6352c2b8270",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "ecb_estr",
+        "status": "passed",
+        "checked_at": "2026-12-06T21:49:43.057302+00:00",
+        "count": 24,
+        "records_hash": "18116daed9666303a28ef3aa4e6547108bed7a86e7fb51c59aba1861a1cead97",
+        "raw_hash": "dd0ab2f4d89b0b50dc8ca737432720a21fa1379b4475c472426f7f989f1af55a",
+        "validation_id": "b8d845a664424bf29a33f7e8f54a56b5",
+        "dataset_id": "b311d942e5ae403ab6a5b6352c2b8270"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "eia",
+      "status": "blocked_credentials",
+      "checked_at": "2026-12-05T18:57:35.744072+00:00",
+      "reason": "Configure your own free/paid key or identity in local setup; no placeholder credential was sent.",
+      "missing_fields": [
+        "api_key"
+      ],
+      "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "eia",
+        "status": "blocked_credentials",
+        "checked_at": "2026-12-05T18:57:35.744072+00:00",
+        "reason": "Configure your own free/paid key or identity in local setup; no placeholder credential was sent.",
+        "missing_fields": [
+          "api_key"
+        ],
+        "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "eris_sofr",
+      "status": "passed",
+      "checked_at": "2026-12-06T18:00:58.910561+00:00",
+      "count": 21113,
+      "records_hash": "207e503560cd90adfcb764a04e7c6ec245c98d6d5c49e2d8e44b9454ffca3714",
+      "raw_hash": "14824ce6133a997c230e9312fd5e18cf53158dc054e6bf28da2ee0fb57ab7e64",
+      "validation_id": "a29c1ae4cd434603a1090c5a6e51ddee",
+      "dataset_id": "0f16bd1c6d4145f385e97b08746a0855",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "eris_sofr",
+        "status": "passed",
+        "checked_at": "2026-12-06T18:00:58.910561+00:00",
+        "count": 21113,
+        "records_hash": "207e503560cd90adfcb764a04e7c6ec245c98d6d5c49e2d8e44b9454ffca3714",
+        "raw_hash": "14824ce6133a997c230e9312fd5e18cf53158dc054e6bf28da2ee0fb57ab7e64",
+        "validation_id": "a29c1ae4cd434603a1090c5a6e51ddee",
+        "dataset_id": "0f16bd1c6d4145f385e97b08746a0855"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "eurex_curves",
+      "status": "passed",
+      "checked_at": "2026-12-06T23:26:09.679509+00:00",
+      "count": 22333,
+      "records_hash": "5e04a3d40960770fcd0f2c6050ced9c26bf24a4ef1ffbadb9e10ef98fa60f580",
+      "raw_hash": "9b96e7a8fb4f55ee32ac4b7562325a943f9e405668b92f2369cb06fe61630b97",
+      "validation_id": "d98eb3a0dbbb4157a0021d26783e8c9a",
+      "dataset_id": "dbbc7d4e54c24086ba877a4827a7457f",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "eurex_curves",
+        "status": "passed",
+        "checked_at": "2026-12-06T23:26:09.679509+00:00",
+        "count": 22333,
+        "records_hash": "5e04a3d40960770fcd0f2c6050ced9c26bf24a4ef1ffbadb9e10ef98fa60f580",
+        "raw_hash": "9b96e7a8fb4f55ee32ac4b7562325a943f9e405668b92f2369cb06fe61630b97",
+        "validation_id": "d98eb3a0dbbb4157a0021d26783e8c9a",
+        "dataset_id": "dbbc7d4e54c24086ba877a4827a7457f"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "federal_register",
+      "status": "passed",
+      "checked_at": "2026-12-05T18:57:36.698241+00:00",
+      "count": 50,
+      "records_hash": "a9850a8d634d10f0c3077dff03ad6b83f1f56cf60df3a6981173d62dcc68bbfe",
+      "raw_hash": "d49879f16870de80b9a9f7fa209f424d9a6762caafd7dbb37b4f0d5051f7e744",
+      "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50",
+      "dataset_id": "c2e25f1484f04bfb9afab51e73be4c0f",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "federal_register",
+        "status": "passed",
+        "checked_at": "2026-12-05T18:57:36.698241+00:00",
+        "count": 50,
+        "records_hash": "a9850a8d634d10f0c3077dff03ad6b83f1f56cf60df3a6981173d62dcc68bbfe",
+        "raw_hash": "d49879f16870de80b9a9f7fa209f424d9a6762caafd7dbb37b4f0d5051f7e744",
+        "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50",
+        "dataset_id": "c2e25f1484f04bfb9afab51e73be4c0f"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "finnhub",
+      "status": "blocked_credentials",
+      "checked_at": "2026-12-05T18:57:35.451688+00:00",
+      "reason": "Configure your own free/paid key or identity in local setup; no placeholder credential was sent.",
+      "missing_fields": [
+        "api_key"
+      ],
+      "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "finnhub",
+        "status": "blocked_credentials",
+        "checked_at": "2026-12-05T18:57:35.451688+00:00",
+        "reason": "Configure your own free/paid key or identity in local setup; no placeholder credential was sent.",
+        "missing_fields": [
+          "api_key"
+        ],
+        "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "finra",
+      "status": "not_implemented",
+      "checked_at": "2026-12-05T18:57:37.431873+00:00",
+      "reason": "Dataset-specific credentials and entitlements; configure authorized REST endpoint with custom_rest. TRACE and short-interest products differ.",
+      "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "finra",
+        "status": "not_implemented",
+        "checked_at": "2026-12-05T18:57:37.431873+00:00",
+        "reason": "Dataset-specific credentials and entitlements; configure authorized REST endpoint with custom_rest. TRACE and short-interest products differ.",
+        "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "fred",
+      "status": "passed",
+      "checked_at": "2026-12-05T19:18:46.085217+00:00",
+      "count": 100,
+      "records_hash": "f7e1b814979a41081aa18537c144c846da3e33351714ae40d41f3a16124e5a44",
+      "raw_hash": "55a77c4353134bfe26d587c7f909951b6accc1fab956f10415523b955fa07565",
+      "validation_id": "66524daf4b2a45fd92c4b5a1cda3e398",
+      "dataset_id": "ffffeef021d5479ca8b2c9067ee67a6b",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "fred",
+        "status": "passed",
+        "checked_at": "2026-12-05T19:18:46.085217+00:00",
+        "count": 100,
+        "records_hash": "f7e1b814979a41081aa18537c144c846da3e33351714ae40d41f3a16124e5a44",
+        "raw_hash": "55a77c4353134bfe26d587c7f909951b6accc1fab956f10415523b955fa07565",
+        "validation_id": "66524daf4b2a45fd92c4b5a1cda3e398",
+        "dataset_id": "ffffeef021d5479ca8b2c9067ee67a6b"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "gdelt",
+      "status": "passed",
+      "checked_at": "2026-12-05T20:46:01.699272+00:00",
+      "count": 32,
+      "records_hash": "ce7e9db37a1fc35d31a129a460edaebe92fbdd088e68fa46e599fc4d2af5e58d",
+      "raw_hash": "4be99ef153dd300ab4e51ccf3fa0a7cfce56978456f0c09509635dc3fca3ff22",
+      "validation_id": "ab328151dc874e70aba0bc43d6a0e8dd",
+      "dataset_id": "a3ba58012e2e4619b5136170bf074fbb",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "gdelt",
+        "status": "passed",
+        "checked_at": "2026-12-05T20:46:01.699272+00:00",
+        "count": 32,
+        "records_hash": "ce7e9db37a1fc35d31a129a460edaebe92fbdd088e68fa46e599fc4d2af5e58d",
+        "raw_hash": "4be99ef153dd300ab4e51ccf3fa0a7cfce56978456f0c09509635dc3fca3ff22",
+        "validation_id": "ab328151dc874e70aba0bc43d6a0e8dd",
+        "dataset_id": "a3ba58012e2e4619b5136170bf074fbb"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "github",
+      "status": "passed",
+      "checked_at": "2026-12-05T18:57:35.980330+00:00",
+      "count": 30,
+      "records_hash": "a9de868209f888e50d600b9bab60f5f7cfce597e9bf37de77427c0e746f2adc9",
+      "raw_hash": "05fd3cbdde29c9e11c8ae42185a44aae6d56832e94c5b8af1aa0c55e07878af0",
+      "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50",
+      "dataset_id": "8e9b2ba1068148b3a53b9a03bb3083e1",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "github",
+        "status": "passed",
+        "checked_at": "2026-12-05T18:57:35.980330+00:00",
+        "count": 30,
+        "records_hash": "a9de868209f888e50d600b9bab60f5f7cfce597e9bf37de77427c0e746f2adc9",
+        "raw_hash": "05fd3cbdde29c9e11c8ae42185a44aae6d56832e94c5b8af1aa0c55e07878af0",
+        "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50",
+        "dataset_id": "8e9b2ba1068148b3a53b9a03bb3083e1"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "global_fishing_watch",
+      "status": "not_implemented",
+      "checked_at": "2026-12-05T18:57:37.431921+00:00",
+      "reason": "BYO contract/account. Configure an authorized JSON REST endpoint with custom_rest; provider-specific OAuth, pagination and schema mapping may require an additional adapter. No prepaid entitlement or automatic redistribution rights.",
+      "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "global_fishing_watch",
+        "status": "not_implemented",
+        "checked_at": "2026-12-05T18:57:37.431921+00:00",
+        "reason": "BYO contract/account. Configure an authorized JSON REST endpoint with custom_rest; provider-specific OAuth, pagination and schema mapping may require an additional adapter. No prepaid entitlement or automatic redistribution rights.",
+        "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "google_trends",
+      "status": "not_implemented",
+      "checked_at": "2026-12-05T18:57:37.431942+00:00",
+      "reason": "A public website is not a documented reusable feed. Verify API stability, provenance, history and reuse rights before enabling. No scraper or presumed connector.",
+      "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "google_trends",
+        "status": "not_implemented",
+        "checked_at": "2026-12-05T18:57:37.431942+00:00",
+        "reason": "A public website is not a documented reusable feed. Verify API stability, provenance, history and reuse rights before enabling. No scraper or presumed connector.",
+        "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "ibkr_gateway",
+      "status": "passed",
+      "checked_at": "2026-12-07T16:11:29.493638+00:00",
+      "count": 4,
+      "records_hash": "b657de93327cdfaa361bab07ef70680f6b39595f2603e6daa09a7e1d36a5c1a2",
+      "raw_hash": "255c71649d280066f66b3e15790f4ba19dcdd77c487ca483b059f6fb077ac27c",
+      "validation_id": "cdcb2e61dcf6445c8a6b27c5a3ffb031",
+      "dataset_id": "1c344b2a9d6c4e6b9456a8171d85b0c4",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "ibkr_gateway",
+        "status": "passed",
+        "checked_at": "2026-12-07T16:11:29.493638+00:00",
+        "count": 4,
+        "records_hash": "b657de93327cdfaa361bab07ef70680f6b39595f2603e6daa09a7e1d36a5c1a2",
+        "raw_hash": "255c71649d280066f66b3e15790f4ba19dcdd77c487ca483b059f6fb077ac27c",
+        "validation_id": "cdcb2e61dcf6445c8a6b27c5a3ffb031",
+        "dataset_id": "1c344b2a9d6c4e6b9456a8171d85b0c4"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "indeed_hiring_lab",
+      "status": "not_implemented",
+      "checked_at": "2026-12-05T18:57:37.431879+00:00",
+      "reason": "Import datasets under each repository license; aggregate hiring research rather than a complete jobs feed.",
+      "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "indeed_hiring_lab",
+        "status": "not_implemented",
+        "checked_at": "2026-12-05T18:57:37.431879+00:00",
+        "reason": "Import datasets under each repository license; aggregate hiring research rather than a complete jobs feed.",
+        "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "issuer_ir",
+      "status": "not_implemented",
+      "checked_at": "2026-12-05T18:57:37.431864+00:00",
+      "reason": "Issuer-specific official downloads; preserve publication times and source URL. No generic website scraper.",
+      "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "issuer_ir",
+        "status": "not_implemented",
+        "checked_at": "2026-12-05T18:57:37.431864+00:00",
+        "reason": "Issuer-specific official downloads; preserve publication times and source URL. No generic website scraper.",
+        "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "issuer_rss",
+      "status": "not_implemented",
+      "checked_at": "2026-12-05T18:57:37.431876+00:00",
+      "reason": "Source-specific feed import; link originals instead of republishing article text.",
+      "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "issuer_rss",
+        "status": "not_implemented",
+        "checked_at": "2026-12-05T18:57:37.431876+00:00",
+        "reason": "Source-specific feed import; link originals instead of republishing article text.",
+        "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "kraken",
+      "status": "passed",
+      "checked_at": "2026-12-05T18:57:34.589085+00:00",
+      "count": 720,
+      "records_hash": "f5c13ba3a2f215111f9c47dc69b27e9b78001997eea60201d7e282cecb6dfbb8",
+      "raw_hash": "13bd34d28c357f329778fe1e24bb0107cd4b2e935a1f8988931f2f85a92e3a4a",
+      "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50",
+      "dataset_id": "c4a8e4cacba34d80a0389d170e5230a6",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "kraken",
+        "status": "passed",
+        "checked_at": "2026-12-05T18:57:34.589085+00:00",
+        "count": 720,
+        "records_hash": "f5c13ba3a2f215111f9c47dc69b27e9b78001997eea60201d7e282cecb6dfbb8",
+        "raw_hash": "13bd34d28c357f329778fe1e24bb0107cd4b2e935a1f8988931f2f85a92e3a4a",
+        "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50",
+        "dataset_id": "c4a8e4cacba34d80a0389d170e5230a6"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "landsat",
+      "status": "not_implemented",
+      "checked_at": "2026-12-05T18:57:37.431887+00:00",
+      "reason": "Import official imagery/metadata; dataset-specific account workflow. Typical 30 m data cannot resolve individual cars.",
+      "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "landsat",
+        "status": "not_implemented",
+        "checked_at": "2026-12-05T18:57:37.431887+00:00",
+        "reason": "Import official imagery/metadata; dataset-specific account workflow. Typical 30 m data cannot resolve individual cars.",
+        "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "marine_cadastre",
+      "status": "not_implemented",
+      "checked_at": "2026-12-05T18:57:37.431895+00:00",
+      "reason": "Download/import permitted AIS files; streaming and large geospatial ingest are pending.",
+      "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "marine_cadastre",
+        "status": "not_implemented",
+        "checked_at": "2026-12-05T18:57:37.431895+00:00",
+        "reason": "Download/import permitted AIS files; streaming and large geospatial ingest are pending.",
+        "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "massive",
+      "status": "blocked_credentials",
+      "checked_at": "2026-12-05T18:57:35.404898+00:00",
+      "reason": "Configure your own free/paid key or identity in local setup; no placeholder credential was sent.",
+      "missing_fields": [
+        "api_key"
+      ],
+      "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "massive",
+        "status": "blocked_credentials",
+        "checked_at": "2026-12-05T18:57:35.404898+00:00",
+        "reason": "Configure your own free/paid key or identity in local setup; no placeholder credential was sent.",
+        "missing_fields": [
+          "api_key"
+        ],
+        "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "maxar",
+      "status": "not_implemented",
+      "checked_at": "2026-12-05T18:57:37.431917+00:00",
+      "reason": "BYO contract/account. Configure an authorized JSON REST endpoint with custom_rest; provider-specific OAuth, pagination and schema mapping may require an additional adapter. No prepaid entitlement or automatic redistribution rights.",
+      "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "maxar",
+        "status": "not_implemented",
+        "checked_at": "2026-12-05T18:57:37.431917+00:00",
+        "reason": "BYO contract/account. Configure an authorized JSON REST endpoint with custom_rest; provider-specific OAuth, pagination and schema mapping may require an additional adapter. No prepaid entitlement or automatic redistribution rights.",
+        "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "municipal_open_data",
+      "status": "not_implemented",
+      "checked_at": "2026-12-05T18:57:37.431892+00:00",
+      "reason": "Use custom_rest for JSON portals or import official CSVs. Each municipality has its own schema, rights and cadence.",
+      "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "municipal_open_data",
+        "status": "not_implemented",
+        "checked_at": "2026-12-05T18:57:37.431892+00:00",
+        "reason": "Use custom_rest for JSON portals or import official CSVs. Each municipality has its own schema, rights and cadence.",
+        "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "nasa_earthdata",
+      "status": "not_implemented",
+      "checked_at": "2026-12-05T18:57:37.431890+00:00",
+      "reason": "Import permitted metadata/rasters or configure provider API. OAuth and raster workflow not built into this adapter.",
+      "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "nasa_earthdata",
+        "status": "not_implemented",
+        "checked_at": "2026-12-05T18:57:37.431890+00:00",
+        "reason": "Import permitted metadata/rasters or configure provider API. OAuth and raster workflow not built into this adapter.",
+        "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "nasdaq_data_link",
+      "status": "blocked_credentials",
+      "checked_at": "2026-12-05T18:57:35.404904+00:00",
+      "reason": "Configure your own free/paid key or identity in local setup; no placeholder credential was sent.",
+      "missing_fields": [
+        "api_key"
+      ],
+      "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "nasdaq_data_link",
+        "status": "blocked_credentials",
+        "checked_at": "2026-12-05T18:57:35.404904+00:00",
+        "reason": "Configure your own free/paid key or identity in local setup; no placeholder credential was sent.",
+        "missing_fields": [
+          "api_key"
+        ],
+        "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "nasdaq_symbols",
+      "status": "passed",
+      "checked_at": "2026-12-05T19:06:19.680584+00:00",
+      "count": 13308,
+      "records_hash": "803fe27babdec42ece829e4e615824dcc5b88b861473ceab1f437ac10ac65fae",
+      "raw_hash": "c14d3f02527fd5c7025311434bd348fb1ab4aab4fbd0c6d494d950e17b5f109f",
+      "validation_id": "9fa026ee3399472499de4c5f074f60e0",
+      "dataset_id": "208f750de9bd46f2b1876eb9221c28ec",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "nasdaq_symbols",
+        "status": "passed",
+        "checked_at": "2026-12-05T19:06:19.680584+00:00",
+        "count": 13308,
+        "records_hash": "803fe27babdec42ece829e4e615824dcc5b88b861473ceab1f437ac10ac65fae",
+        "raw_hash": "c14d3f02527fd5c7025311434bd348fb1ab4aab4fbd0c6d494d950e17b5f109f",
+        "validation_id": "9fa026ee3399472499de4c5f074f60e0",
+        "dataset_id": "208f750de9bd46f2b1876eb9221c28ec"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "noaa",
+      "status": "blocked_credentials",
+      "checked_at": "2026-12-05T18:57:37.078625+00:00",
+      "reason": "Configure your own free/paid key or identity in local setup; no placeholder credential was sent.",
+      "missing_fields": [
+        "api_key"
+      ],
+      "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "noaa",
+        "status": "blocked_credentials",
+        "checked_at": "2026-12-05T18:57:37.078625+00:00",
+        "reason": "Configure your own free/paid key or identity in local setup; no placeholder credential was sent.",
+        "missing_fields": [
+          "api_key"
+        ],
+        "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "npm",
+      "status": "passed",
+      "checked_at": "2026-12-05T18:57:36.273841+00:00",
+      "count": 1,
+      "records_hash": "6307e26e983d88f4cd4db3873ae2a73d074d8402fb19195332a65d17a0600a45",
+      "raw_hash": "706c12ebbb1906a42b0a0715a5d6aeab592d075cc3cf040890b27acb07b48f5a",
+      "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50",
+      "dataset_id": "41bab1d3cb924595a206119b41800ce3",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "npm",
+        "status": "passed",
+        "checked_at": "2026-12-05T18:57:36.273841+00:00",
+        "count": 1,
+        "records_hash": "6307e26e983d88f4cd4db3873ae2a73d074d8402fb19195332a65d17a0600a45",
+        "raw_hash": "706c12ebbb1906a42b0a0715a5d6aeab592d075cc3cf040890b27acb07b48f5a",
+        "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50",
+        "dataset_id": "41bab1d3cb924595a206119b41800ce3"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "nyfed_rates",
+      "status": "passed",
+      "checked_at": "2026-12-05T19:05:52.696445+00:00",
+      "count": 30,
+      "records_hash": "9d3d6c77fd8c23f36e97511a1c5d4b81410599c9f14a9e26c39797f2827dbf9c",
+      "raw_hash": "a786f7aee505d9bc05871d6556aa9bec608eb2c00ce66e418ae5e4aad35d1f54",
+      "validation_id": "4e64c19211d344828496190f83758758",
+      "dataset_id": "9df7aea4203f43aca790c310a6f4b9ba",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "nyfed_rates",
+        "status": "passed",
+        "checked_at": "2026-12-05T19:05:52.696445+00:00",
+        "count": 30,
+        "records_hash": "9d3d6c77fd8c23f36e97511a1c5d4b81410599c9f14a9e26c39797f2827dbf9c",
+        "raw_hash": "a786f7aee505d9bc05871d6556aa9bec608eb2c00ce66e418ae5e4aad35d1f54",
+        "validation_id": "4e64c19211d344828496190f83758758",
+        "dataset_id": "9df7aea4203f43aca790c310a6f4b9ba"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "nyfed_sofr_fixings",
+      "status": "passed",
+      "checked_at": "2026-12-06T18:00:58.910760+00:00",
+      "count": 22,
+      "records_hash": "8cde2853958c95350f2841b9697127cad8bfedae9257978b5ad959df850404c4",
+      "raw_hash": "053cd207df962168a3b80b57305179c7d6f5c4fb6987769e2fcdd08caadf5f50",
+      "validation_id": "a29c1ae4cd434603a1090c5a6e51ddee",
+      "dataset_id": "0feeddbb4983445aad9adf6ccd43948e",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "nyfed_sofr_fixings",
+        "status": "passed",
+        "checked_at": "2026-12-06T18:00:58.910760+00:00",
+        "count": 22,
+        "records_hash": "8cde2853958c95350f2841b9697127cad8bfedae9257978b5ad959df850404c4",
+        "raw_hash": "053cd207df962168a3b80b57305179c7d6f5c4fb6987769e2fcdd08caadf5f50",
+        "validation_id": "a29c1ae4cd434603a1090c5a6e51ddee",
+        "dataset_id": "0feeddbb4983445aad9adf6ccd43948e"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "nyfed_sofr_index",
+      "status": "passed",
+      "checked_at": "2026-12-06T18:00:58.910941+00:00",
+      "count": 23,
+      "records_hash": "b9ea541672f1f21997639d1ea083589f9f574247f0f79db5ba62b404f5be3f97",
+      "raw_hash": "35ec57427c87ff27955e1c7b85a977e4c4ff2b10459da570ebdceabdf25860b5",
+      "validation_id": "a29c1ae4cd434603a1090c5a6e51ddee",
+      "dataset_id": "6cadf95a6d934518b8bfa3f4947006cc",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "nyfed_sofr_index",
+        "status": "passed",
+        "checked_at": "2026-12-06T18:00:58.910941+00:00",
+        "count": 23,
+        "records_hash": "b9ea541672f1f21997639d1ea083589f9f574247f0f79db5ba62b404f5be3f97",
+        "raw_hash": "35ec57427c87ff27955e1c7b85a977e4c4ff2b10459da570ebdceabdf25860b5",
+        "validation_id": "a29c1ae4cd434603a1090c5a6e51ddee",
+        "dataset_id": "6cadf95a6d934518b8bfa3f4947006cc"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "occ",
+      "status": "not_implemented",
+      "checked_at": "2026-12-05T18:57:37.431870+00:00",
+      "reason": "Import official reports. Public summaries are not full OPRA quote/trade history.",
+      "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "occ",
+        "status": "not_implemented",
+        "checked_at": "2026-12-05T18:57:37.431870+00:00",
+        "reason": "Import official reports. Public summaries are not full OPRA quote/trade history.",
+        "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "ontario_511",
+      "status": "blocked_credentials",
+      "checked_at": "2026-12-05T18:57:37.431834+00:00",
+      "reason": "Configure your own free/paid key or identity in local setup; no placeholder credential was sent.",
+      "missing_fields": [
+        "api_key"
+      ],
+      "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "ontario_511",
+        "status": "blocked_credentials",
+        "checked_at": "2026-12-05T18:57:37.431834+00:00",
+        "reason": "Configure your own free/paid key or identity in local setup; no placeholder credential was sent.",
+        "missing_fields": [
+          "api_key"
+        ],
+        "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "openfda",
+      "status": "blocked_credentials",
+      "checked_at": "2026-12-05T18:57:36.698231+00:00",
+      "reason": "Configure your own free/paid key or identity in local setup; no placeholder credential was sent.",
+      "missing_fields": [
+        "api_key"
+      ],
+      "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "openfda",
+        "status": "blocked_credentials",
+        "checked_at": "2026-12-05T18:57:36.698231+00:00",
+        "reason": "Configure your own free/paid key or identity in local setup; no placeholder credential was sent.",
+        "missing_fields": [
+          "api_key"
+        ],
+        "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "openfigi",
+      "status": "passed",
+      "checked_at": "2026-12-05T18:57:35.404906+00:00",
+      "count": 74,
+      "records_hash": "c094d9272a97b749e237f2f02c374a5583f62c09947958204339d34bb2d99b29",
+      "raw_hash": "40d0ba3f1eb838eeff0bffadd8b9e4861b641aeac8ebbb94c49539a4452e1326",
+      "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50",
+      "dataset_id": "b9fef21ba2f34aa69a06523a36a78857",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "openfigi",
+        "status": "passed",
+        "checked_at": "2026-12-05T18:57:35.404906+00:00",
+        "count": 74,
+        "records_hash": "c094d9272a97b749e237f2f02c374a5583f62c09947958204339d34bb2d99b29",
+        "raw_hash": "40d0ba3f1eb838eeff0bffadd8b9e4861b641aeac8ebbb94c49539a4452e1326",
+        "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50",
+        "dataset_id": "b9fef21ba2f34aa69a06523a36a78857"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "opensky",
+      "status": "not_implemented",
+      "checked_at": "2026-12-05T18:57:37.431924+00:00",
+      "reason": "BYO contract/account. Configure an authorized JSON REST endpoint with custom_rest; provider-specific OAuth, pagination and schema mapping may require an additional adapter. No prepaid entitlement or automatic redistribution rights.",
+      "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "opensky",
+        "status": "not_implemented",
+        "checked_at": "2026-12-05T18:57:37.431924+00:00",
+        "reason": "BYO contract/account. Configure an authorized JSON REST endpoint with custom_rest; provider-specific OAuth, pagination and schema mapping may require an additional adapter. No prepaid entitlement or automatic redistribution rights.",
+        "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "osiris_ai",
+      "status": "not_implemented",
+      "checked_at": "2026-12-05T18:57:37.431940+00:00",
+      "reason": "A public website is not a documented reusable feed. Verify API stability, provenance, history and reuse rights before enabling. No scraper or presumed connector.",
+      "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "osiris_ai",
+        "status": "not_implemented",
+        "checked_at": "2026-12-05T18:57:37.431940+00:00",
+        "reason": "A public website is not a documented reusable feed. Verify API stability, provenance, history and reuse rights before enabling. No scraper or presumed connector.",
+        "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "placer_ai",
+      "status": "not_implemented",
+      "checked_at": "2026-12-05T18:57:37.431926+00:00",
+      "reason": "BYO contract/account. Configure an authorized JSON REST endpoint with custom_rest; provider-specific OAuth, pagination and schema mapping may require an additional adapter. No prepaid entitlement or automatic redistribution rights.",
+      "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "placer_ai",
+        "status": "not_implemented",
+        "checked_at": "2026-12-05T18:57:37.431926+00:00",
+        "reason": "BYO contract/account. Configure an authorized JSON REST endpoint with custom_rest; provider-specific OAuth, pagination and schema mapping may require an additional adapter. No prepaid entitlement or automatic redistribution rights.",
+        "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "planet",
+      "status": "not_implemented",
+      "checked_at": "2026-12-05T18:57:37.431914+00:00",
+      "reason": "BYO contract/account. Configure an authorized JSON REST endpoint with custom_rest; provider-specific OAuth, pagination and schema mapping may require an additional adapter. No prepaid entitlement or automatic redistribution rights.",
+      "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "planet",
+        "status": "not_implemented",
+        "checked_at": "2026-12-05T18:57:37.431914+00:00",
+        "reason": "BYO contract/account. Configure an authorized JSON REST endpoint with custom_rest; provider-specific OAuth, pagination and schema mapping may require an additional adapter. No prepaid entitlement or automatic redistribution rights.",
+        "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "product_reviews",
+      "status": "not_implemented",
+      "checked_at": "2026-12-05T18:57:37.431881+00:00",
+      "reason": "User-authorized feeds/files only; no general scraper or assumed reuse permission.",
+      "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "product_reviews",
+        "status": "not_implemented",
+        "checked_at": "2026-12-05T18:57:37.431881+00:00",
+        "reason": "User-authorized feeds/files only; no general scraper or assumed reuse permission.",
+        "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "rba_aonia",
+      "status": "failed",
+      "checked_at": "2026-12-07T08:20:57.199959+00:00",
+      "validation_id": "b70b611081534dbb9b3afeaaafade1d4",
+      "basis": "explicit_provider_check",
+      "error": "Details retained in the private local receipt",
+      "last_explicit_check": {
+        "source_id": "rba_aonia",
+        "status": "failed",
+        "checked_at": "2026-12-07T08:20:57.199959+00:00",
+        "validation_id": "b70b611081534dbb9b3afeaaafade1d4",
+        "error": "Details retained in the private local receipt"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "rbnz_nziona",
+      "status": "failed",
+      "checked_at": "2026-12-07T08:20:57.200120+00:00",
+      "validation_id": "b70b611081534dbb9b3afeaaafade1d4",
+      "basis": "explicit_provider_check",
+      "error": "Details retained in the private local receipt",
+      "last_explicit_check": {
+        "source_id": "rbnz_nziona",
+        "status": "failed",
+        "checked_at": "2026-12-07T08:20:57.200120+00:00",
+        "validation_id": "b70b611081534dbb9b3afeaaafade1d4",
+        "error": "Details retained in the private local receipt"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "reddit",
+      "status": "not_implemented",
+      "checked_at": "2026-12-05T18:57:37.431909+00:00",
+      "reason": "BYO contract/account. Configure an authorized JSON REST endpoint with custom_rest; provider-specific OAuth, pagination and schema mapping may require an additional adapter. No prepaid entitlement or automatic redistribution rights.",
+      "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "reddit",
+        "status": "not_implemented",
+        "checked_at": "2026-12-05T18:57:37.431909+00:00",
+        "reason": "BYO contract/account. Configure an authorized JSON REST endpoint with custom_rest; provider-specific OAuth, pagination and schema mapping may require an additional adapter. No prepaid entitlement or automatic redistribution rights.",
+        "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "sec_archive",
+      "status": "not_implemented",
+      "checked_at": "2026-12-05T18:57:37.431858+00:00",
+      "reason": "Use official archive links or import downloaded files. SEC submissions adapter indexes filing metadata; form-specific parsing is pending.",
+      "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "sec_archive",
+        "status": "not_implemented",
+        "checked_at": "2026-12-05T18:57:37.431858+00:00",
+        "reason": "Use official archive links or import downloaded files. SEC submissions adapter indexes filing metadata; form-specific parsing is pending.",
+        "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "sec_companyfacts",
+      "status": "passed",
+      "checked_at": "2026-12-05T20:01:40.228015+00:00",
+      "count": 148,
+      "records_hash": "7333501fa157f04c4526444c123d01800a1d9c3c2040755b1d24d68445739e66",
+      "raw_hash": "121b8458e8640d096e76fbb1bfbfb5a4439d0f3146bb9a5e65ef85ddba4abcac",
+      "validation_id": "055b667a40ba49ea8b2934e158fe894a",
+      "dataset_id": "2631e8f6cabb45c8a642712a7909a879",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "sec_companyfacts",
+        "status": "passed",
+        "checked_at": "2026-12-05T20:01:40.228015+00:00",
+        "count": 148,
+        "records_hash": "7333501fa157f04c4526444c123d01800a1d9c3c2040755b1d24d68445739e66",
+        "raw_hash": "121b8458e8640d096e76fbb1bfbfb5a4439d0f3146bb9a5e65ef85ddba4abcac",
+        "validation_id": "055b667a40ba49ea8b2934e158fe894a",
+        "dataset_id": "2631e8f6cabb45c8a642712a7909a879"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "sec_edgar",
+      "status": "passed",
+      "checked_at": "2026-12-05T19:58:30.886960+00:00",
+      "count": 1001,
+      "records_hash": "ff02d92eca93cc2b9776b000d38e6980f325982267cfef7857ea2835cb807cc3",
+      "raw_hash": "b6867440bd38d1ff3177125048cf5271ff0caf0e0b2d31a9b092e69bc6db023c",
+      "validation_id": "94fd4cfa317c49499c796d3f28057ed3",
+      "dataset_id": "f65b83587fcf408cad3cf20735d8316d",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "sec_edgar",
+        "status": "passed",
+        "checked_at": "2026-12-05T19:58:30.886960+00:00",
+        "count": 1001,
+        "records_hash": "ff02d92eca93cc2b9776b000d38e6980f325982267cfef7857ea2835cb807cc3",
+        "raw_hash": "b6867440bd38d1ff3177125048cf5271ff0caf0e0b2d31a9b092e69bc6db023c",
+        "validation_id": "94fd4cfa317c49499c796d3f28057ed3",
+        "dataset_id": "f65b83587fcf408cad3cf20735d8316d"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "sedar_plus",
+      "status": "not_implemented",
+      "checked_at": "2026-12-05T18:57:37.431862+00:00",
+      "reason": "Official document/search export import. No documented general-purpose public API established.",
+      "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "sedar_plus",
+        "status": "not_implemented",
+        "checked_at": "2026-12-05T18:57:37.431862+00:00",
+        "reason": "Official document/search export import. No documented general-purpose public API established.",
+        "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "similarweb",
+      "status": "not_implemented",
+      "checked_at": "2026-12-05T18:57:37.431931+00:00",
+      "reason": "BYO contract/account. Configure an authorized JSON REST endpoint with custom_rest; provider-specific OAuth, pagination and schema mapping may require an additional adapter. No prepaid entitlement or automatic redistribution rights.",
+      "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "similarweb",
+        "status": "not_implemented",
+        "checked_at": "2026-12-05T18:57:37.431931+00:00",
+        "reason": "BYO contract/account. Configure an authorized JSON REST endpoint with custom_rest; provider-specific OAuth, pagination and schema mapping may require an additional adapter. No prepaid entitlement or automatic redistribution rights.",
+        "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "snb_saron",
+      "status": "passed",
+      "checked_at": "2026-12-06T23:26:05.201829+00:00",
+      "count": 10,
+      "records_hash": "ff89e784a7ce26610642ba500ee7bf0841c90e629c1582fbb6bd65971ea98032",
+      "raw_hash": "36c2c458b6ab5fa00820af40a427f20875bdec8df85096a80791af2b755d4fca",
+      "validation_id": "d98eb3a0dbbb4157a0021d26783e8c9a",
+      "dataset_id": "e09a49d69e8f45a1b937bfb0360f34f3",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "snb_saron",
+        "status": "passed",
+        "checked_at": "2026-12-06T23:26:05.201829+00:00",
+        "count": 10,
+        "records_hash": "ff89e784a7ce26610642ba500ee7bf0841c90e629c1582fbb6bd65971ea98032",
+        "raw_hash": "36c2c458b6ab5fa00820af40a427f20875bdec8df85096a80791af2b755d4fca",
+        "validation_id": "d98eb3a0dbbb4157a0021d26783e8c9a",
+        "dataset_id": "e09a49d69e8f45a1b937bfb0360f34f3"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "stooq",
+      "status": "not_implemented",
+      "checked_at": "2026-12-05T18:57:37.431855+00:00",
+      "reason": "Manual CSV import. Automated downloads may be browser/CAPTCHA gated; client does not bypass access controls.",
+      "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "stooq",
+        "status": "not_implemented",
+        "checked_at": "2026-12-05T18:57:37.431855+00:00",
+        "reason": "Manual CSV import. Automated downloads may be browser/CAPTCHA gated; client does not bypass access controls.",
+        "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "tfl",
+      "status": "passed",
+      "checked_at": "2026-12-05T18:57:37.078634+00:00",
+      "count": 113,
+      "records_hash": "31c7fca06d8fb2953e2df76e3c9f9af01b276bbfec299d86b4a702527bd405e9",
+      "raw_hash": "397692fafc61a4cffaf20d1d1f65aab46d755b41af86b0a2d112f7d3ff3f1de0",
+      "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50",
+      "dataset_id": "dc0330efabb34004975895798d8f9bf8",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "tfl",
+        "status": "passed",
+        "checked_at": "2026-12-05T18:57:37.078634+00:00",
+        "count": 113,
+        "records_hash": "31c7fca06d8fb2953e2df76e3c9f9af01b276bbfec299d86b4a702527bd405e9",
+        "raw_hash": "397692fafc61a4cffaf20d1d1f65aab46d755b41af86b0a2d112f7d3ff3f1de0",
+        "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50",
+        "dataset_id": "dc0330efabb34004975895798d8f9bf8"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "tiingo",
+      "status": "blocked_credentials",
+      "checked_at": "2026-12-05T18:57:35.404894+00:00",
+      "reason": "Configure your own free/paid key or identity in local setup; no placeholder credential was sent.",
+      "missing_fields": [
+        "api_key"
+      ],
+      "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "tiingo",
+        "status": "blocked_credentials",
+        "checked_at": "2026-12-05T18:57:35.404894+00:00",
+        "reason": "Configure your own free/paid key or identity in local setup; no placeholder credential was sent.",
+        "missing_fields": [
+          "api_key"
+        ],
+        "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "twelve_data",
+      "status": "blocked_credentials",
+      "checked_at": "2026-12-05T18:57:35.404901+00:00",
+      "reason": "Configure your own free/paid key or identity in local setup; no placeholder credential was sent.",
+      "missing_fields": [
+        "api_key"
+      ],
+      "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "twelve_data",
+        "status": "blocked_credentials",
+        "checked_at": "2026-12-05T18:57:35.404901+00:00",
+        "reason": "Configure your own free/paid key or identity in local setup; no placeholder credential was sent.",
+        "missing_fields": [
+          "api_key"
+        ],
+        "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "usaspending",
+      "status": "passed",
+      "checked_at": "2026-12-05T18:57:36.798827+00:00",
+      "count": 50,
+      "records_hash": "1b3953c4c9d2ce97567fd2c2921b44fade2afd8304fd638e68f87b8b3283218c",
+      "raw_hash": "ba624f5a02c399368bbf4aeb06ff4f07e64b5d7de72190a28ed39d8504060422",
+      "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50",
+      "dataset_id": "13d7b0a82f764c7ea50b7d1df05a9c04",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "usaspending",
+        "status": "passed",
+        "checked_at": "2026-12-05T18:57:36.798827+00:00",
+        "count": 50,
+        "records_hash": "1b3953c4c9d2ce97567fd2c2921b44fade2afd8304fd638e68f87b8b3283218c",
+        "raw_hash": "ba624f5a02c399368bbf4aeb06ff4f07e64b5d7de72190a28ed39d8504060422",
+        "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50",
+        "dataset_id": "13d7b0a82f764c7ea50b7d1df05a9c04"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "usda_nass",
+      "status": "blocked_credentials",
+      "checked_at": "2026-12-05T18:57:35.744085+00:00",
+      "reason": "Configure your own free/paid key or identity in local setup; no placeholder credential was sent.",
+      "missing_fields": [
+        "api_key"
+      ],
+      "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "usda_nass",
+        "status": "blocked_credentials",
+        "checked_at": "2026-12-05T18:57:35.744085+00:00",
+        "reason": "Configure your own free/paid key or identity in local setup; no placeholder credential was sent.",
+        "missing_fields": [
+          "api_key"
+        ],
+        "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "uspto",
+      "status": "not_implemented",
+      "checked_at": "2026-12-05T18:57:37.431900+00:00",
+      "reason": "User registration/current API product required; configure documented REST feed. No assumed legacy endpoint.",
+      "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "uspto",
+        "status": "not_implemented",
+        "checked_at": "2026-12-05T18:57:37.431900+00:00",
+        "reason": "User registration/current API product required; configure documented REST feed. No assumed legacy endpoint.",
+        "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "world_bank",
+      "status": "passed",
+      "checked_at": "2026-12-05T18:57:34.588594+00:00",
+      "count": 66,
+      "records_hash": "f752640a72234abcd82d9d2908c1048e5bd5575e7ff556dd12e9242349a885c8",
+      "raw_hash": "5453772df1bffe2e19781fe799ab8be33462badd4d71bf27c22ce4f24c94b2a1",
+      "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50",
+      "dataset_id": "c27c63db64f24af9a0af1a34e734a3d4",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "world_bank",
+        "status": "passed",
+        "checked_at": "2026-12-05T18:57:34.588594+00:00",
+        "count": 66,
+        "records_hash": "f752640a72234abcd82d9d2908c1048e5bd5575e7ff556dd12e9242349a885c8",
+        "raw_hash": "5453772df1bffe2e19781fe799ab8be33462badd4d71bf27c22ce4f24c94b2a1",
+        "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50",
+        "dataset_id": "c27c63db64f24af9a0af1a34e734a3d4"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "world_monitor",
+      "status": "not_implemented",
+      "checked_at": "2026-12-05T18:57:37.431937+00:00",
+      "reason": "A public website is not a documented reusable feed. Verify API stability, provenance, history and reuse rights before enabling. No scraper or presumed connector.",
+      "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "world_monitor",
+        "status": "not_implemented",
+        "checked_at": "2026-12-05T18:57:37.431937+00:00",
+        "reason": "A public website is not a documented reusable feed. Verify API stability, provenance, history and reuse rights before enabling. No scraper or presumed connector.",
+        "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "x_api",
+      "status": "not_implemented",
+      "checked_at": "2026-12-05T18:57:37.431911+00:00",
+      "reason": "BYO contract/account. Configure an authorized JSON REST endpoint with custom_rest; provider-specific OAuth, pagination and schema mapping may require an additional adapter. No prepaid entitlement or automatic redistribution rights.",
+      "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "x_api",
+        "status": "not_implemented",
+        "checked_at": "2026-12-05T18:57:37.431911+00:00",
+        "reason": "BYO contract/account. Configure an authorized JSON REST endpoint with custom_rest; provider-specific OAuth, pagination and schema mapping may require an additional adapter. No prepaid entitlement or automatic redistribution rights.",
+        "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    },
+    {
+      "source_id": "yahoo_finance",
+      "status": "not_implemented",
+      "checked_at": "2026-12-05T18:57:37.431851+00:00",
+      "reason": "Unofficial wrapper; download permitted personal-use files externally and import CSV. No dependable licensed commercial adapter.",
+      "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50",
+      "basis": "explicit_provider_check",
+      "last_explicit_check": {
+        "source_id": "yahoo_finance",
+        "status": "not_implemented",
+        "checked_at": "2026-12-05T18:57:37.431851+00:00",
+        "reason": "Unofficial wrapper; download permitted personal-use files externally and import CSV. No dependable licensed commercial adapter.",
+        "validation_id": "b85e2467aa9e427ea7f7c2d1a6b9aa50"
+      },
+      "latest_ingestion": null,
+      "latest_successful_ingestion": null,
+      "explicit_check_superseded": false
+    }
+  ],
+  "summary": {
+    "blocked_configuration": 1,
+    "blocked_credentials": 11,
+    "data_ingested": 1,
+    "failed": 2,
+    "not_implemented": 34,
+    "passed": 41
+  },
+  "market_fits": [
+    {
+      "method": "sabr_calibrate",
+      "expiries": [
+        "2026-12-18T08:00:00Z"
+      ],
+      "accepted": true,
+      "reproduced": true,
+      "train": {
+        "count": 20,
+        "max_spread_residual": 3.3463642018459896,
+        "price_rmse": 34.15427547706117,
+        "spread_rmse": 1.6715154575097118,
+        "within_bid_ask_fraction": 0.35
+      },
+      "holdout": {
+        "count": 4,
+        "max_spread_residual": 2.340513045607833,
+        "price_rmse": 44.22842037915935,
+        "spread_rmse": 1.5739519383377734,
+        "within_bid_ask_fraction": 0.25
+      },
+      "optimizer_converged": true,
+      "pricing_converged": true,
+      "engine_sha256": "fcf8b1f9ac8d2907a779017f020973602a210e3e4502c958eaa372e68a15fe0e",
+      "receipt_hash": "e73252bc6217438e091181502db2b0d348eb57b066ee11c7b297d1b915ba5d05"
+    },
+    {
+      "method": "sabr_calibrate",
+      "expiries": [
+        "2026-12-25T08:00:00Z"
+      ],
+      "accepted": true,
+      "reproduced": true,
+      "train": {
+        "count": 20,
+        "max_spread_residual": 4.19668374586556,
+        "price_rmse": 42.411081332857336,
+        "spread_rmse": 1.7140689892075769,
+        "within_bid_ask_fraction": 0.35
+      },
+      "holdout": {
+        "count": 4,
+        "max_spread_residual": 1.56691580987156,
+        "price_rmse": 38.42906254496052,
+        "spread_rmse": 1.3107851604139367,
+        "within_bid_ask_fraction": 0.25
+      },
+      "optimizer_converged": true,
+      "pricing_converged": true,
+      "engine_sha256": "fcf8b1f9ac8d2907a779017f020973602a210e3e4502c958eaa372e68a15fe0e",
+      "receipt_hash": "07e78e82f9adee85b9219ed75f040b3d114f7afd3eb22ad3b777d2d377ba3759"
+    },
+    {
+      "method": "sabr_calibrate",
+      "expiries": [
+        "2027-01-29T08:00:00Z"
+      ],
+      "accepted": true,
+      "reproduced": true,
+      "train": {
+        "count": 20,
+        "max_spread_residual": 4.007999284053086,
+        "price_rmse": 53.85154885419742,
+        "spread_rmse": 1.9646757593218491,
+        "within_bid_ask_fraction": 0.35
+      },
+      "holdout": {
+        "count": 4,
+        "max_spread_residual": 2.6157665899359133,
+        "price_rmse": 52.66631319045943,
+        "spread_rmse": 1.94548481190478,
+        "within_bid_ask_fraction": 0.25
+      },
+      "optimizer_converged": true,
+      "pricing_converged": true,
+      "engine_sha256": "fcf8b1f9ac8d2907a779017f020973602a210e3e4502c958eaa372e68a15fe0e",
+      "receipt_hash": "f9d74f0ca0ddb8776eb224e4ea118cfb8fda20dcf97717de7728a3a16db4a2e3"
+    },
+    {
+      "method": "sabr_calibrate",
+      "expiries": [
+        "2027-02-26T08:00:00Z"
+      ],
+      "accepted": true,
+      "reproduced": true,
+      "train": {
+        "count": 20,
+        "max_spread_residual": 3.3600637244587035,
+        "price_rmse": 57.545302789197976,
+        "spread_rmse": 1.6834559497091697,
+        "within_bid_ask_fraction": 0.2
+      },
+      "holdout": {
+        "count": 4,
+        "max_spread_residual": 1.9945270507166162,
+        "price_rmse": 52.905146137269625,
+        "spread_rmse": 1.4122021039781085,
+        "within_bid_ask_fraction": 0.5
+      },
+      "optimizer_converged": true,
+      "pricing_converged": true,
+      "engine_sha256": "fcf8b1f9ac8d2907a779017f020973602a210e3e4502c958eaa372e68a15fe0e",
+      "receipt_hash": "b76fde0f45fff1c8af085d3ab179323cb40056782a427f58f58d6d08c0af51a7"
+    },
+    {
+      "method": "sabr_calibrate",
+      "expiries": [
+        "2027-03-26T08:00:00Z"
+      ],
+      "accepted": true,
+      "reproduced": true,
+      "train": {
+        "count": 20,
+        "max_spread_residual": 2.1823065518677423,
+        "price_rmse": 51.34141202884486,
+        "spread_rmse": 1.1871197445870583,
+        "within_bid_ask_fraction": 0.45
+      },
+      "holdout": {
+        "count": 4,
+        "max_spread_residual": 1.5735560573189975,
+        "price_rmse": 55.06479783829378,
+        "spread_rmse": 1.0388000183095514,
+        "within_bid_ask_fraction": 0.5
+      },
+      "optimizer_converged": true,
+      "pricing_converged": true,
+      "engine_sha256": "fcf8b1f9ac8d2907a779017f020973602a210e3e4502c958eaa372e68a15fe0e",
+      "receipt_hash": "f6c64a24e2524d12aa04cff986890c177644056c4a4041a54d5b2017a4027f4a"
+    },
+    {
+      "method": "sabr_calibrate",
+      "expiries": [
+        "2027-06-25T08:00:00Z"
+      ],
+      "accepted": true,
+      "reproduced": true,
+      "train": {
+        "count": 20,
+        "max_spread_residual": 1.1873432065468816,
+        "price_rmse": 32.416797108552714,
+        "spread_rmse": 0.6176005573913016,
+        "within_bid_ask_fraction": 0.9
+      },
+      "holdout": {
+        "count": 4,
+        "max_spread_residual": 0.5634872967550655,
+        "price_rmse": 26.953897861262902,
+        "spread_rmse": 0.40766213142928837,
+        "within_bid_ask_fraction": 1
+      },
+      "optimizer_converged": true,
+      "pricing_converged": true,
+      "engine_sha256": "fcf8b1f9ac8d2907a779017f020973602a210e3e4502c958eaa372e68a15fe0e",
+      "receipt_hash": "0d6c7edf0851cbafc1cd28e3620c9bfdd7eaa7e712a32adb277a341fb7dad295"
+    },
+    {
+      "method": "sabr_calibrate",
+      "expiries": [
+        "2027-09-24T08:00:00Z"
+      ],
+      "accepted": true,
+      "reproduced": true,
+      "train": {
+        "count": 20,
+        "max_spread_residual": 0.7410450476678531,
+        "price_rmse": 23.480211432039873,
+        "spread_rmse": 0.33060734337463477,
+        "within_bid_ask_fraction": 1
+      },
+      "holdout": {
+        "count": 4,
+        "max_spread_residual": 0.4048877882429188,
+        "price_rmse": 23.463078916988927,
+        "spread_rmse": 0.27271996291388273,
+        "within_bid_ask_fraction": 1
+      },
+      "optimizer_converged": true,
+      "pricing_converged": true,
+      "engine_sha256": "fcf8b1f9ac8d2907a779017f020973602a210e3e4502c958eaa372e68a15fe0e",
+      "receipt_hash": "2653e3f35c31a3bb58064e62cb989856ffdd7d64b1fad4e7a30605e42018eb5d"
+    },
+    {
+      "method": "heston_calibrate",
+      "expiries": [
+        "2026-12-25T08:00:00Z",
+        "2027-02-26T08:00:00Z",
+        "2027-06-25T08:00:00Z"
+      ],
+      "accepted": false,
+      "reproduced": true,
+      "train": {
+        "count": 24,
+        "max_spread_residual": 4.55040917166747,
+        "price_rmse": 55.693400679570765,
+        "spread_rmse": 2.07007944849207,
+        "within_bid_ask_fraction": 0.4166666666666667
+      },
+      "holdout": {
+        "count": 6,
+        "max_spread_residual": 4.276476303975499,
+        "price_rmse": 37.175297307265005,
+        "spread_rmse": 1.9149638254769308,
+        "within_bid_ask_fraction": 0.5
+      },
+      "optimizer_converged": true,
+      "pricing_converged": true,
+      "engine_sha256": "fcf8b1f9ac8d2907a779017f020973602a210e3e4502c958eaa372e68a15fe0e",
+      "receipt_hash": "2c7896546f5372b33215364c55e9a42e608cd33b9bfc6e27426af253cccdec7b"
+    }
+  ],
+  "reference_checks": 6901,
+  "engine_sha256": "cffa1841b0d4081c48d88433344878d1efe4a41060c46115f7ee633f742b90ff",
+  "scope": "Sanitized dated source observations, explicit query checks and numerical summaries only; data_ingested is not a fresh passing validation query. Credentials, raw responses, complete quote chains and personal registry are excluded."
+}

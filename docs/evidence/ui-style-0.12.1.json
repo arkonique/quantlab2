@@ -1,0 +1,66 @@
+{
+  "schema": "quantlab2.ui-style-evidence.v1",
+  "status": "passed",
+  "version": "0.12.1",
+  "checked_at": "2026-12-08T01:27:45.042304+00:00",
+  "styles_sha256": {
+    "web/styles.css": "53e2f921df9f80ba9c48185854149b614f1a01723c4585d2f4ad4346f5002648",
+    "web/tour.css": "c6aef7e64e19b290f358fed3dd408034482e8bf9c91c29f80fdcb3a70bc0ff79",
+    "web/exports.css": "6e448f721e21daab4f0be0bb9e9d884278fe4c355e73818bef510548bbaf710d"
+  },
+  "changes": {
+    "body_font_px": 14,
+    "panel_radius_px": 16,
+    "control_radius_px": 10,
+    "dialog_radius_px": 20,
+    "panel_bottom_border_px": 4,
+    "sidebar_border_px": 3,
+    "main_padding_desktop_px": [
+      36,
+      32
+    ]
+  },
+  "browser_checks": {
+    "desktop_dark_workspace": "passed",
+    "desktop_light_option_form": "passed",
+    "tablet_workspace_1024x768": "passed",
+    "tablet_manual_dialog_1024x768": "passed",
+    "phone_export_dialog_390x844": "passed",
+    "phone_tour_390x844": "passed",
+    "phone_offer_wrapped_actions": "passed",
+    "page_horizontal_overflow": "none in checked views",
+    "console_errors": 0,
+    "tour_phone_bounds_px": {
+      "left": 10,
+      "right": 370,
+      "document_client_width": 380
+    },
+    "manual_body_font_px": 14,
+    "tour_body_font_px": 14,
+    "export_phone_grid_columns": 1
+  },
+  "appearance_retained": [
+    "orange primary",
+    "light black / dark white secondary",
+    "red and green statuses",
+    "serif headings",
+    "sans-serif body",
+    "custom scrollbars"
+  ],
+  "deployed_service": "authenticated loopback on port8765",
+  "configured_connections": 42,
+  "user_paper_account_count": 0,
+  "production_preferences_unchanged": true,
+  "provider_requests": 0,
+  "orders_sent": 0,
+  "native_engine_sha256": "cffa1841b0d4081c48d88433344878d1efe4a41060c46115f7ee633f742b90ff",
+  "validation_scope": "Shared dashboard CSS checked through the browser. Native host and numerical logic unchanged; no new full regression run claimed.",
+  "retained_regression": {
+    "version": "0.12.0",
+    "tests": 1030,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "receipt_hash": "d1fd6807022d1824a5beea87e62f0d96b6b014b78ba33af22a40323099645d6e"
+}

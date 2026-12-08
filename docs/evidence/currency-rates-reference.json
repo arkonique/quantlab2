@@ -1,0 +1,405 @@
+{
+  "schema_version": 1,
+  "created_utc": "2026-12-07T07:39:20.622322+00:00",
+  "status": "passed",
+  "checks": 9934,
+  "failed": 0,
+  "currencies": [
+    "USD",
+    "EUR",
+    "GBP",
+    "JPY",
+    "CHF",
+    "CAD",
+    "AUD",
+    "NZD"
+  ],
+  "calendar_comparisons": [
+    {
+      "currency": "USD",
+      "calendar": "US_SOFR",
+      "quantlib_calendar": "SOFR fixing calendar",
+      "from": "2018-01-01",
+      "through": "2100-12-31",
+      "individual_dates_compared": 30315,
+      "official_overlays": []
+    },
+    {
+      "currency": "EUR",
+      "calendar": "EUR_TARGET",
+      "quantlib_calendar": "TARGET",
+      "from": "2018-01-01",
+      "through": "2100-12-31",
+      "individual_dates_compared": 30315,
+      "official_overlays": []
+    },
+    {
+      "currency": "GBP",
+      "calendar": "GBP_LONDON",
+      "quantlib_calendar": "London stock exchange",
+      "from": "2018-01-01",
+      "through": "2100-12-31",
+      "individual_dates_compared": 30315,
+      "official_overlays": []
+    },
+    {
+      "currency": "JPY",
+      "calendar": "JPY_TOKYO",
+      "quantlib_calendar": "Japan",
+      "from": "2018-01-01",
+      "through": "2099-12-31",
+      "individual_dates_compared": 29950,
+      "official_overlays": []
+    },
+    {
+      "currency": "CHF",
+      "calendar": "CHF_ZURICH",
+      "quantlib_calendar": "Switzerland",
+      "from": "2018-01-01",
+      "through": "2100-12-31",
+      "individual_dates_compared": 30315,
+      "official_overlays": []
+    },
+    {
+      "currency": "CAD",
+      "calendar": "CAD_TORONTO",
+      "quantlib_calendar": "Canada",
+      "from": "2018-01-01",
+      "through": "2100-12-31",
+      "individual_dates_compared": 30315,
+      "official_overlays": []
+    },
+    {
+      "currency": "AUD",
+      "calendar": "AUD_SYDNEY",
+      "quantlib_calendar": "QL Australia + official NSW 2026/2027 overlays",
+      "from": "2018-01-01",
+      "through": "2100-12-31",
+      "individual_dates_compared": 30315,
+      "official_overlays": [
+        "2026-04-27 NSW additional ANZAC holiday",
+        "2027-04-26 NSW additional ANZAC holiday"
+      ]
+    },
+    {
+      "currency": "NZD",
+      "calendar": "NZD_NZFMA",
+      "quantlib_calendar": "JoinBusinessDays(New Zealand (Wellington), New Zealand (Auckland))",
+      "from": "2018-01-01",
+      "through": "2052-12-31",
+      "individual_dates_compared": 12784,
+      "official_overlays": [
+        "NZFMA: both regional anniversaries closed before 2026; neither from 2026"
+      ]
+    }
+  ],
+  "calendars_only": false,
+  "groups": {
+    "calendar_coverage": {
+      "checks": 8,
+      "failed": 0,
+      "maximum_absolute_error": 0.0,
+      "tolerances": [
+        {
+          "absolute": 0,
+          "relative": 0
+        }
+      ],
+      "failures": []
+    },
+    "calendar_all_dates_quantlib_and_official_overlays": {
+      "checks": 7380,
+      "failed": 0,
+      "maximum_absolute_error": 0.0,
+      "tolerances": [
+        {
+          "absolute": 0,
+          "relative": 0
+        }
+      ],
+      "failures": []
+    },
+    "currency_profile_identity": {
+      "checks": 8,
+      "failed": 0,
+      "maximum_absolute_error": 0.0,
+      "tolerances": [
+        {
+          "absolute": 0,
+          "relative": 0
+        }
+      ],
+      "failures": []
+    },
+    "canadian_calendar_distinctions": {
+      "checks": 1,
+      "failed": 0,
+      "maximum_absolute_error": 0.0,
+      "tolerances": [
+        {
+          "absolute": 0,
+          "relative": 0
+        }
+      ],
+      "failures": []
+    },
+    "nzfma_2026_regime": {
+      "checks": 1,
+      "failed": 0,
+      "maximum_absolute_error": 0.0,
+      "tolerances": [
+        {
+          "absolute": 0,
+          "relative": 0
+        }
+      ],
+      "failures": []
+    },
+    "dated_fixed_schedule": {
+      "checks": 8,
+      "failed": 0,
+      "maximum_absolute_error": 0.0,
+      "tolerances": [
+        {
+          "absolute": 0,
+          "relative": 0
+        }
+      ],
+      "failures": []
+    },
+    "currency_coupon_day_counts": {
+      "checks": 8,
+      "failed": 0,
+      "maximum_absolute_error": 0.0,
+      "tolerances": [
+        {
+          "absolute": 1e-13,
+          "relative": 1e-13
+        }
+      ],
+      "failures": []
+    },
+    "term_rate_period_day_count": {
+      "checks": 16,
+      "failed": 0,
+      "maximum_absolute_error": 0.0,
+      "tolerances": [
+        {
+          "absolute": 1e-13,
+          "relative": 1e-13
+        }
+      ],
+      "failures": []
+    },
+    "currency_term_swap_pv": {
+      "checks": 8,
+      "failed": 0,
+      "maximum_absolute_error": 5.047695594839752e-11,
+      "tolerances": [
+        {
+          "absolute": 3e-07,
+          "relative": 2e-10
+        }
+      ],
+      "failures": []
+    },
+    "overnight_currency_quantlib_amount": {
+      "checks": 384,
+      "failed": 0,
+      "maximum_absolute_error": 1.364497848044266e-09,
+      "tolerances": [
+        {
+          "absolute": 3e-07,
+          "relative": 2e-10
+        }
+      ],
+      "failures": []
+    },
+    "overnight_currency_independent_product": {
+      "checks": 384,
+      "failed": 0,
+      "maximum_absolute_error": 1.4489955901808571e-09,
+      "tolerances": [
+        {
+          "absolute": 3e-07,
+          "relative": 2e-10
+        }
+      ],
+      "failures": []
+    },
+    "overnight_currency_accrual_weights": {
+      "checks": 384,
+      "failed": 0,
+      "maximum_absolute_error": 0.0,
+      "tolerances": [
+        {
+          "absolute": 1e-13,
+          "relative": 1e-13
+        }
+      ],
+      "failures": []
+    },
+    "overnight_currency_index_forwards": {
+      "checks": 384,
+      "failed": 0,
+      "maximum_absolute_error": 1.477741540245603e-13,
+      "tolerances": [
+        {
+          "absolute": 1e-11,
+          "relative": 2e-10
+        }
+      ],
+      "failures": []
+    },
+    "overnight_currency_payment_dates": {
+      "checks": 384,
+      "failed": 0,
+      "maximum_absolute_error": 0.0,
+      "tolerances": [
+        {
+          "absolute": 1e-13,
+          "relative": 1e-13
+        }
+      ],
+      "failures": []
+    },
+    "currency_future_telescopic_identity": {
+      "checks": 48,
+      "failed": 0,
+      "maximum_absolute_error": 0.0,
+      "tolerances": [
+        {
+          "absolute": 3e-07,
+          "relative": 2e-10
+        }
+      ],
+      "failures": []
+    },
+    "currency_required_fixing_guards": {
+      "checks": 72,
+      "failed": 0,
+      "maximum_absolute_error": 0.0,
+      "tolerances": [
+        {
+          "absolute": 0,
+          "relative": 0
+        }
+      ],
+      "failures": []
+    },
+    "currency_leg_identity_guards": {
+      "checks": 8,
+      "failed": 0,
+      "maximum_absolute_error": 0.0,
+      "tolerances": [
+        {
+          "absolute": 0,
+          "relative": 0
+        }
+      ],
+      "failures": []
+    },
+    "currency_multicurve_bootstrap_acceptance": {
+      "checks": 8,
+      "failed": 0,
+      "maximum_absolute_error": 0.0,
+      "tolerances": [
+        {
+          "absolute": 0,
+          "relative": 0
+        }
+      ],
+      "failures": []
+    },
+    "currency_quantlib_discount_and_projection_nodes": {
+      "checks": 24,
+      "failed": 0,
+      "maximum_absolute_error": 3.280586913234629e-11,
+      "tolerances": [
+        {
+          "absolute": 2e-09,
+          "relative": 2e-09
+        }
+      ],
+      "failures": []
+    },
+    "currency_quantlib_term_basis_pv": {
+      "checks": 16,
+      "failed": 0,
+      "maximum_absolute_error": 2.8238282538950443e-05,
+      "tolerances": [
+        {
+          "absolute": 7e-05,
+          "relative": 2e-09
+        }
+      ],
+      "failures": []
+    },
+    "currency_full_quote_refit_acceptance": {
+      "checks": 16,
+      "failed": 0,
+      "maximum_absolute_error": 0.0,
+      "tolerances": [
+        {
+          "absolute": 0,
+          "relative": 0
+        }
+      ],
+      "failures": []
+    },
+    "currency_quantlib_full_quote_refits": {
+      "checks": 192,
+      "failed": 0,
+      "maximum_absolute_error": 2.883690513044712e-05,
+      "tolerances": [
+        {
+          "absolute": 0.00012,
+          "relative": 2e-08
+        }
+      ],
+      "failures": []
+    },
+    "currency_quote_refit_residual_gates": {
+      "checks": 192,
+      "failed": 0,
+      "maximum_absolute_error": 0.0,
+      "tolerances": [
+        {
+          "absolute": 0,
+          "relative": 0
+        }
+      ],
+      "failures": []
+    }
+  },
+  "versions": {
+    "python": "3.15.1",
+    "quantlib": "1.44",
+    "numpy": "2.5.4"
+  },
+  "engine_sha256": "cffa1841b0d4081c48d88433344878d1efe4a41060c46115f7ee633f742b90ff",
+  "reference_script_sha256": "93a5fdc33fd52fc388dd319125380fae4b81be718912a0092daf2ca063127b0e",
+  "dependencies": {
+    "scripts/validate_multicurve.py": "c245f4efd1a1cfd4dfae7d39cf9e69455ac790e6d841c05af1ec553ce1e685a8",
+    "scripts/validate_convex_surfaces.py": "a47aa03e9cfdc28de531471e4b688ff363b7412986f01105dec159dfbaf9dadb",
+    "quantlab/rate_instruments.py": "5061d4858e2e44f99cb3f27ddf200bed0e365a80b2425639b4b948e21b55ce20",
+    "quantlab/rate_conventions.py": "feb9c794521da7bf5e94269239c103f3b4cac8519286c4b653974c15bd7c9bfd"
+  },
+  "primary_sources": [
+    "https://www.bankofcanada.ca/rates/interest-rates/corra/methodology-calculating-corra/",
+    "https://www.bankofcanada.ca/wp-content/uploads/2021/12/CORRA-in-arrears-methodology.pdf",
+    "https://www.bankofengland.co.uk/markets/sonia-benchmark/sonia-key-features-and-policies",
+    "https://www.tfx.co.jp/en/rules/pdf/w-06.pdf",
+    "https://www.nsw.gov.au/about-nsw/public-holidays",
+    "https://www.rba.gov.au/schedules-events/bank-holidays-2026.html",
+    "https://www.asxonline.com/content/asxonline/public/notices/2026/march/0317.26.03.html",
+    "https://www.newyorkfed.org/markets/opolicy/operating_policy_260312a"
+  ],
+  "limits": [
+    "All quotes, rates, trades and availability receipts here are synthetic numerical fixtures; there is no live multi-currency market-fit claim.",
+    "Every declared calendar date is compared, grouped by month. QuantLib parity and identified official overrides are not official guarantees of future holidays.",
+    "NZD published Matariki dates bound the default calendar through 2052. NZFMA's 2026 anniversary-calendar regime is distinguished from legacy regional calendars. Japan ends in 2099 because the next-century equinox projection is not validated.",
+    "Supported single-currency valuations do not implement FX conversion, cross-currency swaps, FX basis, collateral-currency choices or legal convention certification."
+  ],
+  "receipt_hash": "8f69cfdcd7d85be512348395a5de5cf33cff57327501a20774fe4f3e128088eb"
+}

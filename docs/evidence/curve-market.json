@@ -1,0 +1,3253 @@
+{
+  "id": "1ca92f55f8db445890d503d0a5a9f245",
+  "kind": "received-published-curve-independent-validation",
+  "started_at": "2026-12-07T07:43:12.886574+00:00",
+  "engine_sha256": "cffa1841b0d4081c48d88433344878d1efe4a41060c46115f7ee633f742b90ff",
+  "validator_sha256": "0dfbfe9c1ad004564b41d6f2e2cc149d8c56b363e2b45ae3eafb2f27e2d2b289",
+  "checks": [
+    {
+      "currency": "CHF",
+      "case": "exact published six-decimal-percent SARON source conversion",
+      "actual": 0.0,
+      "expected": 0.0,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "CHF",
+      "case": "latest filtered SARON receipt exact source conversion",
+      "actual": 0.0,
+      "expected": 0.0,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "CAD",
+      "case": "all normalized Atlantis factors match original received JSON",
+      "actual": 0.0,
+      "expected": 0.0,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "CAD",
+      "case": "fixed coupon PV versus independent source-DF sum",
+      "actual": 63187.72478908294,
+      "expected": 63187.72478908294,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 2e-07,
+      "passed": true
+    },
+    {
+      "currency": "CAD",
+      "case": "overnight coupon PV versus independent source-DF ratios",
+      "actual": 142575.8689429309,
+      "expected": 142575.86894293083,
+      "absolute_error": 5.820766091346741e-11,
+      "absolute_tolerance": 2e-07,
+      "passed": true
+    },
+    {
+      "currency": "CAD",
+      "case": "swap PV versus independent source-DF cashflows",
+      "actual": 79388.14415384794,
+      "expected": 79388.14415384788,
+      "absolute_error": 5.820766091346741e-11,
+      "absolute_tolerance": 3e-07,
+      "passed": true
+    },
+    {
+      "currency": "CAD",
+      "case": "actual source-node interpolation versus QuantLib",
+      "actual": 0.9898169656178318,
+      "expected": 0.9898169656178318,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "CAD",
+      "case": "actual source-node interpolation versus QuantLib",
+      "actual": 0.9641403042537458,
+      "expected": 0.9641403042537458,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "CAD",
+      "case": "actual source-node interpolation versus QuantLib",
+      "actual": 0.9624701721694692,
+      "expected": 0.9624701721694692,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "CAD",
+      "case": "actual source-node interpolation versus QuantLib",
+      "actual": 0.9161592498566891,
+      "expected": 0.9161592498566891,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "CAD",
+      "case": "actual source-node interpolation versus QuantLib",
+      "actual": 0.9146401909400161,
+      "expected": 0.9146401909400161,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "CAD",
+      "case": "actual source-node interpolation versus QuantLib",
+      "actual": 0.8646281464418354,
+      "expected": 0.8646281464418354,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "CAD",
+      "case": "actual source-node interpolation versus QuantLib",
+      "actual": 0.8631618381953448,
+      "expected": 0.8631618381953448,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "CAD",
+      "case": "full published grid roll_anchor_df_error",
+      "actual": 0.0,
+      "expected": 0.0,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "CAD",
+      "case": "full published grid rolled_node_time_error",
+      "actual": 0.0,
+      "expected": 0.0,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "CAD",
+      "case": "full published grid rolled_node_df_error",
+      "actual": 0.0,
+      "expected": 0.0,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "CAD",
+      "case": "full published grid query_df_error",
+      "actual": 1.1102230246251565e-16,
+      "expected": 0.0,
+      "absolute_error": 1.1102230246251565e-16,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "CAD",
+      "case": "full published grid continuous_zero_conversion_error",
+      "actual": 5.551115123125783e-17,
+      "expected": 0.0,
+      "absolute_error": 5.551115123125783e-17,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "CAD",
+      "case": "native published source node count retained",
+      "actual": 32,
+      "expected": 32,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "CAD",
+      "case": "native published overnight projection alias exact",
+      "actual": 1,
+      "expected": 1,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "CAD",
+      "case": "immutable source parent all_reproduced",
+      "actual": 1,
+      "expected": 1,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "CAD",
+      "case": "immutable source parent parent_source_identity_exact",
+      "actual": 1,
+      "expected": 1,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "CAD",
+      "case": "immutable source parent child_source_identity_exact",
+      "actual": 1,
+      "expected": 1,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "CAD",
+      "case": "immutable source parent child_parent_receipt_exact",
+      "actual": 1,
+      "expected": 1,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "CAD",
+      "case": "bound source query versus independent rolled curve",
+      "actual": 1.1102230246251565e-16,
+      "expected": 0.0,
+      "absolute_error": 1.1102230246251565e-16,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "CAD",
+      "case": "bound dated child versus independent source-factor PV",
+      "actual": 1.2369127944111824e-10,
+      "expected": 0.0,
+      "absolute_error": 1.2369127944111824e-10,
+      "absolute_tolerance": 3e-07,
+      "passed": true
+    },
+    {
+      "currency": "CAD",
+      "case": "source unavailable before actual receipt",
+      "actual": 1,
+      "expected": 1,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "CAD",
+      "case": "foreign currency source rejected",
+      "actual": 1,
+      "expected": 1,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "CAD",
+      "case": "late source node rejected",
+      "actual": 1,
+      "expected": 1,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "CAD",
+      "case": "published nodes rejected as independent market quote calibration",
+      "actual": 1,
+      "expected": 1,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "GBP",
+      "case": "fixed coupon PV versus independent source-DF sum",
+      "actual": 60509.54230422686,
+      "expected": 60509.54230422686,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 2e-07,
+      "passed": true
+    },
+    {
+      "currency": "GBP",
+      "case": "overnight coupon PV versus independent source-DF ratios",
+      "actual": 194235.45005645414,
+      "expected": 194235.45005645417,
+      "absolute_error": 2.9103830456733704e-11,
+      "absolute_tolerance": 2e-07,
+      "passed": true
+    },
+    {
+      "currency": "GBP",
+      "case": "swap PV versus independent source-DF cashflows",
+      "actual": 133725.90775222727,
+      "expected": 133725.9077522273,
+      "absolute_error": 2.9103830456733704e-11,
+      "absolute_tolerance": 3e-07,
+      "passed": true
+    },
+    {
+      "currency": "GBP",
+      "case": "actual source-node interpolation versus QuantLib",
+      "actual": 0.985123289338302,
+      "expected": 0.985123289338302,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "GBP",
+      "case": "actual source-node interpolation versus QuantLib",
+      "actual": 0.9480022785667717,
+      "expected": 0.9480022785667717,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "GBP",
+      "case": "actual source-node interpolation versus QuantLib",
+      "actual": 0.9456623858452577,
+      "expected": 0.9456623858452577,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "GBP",
+      "case": "actual source-node interpolation versus QuantLib",
+      "actual": 0.881999391606265,
+      "expected": 0.881999391606265,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "GBP",
+      "case": "actual source-node interpolation versus QuantLib",
+      "actual": 0.879955240336268,
+      "expected": 0.879955240336268,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "GBP",
+      "case": "actual source-node interpolation versus QuantLib",
+      "actual": 0.8139783322114577,
+      "expected": 0.8139783322114577,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "GBP",
+      "case": "actual source-node interpolation versus QuantLib",
+      "actual": 0.8121135061074268,
+      "expected": 0.8121135061074268,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "GBP",
+      "case": "full published grid roll_anchor_df_error",
+      "actual": 0.0,
+      "expected": 0.0,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "GBP",
+      "case": "full published grid rolled_node_time_error",
+      "actual": 0.0,
+      "expected": 0.0,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "GBP",
+      "case": "full published grid rolled_node_df_error",
+      "actual": 0.0,
+      "expected": 0.0,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "GBP",
+      "case": "full published grid query_df_error",
+      "actual": 1.1102230246251565e-16,
+      "expected": 0.0,
+      "absolute_error": 1.1102230246251565e-16,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "GBP",
+      "case": "full published grid continuous_zero_conversion_error",
+      "actual": 0.0,
+      "expected": 0.0,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "GBP",
+      "case": "native published source node count retained",
+      "actual": 60,
+      "expected": 60,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "GBP",
+      "case": "native published overnight projection alias exact",
+      "actual": 1,
+      "expected": 1,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "GBP",
+      "case": "immutable source parent all_reproduced",
+      "actual": 1,
+      "expected": 1,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "GBP",
+      "case": "immutable source parent parent_source_identity_exact",
+      "actual": 1,
+      "expected": 1,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "GBP",
+      "case": "immutable source parent child_source_identity_exact",
+      "actual": 1,
+      "expected": 1,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "GBP",
+      "case": "immutable source parent child_parent_receipt_exact",
+      "actual": 1,
+      "expected": 1,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "GBP",
+      "case": "bound source query versus independent rolled curve",
+      "actual": 0.0,
+      "expected": 0.0,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "GBP",
+      "case": "bound dated child versus independent source-factor PV",
+      "actual": 2.9103830456733704e-11,
+      "expected": 0.0,
+      "absolute_error": 2.9103830456733704e-11,
+      "absolute_tolerance": 3e-07,
+      "passed": true
+    },
+    {
+      "currency": "GBP",
+      "case": "source unavailable before actual receipt",
+      "actual": 1,
+      "expected": 1,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "GBP",
+      "case": "foreign currency source rejected",
+      "actual": 1,
+      "expected": 1,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "GBP",
+      "case": "late source node rejected",
+      "actual": 1,
+      "expected": 1,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "GBP",
+      "case": "published nodes rejected as independent market quote calibration",
+      "actual": 1,
+      "expected": 1,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "CHF",
+      "case": "all normalized source factors match original received CSV",
+      "actual": 11373,
+      "expected": 11373,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "CHF",
+      "case": "fixed coupon PV versus independent source-DF sum",
+      "actual": 68977.17800068243,
+      "expected": 68977.17800068243,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 2e-07,
+      "passed": true
+    },
+    {
+      "currency": "CHF",
+      "case": "overnight coupon PV versus independent source-DF ratios",
+      "actual": 27601.05101347208,
+      "expected": 27601.05101347227,
+      "absolute_error": 1.9281287677586079e-10,
+      "absolute_tolerance": 2e-07,
+      "passed": true
+    },
+    {
+      "currency": "CHF",
+      "case": "swap PV versus independent source-DF cashflows",
+      "actual": -41376.126987210344,
+      "expected": -41376.126987210155,
+      "absolute_error": 1.8917489796876907e-10,
+      "absolute_tolerance": 3e-07,
+      "passed": true
+    },
+    {
+      "currency": "CHF",
+      "case": "actual source-node interpolation versus QuantLib",
+      "actual": 0.9999350682740715,
+      "expected": 0.9999350682740715,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "CHF",
+      "case": "actual source-node interpolation versus QuantLib",
+      "actual": 0.9966404444802922,
+      "expected": 0.9966404444802922,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "CHF",
+      "case": "actual source-node interpolation versus QuantLib",
+      "actual": 0.99635043924311,
+      "expected": 0.99635043924311,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "CHF",
+      "case": "actual source-node interpolation versus QuantLib",
+      "actual": 0.9877591385232831,
+      "expected": 0.9877591385232831,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "CHF",
+      "case": "actual source-node interpolation versus QuantLib",
+      "actual": 0.9874535241674641,
+      "expected": 0.9874535241674641,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "CHF",
+      "case": "actual source-node interpolation versus QuantLib",
+      "actual": 0.97680762169278,
+      "expected": 0.97680762169278,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "CHF",
+      "case": "actual source-node interpolation versus QuantLib",
+      "actual": 0.9764911302861133,
+      "expected": 0.9764911302861133,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "CHF",
+      "case": "full published grid roll_anchor_df_error",
+      "actual": 0.0,
+      "expected": 0.0,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "CHF",
+      "case": "full published grid rolled_node_time_error",
+      "actual": 0.0,
+      "expected": 0.0,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "CHF",
+      "case": "full published grid rolled_node_df_error",
+      "actual": 0.0,
+      "expected": 0.0,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "CHF",
+      "case": "full published grid query_df_error",
+      "actual": 0.0,
+      "expected": 0.0,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "CHF",
+      "case": "full published grid continuous_zero_conversion_error",
+      "actual": 0.0,
+      "expected": 0.0,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "CHF",
+      "case": "native published source node count retained",
+      "actual": 11373,
+      "expected": 11373,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "CHF",
+      "case": "native published overnight projection alias exact",
+      "actual": 1,
+      "expected": 1,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "CHF",
+      "case": "immutable source parent all_reproduced",
+      "actual": 1,
+      "expected": 1,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "CHF",
+      "case": "immutable source parent parent_source_identity_exact",
+      "actual": 1,
+      "expected": 1,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "CHF",
+      "case": "immutable source parent child_source_identity_exact",
+      "actual": 1,
+      "expected": 1,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "CHF",
+      "case": "immutable source parent child_parent_receipt_exact",
+      "actual": 1,
+      "expected": 1,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "CHF",
+      "case": "bound source query versus independent rolled curve",
+      "actual": 0.0,
+      "expected": 0.0,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "CHF",
+      "case": "bound dated child versus independent source-factor PV",
+      "actual": 1.8189894035458565e-11,
+      "expected": 0.0,
+      "absolute_error": 1.8189894035458565e-11,
+      "absolute_tolerance": 3e-07,
+      "passed": true
+    },
+    {
+      "currency": "CHF",
+      "case": "source unavailable before actual receipt",
+      "actual": 1,
+      "expected": 1,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "CHF",
+      "case": "foreign currency source rejected",
+      "actual": 1,
+      "expected": 1,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "CHF",
+      "case": "late source node rejected",
+      "actual": 1,
+      "expected": 1,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "CHF",
+      "case": "published nodes rejected as independent market quote calibration",
+      "actual": 1,
+      "expected": 1,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "JPY",
+      "case": "all normalized source factors match original received CSV",
+      "actual": 11373,
+      "expected": 11373,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "JPY",
+      "case": "fixed coupon PV versus independent source-DF sum",
+      "actual": 65842.28405350281,
+      "expected": 65842.28405350282,
+      "absolute_error": 1.4551915228366852e-11,
+      "absolute_tolerance": 2e-07,
+      "passed": true
+    },
+    {
+      "currency": "JPY",
+      "case": "overnight coupon PV versus independent source-DF ratios",
+      "actual": 93447.33122682251,
+      "expected": 93447.33122682269,
+      "absolute_error": 1.7462298274040222e-10,
+      "absolute_tolerance": 2e-07,
+      "passed": true
+    },
+    {
+      "currency": "JPY",
+      "case": "swap PV versus independent source-DF cashflows",
+      "actual": 27605.047173319705,
+      "expected": 27605.047173319865,
+      "absolute_error": 1.6007106751203537e-10,
+      "absolute_tolerance": 3e-07,
+      "passed": true
+    },
+    {
+      "currency": "JPY",
+      "case": "actual source-node interpolation versus QuantLib",
+      "actual": 0.9948560249457171,
+      "expected": 0.9948560249457171,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "JPY",
+      "case": "actual source-node interpolation versus QuantLib",
+      "actual": 0.980760155311019,
+      "expected": 0.980760155311019,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "JPY",
+      "case": "actual source-node interpolation versus QuantLib",
+      "actual": 0.97982474103285,
+      "expected": 0.97982474103285,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "JPY",
+      "case": "actual source-node interpolation versus QuantLib",
+      "actual": 0.9515483058551575,
+      "expected": 0.9515483058551575,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "JPY",
+      "case": "actual source-node interpolation versus QuantLib",
+      "actual": 0.9505213958088584,
+      "expected": 0.9505213958088584,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "JPY",
+      "case": "actual source-node interpolation versus QuantLib",
+      "actual": 0.91331202796687,
+      "expected": 0.91331202796687,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "JPY",
+      "case": "actual source-node interpolation versus QuantLib",
+      "actual": 0.9121545637115868,
+      "expected": 0.9121545637115868,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "JPY",
+      "case": "full published grid roll_anchor_df_error",
+      "actual": 0.0,
+      "expected": 0.0,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "JPY",
+      "case": "full published grid rolled_node_time_error",
+      "actual": 0.0,
+      "expected": 0.0,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "JPY",
+      "case": "full published grid rolled_node_df_error",
+      "actual": 0.0,
+      "expected": 0.0,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "JPY",
+      "case": "full published grid query_df_error",
+      "actual": 1.1102230246251565e-16,
+      "expected": 0.0,
+      "absolute_error": 1.1102230246251565e-16,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "JPY",
+      "case": "full published grid continuous_zero_conversion_error",
+      "actual": 1.1102230246251565e-16,
+      "expected": 0.0,
+      "absolute_error": 1.1102230246251565e-16,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "JPY",
+      "case": "native published source node count retained",
+      "actual": 11373,
+      "expected": 11373,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "JPY",
+      "case": "native published overnight projection alias exact",
+      "actual": 1,
+      "expected": 1,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "JPY",
+      "case": "immutable source parent all_reproduced",
+      "actual": 1,
+      "expected": 1,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "JPY",
+      "case": "immutable source parent parent_source_identity_exact",
+      "actual": 1,
+      "expected": 1,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "JPY",
+      "case": "immutable source parent child_source_identity_exact",
+      "actual": 1,
+      "expected": 1,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "JPY",
+      "case": "immutable source parent child_parent_receipt_exact",
+      "actual": 1,
+      "expected": 1,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "JPY",
+      "case": "bound source query versus independent rolled curve",
+      "actual": 1.1102230246251565e-16,
+      "expected": 0.0,
+      "absolute_error": 1.1102230246251565e-16,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "JPY",
+      "case": "bound dated child versus independent source-factor PV",
+      "actual": 4.3655745685100555e-11,
+      "expected": 0.0,
+      "absolute_error": 4.3655745685100555e-11,
+      "absolute_tolerance": 3e-07,
+      "passed": true
+    },
+    {
+      "currency": "JPY",
+      "case": "source unavailable before actual receipt",
+      "actual": 1,
+      "expected": 1,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "JPY",
+      "case": "foreign currency source rejected",
+      "actual": 1,
+      "expected": 1,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "JPY",
+      "case": "late source node rejected",
+      "actual": 1,
+      "expected": 1,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "JPY",
+      "case": "published nodes rejected as independent market quote calibration",
+      "actual": 1,
+      "expected": 1,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "GBP",
+      "case": "all normalized source factors match original received CSV",
+      "actual": 18673,
+      "expected": 18673,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "GBP",
+      "case": "fixed coupon PV versus independent source-DF sum",
+      "actual": 60683.24140511379,
+      "expected": 60683.24140511379,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 2e-07,
+      "passed": true
+    },
+    {
+      "currency": "GBP",
+      "case": "overnight coupon PV versus independent source-DF ratios",
+      "actual": 190308.19078967778,
+      "expected": 190308.19078967787,
+      "absolute_error": 8.731149137020111e-11,
+      "absolute_tolerance": 2e-07,
+      "passed": true
+    },
+    {
+      "currency": "GBP",
+      "case": "swap PV versus independent source-DF cashflows",
+      "actual": 129624.949384564,
+      "expected": 129624.94938456408,
+      "absolute_error": 8.731149137020111e-11,
+      "absolute_tolerance": 3e-07,
+      "passed": true
+    },
+    {
+      "currency": "GBP",
+      "case": "actual source-node interpolation versus QuantLib",
+      "actual": 0.9851390029212932,
+      "expected": 0.9851390029212932,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "GBP",
+      "case": "actual source-node interpolation versus QuantLib",
+      "actual": 0.9484191337891418,
+      "expected": 0.9484191337891418,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "GBP",
+      "case": "actual source-node interpolation versus QuantLib",
+      "actual": 0.94614553605045,
+      "expected": 0.94614553605045,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "GBP",
+      "case": "actual source-node interpolation versus QuantLib",
+      "actual": 0.8842519631734852,
+      "expected": 0.8842519631734852,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "GBP",
+      "case": "actual source-node interpolation versus QuantLib",
+      "actual": 0.8822441540094181,
+      "expected": 0.8822441540094181,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "GBP",
+      "case": "actual source-node interpolation versus QuantLib",
+      "actual": 0.81749064643556,
+      "expected": 0.81749064643556,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "GBP",
+      "case": "actual source-node interpolation versus QuantLib",
+      "actual": 0.8156680888400051,
+      "expected": 0.8156680888400051,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "GBP",
+      "case": "full published grid roll_anchor_df_error",
+      "actual": 0.0,
+      "expected": 0.0,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "GBP",
+      "case": "full published grid rolled_node_time_error",
+      "actual": 0.0,
+      "expected": 0.0,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "GBP",
+      "case": "full published grid rolled_node_df_error",
+      "actual": 0.0,
+      "expected": 0.0,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "GBP",
+      "case": "full published grid query_df_error",
+      "actual": 1.1102230246251565e-16,
+      "expected": 0.0,
+      "absolute_error": 1.1102230246251565e-16,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "GBP",
+      "case": "full published grid continuous_zero_conversion_error",
+      "actual": 1.1102230246251565e-16,
+      "expected": 0.0,
+      "absolute_error": 1.1102230246251565e-16,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "GBP",
+      "case": "native published source node count retained",
+      "actual": 18673,
+      "expected": 18673,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "GBP",
+      "case": "native published overnight projection alias exact",
+      "actual": 1,
+      "expected": 1,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "GBP",
+      "case": "immutable source parent all_reproduced",
+      "actual": 1,
+      "expected": 1,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "GBP",
+      "case": "immutable source parent parent_source_identity_exact",
+      "actual": 1,
+      "expected": 1,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "GBP",
+      "case": "immutable source parent child_source_identity_exact",
+      "actual": 1,
+      "expected": 1,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "GBP",
+      "case": "immutable source parent child_parent_receipt_exact",
+      "actual": 1,
+      "expected": 1,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "GBP",
+      "case": "bound source query versus independent rolled curve",
+      "actual": 0.0,
+      "expected": 0.0,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "GBP",
+      "case": "bound dated child versus independent source-factor PV",
+      "actual": 8.731149137020111e-11,
+      "expected": 0.0,
+      "absolute_error": 8.731149137020111e-11,
+      "absolute_tolerance": 3e-07,
+      "passed": true
+    },
+    {
+      "currency": "GBP",
+      "case": "source unavailable before actual receipt",
+      "actual": 1,
+      "expected": 1,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "GBP",
+      "case": "foreign currency source rejected",
+      "actual": 1,
+      "expected": 1,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "GBP",
+      "case": "late source node rejected",
+      "actual": 1,
+      "expected": 1,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "GBP",
+      "case": "published nodes rejected as independent market quote calibration",
+      "actual": 1,
+      "expected": 1,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "all normalized source factors match original received CSV",
+      "actual": 22333,
+      "expected": 22333,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "fixed coupon PV versus independent source-DF sum",
+      "actual": 63891.581554018674,
+      "expected": 63891.581554018674,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 2e-07,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "overnight coupon PV versus independent source-DF ratios",
+      "actual": 127903.70552585801,
+      "expected": 127903.70552585792,
+      "absolute_error": 8.731149137020111e-11,
+      "absolute_tolerance": 2e-07,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "swap PV versus independent source-DF cashflows",
+      "actual": 64012.12397183933,
+      "expected": 64012.123971839246,
+      "absolute_error": 8.731149137020111e-11,
+      "absolute_tolerance": 3e-07,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "actual source-node interpolation versus QuantLib",
+      "actual": 0.9905040864329595,
+      "expected": 0.9905040864329595,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "actual source-node interpolation versus QuantLib",
+      "actual": 0.9671282415559332,
+      "expected": 0.9671282415559332,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "actual source-node interpolation versus QuantLib",
+      "actual": 0.96567794215195,
+      "expected": 0.96567794215195,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "actual source-node interpolation versus QuantLib",
+      "actual": 0.9252196103225356,
+      "expected": 0.9252196103225356,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "actual source-node interpolation versus QuantLib",
+      "actual": 0.9238547083555821,
+      "expected": 0.9238547083555821,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "actual source-node interpolation versus QuantLib",
+      "actual": 0.87835738825842,
+      "expected": 0.87835738825842,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "actual source-node interpolation versus QuantLib",
+      "actual": 0.8770460496385903,
+      "expected": 0.8770460496385903,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "full published grid roll_anchor_df_error",
+      "actual": 0.0,
+      "expected": 0.0,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "full published grid rolled_node_time_error",
+      "actual": 0.0,
+      "expected": 0.0,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "full published grid rolled_node_df_error",
+      "actual": 0.0,
+      "expected": 0.0,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "full published grid query_df_error",
+      "actual": 1.1102230246251565e-16,
+      "expected": 0.0,
+      "absolute_error": 1.1102230246251565e-16,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "full published grid continuous_zero_conversion_error",
+      "actual": 1.1102230246251565e-16,
+      "expected": 0.0,
+      "absolute_error": 1.1102230246251565e-16,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "native published source node count retained",
+      "actual": 22333,
+      "expected": 22333,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "native published overnight projection alias exact",
+      "actual": 1,
+      "expected": 1,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "immutable source parent all_reproduced",
+      "actual": 1,
+      "expected": 1,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "immutable source parent parent_source_identity_exact",
+      "actual": 1,
+      "expected": 1,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "immutable source parent child_source_identity_exact",
+      "actual": 1,
+      "expected": 1,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "immutable source parent child_parent_receipt_exact",
+      "actual": 1,
+      "expected": 1,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "bound source query versus independent rolled curve",
+      "actual": 0.0,
+      "expected": 0.0,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "bound dated child versus independent source-factor PV",
+      "actual": 0.0,
+      "expected": 0.0,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 3e-07,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "source unavailable before actual receipt",
+      "actual": 1,
+      "expected": 1,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "foreign currency source rejected",
+      "actual": 1,
+      "expected": 1,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "late source node rejected",
+      "actual": 1,
+      "expected": 1,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "published nodes rejected as independent market quote calibration",
+      "actual": 1,
+      "expected": 1,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "GBP",
+      "case": "fixed coupon PV versus independent source-DF sum",
+      "actual": 60510.39216601839,
+      "expected": 60510.3921660184,
+      "absolute_error": 7.275957614183426e-12,
+      "absolute_tolerance": 2e-07,
+      "passed": true
+    },
+    {
+      "currency": "GBP",
+      "case": "overnight coupon PV versus independent source-DF ratios",
+      "actual": 193877.14172596307,
+      "expected": 193877.14172596304,
+      "absolute_error": 2.9103830456733704e-11,
+      "absolute_tolerance": 2e-07,
+      "passed": true
+    },
+    {
+      "currency": "GBP",
+      "case": "swap PV versus independent source-DF cashflows",
+      "actual": 133366.74955994467,
+      "expected": 133366.74955994464,
+      "absolute_error": 2.9103830456733704e-11,
+      "absolute_tolerance": 3e-07,
+      "passed": true
+    },
+    {
+      "currency": "GBP",
+      "case": "actual source-node interpolation versus QuantLib",
+      "actual": 0.9847986335266731,
+      "expected": 0.9847986335266731,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "GBP",
+      "case": "actual source-node interpolation versus QuantLib",
+      "actual": 0.9479989825442277,
+      "expected": 0.9479989825442277,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "GBP",
+      "case": "actual source-node interpolation versus QuantLib",
+      "actual": 0.9456622746759489,
+      "expected": 0.9456622746759489,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "GBP",
+      "case": "actual source-node interpolation versus QuantLib",
+      "actual": 0.8820324032376609,
+      "expected": 0.8820324032376609,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "GBP",
+      "case": "actual source-node interpolation versus QuantLib",
+      "actual": 0.8799919135779485,
+      "expected": 0.8799919135779485,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "GBP",
+      "case": "actual source-node interpolation versus QuantLib",
+      "actual": 0.8139722043364771,
+      "expected": 0.8139722043364771,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "GBP",
+      "case": "actual source-node interpolation versus QuantLib",
+      "actual": 0.8121101941256975,
+      "expected": 0.8121101941256975,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "GBP",
+      "case": "full published grid roll_anchor_df_error",
+      "actual": 0.0,
+      "expected": 0.0,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "GBP",
+      "case": "full published grid rolled_node_time_error",
+      "actual": 0.0,
+      "expected": 0.0,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "GBP",
+      "case": "full published grid rolled_node_df_error",
+      "actual": 0.0,
+      "expected": 0.0,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "GBP",
+      "case": "full published grid query_df_error",
+      "actual": 1.1102230246251565e-16,
+      "expected": 0.0,
+      "absolute_error": 1.1102230246251565e-16,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "GBP",
+      "case": "full published grid continuous_zero_conversion_error",
+      "actual": 0.0,
+      "expected": 0.0,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "GBP",
+      "case": "native published source node count retained",
+      "actual": 50,
+      "expected": 50,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "GBP",
+      "case": "native published overnight projection alias exact",
+      "actual": 1,
+      "expected": 1,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "GBP",
+      "case": "immutable source parent all_reproduced",
+      "actual": 1,
+      "expected": 1,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "GBP",
+      "case": "immutable source parent parent_source_identity_exact",
+      "actual": 1,
+      "expected": 1,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "GBP",
+      "case": "immutable source parent child_source_identity_exact",
+      "actual": 1,
+      "expected": 1,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "GBP",
+      "case": "immutable source parent child_parent_receipt_exact",
+      "actual": 1,
+      "expected": 1,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "GBP",
+      "case": "bound source query versus independent rolled curve",
+      "actual": 0.0,
+      "expected": 0.0,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "GBP",
+      "case": "bound dated child versus independent source-factor PV",
+      "actual": 1.4551915228366852e-10,
+      "expected": 0.0,
+      "absolute_error": 1.4551915228366852e-10,
+      "absolute_tolerance": 3e-07,
+      "passed": true
+    },
+    {
+      "currency": "GBP",
+      "case": "source unavailable before actual receipt",
+      "actual": 1,
+      "expected": 1,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "GBP",
+      "case": "foreign currency source rejected",
+      "actual": 1,
+      "expected": 1,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "GBP",
+      "case": "late source node rejected",
+      "actual": 1,
+      "expected": 1,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "GBP",
+      "case": "published nodes rejected as independent market quote calibration",
+      "actual": 1,
+      "expected": 1,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "EUR-EURIBOR-12M all source pseudo-discounts match original received CSV",
+      "actual": 22332,
+      "expected": 22332,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "EUR-EURIBOR-12M full projection grid roll_anchor_df_error",
+      "actual": 0.0,
+      "expected": 0.0,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "EUR-EURIBOR-12M full projection grid rolled_node_time_error",
+      "actual": 0.0,
+      "expected": 0.0,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "EUR-EURIBOR-12M full projection grid rolled_node_df_error",
+      "actual": 0.0,
+      "expected": 0.0,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "EUR-EURIBOR-12M full projection grid query_df_error",
+      "actual": 0.0,
+      "expected": 0.0,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "EUR-EURIBOR-12M full projection grid continuous_zero_conversion_error",
+      "actual": 1.1102230246251565e-16,
+      "expected": 0.0,
+      "absolute_error": 1.1102230246251565e-16,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "EUR-EURIBOR-12M full numerical source node count retained",
+      "actual": 22332,
+      "expected": 22332,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "EUR-EURIBOR-12M pseudo-discount interpolation versus QuantLib",
+      "actual": 0.0,
+      "expected": 0.0,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "EUR-EURIBOR-6M all source pseudo-discounts match original received CSV",
+      "actual": 22332,
+      "expected": 22332,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "EUR-EURIBOR-6M full projection grid roll_anchor_df_error",
+      "actual": 0.0,
+      "expected": 0.0,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "EUR-EURIBOR-6M full projection grid rolled_node_time_error",
+      "actual": 0.0,
+      "expected": 0.0,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "EUR-EURIBOR-6M full projection grid rolled_node_df_error",
+      "actual": 0.0,
+      "expected": 0.0,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "EUR-EURIBOR-6M full projection grid query_df_error",
+      "actual": 1.1102230246251565e-16,
+      "expected": 0.0,
+      "absolute_error": 1.1102230246251565e-16,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "EUR-EURIBOR-6M full projection grid continuous_zero_conversion_error",
+      "actual": 1.1102230246251565e-16,
+      "expected": 0.0,
+      "absolute_error": 1.1102230246251565e-16,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "EUR-EURIBOR-6M full numerical source node count retained",
+      "actual": 22332,
+      "expected": 22332,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "EUR-EURIBOR-6M pseudo-discount interpolation versus QuantLib",
+      "actual": 0.0,
+      "expected": 0.0,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "EUR-EURIBOR-3M all source pseudo-discounts match original received CSV",
+      "actual": 22332,
+      "expected": 22332,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "EUR-EURIBOR-3M full projection grid roll_anchor_df_error",
+      "actual": 0.0,
+      "expected": 0.0,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "EUR-EURIBOR-3M full projection grid rolled_node_time_error",
+      "actual": 0.0,
+      "expected": 0.0,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "EUR-EURIBOR-3M full projection grid rolled_node_df_error",
+      "actual": 0.0,
+      "expected": 0.0,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "EUR-EURIBOR-3M full projection grid query_df_error",
+      "actual": 1.1102230246251565e-16,
+      "expected": 0.0,
+      "absolute_error": 1.1102230246251565e-16,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "EUR-EURIBOR-3M full projection grid continuous_zero_conversion_error",
+      "actual": 1.1102230246251565e-16,
+      "expected": 0.0,
+      "absolute_error": 1.1102230246251565e-16,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "EUR-EURIBOR-3M full numerical source node count retained",
+      "actual": 22332,
+      "expected": 22332,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "EUR-EURIBOR-3M pseudo-discount interpolation versus QuantLib",
+      "actual": 0.0,
+      "expected": 0.0,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "EUR-EURIBOR-1M all source pseudo-discounts match original received CSV",
+      "actual": 22332,
+      "expected": 22332,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "EUR-EURIBOR-1M full projection grid roll_anchor_df_error",
+      "actual": 0.0,
+      "expected": 0.0,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "EUR-EURIBOR-1M full projection grid rolled_node_time_error",
+      "actual": 0.0,
+      "expected": 0.0,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "EUR-EURIBOR-1M full projection grid rolled_node_df_error",
+      "actual": 0.0,
+      "expected": 0.0,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "EUR-EURIBOR-1M full projection grid query_df_error",
+      "actual": 1.1102230246251565e-16,
+      "expected": 0.0,
+      "absolute_error": 1.1102230246251565e-16,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "EUR-EURIBOR-1M full projection grid continuous_zero_conversion_error",
+      "actual": 1.1102230246251565e-16,
+      "expected": 0.0,
+      "absolute_error": 1.1102230246251565e-16,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "EUR-EURIBOR-1M full numerical source node count retained",
+      "actual": 22332,
+      "expected": 22332,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "EUR-EURIBOR-1M pseudo-discount interpolation versus QuantLib",
+      "actual": 0.0,
+      "expected": 0.0,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "bound EURIBOR parent parent_reproduced",
+      "actual": 1,
+      "expected": 1,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "bound EURIBOR parent parent_source_identities_exact",
+      "actual": 1,
+      "expected": 1,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "EUR-EURIBOR-12M bound term reproduced",
+      "actual": 1,
+      "expected": 1,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "EUR-EURIBOR-12M bound term child_source_identities_exact",
+      "actual": 1,
+      "expected": 1,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "EUR-EURIBOR-12M bound term child_parent_receipt_exact",
+      "actual": 1,
+      "expected": 1,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "EUR-EURIBOR-12M bound term max_rolled_projection_df_error",
+      "actual": 0.0,
+      "expected": 0.0,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "EUR-EURIBOR-12M bound term max_rolled_projection_time_error",
+      "actual": 0.0,
+      "expected": 0.0,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "EUR-EURIBOR-12M bound term max_term_effective_rate_error",
+      "actual": 6.938893903907228e-17,
+      "expected": 0.0,
+      "absolute_error": 6.938893903907228e-17,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "EUR-EURIBOR-12M bound term max_leg_pv_error",
+      "actual": 0.0,
+      "expected": 0.0,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 3e-07,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "EUR-EURIBOR-12M bound term pv_error",
+      "actual": 0.0,
+      "expected": 0.0,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 3e-07,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "EUR-EURIBOR-6M bound term reproduced",
+      "actual": 1,
+      "expected": 1,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "EUR-EURIBOR-6M bound term child_source_identities_exact",
+      "actual": 1,
+      "expected": 1,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "EUR-EURIBOR-6M bound term child_parent_receipt_exact",
+      "actual": 1,
+      "expected": 1,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "EUR-EURIBOR-6M bound term max_rolled_projection_df_error",
+      "actual": 0.0,
+      "expected": 0.0,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "EUR-EURIBOR-6M bound term max_rolled_projection_time_error",
+      "actual": 0.0,
+      "expected": 0.0,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "EUR-EURIBOR-6M bound term max_term_effective_rate_error",
+      "actual": 1.6653345369377348e-16,
+      "expected": 0.0,
+      "absolute_error": 1.6653345369377348e-16,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "EUR-EURIBOR-6M bound term max_leg_pv_error",
+      "actual": 5.820766091346741e-11,
+      "expected": 0.0,
+      "absolute_error": 5.820766091346741e-11,
+      "absolute_tolerance": 3e-07,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "EUR-EURIBOR-6M bound term pv_error",
+      "actual": 5.820766091346741e-11,
+      "expected": 0.0,
+      "absolute_error": 5.820766091346741e-11,
+      "absolute_tolerance": 3e-07,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "EUR-EURIBOR-3M bound term reproduced",
+      "actual": 1,
+      "expected": 1,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "EUR-EURIBOR-3M bound term child_source_identities_exact",
+      "actual": 1,
+      "expected": 1,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "EUR-EURIBOR-3M bound term child_parent_receipt_exact",
+      "actual": 1,
+      "expected": 1,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "EUR-EURIBOR-3M bound term max_rolled_projection_df_error",
+      "actual": 0.0,
+      "expected": 0.0,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "EUR-EURIBOR-3M bound term max_rolled_projection_time_error",
+      "actual": 0.0,
+      "expected": 0.0,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "EUR-EURIBOR-3M bound term max_term_effective_rate_error",
+      "actual": 4.85722573273506e-16,
+      "expected": 0.0,
+      "absolute_error": 4.85722573273506e-16,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "EUR-EURIBOR-3M bound term max_leg_pv_error",
+      "actual": 1.6007106751203537e-10,
+      "expected": 0.0,
+      "absolute_error": 1.6007106751203537e-10,
+      "absolute_tolerance": 3e-07,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "EUR-EURIBOR-3M bound term pv_error",
+      "actual": 1.6007106751203537e-10,
+      "expected": 0.0,
+      "absolute_error": 1.6007106751203537e-10,
+      "absolute_tolerance": 3e-07,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "EUR-EURIBOR-1M bound term reproduced",
+      "actual": 1,
+      "expected": 1,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "EUR-EURIBOR-1M bound term child_source_identities_exact",
+      "actual": 1,
+      "expected": 1,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "EUR-EURIBOR-1M bound term child_parent_receipt_exact",
+      "actual": 1,
+      "expected": 1,
+      "absolute_error": 0,
+      "absolute_tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "EUR-EURIBOR-1M bound term max_rolled_projection_df_error",
+      "actual": 0.0,
+      "expected": 0.0,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "EUR-EURIBOR-1M bound term max_rolled_projection_time_error",
+      "actual": 0.0,
+      "expected": 0.0,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "EUR-EURIBOR-1M bound term max_term_effective_rate_error",
+      "actual": 1.4641066137244252e-15,
+      "expected": 0.0,
+      "absolute_error": 1.4641066137244252e-15,
+      "absolute_tolerance": 5e-14,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "EUR-EURIBOR-1M bound term max_leg_pv_error",
+      "actual": 9.022187441587448e-10,
+      "expected": 0.0,
+      "absolute_error": 9.022187441587448e-10,
+      "absolute_tolerance": 3e-07,
+      "passed": true
+    },
+    {
+      "currency": "EUR",
+      "case": "EUR-EURIBOR-1M bound term pv_error",
+      "actual": 9.022187441587448e-10,
+      "expected": 0.0,
+      "absolute_error": 9.022187441587448e-10,
+      "absolute_tolerance": 3e-07,
+      "passed": true
+    }
+  ],
+  "curves": [
+    {
+      "currency": "CAD",
+      "index": "CAD-CORRA",
+      "curve_date": "2026-12-04",
+      "curve_id": "ATLANTIS.CAD.CORRA",
+      "source": {
+        "id": "23e0918e31244850b17b4ef67a42a30b",
+        "source_id": "atlantis_cad_ois",
+        "records_hash": "6b9ff7dcb1e7060dd55bc04583f592acf48f02a1ef10c982c4c77f80ece081b1",
+        "raw_hash": "f9d065183383e6451890c5f70dfd45117e0976a4c75a568d711430278a76b1b1",
+        "fetched_at": "2026-12-07T07:41:46.379591+00:00"
+      },
+      "quality_scope": "vendor_derived_discount_curve",
+      "numerical_check_scope": "Numerical retention, interpolation, cashflow pricing and replay; no executable-quote or independent market-fit claim",
+      "status": "passed",
+      "node_count": 32,
+      "first_node_time": 0.25,
+      "last_node_time": 30.0,
+      "quantlib_version": "1.44",
+      "native_probe_node_count": 8,
+      "native_node_policy": "exact source neighbors at every explicit cashflow query; no approximation at probe times",
+      "native_full_grid_checks": {
+        "source_node_count": 32,
+        "retained_node_count": 32,
+        "roll_time": 0.005479452054794521,
+        "roll_anchor_df_error": 0.0,
+        "rolled_node_time_error": 0.0,
+        "rolled_node_df_error": 0.0,
+        "query_df_error": 1.1102230246251565e-16,
+        "continuous_zero_conversion_error": 5.551115123125783e-17,
+        "projection_alias_exact": true,
+        "acceptance_scope": "Numerical loading of a supplied published curve, not independent market-par quote calibration or market-fit approval"
+      },
+      "native_pv": 79388.14415384794,
+      "reference_pv": 79388.14415384788
+    },
+    {
+      "currency": "GBP",
+      "index": "GBP-SONIA",
+      "curve_date": "2026-12-03",
+      "curve_id": "GBP.SONIA.BOE.SHORT",
+      "source": {
+        "id": "3fabe536ea644dc5876db85f329a3483",
+        "source_id": "boe_ois_curve",
+        "records_hash": "a183218e31d47e45afabe278f18df50c5a90e3563a9082120cb7140ea7e7458c",
+        "raw_hash": "e5f11874baedec82ea246ee654001dd8dd5d122e33685b4138368d91a09b49c2",
+        "fetched_at": "2026-12-06T23:00:10.602359+00:00"
+      },
+      "status": "passed",
+      "node_count": 60,
+      "first_node_time": 0.08333333333333333,
+      "last_node_time": 4.999999999999999,
+      "quantlib_version": "1.44",
+      "native_probe_node_count": 13,
+      "native_node_policy": "exact source neighbors at every explicit cashflow query; no approximation at probe times",
+      "native_full_grid_checks": {
+        "source_node_count": 60,
+        "retained_node_count": 60,
+        "roll_time": 0.005479452054794521,
+        "roll_anchor_df_error": 0.0,
+        "rolled_node_time_error": 0.0,
+        "rolled_node_df_error": 0.0,
+        "query_df_error": 1.1102230246251565e-16,
+        "continuous_zero_conversion_error": 0.0,
+        "projection_alias_exact": true,
+        "acceptance_scope": "Numerical loading of a supplied published curve, not independent market-par quote calibration or market-fit approval"
+      },
+      "native_pv": 133725.90775222727,
+      "reference_pv": 133725.9077522273
+    },
+    {
+      "currency": "CHF",
+      "index": "CHF-SARON",
+      "curve_date": "2026-12-04",
+      "curve_id": "CHF.SARON.1D",
+      "source": {
+        "id": "134c3760e5f4442abb7c8b9473bca2af",
+        "source_id": "eurex_curves",
+        "records_hash": "1ef53b022e24f4597a635e5c1e22f1b068e2940cf4e11d5d09f5b776f7b7e7dd",
+        "raw_hash": "a818d5073d2ba2c17c9c4094fc2f928f33df49d29db9091f0807baebf8066af7",
+        "fetched_at": "2026-12-06T23:01:43.765680+00:00"
+      },
+      "status": "passed",
+      "node_count": 11373,
+      "first_node_time": 0.00821917808219178,
+      "last_node_time": 31.164383561643834,
+      "quantlib_version": "1.44",
+      "native_probe_node_count": 16,
+      "native_node_policy": "exact source neighbors at every explicit cashflow query; no approximation at probe times",
+      "native_full_grid_checks": {
+        "source_node_count": 11373,
+        "retained_node_count": 11373,
+        "roll_time": 0.005479452054794521,
+        "roll_anchor_df_error": 0.0,
+        "rolled_node_time_error": 0.0,
+        "rolled_node_df_error": 0.0,
+        "query_df_error": 0.0,
+        "continuous_zero_conversion_error": 0.0,
+        "projection_alias_exact": true,
+        "acceptance_scope": "Numerical loading of a supplied published curve, not independent market-par quote calibration or market-fit approval"
+      },
+      "native_pv": -41376.126987210344,
+      "reference_pv": -41376.126987210155
+    },
+    {
+      "currency": "JPY",
+      "index": "JPY-TONA",
+      "curve_date": "2026-12-04",
+      "curve_id": "JPY.TONAR.1D",
+      "source": {
+        "id": "5b186c2058f54e2bb8b913a6cbf0f093",
+        "source_id": "eurex_curves",
+        "records_hash": "046fad6a2803e541b18e927cd6e97f8b05e645e7fca75e690f4aea1d77b32d2a",
+        "raw_hash": "a818d5073d2ba2c17c9c4094fc2f928f33df49d29db9091f0807baebf8066af7",
+        "fetched_at": "2026-12-06T23:01:43.765680+00:00"
+      },
+      "status": "passed",
+      "node_count": 11373,
+      "first_node_time": 0.00821917808219178,
+      "last_node_time": 31.164383561643834,
+      "quantlib_version": "1.44",
+      "native_probe_node_count": 16,
+      "native_node_policy": "exact source neighbors at every explicit cashflow query; no approximation at probe times",
+      "native_full_grid_checks": {
+        "source_node_count": 11373,
+        "retained_node_count": 11373,
+        "roll_time": 0.005479452054794521,
+        "roll_anchor_df_error": 0.0,
+        "rolled_node_time_error": 0.0,
+        "rolled_node_df_error": 0.0,
+        "query_df_error": 1.1102230246251565e-16,
+        "continuous_zero_conversion_error": 1.1102230246251565e-16,
+        "projection_alias_exact": true,
+        "acceptance_scope": "Numerical loading of a supplied published curve, not independent market-par quote calibration or market-fit approval"
+      },
+      "native_pv": 27605.047173319705,
+      "reference_pv": 27605.047173319865
+    },
+    {
+      "currency": "GBP",
+      "index": "GBP-SONIA",
+      "curve_date": "2026-12-04",
+      "curve_id": "GBP.SONIA.1D",
+      "source": {
+        "id": "6cb99d86d75d4a07b881a083e88b1a7e",
+        "source_id": "eurex_curves",
+        "records_hash": "a994edc9d734ad7c9d3cbf2068ceb4046e1d365df8fd1dbba9882302399a6fe2",
+        "raw_hash": "a818d5073d2ba2c17c9c4094fc2f928f33df49d29db9091f0807baebf8066af7",
+        "fetched_at": "2026-12-06T23:01:43.765680+00:00"
+      },
+      "status": "passed",
+      "node_count": 18673,
+      "first_node_time": 0.00821917808219178,
+      "last_node_time": 51.16438356164384,
+      "quantlib_version": "1.44",
+      "native_probe_node_count": 16,
+      "native_node_policy": "exact source neighbors at every explicit cashflow query; no approximation at probe times",
+      "native_full_grid_checks": {
+        "source_node_count": 18673,
+        "retained_node_count": 18673,
+        "roll_time": 0.005479452054794521,
+        "roll_anchor_df_error": 0.0,
+        "rolled_node_time_error": 0.0,
+        "rolled_node_df_error": 0.0,
+        "query_df_error": 1.1102230246251565e-16,
+        "continuous_zero_conversion_error": 1.1102230246251565e-16,
+        "projection_alias_exact": true,
+        "acceptance_scope": "Numerical loading of a supplied published curve, not independent market-par quote calibration or market-fit approval"
+      },
+      "native_pv": 129624.949384564,
+      "reference_pv": 129624.94938456408
+    },
+    {
+      "currency": "EUR",
+      "index": "EUR-ESTR",
+      "curve_date": "2026-12-04",
+      "curve_id": "EUR.ESTR.1D",
+      "source": {
+        "id": "dbbc7d4e54c24086ba877a4827a7457f",
+        "source_id": "eurex_curves",
+        "records_hash": "5e04a3d40960770fcd0f2c6050ced9c26bf24a4ef1ffbadb9e10ef98fa60f580",
+        "raw_hash": "9b96e7a8fb4f55ee32ac4b7562325a943f9e405668b92f2369cb06fe61630b97",
+        "fetched_at": "2026-12-06T23:26:15.727868+00:00"
+      },
+      "status": "passed",
+      "node_count": 22333,
+      "first_node_time": 0.00821917808219178,
+      "last_node_time": 61.19178082191781,
+      "quantlib_version": "1.44",
+      "native_probe_node_count": 16,
+      "native_node_policy": "exact source neighbors at every explicit cashflow query; no approximation at probe times",
+      "native_full_grid_checks": {
+        "source_node_count": 22333,
+        "retained_node_count": 22333,
+        "roll_time": 0.005479452054794521,
+        "roll_anchor_df_error": 0.0,
+        "rolled_node_time_error": 0.0,
+        "rolled_node_df_error": 0.0,
+        "query_df_error": 1.1102230246251565e-16,
+        "continuous_zero_conversion_error": 1.1102230246251565e-16,
+        "projection_alias_exact": true,
+        "acceptance_scope": "Numerical loading of a supplied published curve, not independent market-par quote calibration or market-fit approval"
+      },
+      "native_pv": 64012.12397183933,
+      "reference_pv": 64012.123971839246
+    },
+    {
+      "currency": "GBP",
+      "index": "GBP-SONIA",
+      "curve_date": "2026-12-03",
+      "curve_id": "GBP.SONIA.BOE.WHOLE",
+      "source": {
+        "id": "dfabd90de19741d18e1ac263c106499f",
+        "source_id": "boe_ois_curve",
+        "records_hash": "4292e98bc56b178cdcde96cc057f164cc19713d83d5e36beefe8f78d558eaa75",
+        "raw_hash": "e5f11874baedec82ea246ee654001dd8dd5d122e33685b4138368d91a09b49c2",
+        "fetched_at": "2026-12-06T23:26:18.456273+00:00"
+      },
+      "status": "passed",
+      "node_count": 50,
+      "first_node_time": 0.5,
+      "last_node_time": 25.0,
+      "quantlib_version": "1.44",
+      "native_probe_node_count": 8,
+      "native_node_policy": "exact source neighbors at every explicit cashflow query; no approximation at probe times",
+      "native_full_grid_checks": {
+        "source_node_count": 50,
+        "retained_node_count": 50,
+        "roll_time": 0.005479452054794521,
+        "roll_anchor_df_error": 0.0,
+        "rolled_node_time_error": 0.0,
+        "rolled_node_df_error": 0.0,
+        "query_df_error": 1.1102230246251565e-16,
+        "continuous_zero_conversion_error": 0.0,
+        "projection_alias_exact": true,
+        "acceptance_scope": "Numerical loading of a supplied published curve, not independent market-par quote calibration or market-fit approval"
+      },
+      "native_pv": 133366.74955994467,
+      "reference_pv": 133366.74955994464
+    }
+  ],
+  "projection_curves": [
+    {
+      "currency": "EUR",
+      "index": "EUR-EURIBOR-12M",
+      "curve_date": "2026-12-04",
+      "curve_id": "EUR.EURIBOR.1Y",
+      "source": {
+        "id": "1ba9b9b8e82c4f219b7ace0d9adac90e",
+        "source_id": "eurex_curves",
+        "raw_hash": "a818d5073d2ba2c17c9c4094fc2f928f33df49d29db9091f0807baebf8066af7",
+        "records_hash": "6198acc63580c610733f486e05a40a99bb8e40a0c42f49086e7aaa9aa510dd64",
+        "fetched_at": "2026-12-06T23:01:43.765680+00:00",
+        "provenance_hash": "b3aedca73cc7928ef5af565863ac34f0614c6fbb4862b1b9237b361d6b5c8421",
+        "request_hash": "bbf6dddc377b6668a5377d3de1697a4f8dd3eb16375e9a9d24fb3f4934ec3351"
+      },
+      "curve_role": "projection_pseudo_discount",
+      "status": "passed",
+      "node_count": 22332,
+      "native_full_grid_checks": {
+        "source_node_count": 22332,
+        "retained_node_count": 22332,
+        "roll_time": 0.005479452054794521,
+        "roll_anchor_df_error": 0.0,
+        "rolled_node_time_error": 0.0,
+        "rolled_node_df_error": 0.0,
+        "query_df_error": 0.0,
+        "continuous_zero_conversion_error": 1.1102230246251565e-16,
+        "projection_alias_exact": true,
+        "acceptance_scope": "Numerical loading of a supplied published curve, not independent market-par quote calibration or market-fit approval"
+      },
+      "quantlib_version": "1.44",
+      "numerical_check_scope": "Pseudo-discount grid conversion, interpolation and rebasing only; this source is never admitted as an overnight discount curve"
+    },
+    {
+      "currency": "EUR",
+      "index": "EUR-EURIBOR-6M",
+      "curve_date": "2026-12-04",
+      "curve_id": "EUR.EURIBOR.6M",
+      "source": {
+        "id": "4046c28448274e5cbdab0f63849c7fb4",
+        "source_id": "eurex_curves",
+        "raw_hash": "a818d5073d2ba2c17c9c4094fc2f928f33df49d29db9091f0807baebf8066af7",
+        "records_hash": "4f7c2ab75d806c1b466542061d20c6181856ec9b10bb4ec615da2a1a26c0da24",
+        "fetched_at": "2026-12-06T23:01:43.765680+00:00",
+        "provenance_hash": "fa681547c9ed1cedbb7d25e43ef454c0f4a0fce539219b7ad4eb420675c51541",
+        "request_hash": "bbf6dddc377b6668a5377d3de1697a4f8dd3eb16375e9a9d24fb3f4934ec3351"
+      },
+      "curve_role": "projection_pseudo_discount",
+      "status": "passed",
+      "node_count": 22332,
+      "native_full_grid_checks": {
+        "source_node_count": 22332,
+        "retained_node_count": 22332,
+        "roll_time": 0.005479452054794521,
+        "roll_anchor_df_error": 0.0,
+        "rolled_node_time_error": 0.0,
+        "rolled_node_df_error": 0.0,
+        "query_df_error": 1.1102230246251565e-16,
+        "continuous_zero_conversion_error": 1.1102230246251565e-16,
+        "projection_alias_exact": true,
+        "acceptance_scope": "Numerical loading of a supplied published curve, not independent market-par quote calibration or market-fit approval"
+      },
+      "quantlib_version": "1.44",
+      "numerical_check_scope": "Pseudo-discount grid conversion, interpolation and rebasing only; this source is never admitted as an overnight discount curve"
+    },
+    {
+      "currency": "EUR",
+      "index": "EUR-EURIBOR-3M",
+      "curve_date": "2026-12-04",
+      "curve_id": "EUR.EURIBOR.3M",
+      "source": {
+        "id": "45b20712ec1d4e529d3c0aaad7a0ad6c",
+        "source_id": "eurex_curves",
+        "raw_hash": "a818d5073d2ba2c17c9c4094fc2f928f33df49d29db9091f0807baebf8066af7",
+        "records_hash": "4f7efaa401884a7ecf7d1c1bf44b6ce4fb5a946ae80a5e35179c0acecc8d49ec",
+        "fetched_at": "2026-12-06T23:01:43.765680+00:00",
+        "provenance_hash": "d3c6d7e488e06e0227f4eb3fc1eac4ef15a93ed88a14d08c21180314d1d51125",
+        "request_hash": "bbf6dddc377b6668a5377d3de1697a4f8dd3eb16375e9a9d24fb3f4934ec3351"
+      },
+      "curve_role": "projection_pseudo_discount",
+      "status": "passed",
+      "node_count": 22332,
+      "native_full_grid_checks": {
+        "source_node_count": 22332,
+        "retained_node_count": 22332,
+        "roll_time": 0.005479452054794521,
+        "roll_anchor_df_error": 0.0,
+        "rolled_node_time_error": 0.0,
+        "rolled_node_df_error": 0.0,
+        "query_df_error": 1.1102230246251565e-16,
+        "continuous_zero_conversion_error": 1.1102230246251565e-16,
+        "projection_alias_exact": true,
+        "acceptance_scope": "Numerical loading of a supplied published curve, not independent market-par quote calibration or market-fit approval"
+      },
+      "quantlib_version": "1.44",
+      "numerical_check_scope": "Pseudo-discount grid conversion, interpolation and rebasing only; this source is never admitted as an overnight discount curve"
+    },
+    {
+      "currency": "EUR",
+      "index": "EUR-EURIBOR-1M",
+      "curve_date": "2026-12-04",
+      "curve_id": "EUR.EURIBOR.1M",
+      "source": {
+        "id": "9c9cd5c775294256a19711392e2a3209",
+        "source_id": "eurex_curves",
+        "raw_hash": "a818d5073d2ba2c17c9c4094fc2f928f33df49d29db9091f0807baebf8066af7",
+        "records_hash": "db6bcedeae8860126576a876b0eabb9869181f7d0aee2b9c4d7f93d73eb75e6d",
+        "fetched_at": "2026-12-06T23:01:43.765680+00:00",
+        "provenance_hash": "e058cfcaef8b062214d9de664357b6335c41b27a721f221ebf16edbe14a1c933",
+        "request_hash": "bbf6dddc377b6668a5377d3de1697a4f8dd3eb16375e9a9d24fb3f4934ec3351"
+      },
+      "curve_role": "projection_pseudo_discount",
+      "status": "passed",
+      "node_count": 22332,
+      "native_full_grid_checks": {
+        "source_node_count": 22332,
+        "retained_node_count": 22332,
+        "roll_time": 0.005479452054794521,
+        "roll_anchor_df_error": 0.0,
+        "rolled_node_time_error": 0.0,
+        "rolled_node_df_error": 0.0,
+        "query_df_error": 1.1102230246251565e-16,
+        "continuous_zero_conversion_error": 1.1102230246251565e-16,
+        "projection_alias_exact": true,
+        "acceptance_scope": "Numerical loading of a supplied published curve, not independent market-par quote calibration or market-fit approval"
+      },
+      "quantlib_version": "1.44",
+      "numerical_check_scope": "Pseudo-discount grid conversion, interpolation and rebasing only; this source is never admitted as an overnight discount curve"
+    }
+  ],
+  "projection_bindings": [
+    {
+      "kind": "bound EUR discount and explicit EURIBOR projection validation",
+      "currency": "EUR",
+      "parent_id": "950926becb6a47e1bfaff260d6e0c645",
+      "parent_receipt_hash": "144021b70ae8ac63222fca5c7fec26302b87827781dec5532e9b357f1b7a8d67",
+      "parent_reproduced": true,
+      "parent_source_identities_exact": true,
+      "source_count": 5,
+      "projection_count": 4,
+      "roll_time": 0.005479452054794521,
+      "children": [
+        {
+          "index": "EUR-EURIBOR-12M",
+          "projection_dataset_id": "1ba9b9b8e82c4f219b7ace0d9adac90e",
+          "child_id": "a0a30d81f05441b096b637de7f6725b3",
+          "child_receipt_hash": "04aa93c0643993c5396d10daf3772c8211265560770720fff71810f70fb61444",
+          "reproduced": true,
+          "child_source_identities_exact": true,
+          "child_parent_receipt_exact": true,
+          "projection_source_node_count": 22332,
+          "retained_projection_node_count": 22332,
+          "max_rolled_projection_df_error": 0.0,
+          "max_rolled_projection_time_error": 0.0,
+          "future_term_coupon_count": 2,
+          "max_term_effective_rate_error": 6.938893903907228e-17,
+          "max_leg_pv_error": 0.0,
+          "pv_error": 0.0,
+          "reference_pv": 40733.942058988556,
+          "native_pv": 40733.942058988556
+        },
+        {
+          "index": "EUR-EURIBOR-6M",
+          "projection_dataset_id": "4046c28448274e5cbdab0f63849c7fb4",
+          "child_id": "c26c7ecea39040a7a097936158226565",
+          "child_receipt_hash": "fa8bdfb1111178255c3ddf7812685094c4b582ed2ac126ea1a9443564b0a0efb",
+          "reproduced": true,
+          "child_source_identities_exact": true,
+          "child_parent_receipt_exact": true,
+          "projection_source_node_count": 22332,
+          "retained_projection_node_count": 22332,
+          "max_rolled_projection_df_error": 0.0,
+          "max_rolled_projection_time_error": 0.0,
+          "future_term_coupon_count": 4,
+          "max_term_effective_rate_error": 1.6653345369377348e-16,
+          "max_leg_pv_error": 5.820766091346741e-11,
+          "pv_error": 5.820766091346741e-11,
+          "reference_pv": 38672.79318397834,
+          "native_pv": 38672.7931839784
+        },
+        {
+          "index": "EUR-EURIBOR-3M",
+          "projection_dataset_id": "45b20712ec1d4e529d3c0aaad7a0ad6c",
+          "child_id": "459229579604401cbf94e4f0705876ae",
+          "child_receipt_hash": "93c3ffc8848a1cf348c96285f0b901b4841f4590e312b49dc9c08e68af988485",
+          "reproduced": true,
+          "child_source_identities_exact": true,
+          "child_parent_receipt_exact": true,
+          "projection_source_node_count": 22332,
+          "retained_projection_node_count": 22332,
+          "max_rolled_projection_df_error": 0.0,
+          "max_rolled_projection_time_error": 0.0,
+          "future_term_coupon_count": 8,
+          "max_term_effective_rate_error": 4.85722573273506e-16,
+          "max_leg_pv_error": 1.6007106751203537e-10,
+          "pv_error": 1.6007106751203537e-10,
+          "reference_pv": 35834.72258301618,
+          "native_pv": 35834.72258301602
+        },
+        {
+          "index": "EUR-EURIBOR-1M",
+          "projection_dataset_id": "9c9cd5c775294256a19711392e2a3209",
+          "child_id": "7d6ab8c510fb4ef38f828bb0c127a351",
+          "child_receipt_hash": "2b96e7d552f172afaa2c3162fc5bc28411833c5d977b73252a7b38f04be2b5aa",
+          "reproduced": true,
+          "child_source_identities_exact": true,
+          "child_parent_receipt_exact": true,
+          "projection_source_node_count": 22332,
+          "retained_projection_node_count": 22332,
+          "max_rolled_projection_df_error": 0.0,
+          "max_rolled_projection_time_error": 0.0,
+          "future_term_coupon_count": 24,
+          "max_term_effective_rate_error": 1.4641066137244252e-15,
+          "max_leg_pv_error": 9.022187441587448e-10,
+          "pv_error": 9.022187441587448e-10,
+          "reference_pv": 33188.09259327642,
+          "native_pv": 33188.092593277324
+        }
+      ],
+      "pv_reference_scope": "Independent original-source pseudo-discount forwards and ESTR discount sums on explicit dated contract schedules",
+      "status": "passed"
+    }
+  ],
+  "raw_references": [
+    {
+      "series": "zirepo/D0(H0)",
+      "currency": "CHF",
+      "index": "CHF-SARON",
+      "benchmark_isin": "CH0049613687",
+      "observation_count": 6903,
+      "first_observation": "1999-06-30",
+      "last_observation": "2026-11-13",
+      "max_decimal_conversion_error": 0.0,
+      "complete_history_asserted": false,
+      "source": {
+        "id": "bdb338ee6e4b4a568876b4e56cbbf864",
+        "source_id": "snb_saron",
+        "raw_hash": "4872bc3e73e88a5ac9e84fc004307818225861b15551e5b516cbf46e0f5492ca",
+        "records_hash": "19f000b4f549250205c4d01d837ca1546f000f290b0efcb5e26820ff62369aef",
+        "fetched_at": "2026-12-06T23:09:54.7171956+00:00",
+        "provenance_hash": "c7aaa24de37337aded94d592749ede85bea67f47ba6d555c058363b6cdbc9d69",
+        "request_hash": "69a86451c902979a9dc1abfe6028ceb946966c06ca7ae626cedce85d4442968c"
+      },
+      "selection_policy": "largest normalized observation coverage, then newest receipt"
+    },
+    {
+      "kind": "Atlantis original CAD JSON identity, complete grid and exact discount-factor retention",
+      "currency": "CAD",
+      "index": "CAD-CORRA",
+      "curve_date": "2026-12-04",
+      "curve_id": "ATLANTIS.CAD.CORRA",
+      "quality_scope": "vendor_derived_discount_curve",
+      "node_count": 32,
+      "original_json_sha256": "ef2e2f952c829accefe8785df50be43eebc68ba42445ef2bb84b26d4e936b8ec",
+      "max_df_copy_error": 0.0,
+      "first_node_time": 0.25,
+      "last_node_time": 30.0,
+      "native_time_basis": "ACT/365F",
+      "maturity_policy": "exported fractional-year coordinates retained; no calendar maturities fabricated",
+      "underlying_source_hash_verified": false,
+      "validation_scope": "Numerical retention, interpolation, cashflow pricing and replay; no executable-quote or independent market-fit claim"
+    },
+    {
+      "kind": "Bank of England original OOXML continuous-percent conversion",
+      "curve_date": "2026-12-03",
+      "segment": "short",
+      "worksheet": "3. spot, short end",
+      "node_count": 60,
+      "original_zip_sha256": "cbe8fe71b6f6c91298c4519144454dbd6aa05c826e4eb698fdb9e5fe754ddb16",
+      "max_df_conversion_error": 0.0,
+      "maturity_policy": "published fractional-year horizons retained; no calendar maturity fabricated"
+    },
+    {
+      "kind": "Eurex original source S/Z conversion",
+      "sha256": "80312711d51447736e0c997fbf0ecf6367f7f24cb525b08f2e511b2556b8cc11",
+      "byte_count": 64745184,
+      "curves": [
+        {
+          "currency": "CHF",
+          "index": "CHF-SARON",
+          "source_zero_day_basis": 360,
+          "curve_role": "overnight_discount",
+          "source_zero_compounding": "continuous",
+          "source_zero_frequency": null,
+          "pair_count": 11373,
+          "max_df_error": 1.270095140171179e-13,
+          "max_error_fraction_of_rounding_bound": 0.9759065561704753,
+          "curve_date": "2026-12-04",
+          "first_maturity": "2026-12-07",
+          "last_maturity": "2058-01-25"
+        },
+        {
+          "currency": "EUR",
+          "index": "EUR-ESTR",
+          "source_zero_day_basis": 360,
+          "curve_role": "overnight_discount",
+          "source_zero_compounding": "continuous",
+          "source_zero_frequency": null,
+          "pair_count": 22333,
+          "max_df_error": 7.543965452327939e-14,
+          "max_error_fraction_of_rounding_bound": 0.9713142519113184,
+          "curve_date": "2026-12-04",
+          "first_maturity": "2026-12-07",
+          "last_maturity": "2088-01-28"
+        },
+        {
+          "currency": "EUR",
+          "index": "EUR-EURIBOR-1M",
+          "source_zero_day_basis": 360,
+          "curve_role": "projection_pseudo_discount",
+          "source_zero_compounding": "periodic",
+          "source_zero_frequency": 12,
+          "pair_count": 22332,
+          "max_df_error": 8.806844142839054e-14,
+          "max_error_fraction_of_rounding_bound": 0.675732441054794,
+          "curve_date": "2026-12-04",
+          "first_maturity": "2026-12-08",
+          "last_maturity": "2088-01-28"
+        },
+        {
+          "currency": "EUR",
+          "index": "EUR-EURIBOR-12M",
+          "source_zero_day_basis": 360,
+          "curve_role": "projection_pseudo_discount",
+          "source_zero_compounding": "periodic",
+          "source_zero_frequency": 1,
+          "pair_count": 22332,
+          "max_df_error": 6.522560269672795e-14,
+          "max_error_fraction_of_rounding_bound": 0.8348333178130597,
+          "curve_date": "2026-12-04",
+          "first_maturity": "2026-12-08",
+          "last_maturity": "2088-01-28"
+        },
+        {
+          "currency": "EUR",
+          "index": "EUR-EURIBOR-3M",
+          "source_zero_day_basis": 360,
+          "curve_role": "projection_pseudo_discount",
+          "source_zero_compounding": "periodic",
+          "source_zero_frequency": 4,
+          "pair_count": 22332,
+          "max_df_error": 7.924216838262055e-14,
+          "max_error_fraction_of_rounding_bound": 0.6698416977983851,
+          "curve_date": "2026-12-04",
+          "first_maturity": "2026-12-08",
+          "last_maturity": "2088-01-28"
+        },
+        {
+          "currency": "EUR",
+          "index": "EUR-EURIBOR-6M",
+          "source_zero_day_basis": 360,
+          "curve_role": "projection_pseudo_discount",
+          "source_zero_compounding": "periodic",
+          "source_zero_frequency": 2,
+          "pair_count": 22332,
+          "max_df_error": 7.668865542598269e-14,
+          "max_error_fraction_of_rounding_bound": 0.732598443842666,
+          "curve_date": "2026-12-04",
+          "first_maturity": "2026-12-08",
+          "last_maturity": "2088-01-28"
+        },
+        {
+          "currency": "GBP",
+          "index": "GBP-SONIA",
+          "source_zero_day_basis": 365,
+          "curve_role": "overnight_discount",
+          "source_zero_compounding": "continuous",
+          "source_zero_frequency": null,
+          "pair_count": 18673,
+          "max_df_error": 4.2021941482062175e-14,
+          "max_error_fraction_of_rounding_bound": 0.9527506449849965,
+          "curve_date": "2026-12-04",
+          "first_maturity": "2026-12-07",
+          "last_maturity": "2078-01-20"
+        },
+        {
+          "currency": "JPY",
+          "index": "JPY-TONA",
+          "source_zero_day_basis": 365,
+          "curve_role": "overnight_discount",
+          "source_zero_compounding": "continuous",
+          "source_zero_frequency": null,
+          "pair_count": 11373,
+          "max_df_error": 5.545564008002657e-14,
+          "max_error_fraction_of_rounding_bound": 0.9609590254336644,
+          "curve_date": "2026-12-04",
+          "first_maturity": "2026-12-07",
+          "last_maturity": "2058-01-25"
+        },
+        {
+          "currency": "USD",
+          "index": "USD-SOFR",
+          "source_zero_day_basis": 360,
+          "curve_role": "overnight_discount",
+          "source_zero_compounding": "continuous",
+          "source_zero_frequency": null,
+          "pair_count": 18673,
+          "max_df_error": 4.2799097599299785e-14,
+          "max_error_fraction_of_rounding_bound": 0.951653615831924,
+          "curve_date": "2026-12-04",
+          "first_maturity": "2026-12-07",
+          "last_maturity": "2078-01-20"
+        }
+      ]
+    },
+    {
+      "kind": "Bank of England original OOXML continuous-percent conversion",
+      "curve_date": "2026-12-03",
+      "segment": "whole",
+      "worksheet": "4. spot curve",
+      "node_count": 50,
+      "original_zip_sha256": "cbe8fe71b6f6c91298c4519144454dbd6aa05c826e4eb698fdb9e5fe754ddb16",
+      "max_df_conversion_error": 0.0,
+      "maturity_policy": "published fractional-year horizons retained; no calendar maturity fabricated"
+    }
+  ],
+  "experiments": [
+    {
+      "currency": "CAD",
+      "parent_id": "c192365bff3a494e972e34721ec529d8",
+      "child_id": "8b091e7f3aea4311ac0b42106733b5a4",
+      "parent_receipt_hash": "4d096112088eab45c73189824297e5b0ccd0a68ed5c4602ee2f597724715b2f3",
+      "child_receipt_hash": "f526f329b73942312ced05acea56e055615d761bf3fd5bb7ebe7b33c155e6d94",
+      "all_reproduced": true,
+      "parent_source_identity_exact": true,
+      "child_source_identity_exact": true,
+      "child_parent_receipt_exact": true,
+      "bound_query_df_error": 1.1102230246251565e-16,
+      "bound_child_pv_error": 1.2369127944111824e-10,
+      "reference_pv": 40103.44473793315,
+      "native_pv": 40103.44473793327,
+      "roll_time": 0.00821917808219178,
+      "rejections": {
+        "source unavailable before actual receipt": true,
+        "foreign currency source rejected": true,
+        "late source node rejected": true,
+        "published nodes rejected as independent market quote calibration": true
+      },
+      "pv_reference_scope": "Independent discount-factor cashflow sums on the bound contract's explicit dated coupon schedule"
+    },
+    {
+      "currency": "GBP",
+      "parent_id": "bdecccce51094d058ef5edcc2edb6952",
+      "child_id": "cc1bd38119034564a5eb06313c6a8222",
+      "parent_receipt_hash": "a8cfe5a6d5829deae3fe4cd61e468c6d0da45fcc4e8a0849e97ea73974603f26",
+      "child_receipt_hash": "a31679ecdd6cfcbe637818f2f57046dccf3179283a86c733fc2f8fd5642314df",
+      "all_reproduced": true,
+      "parent_source_identity_exact": true,
+      "child_source_identity_exact": true,
+      "child_parent_receipt_exact": true,
+      "bound_query_df_error": 0.0,
+      "bound_child_pv_error": 2.9103830456733704e-11,
+      "reference_pv": 70943.70788633112,
+      "native_pv": 70943.70788633115,
+      "roll_time": 0.00821917808219178,
+      "rejections": {
+        "source unavailable before actual receipt": true,
+        "foreign currency source rejected": true,
+        "late source node rejected": true,
+        "published nodes rejected as independent market quote calibration": true
+      },
+      "pv_reference_scope": "Independent discount-factor cashflow sums on the bound contract's explicit dated coupon schedule"
+    },
+    {
+      "currency": "CHF",
+      "parent_id": "c897fd5c4e9847a09a254850071d276c",
+      "child_id": "330d0c0897624d6d8aece888d3c6d50f",
+      "parent_receipt_hash": "3870382aae115b399f8f4c9466ce2da0f4a1fd5300bca884d2f3529f625773a1",
+      "child_receipt_hash": "4b324feb896235ceace58276520597718e229545d8755df53216b7944d2ac013",
+      "all_reproduced": true,
+      "parent_source_identity_exact": true,
+      "child_source_identity_exact": true,
+      "child_parent_receipt_exact": true,
+      "bound_query_df_error": 0.0,
+      "bound_child_pv_error": 1.8189894035458565e-11,
+      "reference_pv": -24354.002730334945,
+      "native_pv": -24354.002730334927,
+      "roll_time": 0.005479452054794521,
+      "rejections": {
+        "source unavailable before actual receipt": true,
+        "foreign currency source rejected": true,
+        "late source node rejected": true,
+        "published nodes rejected as independent market quote calibration": true
+      },
+      "pv_reference_scope": "Independent discount-factor cashflow sums on the bound contract's explicit dated coupon schedule"
+    },
+    {
+      "currency": "JPY",
+      "parent_id": "9ba8353dec05451d82713ddb52b14366",
+      "child_id": "e3ab18be36c448a99157a86e200a93de",
+      "parent_receipt_hash": "7a76b8b008e3d364f3230c274b8dd94c94803c7a417cde15059fa733f2280bed",
+      "child_receipt_hash": "5d47763e62a1654c23522d6faff80aafa44f84755a749bd7975d3af53b566259",
+      "all_reproduced": true,
+      "parent_source_identity_exact": true,
+      "child_source_identity_exact": true,
+      "child_parent_receipt_exact": true,
+      "bound_query_df_error": 1.1102230246251565e-16,
+      "bound_child_pv_error": 4.3655745685100555e-11,
+      "reference_pv": 7478.555328101887,
+      "native_pv": 7478.555328101931,
+      "roll_time": 0.005479452054794521,
+      "rejections": {
+        "source unavailable before actual receipt": true,
+        "foreign currency source rejected": true,
+        "late source node rejected": true,
+        "published nodes rejected as independent market quote calibration": true
+      },
+      "pv_reference_scope": "Independent discount-factor cashflow sums on the bound contract's explicit dated coupon schedule"
+    },
+    {
+      "currency": "GBP",
+      "parent_id": "c5d22851d08a464bb2bdaaa9253faa51",
+      "child_id": "a7ac00deb3c2486e8df6684d8c1ff6f4",
+      "parent_receipt_hash": "7e366a5492e27a3f51b01b2bafbefc441f72664a102484ca0fe30871da3bc7b6",
+      "child_receipt_hash": "03ed1f405c5273a10460a0e61bd633316f9b781d0162a228202e3c198cabfa31",
+      "all_reproduced": true,
+      "parent_source_identity_exact": true,
+      "child_source_identity_exact": true,
+      "child_parent_receipt_exact": true,
+      "bound_query_df_error": 0.0,
+      "bound_child_pv_error": 8.731149137020111e-11,
+      "reference_pv": 68991.67972639084,
+      "native_pv": 68991.67972639075,
+      "roll_time": 0.005479452054794521,
+      "rejections": {
+        "source unavailable before actual receipt": true,
+        "foreign currency source rejected": true,
+        "late source node rejected": true,
+        "published nodes rejected as independent market quote calibration": true
+      },
+      "pv_reference_scope": "Independent discount-factor cashflow sums on the bound contract's explicit dated coupon schedule"
+    },
+    {
+      "currency": "EUR",
+      "parent_id": "85865a45d37346c98ed075b520199648",
+      "child_id": "f738434713e344e78bcc5f6194f99c86",
+      "parent_receipt_hash": "d1dae8ee65a870fc64628aad6ccdc7d7844338e72b949af673feecb76786ff86",
+      "child_receipt_hash": "ab2868fab4c7872cc36a8df3127a28200b10f9e4f337dc92646bff88720d1662",
+      "all_reproduced": true,
+      "parent_source_identity_exact": true,
+      "child_source_identity_exact": true,
+      "child_parent_receipt_exact": true,
+      "bound_query_df_error": 0.0,
+      "bound_child_pv_error": 0.0,
+      "reference_pv": 31588.991192559093,
+      "native_pv": 31588.991192559093,
+      "roll_time": 0.005479452054794521,
+      "rejections": {
+        "source unavailable before actual receipt": true,
+        "foreign currency source rejected": true,
+        "late source node rejected": true,
+        "published nodes rejected as independent market quote calibration": true
+      },
+      "pv_reference_scope": "Independent discount-factor cashflow sums on the bound contract's explicit dated coupon schedule"
+    },
+    {
+      "currency": "GBP",
+      "parent_id": "69001803d42f400784bf16fd46072767",
+      "child_id": "2d08f06f9030473b84ecad9c6e53ff84",
+      "parent_receipt_hash": "7a1172ee95eb5b0465d68202d9c71a8727b3779c97a16fbf7c3ee9ace332177b",
+      "child_receipt_hash": "938df9507836d765b83bdaa86d7deec8b2a5db35f94c8efc56d123ac03469d81",
+      "all_reproduced": true,
+      "parent_source_identity_exact": true,
+      "child_source_identity_exact": true,
+      "child_parent_receipt_exact": true,
+      "bound_query_df_error": 0.0,
+      "bound_child_pv_error": 1.4551915228366852e-10,
+      "reference_pv": 70760.14312442111,
+      "native_pv": 70760.14312442126,
+      "roll_time": 0.00821917808219178,
+      "rejections": {
+        "source unavailable before actual receipt": true,
+        "foreign currency source rejected": true,
+        "late source node rejected": true,
+        "published nodes rejected as independent market quote calibration": true
+      },
+      "pv_reference_scope": "Independent discount-factor cashflow sums on the bound contract's explicit dated coupon schedule"
+    }
+  ],
+  "limits": [
+    "Clearing, official fitted and vendor-derived discount curves are published model outputs, not executable quotes.",
+    "Interpolation probes are numerical checks; no independent market holdout or liquidity test is claimed.",
+    "Exact received source nodes do not establish an independently observed term or basis curve.",
+    "Receipt time is knowledge time. Historical curve dates are not original publication vintages."
+  ],
+  "saron_receipts": {
+    "largest_coverage": {
+      "series": "zirepo/D0(H0)",
+      "currency": "CHF",
+      "index": "CHF-SARON",
+      "benchmark_isin": "CH0049613687",
+      "observation_count": 6903,
+      "first_observation": "1999-06-30",
+      "last_observation": "2026-11-13",
+      "max_decimal_conversion_error": 0.0,
+      "complete_history_asserted": false,
+      "source": {
+        "id": "bdb338ee6e4b4a568876b4e56cbbf864",
+        "source_id": "snb_saron",
+        "raw_hash": "4872bc3e73e88a5ac9e84fc004307818225861b15551e5b516cbf46e0f5492ca",
+        "records_hash": "19f000b4f549250205c4d01d837ca1546f000f290b0efcb5e26820ff62369aef",
+        "fetched_at": "2026-12-06T23:09:54.7171956+00:00",
+        "provenance_hash": "c7aaa24de37337aded94d592749ede85bea67f47ba6d555c058363b6cdbc9d69",
+        "request_hash": "69a86451c902979a9dc1abfe6028ceb946966c06ca7ae626cedce85d4442968c"
+      },
+      "selection_policy": "largest normalized observation coverage, then newest receipt"
+    },
+    "most_recent_saved": {
+      "series": "zirepo/D0(H0)",
+      "currency": "CHF",
+      "index": "CHF-SARON",
+      "benchmark_isin": "CH0049613687",
+      "observation_count": 10,
+      "first_observation": "2026-11-02",
+      "last_observation": "2026-11-13",
+      "max_decimal_conversion_error": 0.0,
+      "complete_history_asserted": false,
+      "source": {
+        "id": "e09a49d69e8f45a1b937bfb0360f34f3",
+        "source_id": "snb_saron",
+        "raw_hash": "36c2c458b6ab5fa00820af40a427f20875bdec8df85096a80791af2b755d4fca",
+        "records_hash": "ff89e784a7ce26610642ba500ee7bf0841c90e629c1582fbb6bd65971ea98032",
+        "fetched_at": "2026-12-06T23:26:09.460688+00:00",
+        "provenance_hash": "18b57834ff0a8f798f399a80948a76ae4987df986e2de4648bdb9083cf3129ff",
+        "request_hash": "7dd46d8f8a1ad60dad83d14b2511a2fafc2d7b72070ef37c0c378938dcf92d15"
+      },
+      "selection_policy": "newest saved receipt; may be a filtered interval instead of the complete retained source"
+    }
+  },
+  "finished_at": "2026-12-07T07:43:56.560697+00:00",
+  "status": "incomplete",
+  "available_curve_validation_status": "passed",
+  "check_count": 262,
+  "failed_check_count": 0,
+  "failed_checks": [],
+  "currency_count": 5,
+  "missing_currencies": [
+    "AUD",
+    "NZD"
+  ],
+  "projection_curve_count": 4,
+  "projection_experiment_count": 5,
+  "saron_observation_count": 6903,
+  "receipt_hash": "e98569048a01c875f78c5570e5840776fa795359fd356b66a29acac604fde61a"
+}

@@ -1,0 +1,201 @@
+[
+  {
+    "filename": "quantlab2-sma-tradingview.pine",
+    "manifest": {
+      "schema": "quantlab2.strategy-export.v1",
+      "target": "tradingview",
+      "rule_schema": "quantlab2.sma.v1",
+      "rule_sha256": "24dbf4dc8c1a9dc2ba5780aa6c563c669c241a724bf9be2b8b31318b3d27ea0b",
+      "rule": {
+        "schema": "quantlab2.sma.v1",
+        "fast": 1,
+        "slow": 2,
+        "commission_bps": 20,
+        "slippage_bps": 10,
+        "initial_cash": 100,
+        "periods_per_year": 252,
+        "confidence": 0.95,
+        "symbol": "SYNTH"
+      },
+      "origin": {
+        "kind": "declarative_rule",
+        "rule_sha256": "24dbf4dc8c1a9dc2ba5780aa6c563c669c241a724bf9be2b8b31318b3d27ea0b",
+        "native_receipt_verified": false
+      },
+      "generator_sha256": "da6ad2bb473fa5954ed3eedbb67b2fc135bd610a88fdef87f7b686036d0e91e1",
+      "live_orders": false,
+      "credentials_embedded": false,
+      "documentation_checked_on": "2026-12-07",
+      "content_sha256": "f74cafc4badaf74784075fbc84858b01e79e5de05510253aa3240585bbf09a3b",
+      "manifest_sha256": "ec02ae224e07ad8a8dce8534ce4bae94dd114d97ca6efb6108e06d8c3e6cc1fc"
+    },
+    "metadata": {
+      "supported": true,
+      "method": "backtest",
+      "rule_schema": "quantlab2.sma.v1",
+      "mode": "simulated_strategy_and_alerts",
+      "live_orders": false,
+      "credentials_embedded": false,
+      "limitations": [
+        "Only the declared single-series long/cash SMA rule is translated; free-form hypothesis notes are excluded.",
+        "Price history must be finite, positive, consistently adjusted and in correct chronological order; market-data coverage and publication availability are not inferred.",
+        "Weights are dimensionless 0/1 exposure, not share counts or derivative contract quantities; no margin, leverage, FX, financing, tax or corporate-action engine is exported.",
+        "periods_per_year and confidence are retained as source metadata; full QuantLab2 risk statistics are not translated.",
+        "Pine v6 source has not been compiled or executed in TradingView; verify it in Pine Editor on the matching standard chart.",
+        "The reference equity formula preserves native timing and bps turnover drag on identical closes. TradingView's broker-emulator strategy report is approximate: bps slippage is merged into percent fees; lot sizing, margin, fill rules and historical range differ."
+      ],
+      "validation_scope": "Deterministic Pine v6 source generation reviewed against current primary documentation; no TradingView runtime validation.",
+      "position_units": "dimensionless target weight; cash=0,long=1",
+      "execution": "close-t signal executes at close t+1",
+      "source": {
+        "kind": "declarative_rule",
+        "rule_sha256": "24dbf4dc8c1a9dc2ba5780aa6c563c669c241a724bf9be2b8b31318b3d27ea0b",
+        "native_receipt_verified": false
+      },
+      "official_sources": [
+        {
+          "title": "TradingView Pine Script v6 strategies",
+          "url": "https://www.tradingview.com/pine-script-docs/concepts/strategies/"
+        }
+      ]
+    }
+  },
+  {
+    "filename": "quantlab2-sma-ibkr.py",
+    "manifest": {
+      "schema": "quantlab2.strategy-export.v1",
+      "target": "ibkr",
+      "rule_schema": "quantlab2.sma.v1",
+      "rule_sha256": "24dbf4dc8c1a9dc2ba5780aa6c563c669c241a724bf9be2b8b31318b3d27ea0b",
+      "rule": {
+        "schema": "quantlab2.sma.v1",
+        "fast": 1,
+        "slow": 2,
+        "commission_bps": 20,
+        "slippage_bps": 10,
+        "initial_cash": 100,
+        "periods_per_year": 252,
+        "confidence": 0.95,
+        "symbol": "SYNTH"
+      },
+      "origin": {
+        "kind": "declarative_rule",
+        "rule_sha256": "24dbf4dc8c1a9dc2ba5780aa6c563c669c241a724bf9be2b8b31318b3d27ea0b",
+        "native_receipt_verified": false
+      },
+      "generator_sha256": "da6ad2bb473fa5954ed3eedbb67b2fc135bd610a88fdef87f7b686036d0e91e1",
+      "live_orders": false,
+      "credentials_embedded": false,
+      "documentation_checked_on": "2026-12-07",
+      "content_sha256": "3d1b40f7e1093d01bf4b5997e4445b8261ce88b2a8924f49b6eacbd6ff67929f",
+      "manifest_sha256": "f69cbd8eca72ccfbfbbd5e1a10ff6a49aeebf42b2f8e494d6db10c394b585786"
+    },
+    "metadata": {
+      "supported": true,
+      "method": "backtest",
+      "rule_schema": "quantlab2.sma.v1",
+      "mode": "read_only_signals_and_historical_data",
+      "live_orders": false,
+      "credentials_embedded": false,
+      "limitations": [
+        "Only the declared single-series long/cash SMA rule is translated; free-form hypothesis notes are excluded.",
+        "Price history must be finite, positive, consistently adjusted and in correct chronological order; market-data coverage and publication availability are not inferred.",
+        "Weights are dimensionless 0/1 exposure, not share counts or derivative contract quantities; no margin, leverage, FX, financing, tax or corporate-action engine is exported.",
+        "periods_per_year and confidence are retained as source metadata; full QuantLab2 risk statistics are not translated.",
+        "Standalone Python arithmetic is verified against the native baseline on synthetic fixtures; exported broker data adapters have no live runtime validation.",
+        "One explicit GET reads historical bars; authenticate manually first. No account access, order submission, token refresh, retries or automatic scheduling.",
+        "CSV event_time is your assertion of a completed close; the IBKR completed-through bar start is also a manual completion assertion, not a publication-time certificate.",
+        "Interactive Brokers Canada states that clients cannot use their own applications to electronically submit orders for equities traded on a Canadian exchange or marketplace. This export reads data and produces signals only."
+      ],
+      "validation_scope": "Local Python syntax/self-test and SMA positions, equity, trades and costs compared with native synthetic fixtures; no live broker execution.",
+      "position_units": "dimensionless target weight; cash=0,long=1",
+      "execution": "close-t signal executes at close t+1",
+      "source": {
+        "kind": "declarative_rule",
+        "rule_sha256": "24dbf4dc8c1a9dc2ba5780aa6c563c669c241a724bf9be2b8b31318b3d27ea0b",
+        "native_receipt_verified": false
+      },
+      "official_sources": [
+        {
+          "title": "IBKR historical OHLC API",
+          "url": "https://www.interactivebrokers.com/docs/web-api/api-reference/trading/trading-market-data/get-md-history"
+        },
+        {
+          "title": "IBKR API in Canada",
+          "url": "https://www.interactivebrokers.com/support/faq/content/use-api-canada-73525898"
+        }
+      ]
+    }
+  },
+  {
+    "filename": "quantlab2-sma-questrade.py",
+    "manifest": {
+      "schema": "quantlab2.strategy-export.v1",
+      "target": "questrade",
+      "rule_schema": "quantlab2.sma.v1",
+      "rule_sha256": "24dbf4dc8c1a9dc2ba5780aa6c563c669c241a724bf9be2b8b31318b3d27ea0b",
+      "rule": {
+        "schema": "quantlab2.sma.v1",
+        "fast": 1,
+        "slow": 2,
+        "commission_bps": 20,
+        "slippage_bps": 10,
+        "initial_cash": 100,
+        "periods_per_year": 252,
+        "confidence": 0.95,
+        "symbol": "SYNTH"
+      },
+      "origin": {
+        "kind": "declarative_rule",
+        "rule_sha256": "24dbf4dc8c1a9dc2ba5780aa6c563c669c241a724bf9be2b8b31318b3d27ea0b",
+        "native_receipt_verified": false
+      },
+      "generator_sha256": "da6ad2bb473fa5954ed3eedbb67b2fc135bd610a88fdef87f7b686036d0e91e1",
+      "live_orders": false,
+      "credentials_embedded": false,
+      "documentation_checked_on": "2026-12-07",
+      "content_sha256": "17077913f238cdb6a8268dee6ce1e7f19060a0d1e9be80a2d531126a24d648ac",
+      "manifest_sha256": "e5b47351c4351dbeeba17e553e3c849021fb590e9b249dcd499d9d43b359295c"
+    },
+    "metadata": {
+      "supported": true,
+      "method": "backtest",
+      "rule_schema": "quantlab2.sma.v1",
+      "mode": "read_only_signals_and_historical_data",
+      "live_orders": false,
+      "credentials_embedded": false,
+      "limitations": [
+        "Only the declared single-series long/cash SMA rule is translated; free-form hypothesis notes are excluded.",
+        "Price history must be finite, positive, consistently adjusted and in correct chronological order; market-data coverage and publication availability are not inferred.",
+        "Weights are dimensionless 0/1 exposure, not share counts or derivative contract quantities; no margin, leverage, FX, financing, tax or corporate-action engine is exported.",
+        "periods_per_year and confidence are retained as source metadata; full QuantLab2 risk statistics are not translated.",
+        "Standalone Python arithmetic is verified against the native baseline on synthetic fixtures; exported broker data adapters have no live runtime validation.",
+        "One explicit GET reads historical bars; authenticate manually first. No account access, order submission, token refresh, retries or automatic scheduling.",
+        "CSV event_time is your assertion of a completed close; the IBKR completed-through bar start is also a manual completion assertion, not a publication-time certificate.",
+        "Questrade retail API access cannot execute trades; trading API access is available only to approved partners. This script is read-only for every user."
+      ],
+      "validation_scope": "Local Python syntax/self-test and SMA positions, equity, trades and costs compared with native synthetic fixtures; no live broker execution.",
+      "position_units": "dimensionless target weight; cash=0,long=1",
+      "execution": "close-t signal executes at close t+1",
+      "source": {
+        "kind": "declarative_rule",
+        "rule_sha256": "24dbf4dc8c1a9dc2ba5780aa6c563c669c241a724bf9be2b8b31318b3d27ea0b",
+        "native_receipt_verified": false
+      },
+      "official_sources": [
+        {
+          "title": "Questrade API access and retail restrictions",
+          "url": "https://www.questrade.com/api"
+        },
+        {
+          "title": "Questrade historical candles",
+          "url": "https://www.questrade.com/api/documentation/rest-operations/market-calls/markets-candles-id"
+        },
+        {
+          "title": "Questrade API authorization",
+          "url": "https://www.questrade.com/api/documentation/authorization"
+        }
+      ]
+    }
+  }
+]

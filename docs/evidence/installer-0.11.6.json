@@ -1,0 +1,32 @@
+{
+  "status": "passed",
+  "version": "0.11.6",
+  "checked_at": "2026-12-07T19:22:44.617905+00:00",
+  "isolated_paths_with_spaces": true,
+  "manifest_files_verified": 376,
+  "application_code_matches_release_inputs": true,
+  "matched_application_files": 121,
+  "app_local_venv": true,
+  "solver_available": true,
+  "pinned_solver_install": true,
+  "synthetic_config_imported": true,
+  "paper_history_frozen_pages": true,
+  "history_rows_checked": {
+    "valuations": 4,
+    "events": 6,
+    "receipts": 4
+  },
+  "native_ledger_replay": true,
+  "native_desktop_self_test": {
+    "checks": 35,
+    "passed": true,
+    "runtime_available": true
+  },
+  "native_desktop_sha256": "9ce10ac71d375abfe8a76d467fca214cffb1d120dd0ad8e8a2b338a2ce7fc2eb",
+  "native_engine_sha256": "cffa1841b0d4081c48d88433344878d1efe4a41060c46115f7ee633f742b90ff",
+  "native_binaries_unchanged": true,
+  "provider_requests": 0,
+  "production_state_changed": false,
+  "real_profile_shortcuts_created": false,
+  "receipt_hash": "bbed90494a09b1e4b2cb0d5e8f7a1fed1d475c1f4c93a0103a7fd778bce88dd7"
+}

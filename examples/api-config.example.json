@@ -1,0 +1,11 @@
+{
+  "schema": "quantlab2.setup.v1",
+  "env_file": ".env",
+  "sources": [
+    {"source_id": "fred", "credentials": {"api_key": {"env": "FRED_API_KEY"}}},
+    {"source_id": "alfred", "credentials": {"api_key": {"env": "FRED_API_KEY"}}},
+    {"source_id": "census", "credentials": {"api_key": {"env": "CENSUS_API_KEY"}}},
+    {"source_id": "bank_of_canada", "credentials": {}}
+  ],
+  "entitlement": {"personal_use": true, "storage": true, "display": true, "redistribution": false}
+}

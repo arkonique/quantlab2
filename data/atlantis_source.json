@@ -1,0 +1,17 @@
+[
+  {
+    "id": "atlantis_cad_ois",
+    "name": "Atlantis public CAD CORRA model discount curve",
+    "category": "Rates / published discount curves",
+    "status": "implemented",
+    "key_required": false,
+    "credential_fields": [],
+    "free_tier": true,
+    "docs_url": "https://atlantisdatasolutions.com/api",
+    "terms_url": "https://atlantisdatasolutions.com/terms-of-service",
+    "sample_params": {
+      "currency": "CAD"
+    },
+    "limitations": "Public 32-point CAD CORRA vendor-modelled discount export, 3M through 30Y, for local personal research. Not independent market-par calibration, executable quotes, original fit knots or a collateral certificate. Actual receipt controls availability. No API key; no AUD/NZD curve. Provider attribution and terms are retained in private snapshots."
+  }
+]

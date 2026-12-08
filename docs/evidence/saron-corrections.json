@@ -1,0 +1,169 @@
+{
+  "status": "passed",
+  "checked_at": "2026-12-07T07:17:34.776916+00:00",
+  "source_id": "six_saron_corrections",
+  "dataset_id": "892b1dfd5f2143f399a7a3b26ded57df",
+  "raw_hash": "2a6bcd2f068700773acb9f37c58d21a10aa46484699c14fc38b0cb288888aa03",
+  "records_hash": "972e0c87b4c1df279e045afd88b85d1c1069e3937a1dc53ec35a677368d62267",
+  "fetched_at": "2026-12-07T07:17:34.098561+00:00",
+  "document_url": "https://www.six-group.com/dam/download/market-data/news/exfeed-messages/2019/exfeed-message-2019-11.pdf",
+  "document_sha256": "af95fb70aa3ff0eff385f4e6d87f23c9705490e404d3ab6b1cf9a2adb617f524",
+  "engine_sha256": "1aaa4a803904ce1142b369c3fc657df00096530f68b93a50396a00cf783626ba",
+  "checks": [
+    {
+      "case": "Fourteen administrator rows",
+      "passed": true
+    },
+    {
+      "case": "Exact received official document hash",
+      "passed": true
+    },
+    {
+      "case": "Independent percent conversion 1999-07-06",
+      "passed": true
+    },
+    {
+      "case": "Existing fixing selector consumes 1999-07-06",
+      "passed": true
+    },
+    {
+      "case": "Independent percent conversion 1999-07-08",
+      "passed": true
+    },
+    {
+      "case": "Existing fixing selector consumes 1999-07-08",
+      "passed": true
+    },
+    {
+      "case": "Independent percent conversion 1999-07-09",
+      "passed": true
+    },
+    {
+      "case": "Existing fixing selector consumes 1999-07-09",
+      "passed": true
+    },
+    {
+      "case": "Independent percent conversion 1999-07-16",
+      "passed": true
+    },
+    {
+      "case": "Existing fixing selector consumes 1999-07-16",
+      "passed": true
+    },
+    {
+      "case": "Independent percent conversion 1999-07-22",
+      "passed": true
+    },
+    {
+      "case": "Existing fixing selector consumes 1999-07-22",
+      "passed": true
+    },
+    {
+      "case": "Independent percent conversion 1999-07-30",
+      "passed": true
+    },
+    {
+      "case": "Existing fixing selector consumes 1999-07-30",
+      "passed": true
+    },
+    {
+      "case": "Independent percent conversion 1999-09-09",
+      "passed": true
+    },
+    {
+      "case": "Existing fixing selector consumes 1999-09-09",
+      "passed": true
+    },
+    {
+      "case": "Independent percent conversion 1999-09-14",
+      "passed": true
+    },
+    {
+      "case": "Existing fixing selector consumes 1999-09-14",
+      "passed": true
+    },
+    {
+      "case": "Independent percent conversion 1999-09-22",
+      "passed": true
+    },
+    {
+      "case": "Existing fixing selector consumes 1999-09-22",
+      "passed": true
+    },
+    {
+      "case": "Independent percent conversion 1999-12-31",
+      "passed": true
+    },
+    {
+      "case": "Existing fixing selector consumes 1999-12-31",
+      "passed": true
+    },
+    {
+      "case": "Independent percent conversion 2000-01-03",
+      "passed": true
+    },
+    {
+      "case": "Existing fixing selector consumes 2000-01-03",
+      "passed": true
+    },
+    {
+      "case": "Independent percent conversion 2001-12-31",
+      "passed": true
+    },
+    {
+      "case": "Existing fixing selector consumes 2001-12-31",
+      "passed": true
+    },
+    {
+      "case": "Independent percent conversion 2011-09-27",
+      "passed": true
+    },
+    {
+      "case": "Existing fixing selector consumes 2011-09-27",
+      "passed": true
+    },
+    {
+      "case": "Independent percent conversion 2012-10-31",
+      "passed": true
+    },
+    {
+      "case": "Existing fixing selector consumes 2012-10-31",
+      "passed": true
+    },
+    {
+      "case": "Missing required fixing still rejects",
+      "passed": true
+    },
+    {
+      "case": "Dated native coupon consumes published correction",
+      "passed": true
+    },
+    {
+      "case": "Exact archived source-bound coupon replay",
+      "passed": true
+    },
+    {
+      "case": "Original SNB snapshots unchanged",
+      "passed": true
+    },
+    {
+      "case": "Conservative received availability",
+      "passed": true
+    },
+    {
+      "case": "No full current history claim",
+      "passed": true
+    }
+  ],
+  "check_count": 36,
+  "failed_check_count": 0,
+  "coupon_run_id": "56b4b6254e5e4793aa7fc265edb15b56",
+  "coupon_receipt_hash": "7d48d4bdc26706206ff65bdcacbc436e3ab832e8ddf8e0a85d94d396f72a23c8",
+  "archived_replay": true,
+  "limits": [
+    "Fourteen historical corrections only; current delayed history remains an access/integration blocker.",
+    "Unchanged SNB history still ends 2026-11-13; no missing rates invented.",
+    "Custom historical test calendar is explicit; no extension of the built-in 2018+ calendar coverage is claimed."
+  ],
+  "receipt_hash": "eec10ae1253f2fa0facc2be358acb6c8ae444737bdb6053d50a187cd04eec450"
+}

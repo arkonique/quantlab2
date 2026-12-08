@@ -1,0 +1,509 @@
+{
+  "schema_version": 1,
+  "id": "4863c03e8f9d44dc936599a3310ca079",
+  "created_at": "2026-12-07T07:43:46.215898+00:00",
+  "kind": "saved-public-market-paper-validation",
+  "status": "passed",
+  "checks": [
+    {
+      "case": "First snapshot is actual Alpha Vantage data",
+      "passed": true
+    },
+    {
+      "case": "First snapshot is IBM raw daily",
+      "passed": true
+    },
+    {
+      "case": "First snapshot has original raw daily prices",
+      "passed": true
+    },
+    {
+      "case": "First snapshot raw and normalized hashes verify",
+      "passed": true
+    },
+    {
+      "case": "First snapshot saved request contains no credential values",
+      "passed": true
+    },
+    {
+      "case": "Second snapshot is actual Alpha Vantage data",
+      "passed": true
+    },
+    {
+      "case": "Second snapshot is IBM raw daily",
+      "passed": true
+    },
+    {
+      "case": "Second snapshot has original raw daily prices",
+      "passed": true
+    },
+    {
+      "case": "Second snapshot raw and normalized hashes verify",
+      "passed": true
+    },
+    {
+      "case": "Second snapshot saved request contains no credential values",
+      "passed": true
+    },
+    {
+      "case": "Second actual receipt follows all first-snapshot bookings",
+      "passed": true
+    },
+    {
+      "case": "First snapshot immutable source copy matches",
+      "passed": true
+    },
+    {
+      "case": "Only first snapshot is initially visible",
+      "passed": true
+    },
+    {
+      "case": "First normalized quote equals original raw close",
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-10,
+      "passed": true
+    },
+    {
+      "case": "First quote uses actual receipt availability",
+      "passed": true
+    },
+    {
+      "case": "Decimal initial buy cash",
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-07,
+      "passed": true
+    },
+    {
+      "case": "Decimal initial buy equity",
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-07,
+      "passed": true
+    },
+    {
+      "case": "Decimal initial buy unit_nav",
+      "absolute_error": 0.0,
+      "absolute_tolerance": 3e-12,
+      "passed": true
+    },
+    {
+      "case": "Decimal initial buy fee",
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-07,
+      "passed": true
+    },
+    {
+      "case": "Decimal deposited cash",
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-07,
+      "passed": true
+    },
+    {
+      "case": "Decimal deposited equity",
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-07,
+      "passed": true
+    },
+    {
+      "case": "Deposit preserves unit NAV",
+      "absolute_error": 1e-16,
+      "absolute_tolerance": 3e-12,
+      "passed": true
+    },
+    {
+      "case": "Deposit preserves TWR",
+      "absolute_error": 1.110225e-16,
+      "absolute_tolerance": 3e-12,
+      "passed": true
+    },
+    {
+      "case": "Decimal units after deposit",
+      "absolute_error": 2.326714466826231e-12,
+      "absolute_tolerance": 1e-09,
+      "passed": true
+    },
+    {
+      "case": "Preview leaves account revision unchanged",
+      "passed": true
+    },
+    {
+      "case": "Decimal post-cost proposal cash_after",
+      "absolute_error": 1.1265766737865323e-11,
+      "absolute_tolerance": 1e-07,
+      "passed": true
+    },
+    {
+      "case": "Decimal post-cost proposal equity_after",
+      "absolute_error": 2.1096112297755373e-12,
+      "absolute_tolerance": 1e-07,
+      "passed": true
+    },
+    {
+      "case": "Decimal post-cost proposal commission",
+      "absolute_error": 7.799986739191404e-16,
+      "absolute_tolerance": 1e-07,
+      "passed": true
+    },
+    {
+      "case": "Decimal post-cost proposal slippage_cost",
+      "absolute_error": 8.312311016179571e-16,
+      "absolute_tolerance": 1e-07,
+      "passed": true
+    },
+    {
+      "case": "Decimal post-cost proposal total_cost",
+      "absolute_error": 1.6112297755370973e-15,
+      "absolute_tolerance": 1e-07,
+      "passed": true
+    },
+    {
+      "case": "Decimal proposal target shares",
+      "absolute_error": 5.7002901152573266e-15,
+      "absolute_tolerance": 1e-09,
+      "passed": true
+    },
+    {
+      "case": "Proposal realizes post-cost 40% weight",
+      "absolute_error": 1e-16,
+      "absolute_tolerance": 3e-12,
+      "passed": true
+    },
+    {
+      "case": "Commit executes frozen cash",
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-07,
+      "passed": true
+    },
+    {
+      "case": "Commit executes frozen equity",
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-07,
+      "passed": true
+    },
+    {
+      "case": "Commit total fees independently reconcile",
+      "absolute_error": 7.799986739191404e-16,
+      "absolute_tolerance": 1e-07,
+      "passed": true
+    },
+    {
+      "case": "Commit unit NAV independently reconciles",
+      "absolute_error": 1.204764603834e-16,
+      "absolute_tolerance": 3e-12,
+      "passed": true
+    },
+    {
+      "case": "Book committed before second snapshot was imported",
+      "passed": true
+    },
+    {
+      "case": "First due monitor evaluates once",
+      "passed": true
+    },
+    {
+      "case": "First monitor observes declared concentration breach",
+      "passed": true
+    },
+    {
+      "case": "Monitoring first snapshot adds no valuation",
+      "passed": true
+    },
+    {
+      "case": "Second snapshot immutable source copy matches",
+      "passed": true
+    },
+    {
+      "case": "New-source due monitor evaluates once",
+      "passed": true
+    },
+    {
+      "case": "New-source auto-mark advances exactly one revision",
+      "passed": true
+    },
+    {
+      "case": "Auto-mark binds second actual snapshot",
+      "passed": true
+    },
+    {
+      "case": "Auto-mark adds no fill",
+      "passed": true
+    },
+    {
+      "case": "Second normalized quote equals original raw close",
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-10,
+      "passed": true
+    },
+    {
+      "case": "Second quote uses actual receipt availability",
+      "passed": true
+    },
+    {
+      "case": "Auto-mark preserves committed cash",
+      "absolute_error": 1.1265766737865323e-11,
+      "absolute_tolerance": 1e-07,
+      "passed": true
+    },
+    {
+      "case": "Auto-mark preserves shares",
+      "absolute_error": 5.7002901152573266e-15,
+      "absolute_tolerance": 1e-09,
+      "passed": true
+    },
+    {
+      "case": "Decimal actual second-source NAV",
+      "absolute_error": 2.1096112298e-12,
+      "absolute_tolerance": 1e-07,
+      "passed": true
+    },
+    {
+      "case": "Decimal final cashflow-neutral return",
+      "absolute_error": 1.276264603836e-16,
+      "absolute_tolerance": 3e-12,
+      "passed": true
+    },
+    {
+      "case": "Immediate repeat respects persisted schedule",
+      "passed": true
+    },
+    {
+      "case": "Later due cycle evaluates once",
+      "passed": true
+    },
+    {
+      "case": "Repeated ticks add no valuation or fill",
+      "passed": true
+    },
+    {
+      "case": "Concentration recurrence is deduplicated and acknowledgement retained",
+      "passed": true
+    },
+    {
+      "case": "All monitor evaluations have native diagnostics",
+      "passed": true
+    },
+    {
+      "case": "No unavailable or stale automatic mark",
+      "passed": true
+    },
+    {
+      "case": "Archived paper replay create",
+      "passed": true
+    },
+    {
+      "case": "Archived paper replay trade",
+      "passed": true
+    },
+    {
+      "case": "Archived paper replay fund",
+      "passed": true
+    },
+    {
+      "case": "Archived paper replay rebalance_preview",
+      "passed": true
+    },
+    {
+      "case": "Archived paper replay rebalance_commit",
+      "passed": true
+    },
+    {
+      "case": "Archived paper replay mark",
+      "passed": true
+    },
+    {
+      "case": "Archived monitor replay",
+      "passed": true
+    },
+    {
+      "case": "Archived monitor replay",
+      "passed": true
+    },
+    {
+      "case": "Archived monitor replay",
+      "passed": true
+    },
+    {
+      "case": "Every paper receipt is replayed including preview and auto-mark",
+      "passed": true
+    },
+    {
+      "case": "No provider fetching or connector HTTP calls",
+      "passed": true
+    },
+    {
+      "case": "Isolated state contains no connection credentials",
+      "passed": true
+    },
+    {
+      "case": "Final native P&L reconciliation passes",
+      "passed": true
+    }
+  ],
+  "sources": [
+    {
+      "id": "d7807cd660d542148279658250c4c06e",
+      "source_id": "alpha_vantage",
+      "raw_hash": "ac104580dcb29e9c86c136dcc8e6e95636f26f727ca9032ee29cc140310025db",
+      "records_hash": "8f86a14fdd6b2f7d36d62909f4140771226d8d209670ac1fdbb92f169d60a081",
+      "fetched_at": "2026-12-07T00:51:20.428562Z",
+      "count": 100,
+      "provenance_hash": "852dd35dcc47997907f5c90ab541b96f760fa16216197c3cd386b1f93fab043c",
+      "request_hash": "0f4880517c3f22792d5035f76586632fbb94c8ac93c3f4097523c379651dea15",
+      "copied_dataset_id": "5051bee44398481db076ff60b2df7499",
+      "quote_date": "2026-12-04",
+      "availability_basis": "Actual completed snapshot receipt; original publication time remains unknown",
+      "currency_basis": "Explicit account source-currency assertion; not independently encoded by this provider response"
+    },
+    {
+      "id": "c5429cefdd7c486bbfcce2a070750bf3",
+      "source_id": "alpha_vantage",
+      "raw_hash": "ac104580dcb29e9c86c136dcc8e6e95636f26f727ca9032ee29cc140310025db",
+      "records_hash": "28f4638042c9effb9fea037c4e064abb3422ada89a41ce391943458129f58635",
+      "fetched_at": "2026-12-07T00:58:14.631291Z",
+      "count": 100,
+      "provenance_hash": "852dd35dcc47997907f5c90ab541b96f760fa16216197c3cd386b1f93fab043c",
+      "request_hash": "0f4880517c3f22792d5035f76586632fbb94c8ac93c3f4097523c379651dea15",
+      "copied_dataset_id": "6bddf0b2cf554780a876e48cadee06e5",
+      "quote_date": "2026-12-04",
+      "availability_basis": "Actual completed snapshot receipt; original publication time remains unknown",
+      "currency_basis": "Explicit account source-currency assertion; not independently encoded by this provider response"
+    }
+  ],
+  "paper_receipts": [
+    {
+      "id": "c1435d883d09494688993a34b68e7e38",
+      "kind": "create",
+      "revision": 0,
+      "as_of": "2026-12-07T00:51:21.428562Z",
+      "receipt_hash": "ebe7006dea2851c72cac039d6576c0b82759a53027cc9e84b4aba435490f8c95",
+      "engine_sha256": "cffa1841b0d4081c48d88433344878d1efe4a41060c46115f7ee633f742b90ff",
+      "execution_models_verified": 0,
+      "reproduced": true
+    },
+    {
+      "id": "fd40c36afbd9498cb1c359dd0cac9150",
+      "kind": "trade",
+      "revision": 1,
+      "as_of": "2026-12-07T00:51:22.428562Z",
+      "receipt_hash": "f5e021eeed1e3dbb8eae26d3abbc6f6a54df1340d84fd4fa4f9f739272041664",
+      "engine_sha256": "cffa1841b0d4081c48d88433344878d1efe4a41060c46115f7ee633f742b90ff",
+      "execution_models_verified": 1,
+      "reproduced": true
+    },
+    {
+      "id": "951a29fe993f4f868d1ec2f3d5380a42",
+      "kind": "fund",
+      "revision": 2,
+      "as_of": "2026-12-07T00:51:23.428562Z",
+      "receipt_hash": "7aa9c14d5fa3f36842593a10f200ca1fecafedb9df36bc18ff6c24ed74d4b1d3",
+      "engine_sha256": "cffa1841b0d4081c48d88433344878d1efe4a41060c46115f7ee633f742b90ff",
+      "execution_models_verified": 1,
+      "reproduced": true
+    },
+    {
+      "id": "7d3070b4fed243d08b79e10b68aafa3e",
+      "kind": "rebalance_preview",
+      "revision": 2,
+      "as_of": "2026-12-07T00:51:24.428562Z",
+      "receipt_hash": "0d9797cfdc458bc23c93d4aea2eb9d0be61a70a6d59381a361eb80da135ad1f7",
+      "engine_sha256": "cffa1841b0d4081c48d88433344878d1efe4a41060c46115f7ee633f742b90ff",
+      "execution_models_verified": 1,
+      "reproduced": true
+    },
+    {
+      "id": "3258e5753df5477384ff7d633705d90e",
+      "kind": "rebalance_commit",
+      "revision": 3,
+      "as_of": "2026-12-07T00:51:24.428562Z",
+      "receipt_hash": "41d8158ac40a0575e785b59b0fe4d5766a97a5df5615ce25186e77a8959bff5a",
+      "engine_sha256": "cffa1841b0d4081c48d88433344878d1efe4a41060c46115f7ee633f742b90ff",
+      "execution_models_verified": 2,
+      "reproduced": true
+    },
+    {
+      "id": "d4329a659cc943d6b0d180432ec8de46",
+      "kind": "mark",
+      "revision": 4,
+      "as_of": "2026-12-07T07:43:50.311356Z",
+      "receipt_hash": "f23f51c9ad4437e852d0b4a3e5ab04ee933cd20e1ce90b1b346ce0041c05ecc1",
+      "engine_sha256": "cffa1841b0d4081c48d88433344878d1efe4a41060c46115f7ee633f742b90ff",
+      "execution_models_verified": 2,
+      "reproduced": true
+    }
+  ],
+  "monitor_evaluations": [
+    {
+      "id": "04d2883e09554cc286e08ae0e33c9925",
+      "evaluated_at": "2026-12-07T07:43:49.697325+00:00",
+      "status": "alerting",
+      "receipt_hash": "b6f6fa9f35216e5fa5b20fbed3676042c7ae0e96efaf7dde705f35f49f83f20d",
+      "alert_codes": [
+        "concentration",
+        "currency_assertion"
+      ],
+      "reproduced": true
+    },
+    {
+      "id": "d543a318ab1a402da8b1b849230248a0",
+      "evaluated_at": "2026-12-07T07:43:50.311356+00:00",
+      "status": "alerting",
+      "receipt_hash": "076132ef340bd8faee198fdea0b79a53860fc491859c5b237e803bb15a0653ba",
+      "alert_codes": [
+        "concentration",
+        "currency_assertion"
+      ],
+      "reproduced": true
+    },
+    {
+      "id": "299286f0801f4f13adbefb3cfcfaad8d",
+      "evaluated_at": "2026-12-07T07:43:50.908016+00:00",
+      "status": "alerting",
+      "receipt_hash": "061a8139f6e3f24c4de0470679c13d517f4f95562ad9a11a927bfb22c4e58cfb",
+      "alert_codes": [
+        "concentration",
+        "currency_assertion"
+      ],
+      "reproduced": true
+    }
+  ],
+  "script_sha256": "9b9a89459214cf80d299be6e6607d54eed78fc422a3c06eb954b2005b408defe",
+  "native_engine_sha256": "cffa1841b0d4081c48d88433344878d1efe4a41060c46115f7ee633f742b90ff",
+  "adapter_hashes": {
+    "paper": "86950ad9e567e8994773ed3f0a13e526da8bef72c756242c08e0bec9ee3efc39",
+    "monitoring": "a7ba1e214584fb2800ca728b9a46a37c628371f3043a822f4d250abb67997ca5"
+  },
+  "assumptions": {
+    "symbol": "IBM",
+    "base_currency": "USD",
+    "initial_cash": 100000,
+    "initial_buy_shares": 2,
+    "external_deposit": 5000,
+    "target_weight": 0.4,
+    "commission_bps": 1,
+    "slippage_bps": 2,
+    "fixed_fee": 0.25,
+    "allow_fractional": true,
+    "lot_size": 1,
+    "max_quote_age_days": 7,
+    "concentration_limit": 0.3
+  },
+  "scope": "Explicit paper simulation using unchanged saved raw daily prices; no provider or broker requests.",
+  "workflow": {
+    "paper_receipt_count": 6,
+    "valuation_count": 5,
+    "final_revision": 4,
+    "fill_count": 2,
+    "monitor_evaluation_count": 3,
+    "automatic_mark_revision_count": 1,
+    "provider_request_count": 0,
+    "connector_http_count": 0,
+    "second_raw_price_equal_to_first": true,
+    "booking_clock": "Explicit simulated first-receipt offsets +1s open, +2s buy, +3s deposit, +4s preview/commit; actual clock for monitoring.",
+    "source_timestamps_modified": false
+  },
+  "finished_at": "2026-12-07T07:43:51.757627+00:00",
+  "check_count": 70,
+  "failed_check_count": 0,
+  "paper_replay_count": 6,
+  "monitor_replay_count": 3,
+  "receipt_hash": "b7a484fb4d19f189716515bc4711213570513535459932bb4ca07b4caf926daf"
+}

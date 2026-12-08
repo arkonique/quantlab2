@@ -1,0 +1,324 @@
+{
+  "checked_at": "2026-12-07T16:06:32.855806+00:00",
+  "issue_id": "E4",
+  "status": "passed",
+  "scope": "Actual local Gateway IBM NYSE contract8314 workflow: contract lookup, preserved incomplete first snapshot, usable delayed second snapshot, and historical daily OHLC ingestion.",
+  "public_selected_contract": {
+    "symbol": "IBM",
+    "exchange": "NYSE",
+    "conid": 8314
+  },
+  "contract_count": 4,
+  "first_snapshot_incomplete": true,
+  "usable_snapshot_availability": "DB",
+  "usable_snapshot_delayed": true,
+  "realtime_entitlement_verified": false,
+  "historical_bar_count": 19,
+  "historical_first_timestamp": "2026-11-10T14:30:00+00:00",
+  "historical_last_timestamp": "2026-12-07T14:30:00+00:00",
+  "source_data_comparisons": 303,
+  "check_count": 61,
+  "failed_check_count": 0,
+  "checks": [
+    {
+      "case": "contracts original raw hash matches stored receipt",
+      "passed": true
+    },
+    {
+      "case": "contracts normalized hash matches stored receipt",
+      "passed": true
+    },
+    {
+      "case": "contracts exact saved record count",
+      "passed": true
+    },
+    {
+      "case": "contracts fixed GET endpoint and source",
+      "passed": true
+    },
+    {
+      "case": "contracts strict local certificate identity",
+      "passed": true
+    },
+    {
+      "case": "contracts original publication time not invented",
+      "passed": true
+    },
+    {
+      "case": "contracts retrieval and known-from receipt preserved",
+      "passed": true
+    },
+    {
+      "case": "contracts no provider error object stored",
+      "passed": true
+    },
+    {
+      "case": "contracts personal storage entitlement retained",
+      "passed": true
+    },
+    {
+      "case": "contracts all original listings remain distinct",
+      "passed": true
+    },
+    {
+      "case": "contracts exact selected public IBM NYSE identity",
+      "passed": true
+    },
+    {
+      "case": "snapshot/preflight original raw hash matches stored receipt",
+      "passed": true
+    },
+    {
+      "case": "snapshot/preflight normalized hash matches stored receipt",
+      "passed": true
+    },
+    {
+      "case": "snapshot/preflight exact saved record count",
+      "passed": true
+    },
+    {
+      "case": "snapshot/preflight fixed GET endpoint and source",
+      "passed": true
+    },
+    {
+      "case": "snapshot/preflight strict local certificate identity",
+      "passed": true
+    },
+    {
+      "case": "snapshot/preflight original publication time not invented",
+      "passed": true
+    },
+    {
+      "case": "snapshot/preflight retrieval and known-from receipt preserved",
+      "passed": true
+    },
+    {
+      "case": "snapshot/preflight no provider error object stored",
+      "passed": true
+    },
+    {
+      "case": "snapshot/preflight personal storage entitlement retained",
+      "passed": true
+    },
+    {
+      "case": "snapshot/preflight selected conid only and paid snapshot disabled",
+      "passed": true
+    },
+    {
+      "case": "snapshot/preflight raw contract timestamp and event time exact",
+      "passed": true
+    },
+    {
+      "case": "snapshot/preflight all numeric quote sides and sizes exact",
+      "passed": true
+    },
+    {
+      "case": "snapshot/preflight all selected original quote fields retained",
+      "passed": true
+    },
+    {
+      "case": "snapshot/preflight preflight completeness honestly retained",
+      "passed": true
+    },
+    {
+      "case": "snapshot/preflight delayed frozen and realtime flags exact",
+      "passed": true
+    },
+    {
+      "case": "snapshot/preflight initial missing price and timestamp not synthesized",
+      "passed": true
+    },
+    {
+      "case": "history original raw hash matches stored receipt",
+      "passed": true
+    },
+    {
+      "case": "history normalized hash matches stored receipt",
+      "passed": true
+    },
+    {
+      "case": "history exact saved record count",
+      "passed": true
+    },
+    {
+      "case": "history fixed GET endpoint and source",
+      "passed": true
+    },
+    {
+      "case": "history strict local certificate identity",
+      "passed": true
+    },
+    {
+      "case": "history original publication time not invented",
+      "passed": true
+    },
+    {
+      "case": "history retrieval and known-from receipt preserved",
+      "passed": true
+    },
+    {
+      "case": "history no provider error object stored",
+      "passed": true
+    },
+    {
+      "case": "history personal storage entitlement retained",
+      "passed": true
+    },
+    {
+      "case": "history exact history request scope",
+      "passed": true
+    },
+    {
+      "case": "history all received daily bars retained",
+      "passed": true
+    },
+    {
+      "case": "history every source timestamp maps exactly",
+      "passed": true
+    },
+    {
+      "case": "history every source OHLC is exact and internally consistent",
+      "passed": true
+    },
+    {
+      "case": "history provider volume and delay metadata retained",
+      "passed": true
+    },
+    {
+      "case": "snapshot/usable original raw hash matches stored receipt",
+      "passed": true
+    },
+    {
+      "case": "snapshot/usable normalized hash matches stored receipt",
+      "passed": true
+    },
+    {
+      "case": "snapshot/usable exact saved record count",
+      "passed": true
+    },
+    {
+      "case": "snapshot/usable fixed GET endpoint and source",
+      "passed": true
+    },
+    {
+      "case": "snapshot/usable strict local certificate identity",
+      "passed": true
+    },
+    {
+      "case": "snapshot/usable original publication time not invented",
+      "passed": true
+    },
+    {
+      "case": "snapshot/usable retrieval and known-from receipt preserved",
+      "passed": true
+    },
+    {
+      "case": "snapshot/usable no provider error object stored",
+      "passed": true
+    },
+    {
+      "case": "snapshot/usable personal storage entitlement retained",
+      "passed": true
+    },
+    {
+      "case": "snapshot/usable selected conid only and paid snapshot disabled",
+      "passed": true
+    },
+    {
+      "case": "snapshot/usable raw contract timestamp and event time exact",
+      "passed": true
+    },
+    {
+      "case": "snapshot/usable all numeric quote sides and sizes exact",
+      "passed": true
+    },
+    {
+      "case": "snapshot/usable all selected original quote fields retained",
+      "passed": true
+    },
+    {
+      "case": "snapshot/usable preflight completeness honestly retained",
+      "passed": true
+    },
+    {
+      "case": "snapshot/usable delayed frozen and realtime flags exact",
+      "passed": true
+    },
+    {
+      "case": "snapshot/usable usable quote remains labelled DB delayed",
+      "passed": true
+    },
+    {
+      "case": "Immutable saved metadata unchanged ee233e0932c347679cbee5a5f8e50164",
+      "passed": true
+    },
+    {
+      "case": "Immutable saved metadata unchanged a468a66fec364e42ae13d136485fc40b",
+      "passed": true
+    },
+    {
+      "case": "Immutable saved metadata unchanged f637171ae119497e978def423d08676e",
+      "passed": true
+    },
+    {
+      "case": "Immutable saved metadata unchanged 785664b64ecd45a18856389f9176b118",
+      "passed": true
+    }
+  ],
+  "datasets": [
+    {
+      "id": "ee233e0932c347679cbee5a5f8e50164",
+      "source_id": "ibkr_gateway",
+      "raw_hash": "255c71649d280066f66b3e15790f4ba19dcdd77c487ca483b059f6fb077ac27c",
+      "records_hash": "36cbcb69f4a6a96238862e486c1d2eecad66931ff2da2d8c668edb51ea11490d",
+      "fetched_at": "2026-12-07T16:03:04.678989+00:00",
+      "count": 4,
+      "mode": "contracts",
+      "audit_role": "contracts"
+    },
+    {
+      "id": "a468a66fec364e42ae13d136485fc40b",
+      "source_id": "ibkr_gateway",
+      "raw_hash": "666771561379f868273f11d2a5649eb0eff2fd7ea67e72e2d680b118df0576b0",
+      "records_hash": "15335867a25c3f8891417e6c78b79066bb9b38c839c332190468a661f2978db5",
+      "fetched_at": "2026-12-07T16:03:04.896945+00:00",
+      "count": 1,
+      "mode": "snapshot",
+      "audit_role": "snapshot/preflight"
+    },
+    {
+      "id": "f637171ae119497e978def423d08676e",
+      "source_id": "ibkr_gateway",
+      "raw_hash": "29e2b741e1e561ffd87c8c04b6b47644a427b5a21e83236701af5daebf8c4e01",
+      "records_hash": "251fb60836d9520fab957df13795e5e6b62641fc3100cff6415d640d86297cde",
+      "fetched_at": "2026-12-07T16:03:05.548621+00:00",
+      "count": 19,
+      "mode": "history",
+      "audit_role": "history"
+    },
+    {
+      "id": "785664b64ecd45a18856389f9176b118",
+      "source_id": "ibkr_gateway",
+      "raw_hash": "80c17189b00882fc1ba32bd4dbfc4699dd37001a1d5f6e8f22f69fc57cb26c51",
+      "records_hash": "995304ec84a18b3c4e8a58cdb72c537b4715582e8e48677c6155574ea7c0b278",
+      "fetched_at": "2026-12-07T16:04:02.710602+00:00",
+      "count": 1,
+      "mode": "snapshot",
+      "audit_role": "snapshot/usable"
+    }
+  ],
+  "certificate_sha256": "93d298fc545c384358031e4edb01dc941c9ec5d79b1fd15f02912766ac98d6fa",
+  "tls_pin_matches_independent_local_certificate": true,
+  "dataset_metadata_unchanged": true,
+  "account_or_order_endpoint_called": false,
+  "authentication_automated": false,
+  "paid_regulatory_snapshot_requested": false,
+  "limitations": [
+    "Verified for this logged-in session and selected IBM NYSE contract only; not universal instrument or venue coverage.",
+    "Usable quote is provider-labelled delayed DB, not a real-time or execution-quality entitlement guarantee.",
+    "The initial preflight snapshot lacked prices/timestamps and remains incomplete; it was not retroactively approved.",
+    "Historical publication, corporate-action adjustment and bar finalization times remain unknown; the latest daily bar may be intraday/incomplete.",
+    "No missing quote, price, original publication time or historical adjustment was fabricated."
+  ],
+  "receipt_hash": "3aab9f3604f1c610295a3069de06d1ecbd69c613e6cd43fba069422e19e40e36"
+}

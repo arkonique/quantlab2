@@ -1,0 +1,366 @@
+{
+  "name": "Hypothetical OIS and projection-curve calibration, valuation and quote-refit risk",
+  "steps": [
+    {
+      "id": "curve",
+      "method": "multicurve_bootstrap",
+      "params": {
+        "discount_quotes": [
+          {
+            "kind": "zero",
+            "id": "short-anchor",
+            "pillar_time": 0.1,
+            "end_time": 0.1,
+            "quote": 0.04,
+            "available_time": 0
+          },
+          {
+            "kind": "swap",
+            "id": "OIS-0.5",
+            "pillar_time": 0.51,
+            "quote": 0.040402680053511615,
+            "quote_leg": 0,
+            "instrument": {
+              "notional": 1.0,
+              "legs": [
+                {
+                  "kind": "fixed",
+                  "direction": "pay",
+                  "rate": 0,
+                  "coupons": [
+                    {
+                      "start_time": 0,
+                      "end_time": 0.5,
+                      "payment_time": 0.51,
+                      "accrual": 0.5
+                    }
+                  ]
+                },
+                {
+                  "kind": "overnight",
+                  "direction": "receive",
+                  "index": "USD-SOFR",
+                  "coupons": [
+                    {
+                      "start_time": 0,
+                      "end_time": 0.5,
+                      "payment_time": 0.51,
+                      "accrual": 0.5,
+                      "forecast_mode": "telescopic_future",
+                      "observation_shift_weighting": "observation_period"
+                    }
+                  ]
+                }
+              ]
+            },
+            "available_time": 0
+          },
+          {
+            "kind": "swap",
+            "id": "OIS-1.0",
+            "pillar_time": 1.01,
+            "quote": 0.04081077419238823,
+            "quote_leg": 0,
+            "instrument": {
+              "notional": 1.0,
+              "legs": [
+                {
+                  "kind": "fixed",
+                  "direction": "pay",
+                  "rate": 0,
+                  "coupons": [
+                    {
+                      "start_time": 0,
+                      "end_time": 1.0,
+                      "payment_time": 1.01,
+                      "accrual": 1.0
+                    }
+                  ]
+                },
+                {
+                  "kind": "overnight",
+                  "direction": "receive",
+                  "index": "USD-SOFR",
+                  "coupons": [
+                    {
+                      "start_time": 0,
+                      "end_time": 1.0,
+                      "payment_time": 1.01,
+                      "accrual": 1.0,
+                      "forecast_mode": "telescopic_future",
+                      "observation_shift_weighting": "observation_period"
+                    }
+                  ]
+                }
+              ]
+            },
+            "available_time": 0
+          }
+        ],
+        "discount_projection_indices": [
+          "USD-SOFR"
+        ],
+        "projection_groups": [
+          {
+            "index": "USD-TERM3M",
+            "quotes": [
+              {
+                "kind": "deposit",
+                "id": "TERM-0.25",
+                "pillar_time": 0.25,
+                "start_time": 0,
+                "end_time": 0.25,
+                "accrual": 0.25,
+                "quote": 0.050313806162537514,
+                "available_time": 0
+              },
+              {
+                "kind": "deposit",
+                "id": "TERM-0.5",
+                "pillar_time": 0.5,
+                "start_time": 0,
+                "end_time": 0.5,
+                "accrual": 0.5,
+                "quote": 0.05063024104885769,
+                "available_time": 0
+              },
+              {
+                "kind": "deposit",
+                "id": "TERM-1.0",
+                "pillar_time": 1.0,
+                "start_time": 0,
+                "end_time": 1.0,
+                "accrual": 1.0,
+                "quote": 0.051271096376024054,
+                "available_time": 0
+              }
+            ]
+          }
+        ],
+        "repricing_tolerance": 1e-09,
+        "max_iterations": 200,
+        "extrapolate": false
+      }
+    },
+    {
+      "id": "value",
+      "method": "multicurve_swap",
+      "params": {
+        "notional": 1.0,
+        "legs": [
+          {
+            "kind": "fixed",
+            "direction": "pay",
+            "rate": 0,
+            "coupons": [
+              {
+                "start_time": 0,
+                "end_time": 0.5,
+                "payment_time": 0.51,
+                "accrual": 0.5
+              }
+            ]
+          },
+          {
+            "kind": "overnight",
+            "direction": "receive",
+            "index": "USD-SOFR",
+            "coupons": [
+              {
+                "start_time": 0,
+                "end_time": 0.5,
+                "payment_time": 0.51,
+                "accrual": 0.5,
+                "forecast_mode": "telescopic_future",
+                "observation_shift_weighting": "observation_period"
+              }
+            ]
+          }
+        ],
+        "discount_curve": {
+          "$ref": "curve.result.discount_curve"
+        },
+        "projection_curves": {
+          "$ref": "curve.result.projection_curves"
+        }
+      }
+    },
+    {
+      "id": "risk",
+      "method": "multicurve_quote_risk",
+      "params": {
+        "calibration": {
+          "discount_quotes": [
+            {
+              "kind": "zero",
+              "id": "short-anchor",
+              "pillar_time": 0.1,
+              "end_time": 0.1,
+              "quote": 0.04,
+              "available_time": 0
+            },
+            {
+              "kind": "swap",
+              "id": "OIS-0.5",
+              "pillar_time": 0.51,
+              "quote": 0.040402680053511615,
+              "quote_leg": 0,
+              "instrument": {
+                "notional": 1.0,
+                "legs": [
+                  {
+                    "kind": "fixed",
+                    "direction": "pay",
+                    "rate": 0,
+                    "coupons": [
+                      {
+                        "start_time": 0,
+                        "end_time": 0.5,
+                        "payment_time": 0.51,
+                        "accrual": 0.5
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "overnight",
+                    "direction": "receive",
+                    "index": "USD-SOFR",
+                    "coupons": [
+                      {
+                        "start_time": 0,
+                        "end_time": 0.5,
+                        "payment_time": 0.51,
+                        "accrual": 0.5,
+                        "forecast_mode": "telescopic_future",
+                        "observation_shift_weighting": "observation_period"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "available_time": 0
+            },
+            {
+              "kind": "swap",
+              "id": "OIS-1.0",
+              "pillar_time": 1.01,
+              "quote": 0.04081077419238823,
+              "quote_leg": 0,
+              "instrument": {
+                "notional": 1.0,
+                "legs": [
+                  {
+                    "kind": "fixed",
+                    "direction": "pay",
+                    "rate": 0,
+                    "coupons": [
+                      {
+                        "start_time": 0,
+                        "end_time": 1.0,
+                        "payment_time": 1.01,
+                        "accrual": 1.0
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "overnight",
+                    "direction": "receive",
+                    "index": "USD-SOFR",
+                    "coupons": [
+                      {
+                        "start_time": 0,
+                        "end_time": 1.0,
+                        "payment_time": 1.01,
+                        "accrual": 1.0,
+                        "forecast_mode": "telescopic_future",
+                        "observation_shift_weighting": "observation_period"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "available_time": 0
+            }
+          ],
+          "discount_projection_indices": [
+            "USD-SOFR"
+          ],
+          "projection_groups": [
+            {
+              "index": "USD-TERM3M",
+              "quotes": [
+                {
+                  "kind": "deposit",
+                  "id": "TERM-0.25",
+                  "pillar_time": 0.25,
+                  "start_time": 0,
+                  "end_time": 0.25,
+                  "accrual": 0.25,
+                  "quote": 0.050313806162537514,
+                  "available_time": 0
+                },
+                {
+                  "kind": "deposit",
+                  "id": "TERM-0.5",
+                  "pillar_time": 0.5,
+                  "start_time": 0,
+                  "end_time": 0.5,
+                  "accrual": 0.5,
+                  "quote": 0.05063024104885769,
+                  "available_time": 0
+                },
+                {
+                  "kind": "deposit",
+                  "id": "TERM-1.0",
+                  "pillar_time": 1.0,
+                  "start_time": 0,
+                  "end_time": 1.0,
+                  "accrual": 1.0,
+                  "quote": 0.051271096376024054,
+                  "available_time": 0
+                }
+              ]
+            }
+          ],
+          "repricing_tolerance": 1e-09,
+          "max_iterations": 200,
+          "extrapolate": false
+        },
+        "instrument": {
+          "notional": 1.0,
+          "legs": [
+            {
+              "kind": "fixed",
+              "direction": "pay",
+              "rate": 0,
+              "coupons": [
+                {
+                  "start_time": 0,
+                  "end_time": 0.5,
+                  "payment_time": 0.51,
+                  "accrual": 0.5
+                }
+              ]
+            },
+            {
+              "kind": "overnight",
+              "direction": "receive",
+              "index": "USD-SOFR",
+              "coupons": [
+                {
+                  "start_time": 0,
+                  "end_time": 0.5,
+                  "payment_time": 0.51,
+                  "accrual": 0.5,
+                  "forecast_mode": "telescopic_future",
+                  "observation_shift_weighting": "observation_period"
+                }
+              ]
+            }
+          ]
+        },
+        "bump": 0.0001
+      }
+    }
+  ]
+}

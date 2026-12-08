@@ -1,0 +1,16 @@
+[
+  {
+    "id":"paper_portfolio","name":"Paper cash/share ledger and attribution","category":"Paper portfolios",
+    "description":"Long-only single-currency event replay with weighted-average cost, cashflow-neutral unitized returns, marked drawdowns and P&L reconciliation.",
+    "parameters":["base_currency","initial_cash","events","marks"],
+    "sample_params":{"base_currency":"CAD","initial_cash":10000,"events":[{"type":"mark","prices":{"SYNTH":100}},{"type":"fill","symbol":"SYNTH","quantity":20,"price":100,"fee":1},{"type":"dividend","symbol":"SYNTH","amount":10}],"marks":{"SYNTH":105}},
+    "assumptions":["Synthetic sample; no broker orders are placed. Marks, fills, event ordering and source availability are supplied explicitly.","Single currency, long only, no margin or implicit FX. Fees are expensed separately from weighted-average trade-price cost.","External flows issue/redeem units at the explicitly marked pre-flow NAV. Mark events before flows are required to represent changing market prices; unobserved extrema are not invented.","A split ratio changes quantity and the carried mark inversely while preserving aggregate cost. Dividends are declared total cash amounts, not per-share rates."]
+  },
+  {
+    "id":"paper_rebalance","name":"Post-cost paper rebalance proposal","category":"Paper portfolios",
+    "description":"Cash-feasible long-only target sizing with slippage, commission, fixed fees, optional lot rounding and sell-before-buy ordering.",
+    "parameters":["base_currency","cash","positions","prices","target_weights","orders","commission_bps","slippage_bps","fixed_fee","allow_fractional","lot_size"],
+    "sample_params":{"base_currency":"CAD","cash":10000,"positions":{},"prices":{"SYNTH_A":100,"SYNTH_B":50},"target_weights":{"SYNTH_A":0.5,"SYNTH_B":0.4},"commission_bps":1,"slippage_bps":2,"fixed_fee":0,"allow_fractional":true,"lot_size":1},
+    "assumptions":["Simulated orders only. Input prices are explicit reference marks, not inferred executable liquidity or guaranteed fill prices.","All holdings and targets share the declared base currency. Long-only target weights sum to at most one; remaining weight is cash.","Proportional fees and slippage enter the post-cost target-equity equation. A piecewise fixed-fee solution is checked explicitly; infeasible targets reject.","Nonfractional sizing rounds target holdings down to lots and can leave residual cash/tracking error; those deviations are reported."]
+  }
+]

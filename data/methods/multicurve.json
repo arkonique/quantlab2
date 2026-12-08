@@ -1,0 +1,488 @@
+[
+  {
+    "id": "overnight_coupon",
+    "name": "Fixing-aware compounded overnight coupon",
+    "category": "Rates & fixed income",
+    "description": "Resolve available known fixings and explicit future observation forwards; support lookback/observation-shift/lockout mappings, both observation- and interest-period weighting, and exact plain future telescopic projection.",
+    "parameters": [
+      "coupon",
+      "projection_curve",
+      "notional",
+      "gearing",
+      "spread"
+    ],
+    "sample_params": {
+      "coupon": {
+        "start_time": -0.01,
+        "end_time": 0.01,
+        "payment_time": 0.012,
+        "accrual": 0.02,
+        "observations": [
+          {
+            "value_start_time": -0.01,
+            "value_end_time": 0,
+            "observation_start_time": -0.01,
+            "observation_end_time": 0,
+            "rate_accrual": 0.01,
+            "applied_accrual": 0.01,
+            "fixing_required": true,
+            "fixing": 0.04,
+            "fixing_available_time": -0.005
+          },
+          {
+            "value_start_time": 0,
+            "value_end_time": 0.01,
+            "observation_start_time": 0,
+            "observation_end_time": 0.01,
+            "rate_accrual": 0.01,
+            "applied_accrual": 0.01,
+            "fixing_required": false
+          }
+        ],
+        "observation_shift_weighting": "observation_period"
+      },
+      "projection_curve": {
+        "times": [
+          0.1,
+          0.5,
+          1.0,
+          2.0
+        ],
+        "discount_factors": [
+          0.9960079893439915,
+          0.9801986733067553,
+          0.9607894391523232,
+          0.9231163463866358
+        ],
+        "extrapolate": false
+      },
+      "notional": 1000000,
+      "gearing": 1,
+      "spread": 0.001
+    },
+    "assumptions": [
+      "Hypothetical numerical schedules and rates are examples, not observed markets. Dates and publication cutoffs belong to the dated adapter.",
+      "Missing/late historical fixings fail closed. Future rate projections use each supplied observation interval/accrual; no last-known or retrospective fixing fill.",
+      "Spreads are simple outside compounding. observation_period uses raw product return; interest_period rescales by actual coupon accrual divided by applied observation accrual sum.",
+      "telescopic_future is an explicit exact forecast identity only for future plain coupons with no lookback, lockout, shift or missing historical component."
+    ]
+  },
+  {
+    "id": "multicurve_swap",
+    "name": "Dated fixing-aware multi-curve swap valuation",
+    "category": "Rates & fixed income",
+    "description": "Value explicitly signed fixed, term-floating and compounded overnight legs on independent discount/projection curves with actual payment lags and optional separate zero-curve sensitivities.",
+    "parameters": [
+      "discount_curve",
+      "projection_curves",
+      "notional",
+      "legs",
+      "include_todays_cashflows",
+      "include_observations",
+      "risk_bump"
+    ],
+    "sample_params": {
+      "discount_curve": {
+        "times": [
+          0.1,
+          0.5,
+          1.0,
+          2.0
+        ],
+        "discount_factors": [
+          0.9960079893439915,
+          0.9801986733067553,
+          0.9607894391523232,
+          0.9231163463866358
+        ],
+        "extrapolate": false
+      },
+      "projection_curves": {
+        "USD-SOFR": "discount"
+      },
+      "notional": 1000000,
+      "legs": [
+        {
+          "kind": "fixed",
+          "direction": "pay",
+          "rate": 0.041,
+          "coupons": [
+            {
+              "start_time": 0,
+              "end_time": 0.5,
+              "payment_time": 0.51,
+              "accrual": 0.5
+            }
+          ]
+        },
+        {
+          "kind": "overnight",
+          "direction": "receive",
+          "index": "USD-SOFR",
+          "coupons": [
+            {
+              "start_time": 0,
+              "end_time": 0.5,
+              "payment_time": 0.51,
+              "accrual": 0.5,
+              "forecast_mode": "telescopic_future",
+              "observation_shift_weighting": "observation_period"
+            }
+          ]
+        }
+      ],
+      "risk_bump": 0.0001
+    },
+    "assumptions": [
+      "Constant notional, single currency, European cashflows; legal trade terms and calendars are explicit rather than inferred.",
+      "Projection aliases use the explicit string discount. Independent curve objects otherwise supply index forwards. No historic fixing may be forecast.",
+      "Past payments are excluded; payments exactly at time zero are excluded unless include_todays_cashflows=true. Known fixings remain fixed under risk."
+    ]
+  },
+  {
+    "id": "multicurve_bootstrap",
+    "name": "OIS discount, term and basis curve calibration",
+    "category": "Calibration",
+    "description": "Calibrate positive log-linear discount and ordered projection pseudo-discount curves from explicit zero/deposit/OIS/fixed-swap/basis coupon equations, with strict availability, identifiability and full final repricing gates.",
+    "parameters": [
+      "discount_quotes",
+      "discount_projection_indices",
+      "projection_groups",
+      "repricing_tolerance",
+      "max_iterations",
+      "extrapolate"
+    ],
+    "sample_params": {
+      "discount_quotes": [
+        {
+          "kind": "zero",
+          "id": "short-anchor",
+          "pillar_time": 0.1,
+          "end_time": 0.1,
+          "quote": 0.04,
+          "available_time": 0
+        },
+        {
+          "kind": "swap",
+          "id": "OIS-0.5",
+          "pillar_time": 0.51,
+          "quote": 0.040402680053511615,
+          "quote_leg": 0,
+          "instrument": {
+            "notional": 1.0,
+            "legs": [
+              {
+                "kind": "fixed",
+                "direction": "pay",
+                "rate": 0,
+                "coupons": [
+                  {
+                    "start_time": 0,
+                    "end_time": 0.5,
+                    "payment_time": 0.51,
+                    "accrual": 0.5
+                  }
+                ]
+              },
+              {
+                "kind": "overnight",
+                "direction": "receive",
+                "index": "USD-SOFR",
+                "coupons": [
+                  {
+                    "start_time": 0,
+                    "end_time": 0.5,
+                    "payment_time": 0.51,
+                    "accrual": 0.5,
+                    "forecast_mode": "telescopic_future",
+                    "observation_shift_weighting": "observation_period"
+                  }
+                ]
+              }
+            ]
+          },
+          "available_time": 0
+        },
+        {
+          "kind": "swap",
+          "id": "OIS-1.0",
+          "pillar_time": 1.01,
+          "quote": 0.04081077419238823,
+          "quote_leg": 0,
+          "instrument": {
+            "notional": 1.0,
+            "legs": [
+              {
+                "kind": "fixed",
+                "direction": "pay",
+                "rate": 0,
+                "coupons": [
+                  {
+                    "start_time": 0,
+                    "end_time": 1.0,
+                    "payment_time": 1.01,
+                    "accrual": 1.0
+                  }
+                ]
+              },
+              {
+                "kind": "overnight",
+                "direction": "receive",
+                "index": "USD-SOFR",
+                "coupons": [
+                  {
+                    "start_time": 0,
+                    "end_time": 1.0,
+                    "payment_time": 1.01,
+                    "accrual": 1.0,
+                    "forecast_mode": "telescopic_future",
+                    "observation_shift_weighting": "observation_period"
+                  }
+                ]
+              }
+            ]
+          },
+          "available_time": 0
+        }
+      ],
+      "discount_projection_indices": [
+        "USD-SOFR"
+      ],
+      "projection_groups": [
+        {
+          "index": "USD-TERM3M",
+          "quotes": [
+            {
+              "kind": "deposit",
+              "id": "TERM-0.25",
+              "pillar_time": 0.25,
+              "start_time": 0,
+              "end_time": 0.25,
+              "accrual": 0.25,
+              "quote": 0.050313806162537514,
+              "available_time": 0
+            },
+            {
+              "kind": "deposit",
+              "id": "TERM-0.5",
+              "pillar_time": 0.5,
+              "start_time": 0,
+              "end_time": 0.5,
+              "accrual": 0.5,
+              "quote": 0.05063024104885769,
+              "available_time": 0
+            },
+            {
+              "kind": "deposit",
+              "id": "TERM-1.0",
+              "pillar_time": 1.0,
+              "start_time": 0,
+              "end_time": 1.0,
+              "accrual": 1.0,
+              "quote": 0.051271096376024054,
+              "available_time": 0
+            }
+          ]
+        }
+      ],
+      "repricing_tolerance": 1e-09,
+      "max_iterations": 200,
+      "extrapolate": false
+    },
+    "assumptions": [
+      "Hypothetical sample quotes do not claim live OIS/basis market data. Zero anchors are explicitly zero-rate quotes, not mislabeled observed deposits.",
+      "Discount curve calibrates first; ordered projection groups may depend only on discount aliases, themselves and earlier groups. Each new quote must identify a unique new pillar.",
+      "All quote availability times must be <=0 on the declared knowledge-cutoff axis. Curve/coupon times are years from the separately declared model valuation date.",
+      "accepted requires convergence and every input quote repricing within the stated decimal-rate tolerance. Negative rates/forwards are permitted; extrapolation is off by default."
+    ]
+  },
+  {
+    "id": "multicurve_quote_risk",
+    "name": "Multi-curve full-refit quote PV01",
+    "category": "Risk",
+    "description": "Bump each original calibration quote and rebuild the complete dependent discount/projection framework before repricing a fixing-aware instrument.",
+    "parameters": [
+      "calibration",
+      "instrument",
+      "bump"
+    ],
+    "sample_params": {
+      "calibration": {
+        "discount_quotes": [
+          {
+            "kind": "zero",
+            "id": "short-anchor",
+            "pillar_time": 0.1,
+            "end_time": 0.1,
+            "quote": 0.04,
+            "available_time": 0
+          },
+          {
+            "kind": "swap",
+            "id": "OIS-0.5",
+            "pillar_time": 0.51,
+            "quote": 0.040402680053511615,
+            "quote_leg": 0,
+            "instrument": {
+              "notional": 1.0,
+              "legs": [
+                {
+                  "kind": "fixed",
+                  "direction": "pay",
+                  "rate": 0,
+                  "coupons": [
+                    {
+                      "start_time": 0,
+                      "end_time": 0.5,
+                      "payment_time": 0.51,
+                      "accrual": 0.5
+                    }
+                  ]
+                },
+                {
+                  "kind": "overnight",
+                  "direction": "receive",
+                  "index": "USD-SOFR",
+                  "coupons": [
+                    {
+                      "start_time": 0,
+                      "end_time": 0.5,
+                      "payment_time": 0.51,
+                      "accrual": 0.5,
+                      "forecast_mode": "telescopic_future",
+                      "observation_shift_weighting": "observation_period"
+                    }
+                  ]
+                }
+              ]
+            },
+            "available_time": 0
+          },
+          {
+            "kind": "swap",
+            "id": "OIS-1.0",
+            "pillar_time": 1.01,
+            "quote": 0.04081077419238823,
+            "quote_leg": 0,
+            "instrument": {
+              "notional": 1.0,
+              "legs": [
+                {
+                  "kind": "fixed",
+                  "direction": "pay",
+                  "rate": 0,
+                  "coupons": [
+                    {
+                      "start_time": 0,
+                      "end_time": 1.0,
+                      "payment_time": 1.01,
+                      "accrual": 1.0
+                    }
+                  ]
+                },
+                {
+                  "kind": "overnight",
+                  "direction": "receive",
+                  "index": "USD-SOFR",
+                  "coupons": [
+                    {
+                      "start_time": 0,
+                      "end_time": 1.0,
+                      "payment_time": 1.01,
+                      "accrual": 1.0,
+                      "forecast_mode": "telescopic_future",
+                      "observation_shift_weighting": "observation_period"
+                    }
+                  ]
+                }
+              ]
+            },
+            "available_time": 0
+          }
+        ],
+        "discount_projection_indices": [
+          "USD-SOFR"
+        ],
+        "projection_groups": [
+          {
+            "index": "USD-TERM3M",
+            "quotes": [
+              {
+                "kind": "deposit",
+                "id": "TERM-0.25",
+                "pillar_time": 0.25,
+                "start_time": 0,
+                "end_time": 0.25,
+                "accrual": 0.25,
+                "quote": 0.050313806162537514,
+                "available_time": 0
+              },
+              {
+                "kind": "deposit",
+                "id": "TERM-0.5",
+                "pillar_time": 0.5,
+                "start_time": 0,
+                "end_time": 0.5,
+                "accrual": 0.5,
+                "quote": 0.05063024104885769,
+                "available_time": 0
+              },
+              {
+                "kind": "deposit",
+                "id": "TERM-1.0",
+                "pillar_time": 1.0,
+                "start_time": 0,
+                "end_time": 1.0,
+                "accrual": 1.0,
+                "quote": 0.051271096376024054,
+                "available_time": 0
+              }
+            ]
+          }
+        ],
+        "repricing_tolerance": 1e-09,
+        "max_iterations": 200,
+        "extrapolate": false
+      },
+      "instrument": {
+        "notional": 1000000,
+        "legs": [
+          {
+            "kind": "fixed",
+            "direction": "pay",
+            "rate": 0.041,
+            "coupons": [
+              {
+                "start_time": 0,
+                "end_time": 0.5,
+                "payment_time": 0.51,
+                "accrual": 0.5
+              }
+            ]
+          },
+          {
+            "kind": "overnight",
+            "direction": "receive",
+            "index": "USD-SOFR",
+            "coupons": [
+              {
+                "start_time": 0,
+                "end_time": 0.5,
+                "payment_time": 0.51,
+                "accrual": 0.5,
+                "forecast_mode": "telescopic_future",
+                "observation_shift_weighting": "observation_period"
+              }
+            ]
+          }
+        ]
+      },
+      "bump": 0.0001
+    },
+    "assumptions": [
+      "Central currency risk is (PV(down)-PV(up))/2 for the stated quote bump, default one basis point. Up-change is reported separately.",
+      "Every scenario refits all dependent curves and must independently pass repricing. Supplied known historical fixings are unchanged.",
+      "Risk supports at most 100 calibration quotes per request. Zero-anchor bumps are continuous-rate scenarios, not independent observed-deposit changes."
+    ]
+  }
+]

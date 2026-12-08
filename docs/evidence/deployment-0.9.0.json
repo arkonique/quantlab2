@@ -1,0 +1,80 @@
+{
+  "version": "0.9.0",
+  "checked_at": "2026-12-07T03:09:00.302534+00:00",
+  "status": "passed",
+  "deployment": "authenticated loopback on port8765",
+  "native_available": true,
+  "native_engine_sha256": "539d008b823f8850771fbeb4dc73ae0174e5813435aea40e4406a6bfd533e661",
+  "solver_available": true,
+  "monitor_worker": {
+    "last_tick": "2026-12-07T03:08:59.030592+00:00",
+    "checked_rules": 0,
+    "state": "running",
+    "local_only": true,
+    "requires_running_service": true
+  },
+  "unauthenticated_paper_api": "rejected HTTP401",
+  "served_assets_sha256": {
+    "index.html": "a738bb1457d6eb7ae5c35af017221125ce2e1a9a808e7be0f207055828dc8ae8",
+    "app.js": "9492c98c3b3e73994419642783a72cdd01b862df258fbc83829d827910e749a5",
+    "styles.css": "787509a438eb25bc6c95031115299087be314d337fbc5d7ac81718d7d7e69008",
+    "theme.js": "af36adf249c5af8898c5478ffd692d1f992144200185cdddd5b90fb2c7e7bed4"
+  },
+  "configured_connections_preserved": 38,
+  "datasets": 90,
+  "user_paper_account_count": 0,
+  "private_predeployment_backup_exists": true,
+  "validation_accounts": "isolated development stores only",
+  "browser_qa": [
+    "CAD account creation",
+    "costed paper fill and P&L",
+    "frozen rebalance preview and commit",
+    "archived ledger replay",
+    "monitor thresholds and concentration alert",
+    "alert acknowledgement",
+    "monitor native replay",
+    "orange light and dark modes",
+    "serif headings and sans serif body",
+    "custom scrollbar"
+  ],
+  "limits": [
+    "Local service or continuous worker must remain running for scheduled checks.",
+    "Automatic marks consume eligible saved snapshots; provider refresh is a separate ingestion operation."
+  ],
+  "currency_workflow": {
+    "authenticated_api": "passed",
+    "unauthenticated_api": "rejected HTTP401",
+    "reporting_currencies": [
+      "CAD",
+      "USD",
+      "EUR",
+      "GBP",
+      "JPY",
+      "CHF",
+      "AUD",
+      "NZD"
+    ],
+    "saved_foreign_currencies": [
+      "AUD",
+      "CHF",
+      "EUR",
+      "GBP",
+      "JPY",
+      "NZD",
+      "USD"
+    ],
+    "source_configured": true,
+    "api_key_required": false,
+    "browser_qa": [
+      "Eight-account CAD consolidation",
+      "Currency exposure and weight",
+      "USD hypothetical shock",
+      "Fixed-holding endpoints and FX dates",
+      "Asset/FX/interaction reconciliation",
+      "Trading-interval rejection",
+      "Archived FX and paper replay",
+      "Tables remain inside document viewport"
+    ]
+  },
+  "receipt_hash": "aaa347ef66f7af06244b6376d9bda7c14cb143c70ff2f1f68031d4a836f2e6ac"
+}

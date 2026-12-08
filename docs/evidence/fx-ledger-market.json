@@ -1,0 +1,3761 @@
+{
+  "id": "06d956d668414059b62d679fa54e928d",
+  "kind": "saved-official-fx-synthetic-ledger-attribution-validation",
+  "started_at": "2026-12-07T07:43:56.506916+00:00",
+  "engine_sha256": "cffa1841b0d4081c48d88433344878d1efe4a41060c46115f7ee633f742b90ff",
+  "validator_sha256": "ed6cb9960478203452aa82931de3fbbda0978fac5db9749d25b40d664412555e",
+  "checks": [
+    {
+      "case": "Unique actual official source USD",
+      "passed": true
+    },
+    {
+      "case": "Unchanged copied raw_hash USD",
+      "passed": true
+    },
+    {
+      "case": "Unchanged copied records_hash USD",
+      "passed": true
+    },
+    {
+      "case": "Unchanged copied fetched_at USD",
+      "passed": true
+    },
+    {
+      "case": "Unique actual official source EUR",
+      "passed": true
+    },
+    {
+      "case": "Unchanged copied raw_hash EUR",
+      "passed": true
+    },
+    {
+      "case": "Unchanged copied records_hash EUR",
+      "passed": true
+    },
+    {
+      "case": "Unchanged copied fetched_at EUR",
+      "passed": true
+    },
+    {
+      "case": "Unique actual official source GBP",
+      "passed": true
+    },
+    {
+      "case": "Unchanged copied raw_hash GBP",
+      "passed": true
+    },
+    {
+      "case": "Unchanged copied records_hash GBP",
+      "passed": true
+    },
+    {
+      "case": "Unchanged copied fetched_at GBP",
+      "passed": true
+    },
+    {
+      "case": "Unique actual official source JPY",
+      "passed": true
+    },
+    {
+      "case": "Unchanged copied raw_hash JPY",
+      "passed": true
+    },
+    {
+      "case": "Unchanged copied records_hash JPY",
+      "passed": true
+    },
+    {
+      "case": "Unchanged copied fetched_at JPY",
+      "passed": true
+    },
+    {
+      "case": "Unique actual official source CHF",
+      "passed": true
+    },
+    {
+      "case": "Unchanged copied raw_hash CHF",
+      "passed": true
+    },
+    {
+      "case": "Unchanged copied records_hash CHF",
+      "passed": true
+    },
+    {
+      "case": "Unchanged copied fetched_at CHF",
+      "passed": true
+    },
+    {
+      "case": "Unique actual official source AUD",
+      "passed": true
+    },
+    {
+      "case": "Unchanged copied raw_hash AUD",
+      "passed": true
+    },
+    {
+      "case": "Unchanged copied records_hash AUD",
+      "passed": true
+    },
+    {
+      "case": "Unchanged copied fetched_at AUD",
+      "passed": true
+    },
+    {
+      "case": "Unique actual official source NZD",
+      "passed": true
+    },
+    {
+      "case": "Unchanged copied raw_hash NZD",
+      "passed": true
+    },
+    {
+      "case": "Unchanged copied records_hash NZD",
+      "passed": true
+    },
+    {
+      "case": "Unchanged copied fetched_at NZD",
+      "passed": true
+    },
+    {
+      "case": "Seven actual FX currencies",
+      "passed": true
+    },
+    {
+      "case": "Three actual common observed dates",
+      "passed": true
+    },
+    {
+      "case": "Synthetic local endpoint CAD",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-06
+    },
+    {
+      "case": "Synthetic net external flow CAD",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 0.0
+    },
+    {
+      "case": "Synthetic local endpoint USD",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-06
+    },
+    {
+      "case": "Synthetic net external flow USD",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 0.0
+    },
+    {
+      "case": "Synthetic local endpoint EUR",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-06
+    },
+    {
+      "case": "Synthetic net external flow EUR",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 0.0
+    },
+    {
+      "case": "Synthetic local endpoint GBP",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-06
+    },
+    {
+      "case": "Synthetic net external flow GBP",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 0.0
+    },
+    {
+      "case": "Synthetic local endpoint JPY",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-06
+    },
+    {
+      "case": "Synthetic net external flow JPY",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 0.0
+    },
+    {
+      "case": "Synthetic local endpoint CHF",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-06
+    },
+    {
+      "case": "Synthetic net external flow CHF",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 0.0
+    },
+    {
+      "case": "Synthetic local endpoint AUD",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-06
+    },
+    {
+      "case": "Synthetic net external flow AUD",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 0.0
+    },
+    {
+      "case": "Synthetic local endpoint NZD",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-06
+    },
+    {
+      "case": "Synthetic net external flow NZD",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 0.0
+    },
+    {
+      "case": "Native accepted CAD",
+      "passed": true
+    },
+    {
+      "case": "Independent account CAD/CAD equity_start",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account CAD/CAD equity_end",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account CAD/CAD net_external_flows",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account CAD/CAD local_pnl",
+      "passed": true,
+      "absolute_error": 1e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account CAD/CAD fx_pnl",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account CAD/CAD interaction_pnl",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Every committed revision retained CAD/CAD",
+      "passed": true
+    },
+    {
+      "case": "Independent account USD/CAD equity_start",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account USD/CAD equity_end",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account USD/CAD net_external_flows",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account USD/CAD local_pnl",
+      "passed": true,
+      "absolute_error": 1.5e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account USD/CAD fx_pnl",
+      "passed": true,
+      "absolute_error": 1.02e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account USD/CAD interaction_pnl",
+      "passed": true,
+      "absolute_error": 4.05e-16,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Every committed revision retained USD/CAD",
+      "passed": true
+    },
+    {
+      "case": "Independent account EUR/CAD equity_start",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account EUR/CAD equity_end",
+      "passed": true,
+      "absolute_error": 3e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account EUR/CAD net_external_flows",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account EUR/CAD local_pnl",
+      "passed": true,
+      "absolute_error": 1.5e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account EUR/CAD fx_pnl",
+      "passed": true,
+      "absolute_error": 4e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account EUR/CAD interaction_pnl",
+      "passed": true,
+      "absolute_error": 3.7e-16,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Every committed revision retained EUR/CAD",
+      "passed": true
+    },
+    {
+      "case": "Independent account GBP/CAD equity_start",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account GBP/CAD equity_end",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account GBP/CAD net_external_flows",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account GBP/CAD local_pnl",
+      "passed": true,
+      "absolute_error": 1.9e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account GBP/CAD fx_pnl",
+      "passed": true,
+      "absolute_error": 4e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account GBP/CAD interaction_pnl",
+      "passed": true,
+      "absolute_error": 1.1e-16,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Every committed revision retained GBP/CAD",
+      "passed": true
+    },
+    {
+      "case": "Independent account JPY/CAD equity_start",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account JPY/CAD equity_end",
+      "passed": true,
+      "absolute_error": 1e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account JPY/CAD net_external_flows",
+      "passed": true,
+      "absolute_error": 1e-16,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account JPY/CAD local_pnl",
+      "passed": true,
+      "absolute_error": 5.1e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account JPY/CAD fx_pnl",
+      "passed": true,
+      "absolute_error": 1.054e-16,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account JPY/CAD interaction_pnl",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Every committed revision retained JPY/CAD",
+      "passed": true
+    },
+    {
+      "case": "Independent account CHF/CAD equity_start",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account CHF/CAD equity_end",
+      "passed": true,
+      "absolute_error": 2e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account CHF/CAD net_external_flows",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account CHF/CAD local_pnl",
+      "passed": true,
+      "absolute_error": 1.6e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account CHF/CAD fx_pnl",
+      "passed": true,
+      "absolute_error": 7.2e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account CHF/CAD interaction_pnl",
+      "passed": true,
+      "absolute_error": 1.22e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Every committed revision retained CHF/CAD",
+      "passed": true
+    },
+    {
+      "case": "Independent account AUD/CAD equity_start",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account AUD/CAD equity_end",
+      "passed": true,
+      "absolute_error": 2e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account AUD/CAD net_external_flows",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account AUD/CAD local_pnl",
+      "passed": true,
+      "absolute_error": 1e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account AUD/CAD fx_pnl",
+      "passed": true,
+      "absolute_error": 7.3e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account AUD/CAD interaction_pnl",
+      "passed": true,
+      "absolute_error": 1.4e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Every committed revision retained AUD/CAD",
+      "passed": true
+    },
+    {
+      "case": "Independent account NZD/CAD equity_start",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account NZD/CAD equity_end",
+      "passed": true,
+      "absolute_error": 1e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account NZD/CAD net_external_flows",
+      "passed": true,
+      "absolute_error": 1e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account NZD/CAD local_pnl",
+      "passed": true,
+      "absolute_error": 7e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account NZD/CAD fx_pnl",
+      "passed": true,
+      "absolute_error": 2.1e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account NZD/CAD interaction_pnl",
+      "passed": true,
+      "absolute_error": 3.2e-16,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Every committed revision retained NZD/CAD",
+      "passed": true
+    },
+    {
+      "case": "Independent total CAD equity_start",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent total CAD equity_end",
+      "passed": true,
+      "absolute_error": 1e-12,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent total CAD net_external_flows",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent total CAD local_pnl",
+      "passed": true,
+      "absolute_error": 9e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent total CAD fx_pnl",
+      "passed": true,
+      "absolute_error": 2.2e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent total CAD interaction_pnl",
+      "passed": true,
+      "absolute_error": 3.8e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent local category CAD price_pnl",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent local category CAD execution_pnl",
+      "passed": true,
+      "absolute_error": 9.14e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent local category CAD fee_pnl",
+      "passed": true,
+      "absolute_error": 2e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent local category CAD dividend_pnl",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent local category CAD interest_pnl",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent local category CAD split_roundoff_pnl",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent local category CAD flow_roundoff_pnl",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "External flows excluded from P&L CAD",
+      "passed": true,
+      "absolute_error": 1.14e-12,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Converted wealth bridge CAD",
+      "passed": true,
+      "absolute_error": 1.2e-12,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Every stage reconciles CAD",
+      "passed": true
+    },
+    {
+      "case": "Exact archived report replay CAD",
+      "passed": true
+    },
+    {
+      "case": "Native accepted USD",
+      "passed": true
+    },
+    {
+      "case": "Independent account CAD/USD equity_start",
+      "passed": true,
+      "absolute_error": 1.4365999297506146e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account CAD/USD equity_end",
+      "passed": true,
+      "absolute_error": 8.019418841905299e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account CAD/USD net_external_flows",
+      "passed": true,
+      "absolute_error": 5.0097189000156036e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account CAD/USD local_pnl",
+      "passed": true,
+      "absolute_error": 7.076206748723411e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account CAD/USD fx_pnl",
+      "passed": true,
+      "absolute_error": 5.5535805282116205e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account CAD/USD interaction_pnl",
+      "passed": true,
+      "absolute_error": 8.700352522121229e-16,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Every committed revision retained CAD/USD",
+      "passed": true
+    },
+    {
+      "case": "Independent account USD/USD equity_start",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account USD/USD equity_end",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account USD/USD net_external_flows",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account USD/USD local_pnl",
+      "passed": true,
+      "absolute_error": 1e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account USD/USD fx_pnl",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account USD/USD interaction_pnl",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Every committed revision retained USD/USD",
+      "passed": true
+    },
+    {
+      "case": "Independent account EUR/USD equity_start",
+      "passed": true,
+      "absolute_error": 1.0231822971548998e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account EUR/USD equity_end",
+      "passed": true,
+      "absolute_error": 2.4930697248997394e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account EUR/USD net_external_flows",
+      "passed": true,
+      "absolute_error": 2.042800149128051e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account EUR/USD local_pnl",
+      "passed": true,
+      "absolute_error": 1.1372305201858826e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account EUR/USD fx_pnl",
+      "passed": true,
+      "absolute_error": 1.4197099283188573e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account EUR/USD interaction_pnl",
+      "passed": true,
+      "absolute_error": 7.742084696352062e-16,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Every committed revision retained EUR/USD",
+      "passed": true
+    },
+    {
+      "case": "Independent account GBP/USD equity_start",
+      "passed": true,
+      "absolute_error": 5.598876009834914e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account GBP/USD equity_end",
+      "passed": true,
+      "absolute_error": 1.6822627172307043e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account GBP/USD net_external_flows",
+      "passed": true,
+      "absolute_error": 9.544020082830045e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account GBP/USD local_pnl",
+      "passed": true,
+      "absolute_error": 1.3005851092906775e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account GBP/USD fx_pnl",
+      "passed": true,
+      "absolute_error": 2.3143688224150846e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account GBP/USD interaction_pnl",
+      "passed": true,
+      "absolute_error": 6.369355481289472e-16,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Every committed revision retained GBP/USD",
+      "passed": true
+    },
+    {
+      "case": "Independent account JPY/USD equity_start",
+      "passed": true,
+      "absolute_error": 4.678609062170706e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account JPY/USD equity_end",
+      "passed": true,
+      "absolute_error": 9.413916836698796e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account JPY/USD net_external_flows",
+      "passed": true,
+      "absolute_error": 4.821348317499369e-17,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account JPY/USD local_pnl",
+      "passed": true,
+      "absolute_error": 3.689003845174541e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account JPY/USD fx_pnl",
+      "passed": true,
+      "absolute_error": 4.242355180137572e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account JPY/USD interaction_pnl",
+      "passed": true,
+      "absolute_error": 8.469311982077287e-18,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Every committed revision retained JPY/USD",
+      "passed": true
+    },
+    {
+      "case": "Independent account CHF/USD equity_start",
+      "passed": true,
+      "absolute_error": 7.61854583772392e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account CHF/USD equity_end",
+      "passed": true,
+      "absolute_error": 7.154013930908324e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account CHF/USD net_external_flows",
+      "passed": true,
+      "absolute_error": 1.0266041097172834e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account CHF/USD local_pnl",
+      "passed": true,
+      "absolute_error": 1.137781062218424e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account CHF/USD fx_pnl",
+      "passed": true,
+      "absolute_error": 1.5843808203056767e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account CHF/USD interaction_pnl",
+      "passed": true,
+      "absolute_error": 2.6654505310852046e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Every committed revision retained CHF/USD",
+      "passed": true
+    },
+    {
+      "case": "Independent account AUD/USD equity_start",
+      "passed": true,
+      "absolute_error": 7.207586933614331e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account AUD/USD equity_end",
+      "passed": true,
+      "absolute_error": 9.21058186167593e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account AUD/USD net_external_flows",
+      "passed": true,
+      "absolute_error": 1.675803342447799e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account AUD/USD local_pnl",
+      "passed": true,
+      "absolute_error": 6.396836841316307e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account AUD/USD fx_pnl",
+      "passed": true,
+      "absolute_error": 6.393839896916248e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account AUD/USD interaction_pnl",
+      "passed": true,
+      "absolute_error": 9.512153227684446e-16,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Every committed revision retained AUD/USD",
+      "passed": true
+    },
+    {
+      "case": "Independent account NZD/USD equity_start",
+      "passed": true,
+      "absolute_error": 9.118370214260625e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account NZD/USD equity_end",
+      "passed": true,
+      "absolute_error": 6.255540702174065e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account NZD/USD net_external_flows",
+      "passed": true,
+      "absolute_error": 1.2540799302404095e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account NZD/USD local_pnl",
+      "passed": true,
+      "absolute_error": 4.7727979016359385e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account NZD/USD fx_pnl",
+      "passed": true,
+      "absolute_error": 1.1560029135816426e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account NZD/USD interaction_pnl",
+      "passed": true,
+      "absolute_error": 6.108627109387556e-17,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Every committed revision retained NZD/USD",
+      "passed": true
+    },
+    {
+      "case": "Independent total USD equity_start",
+      "passed": true,
+      "absolute_error": 2.694063926940639e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent total USD equity_end",
+      "passed": true,
+      "absolute_error": 3.3800042214873707e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent total USD net_external_flows",
+      "passed": true,
+      "absolute_error": 6.159482778135608e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent total USD local_pnl",
+      "passed": true,
+      "absolute_error": 6.622290802410804e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent total USD fx_pnl",
+      "passed": true,
+      "absolute_error": 2.9575507971169905e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent total USD interaction_pnl",
+      "passed": true,
+      "absolute_error": 3.1774826713775717e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent local category USD price_pnl",
+      "passed": true,
+      "absolute_error": 5.618795374626905e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent local category USD execution_pnl",
+      "passed": true,
+      "absolute_error": 6.430670881629785e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent local category USD fee_pnl",
+      "passed": true,
+      "absolute_error": 3.2943161222927526e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent local category USD dividend_pnl",
+      "passed": true,
+      "absolute_error": 3.445955418477499e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent local category USD interest_pnl",
+      "passed": true,
+      "absolute_error": 6.757325108649937e-17,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent local category USD split_roundoff_pnl",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent local category USD flow_roundoff_pnl",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "External flows excluded from P&L USD",
+      "passed": true,
+      "absolute_error": 9.090016426241571e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Converted wealth bridge USD",
+      "passed": true,
+      "absolute_error": 5.07406814842801e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Every stage reconciles USD",
+      "passed": true
+    },
+    {
+      "case": "Exact archived report replay USD",
+      "passed": true
+    },
+    {
+      "case": "Native accepted EUR",
+      "passed": true
+    },
+    {
+      "case": "Independent account CAD/EUR equity_start",
+      "passed": true,
+      "absolute_error": 1.6452908407824847e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account CAD/EUR equity_end",
+      "passed": true,
+      "absolute_error": 5.3520394907768254e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account CAD/EUR net_external_flows",
+      "passed": true,
+      "absolute_error": 1.0527381936187778e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account CAD/EUR local_pnl",
+      "passed": true,
+      "absolute_error": 6.270270587467061e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account CAD/EUR fx_pnl",
+      "passed": true,
+      "absolute_error": 6.792220783092811e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account CAD/EUR interaction_pnl",
+      "passed": true,
+      "absolute_error": 1.095210311489591e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Every committed revision retained CAD/EUR",
+      "passed": true
+    },
+    {
+      "case": "Independent account USD/EUR equity_start",
+      "passed": true,
+      "absolute_error": 5.207928488146133e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account USD/EUR equity_end",
+      "passed": true,
+      "absolute_error": 6.06131462717589e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account USD/EUR net_external_flows",
+      "passed": true,
+      "absolute_error": 3.464848985634371e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account USD/EUR local_pnl",
+      "passed": true,
+      "absolute_error": 9.298861327370464e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account USD/EUR fx_pnl",
+      "passed": true,
+      "absolute_error": 3.8253130561626176e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account USD/EUR interaction_pnl",
+      "passed": true,
+      "absolute_error": 3.1289780851715007e-16,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Every committed revision retained USD/EUR",
+      "passed": true
+    },
+    {
+      "case": "Independent account EUR/EUR equity_start",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account EUR/EUR equity_end",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account EUR/EUR net_external_flows",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account EUR/EUR local_pnl",
+      "passed": true,
+      "absolute_error": 1e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account EUR/EUR fx_pnl",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account EUR/EUR interaction_pnl",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Every committed revision retained EUR/EUR",
+      "passed": true
+    },
+    {
+      "case": "Independent account GBP/EUR equity_start",
+      "passed": true,
+      "absolute_error": 7.447855939888587e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account GBP/EUR equity_end",
+      "passed": true,
+      "absolute_error": 3.803585346843336e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account GBP/EUR net_external_flows",
+      "passed": true,
+      "absolute_error": 1.765687376177349e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account GBP/EUR local_pnl",
+      "passed": true,
+      "absolute_error": 1.2711537431043896e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account GBP/EUR fx_pnl",
+      "passed": true,
+      "absolute_error": 2.7333410873923404e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account GBP/EUR interaction_pnl",
+      "passed": true,
+      "absolute_error": 1.4554312874155209e-16,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Every committed revision retained GBP/EUR",
+      "passed": true
+    },
+    {
+      "case": "Independent account JPY/EUR equity_start",
+      "passed": true,
+      "absolute_error": 1.90439176059075e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account JPY/EUR equity_end",
+      "passed": true,
+      "absolute_error": 9.243959469992206e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account JPY/EUR net_external_flows",
+      "passed": true,
+      "absolute_error": 9.958198245850724e-17,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account JPY/EUR local_pnl",
+      "passed": true,
+      "absolute_error": 3.428783243405121e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account JPY/EUR fx_pnl",
+      "passed": true,
+      "absolute_error": 7.71743972181126e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account JPY/EUR interaction_pnl",
+      "passed": true,
+      "absolute_error": 1.5361112566828802e-18,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Every committed revision retained JPY/EUR",
+      "passed": true
+    },
+    {
+      "case": "Independent account CHF/EUR equity_start",
+      "passed": true,
+      "absolute_error": 2.5538282160901673e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account CHF/EUR equity_end",
+      "passed": true,
+      "absolute_error": 1.5354637568199533e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account CHF/EUR net_external_flows",
+      "passed": true,
+      "absolute_error": 1.0766675962231083e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account CHF/EUR local_pnl",
+      "passed": true,
+      "absolute_error": 1.1040878600689295e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account CHF/EUR fx_pnl",
+      "passed": true,
+      "absolute_error": 1.1239112955221741e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account CHF/EUR interaction_pnl",
+      "passed": true,
+      "absolute_error": 2.4566057696705913e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Every committed revision retained CHF/EUR",
+      "passed": true
+    },
+    {
+      "case": "Independent account AUD/EUR equity_start",
+      "passed": true,
+      "absolute_error": 1.1694520015546056e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account AUD/EUR equity_end",
+      "passed": true,
+      "absolute_error": 1.0420888542478565e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account AUD/EUR net_external_flows",
+      "passed": true,
+      "absolute_error": 2.2841748496171805e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account AUD/EUR local_pnl",
+      "passed": true,
+      "absolute_error": 5.714478877697824e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account AUD/EUR fx_pnl",
+      "passed": true,
+      "absolute_error": 1.0261770664890478e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account AUD/EUR interaction_pnl",
+      "passed": true,
+      "absolute_error": 2.117415304746e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Every committed revision retained AUD/EUR",
+      "passed": true
+    },
+    {
+      "case": "Independent account NZD/EUR equity_start",
+      "passed": true,
+      "absolute_error": 3.164917735457961e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account NZD/EUR equity_end",
+      "passed": true,
+      "absolute_error": 2.0784619381657572e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account NZD/EUR net_external_flows",
+      "passed": true,
+      "absolute_error": 4.729650016864521e-16,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account NZD/EUR local_pnl",
+      "passed": true,
+      "absolute_error": 4.634274665512307e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account NZD/EUR fx_pnl",
+      "passed": true,
+      "absolute_error": 4.710751893503347e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account NZD/EUR interaction_pnl",
+      "passed": true,
+      "absolute_error": 9.964961477670924e-16,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Every committed revision retained NZD/EUR",
+      "passed": true
+    },
+    {
+      "case": "Independent total EUR equity_start",
+      "passed": true,
+      "absolute_error": 2.5210519497344216e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent total EUR equity_end",
+      "passed": true,
+      "absolute_error": 3.2060275396206805e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent total EUR net_external_flows",
+      "passed": true,
+      "absolute_error": 3.47102133469253e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent total EUR local_pnl",
+      "passed": true,
+      "absolute_error": 5.992742316544033e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent total EUR fx_pnl",
+      "passed": true,
+      "absolute_error": 1.2069016614786674e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent total EUR interaction_pnl",
+      "passed": true,
+      "absolute_error": 4.0278298621787074e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent local category EUR price_pnl",
+      "passed": true,
+      "absolute_error": 2.4801664093254677e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent local category EUR execution_pnl",
+      "passed": true,
+      "absolute_error": 5.941032517165436e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent local category EUR fee_pnl",
+      "passed": true,
+      "absolute_error": 6.514751343465175e-16,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent local category EUR dividend_pnl",
+      "passed": true,
+      "absolute_error": 3.573650443911606e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent local category EUR interest_pnl",
+      "passed": true,
+      "absolute_error": 2.144190266346964e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent local category EUR split_roundoff_pnl",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent local category EUR flow_roundoff_pnl",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "External flows excluded from P&L EUR",
+      "passed": true,
+      "absolute_error": 7.367922276644488e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Converted wealth bridge EUR",
+      "passed": true,
+      "absolute_error": 5.315024410113741e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Every stage reconciles EUR",
+      "passed": true
+    },
+    {
+      "case": "Exact archived report replay EUR",
+      "passed": true
+    },
+    {
+      "case": "Native accepted GBP",
+      "passed": true
+    },
+    {
+      "case": "Independent account CAD/GBP equity_start",
+      "passed": true,
+      "absolute_error": 7.991256948567111e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account CAD/GBP equity_end",
+      "passed": true,
+      "absolute_error": 7.585011912497293e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account CAD/GBP net_external_flows",
+      "passed": true,
+      "absolute_error": 1.567827118292139e-16,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account CAD/GBP local_pnl",
+      "passed": true,
+      "absolute_error": 5.437952771512301e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account CAD/GBP fx_pnl",
+      "passed": true,
+      "absolute_error": 4.428585509396343e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account CAD/GBP interaction_pnl",
+      "passed": true,
+      "absolute_error": 9.390885133868032e-16,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Every committed revision retained CAD/GBP",
+      "passed": true
+    },
+    {
+      "case": "Independent account USD/GBP equity_start",
+      "passed": true,
+      "absolute_error": 6.370554266285283e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account USD/GBP equity_end",
+      "passed": true,
+      "absolute_error": 9.302577431232402e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account USD/GBP net_external_flows",
+      "passed": true,
+      "absolute_error": 4.552209720059912e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account USD/GBP local_pnl",
+      "passed": true,
+      "absolute_error": 8.008748105880876e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account USD/GBP fx_pnl",
+      "passed": true,
+      "absolute_error": 9.754574039174146e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account USD/GBP interaction_pnl",
+      "passed": true,
+      "absolute_error": 2.220521571340329e-16,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Every committed revision retained USD/GBP",
+      "passed": true
+    },
+    {
+      "case": "Independent account EUR/GBP equity_start",
+      "passed": true,
+      "absolute_error": 9.182902477197906e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account EUR/GBP equity_end",
+      "passed": true,
+      "absolute_error": 8.901884340480831e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account EUR/GBP net_external_flows",
+      "passed": true,
+      "absolute_error": 6.8079640273091966e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account EUR/GBP local_pnl",
+      "passed": true,
+      "absolute_error": 8.249196837579297e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account EUR/GBP fx_pnl",
+      "passed": true,
+      "absolute_error": 1.713802844263809e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account EUR/GBP interaction_pnl",
+      "passed": true,
+      "absolute_error": 2.1890733104711856e-16,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Every committed revision retained EUR/GBP",
+      "passed": true
+    },
+    {
+      "case": "Independent account GBP/GBP equity_start",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account GBP/GBP equity_end",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account GBP/GBP net_external_flows",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account GBP/GBP local_pnl",
+      "passed": true,
+      "absolute_error": 1e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account GBP/GBP fx_pnl",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account GBP/GBP interaction_pnl",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Every committed revision retained GBP/GBP",
+      "passed": true
+    },
+    {
+      "case": "Independent account JPY/GBP equity_start",
+      "passed": true,
+      "absolute_error": 5.2226239948189325e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account JPY/GBP equity_end",
+      "passed": true,
+      "absolute_error": 1.673814165042235e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account JPY/GBP net_external_flows",
+      "passed": true,
+      "absolute_error": 6.978744463266678e-17,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account JPY/GBP local_pnl",
+      "passed": true,
+      "absolute_error": 2.887971687096749e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account JPY/GBP fx_pnl",
+      "passed": true,
+      "absolute_error": 2.902478209648281e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account JPY/GBP interaction_pnl",
+      "passed": true,
+      "absolute_error": 5.7513166565267915e-18,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Every committed revision retained JPY/GBP",
+      "passed": true
+    },
+    {
+      "case": "Independent account CHF/GBP equity_start",
+      "passed": true,
+      "absolute_error": 8.677748394408764e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account CHF/GBP equity_end",
+      "passed": true,
+      "absolute_error": 3.170890188434048e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account CHF/GBP net_external_flows",
+      "passed": true,
+      "absolute_error": 2.048258227143599e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account CHF/GBP local_pnl",
+      "passed": true,
+      "absolute_error": 9.558703482667287e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account CHF/GBP fx_pnl",
+      "passed": true,
+      "absolute_error": 4.8230253182245826e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account CHF/GBP interaction_pnl",
+      "passed": true,
+      "absolute_error": 9.474730057173604e-16,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Every committed revision retained CHF/GBP",
+      "passed": true
+    },
+    {
+      "case": "Independent account AUD/GBP equity_start",
+      "passed": true,
+      "absolute_error": 1.79826218360408e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account AUD/GBP equity_end",
+      "passed": true,
+      "absolute_error": 4.723846653671215e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account AUD/GBP net_external_flows",
+      "passed": true,
+      "absolute_error": 5.5742535014673866e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account AUD/GBP local_pnl",
+      "passed": true,
+      "absolute_error": 5.265692530310252e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account AUD/GBP fx_pnl",
+      "passed": true,
+      "absolute_error": 8.520349631383591e-16,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account AUD/GBP interaction_pnl",
+      "passed": true,
+      "absolute_error": 4.7921378254294035e-18,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Every committed revision retained AUD/GBP",
+      "passed": true
+    },
+    {
+      "case": "Independent account NZD/GBP equity_start",
+      "passed": true,
+      "absolute_error": 2.6804468670732364e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account NZD/GBP equity_end",
+      "passed": true,
+      "absolute_error": 5.092051115442928e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account NZD/GBP net_external_flows",
+      "passed": true,
+      "absolute_error": 5.1817742916796e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account NZD/GBP local_pnl",
+      "passed": true,
+      "absolute_error": 3.993688501055894e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account NZD/GBP fx_pnl",
+      "passed": true,
+      "absolute_error": 5.528733165832792e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account NZD/GBP interaction_pnl",
+      "passed": true,
+      "absolute_error": 2.864059550481562e-18,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Every committed revision retained NZD/GBP",
+      "passed": true
+    },
+    {
+      "case": "Independent total GBP equity_start",
+      "passed": true,
+      "absolute_error": 9.662690916941011e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent total GBP equity_end",
+      "passed": true,
+      "absolute_error": 7.964045917262292e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent total GBP net_external_flows",
+      "passed": true,
+      "absolute_error": 3.261889245988198e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent total GBP local_pnl",
+      "passed": true,
+      "absolute_error": 4.988518506029624e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent total GBP fx_pnl",
+      "passed": true,
+      "absolute_error": 9.481062686423312e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent total GBP interaction_pnl",
+      "passed": true,
+      "absolute_error": 2.3123134932528775e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent local category GBP price_pnl",
+      "passed": true,
+      "absolute_error": 2.0460672753063357e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent local category GBP execution_pnl",
+      "passed": true,
+      "absolute_error": 4.943697986939392e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent local category GBP fee_pnl",
+      "passed": true,
+      "absolute_error": 1.2249390386157694e-16,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent local category GBP dividend_pnl",
+      "passed": true,
+      "absolute_error": 1.0842383962824878e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent local category GBP interest_pnl",
+      "passed": true,
+      "absolute_error": 8.505430377694926e-16,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent local category GBP split_roundoff_pnl",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent local category GBP flow_roundoff_pnl",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "External flows excluded from P&L GBP",
+      "passed": true,
+      "absolute_error": 5.700547909604483e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Converted wealth bridge GBP",
+      "passed": true,
+      "absolute_error": 8.626736834203303e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Every stage reconciles GBP",
+      "passed": true
+    },
+    {
+      "case": "Exact archived report replay GBP",
+      "passed": true
+    },
+    {
+      "case": "Native accepted JPY",
+      "passed": true
+    },
+    {
+      "case": "Independent account CAD/JPY equity_start",
+      "passed": true,
+      "absolute_error": 5.706214689265537e-12,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account CAD/JPY equity_end",
+      "passed": true,
+      "absolute_error": 1.248587570621469e-11,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account CAD/JPY net_external_flows",
+      "passed": true,
+      "absolute_error": 7.471369674759506e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account CAD/JPY local_pnl",
+      "passed": true,
+      "absolute_error": 1.1089021224614445e-11,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account CAD/JPY fx_pnl",
+      "passed": true,
+      "absolute_error": 3.9479386165826844e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account CAD/JPY interaction_pnl",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Every committed revision retained CAD/JPY",
+      "passed": true
+    },
+    {
+      "case": "Independent account USD/JPY equity_start",
+      "passed": true,
+      "absolute_error": 5.932203389830509e-12,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account USD/JPY equity_end",
+      "passed": true,
+      "absolute_error": 3.502824858757062e-12,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account USD/JPY net_external_flows",
+      "passed": true,
+      "absolute_error": 8.124904565582532e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account USD/JPY local_pnl",
+      "passed": true,
+      "absolute_error": 1.499541914796152e-11,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account USD/JPY fx_pnl",
+      "passed": true,
+      "absolute_error": 1.2476488013437166e-11,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account USD/JPY interaction_pnl",
+      "passed": true,
+      "absolute_error": 2.474689265536723e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Every committed revision retained USD/JPY",
+      "passed": true
+    },
+    {
+      "case": "Independent account EUR/JPY equity_start",
+      "passed": true,
+      "absolute_error": 5.084745762711864e-12,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account EUR/JPY equity_end",
+      "passed": true,
+      "absolute_error": 2.4915254237288136e-11,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account EUR/JPY net_external_flows",
+      "passed": true,
+      "absolute_error": 8.324935104596121e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account EUR/JPY local_pnl",
+      "passed": true,
+      "absolute_error": 1.644831271949916e-11,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account EUR/JPY fx_pnl",
+      "passed": true,
+      "absolute_error": 8.336142922583601e-12,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account EUR/JPY interaction_pnl",
+      "passed": true,
+      "absolute_error": 9.65593220338983e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Every committed revision retained EUR/JPY",
+      "passed": true
+    },
+    {
+      "case": "Independent account GBP/JPY equity_start",
+      "passed": true,
+      "absolute_error": 9.096045197740113e-12,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account GBP/JPY equity_end",
+      "passed": true,
+      "absolute_error": 1.6949152542372881e-12,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account GBP/JPY net_external_flows",
+      "passed": true,
+      "absolute_error": 4.911131470453505e-12,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account GBP/JPY local_pnl",
+      "passed": true,
+      "absolute_error": 1.9032371354405252e-11,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account GBP/JPY fx_pnl",
+      "passed": true,
+      "absolute_error": 1.2692884409833563e-11,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account GBP/JPY interaction_pnl",
+      "passed": true,
+      "absolute_error": 1.668361581920904e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Every committed revision retained GBP/JPY",
+      "passed": true
+    },
+    {
+      "case": "Independent account JPY/JPY equity_start",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account JPY/JPY equity_end",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account JPY/JPY net_external_flows",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account JPY/JPY local_pnl",
+      "passed": true,
+      "absolute_error": 5.8e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account JPY/JPY fx_pnl",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account JPY/JPY interaction_pnl",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Every committed revision retained JPY/JPY",
+      "passed": true
+    },
+    {
+      "case": "Independent account CHF/JPY equity_start",
+      "passed": true,
+      "absolute_error": 1.0508474576271186e-11,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account CHF/JPY equity_end",
+      "passed": true,
+      "absolute_error": 3.152542372881356e-11,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account CHF/JPY net_external_flows",
+      "passed": true,
+      "absolute_error": 4.5254237288135595e-12,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account CHF/JPY local_pnl",
+      "passed": true,
+      "absolute_error": 1.9491525423728814e-11,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account CHF/JPY fx_pnl",
+      "passed": true,
+      "absolute_error": 2.3632203389830508e-11,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account CHF/JPY interaction_pnl",
+      "passed": true,
+      "absolute_error": 3.9559322033898303e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Every committed revision retained CHF/JPY",
+      "passed": true
+    },
+    {
+      "case": "Independent account AUD/JPY equity_start",
+      "passed": true,
+      "absolute_error": 2.542372881355932e-12,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account AUD/JPY equity_end",
+      "passed": true,
+      "absolute_error": 9.491525423728814e-12,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account AUD/JPY net_external_flows",
+      "passed": true,
+      "absolute_error": 2.878912811116201e-12,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account AUD/JPY local_pnl",
+      "passed": true,
+      "absolute_error": 1.1177584364025041e-11,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account AUD/JPY fx_pnl",
+      "passed": true,
+      "absolute_error": 1.0192853870819973e-11,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account AUD/JPY interaction_pnl",
+      "passed": true,
+      "absolute_error": 1.593728813559322e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Every committed revision retained AUD/JPY",
+      "passed": true
+    },
+    {
+      "case": "Independent account NZD/JPY equity_start",
+      "passed": true,
+      "absolute_error": 1.03954802259887e-11,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account NZD/JPY equity_end",
+      "passed": true,
+      "absolute_error": 3.84180790960452e-12,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account NZD/JPY net_external_flows",
+      "passed": true,
+      "absolute_error": 8.248587570621469e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account NZD/JPY local_pnl",
+      "passed": true,
+      "absolute_error": 8.446327683615819e-12,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account NZD/JPY fx_pnl",
+      "passed": true,
+      "absolute_error": 2.7661016949152544e-12,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account NZD/JPY interaction_pnl",
+      "passed": true,
+      "absolute_error": 4.3101694915254236e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Every committed revision retained NZD/JPY",
+      "passed": true
+    },
+    {
+      "case": "Independent total JPY equity_start",
+      "passed": true,
+      "absolute_error": 3.2768361581920906e-11,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent total JPY equity_end",
+      "passed": true,
+      "absolute_error": 1.3276836158192092e-10,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent total JPY net_external_flows",
+      "passed": true,
+      "absolute_error": 1.1867460681020003e-11,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent total JPY local_pnl",
+      "passed": true,
+      "absolute_error": 9.768056191785005e-11,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent total JPY fx_pnl",
+      "passed": true,
+      "absolute_error": 4.4373904412887464e-11,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent total JPY interaction_pnl",
+      "passed": true,
+      "absolute_error": 6.129943502824859e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent local category JPY price_pnl",
+      "passed": true,
+      "absolute_error": 2.5881814017407236e-12,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent local category JPY execution_pnl",
+      "passed": true,
+      "absolute_error": 1.0316723163841808e-10,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent local category JPY fee_pnl",
+      "passed": true,
+      "absolute_error": 1.7056039089937396e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent local category JPY dividend_pnl",
+      "passed": true,
+      "absolute_error": 4.5045045045045047e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent local category JPY interest_pnl",
+      "passed": true,
+      "absolute_error": 4.72972972972973e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent local category JPY split_roundoff_pnl",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent local category JPY flow_roundoff_pnl",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "External flows excluded from P&L JPY",
+      "passed": true,
+      "absolute_error": 1.4586746068102e-10,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Converted wealth bridge JPY",
+      "passed": true,
+      "absolute_error": 8e-11,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Every stage reconciles JPY",
+      "passed": true
+    },
+    {
+      "case": "Exact archived report replay JPY",
+      "passed": true
+    },
+    {
+      "case": "Native accepted CHF",
+      "passed": true
+    },
+    {
+      "case": "Independent account CAD/CHF equity_start",
+      "passed": true,
+      "absolute_error": 1.4882444205752475e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account CAD/CHF equity_end",
+      "passed": true,
+      "absolute_error": 7.062065660196502e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account CAD/CHF net_external_flows",
+      "passed": true,
+      "absolute_error": 5.148209802539195e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account CAD/CHF local_pnl",
+      "passed": true,
+      "absolute_error": 6.318249623817033e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account CAD/CHF fx_pnl",
+      "passed": true,
+      "absolute_error": 2.573626038085601e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account CAD/CHF interaction_pnl",
+      "passed": true,
+      "absolute_error": 6.511343861519535e-16,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Every committed revision retained CAD/CHF",
+      "passed": true
+    },
+    {
+      "case": "Independent account USD/CHF equity_start",
+      "passed": true,
+      "absolute_error": 1.736484067311135e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account USD/CHF equity_end",
+      "passed": true,
+      "absolute_error": 9.530313922837288e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account USD/CHF net_external_flows",
+      "passed": true,
+      "absolute_error": 5.2349800774632116e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account USD/CHF local_pnl",
+      "passed": true,
+      "absolute_error": 8.314240395206443e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account USD/CHF fx_pnl",
+      "passed": true,
+      "absolute_error": 4.4816281048489345e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account USD/CHF interaction_pnl",
+      "passed": true,
+      "absolute_error": 4.2542630582824523e-17,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Every committed revision retained USD/CHF",
+      "passed": true
+    },
+    {
+      "case": "Independent account EUR/CHF equity_start",
+      "passed": true,
+      "absolute_error": 1.7436448263515934e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account EUR/CHF equity_end",
+      "passed": true,
+      "absolute_error": 2.875629043853343e-16,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account EUR/CHF net_external_flows",
+      "passed": true,
+      "absolute_error": 4.393362754444638e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account EUR/CHF local_pnl",
+      "passed": true,
+      "absolute_error": 9.65218540132949e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account EUR/CHF fx_pnl",
+      "passed": true,
+      "absolute_error": 6.359425361585709e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account EUR/CHF interaction_pnl",
+      "passed": true,
+      "absolute_error": 1.3091573737671692e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Every committed revision retained EUR/CHF",
+      "passed": true
+    },
+    {
+      "case": "Independent account GBP/CHF equity_start",
+      "passed": true,
+      "absolute_error": 1.2439431913116124e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account GBP/CHF equity_end",
+      "passed": true,
+      "absolute_error": 1.95902228612509e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account GBP/CHF net_external_flows",
+      "passed": true,
+      "absolute_error": 3.46380249827672e-17,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account GBP/CHF local_pnl",
+      "passed": true,
+      "absolute_error": 1.137591620771471e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account GBP/CHF fx_pnl",
+      "passed": true,
+      "absolute_error": 7.013115678664488e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account GBP/CHF interaction_pnl",
+      "passed": true,
+      "absolute_error": 1.5062286425385294e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Every committed revision retained GBP/CHF",
+      "passed": true
+    },
+    {
+      "case": "Independent account JPY/CHF equity_start",
+      "passed": true,
+      "absolute_error": 1.7329036877909058e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account JPY/CHF equity_end",
+      "passed": true,
+      "absolute_error": 1.746944644140906e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account JPY/CHF net_external_flows",
+      "passed": true,
+      "absolute_error": 1.1851257611609162e-17,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account JPY/CHF local_pnl",
+      "passed": true,
+      "absolute_error": 3.172899612068817e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account JPY/CHF fx_pnl",
+      "passed": true,
+      "absolute_error": 2.8324946871360236e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account JPY/CHF interaction_pnl",
+      "passed": true,
+      "absolute_error": 5.595210682555212e-18,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Every committed revision retained JPY/CHF",
+      "passed": true
+    },
+    {
+      "case": "Independent account CHF/CHF equity_start",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account CHF/CHF equity_end",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account CHF/CHF net_external_flows",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account CHF/CHF local_pnl",
+      "passed": true,
+      "absolute_error": 1e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account CHF/CHF fx_pnl",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account CHF/CHF interaction_pnl",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Every committed revision retained CHF/CHF",
+      "passed": true
+    },
+    {
+      "case": "Independent account AUD/CHF equity_start",
+      "passed": true,
+      "absolute_error": 7.443609022556391e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account AUD/CHF equity_end",
+      "passed": true,
+      "absolute_error": 1.5255212077641984e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account AUD/CHF net_external_flows",
+      "passed": true,
+      "absolute_error": 1.6329415908545698e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account AUD/CHF local_pnl",
+      "passed": true,
+      "absolute_error": 5.676117812027618e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account AUD/CHF fx_pnl",
+      "passed": true,
+      "absolute_error": 1.9138341850388446e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account AUD/CHF interaction_pnl",
+      "passed": true,
+      "absolute_error": 2.8945217104587495e-16,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Every committed revision retained AUD/CHF",
+      "passed": true
+    },
+    {
+      "case": "Independent account NZD/CHF equity_start",
+      "passed": true,
+      "absolute_error": 2.1824800095476787e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account NZD/CHF equity_end",
+      "passed": true,
+      "absolute_error": 2.1758926431823628e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account NZD/CHF net_external_flows",
+      "passed": true,
+      "absolute_error": 7.114483997568728e-16,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account NZD/CHF local_pnl",
+      "passed": true,
+      "absolute_error": 4.870950560764329e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account NZD/CHF fx_pnl",
+      "passed": true,
+      "absolute_error": 4.992144397578868e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account NZD/CHF interaction_pnl",
+      "passed": true,
+      "absolute_error": 8.864868957508969e-16,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Every committed revision retained NZD/CHF",
+      "passed": true
+    },
+    {
+      "case": "Independent total CHF equity_start",
+      "passed": true,
+      "absolute_error": 1.1516887456737082e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent total CHF equity_end",
+      "passed": true,
+      "absolute_error": 7.538940809968847e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent total CHF net_external_flows",
+      "passed": true,
+      "absolute_error": 5.627349632424832e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent total CHF local_pnl",
+      "passed": true,
+      "absolute_error": 5.993437003965274e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent total CHF fx_pnl",
+      "passed": true,
+      "absolute_error": 3.171651354996561e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent total CHF interaction_pnl",
+      "passed": true,
+      "absolute_error": 2.8811835011856095e-16,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent local category CHF price_pnl",
+      "passed": true,
+      "absolute_error": 4.057683228414414e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent local category CHF execution_pnl",
+      "passed": true,
+      "absolute_error": 5.463203246210765e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent local category CHF fee_pnl",
+      "passed": true,
+      "absolute_error": 2.259798612386308e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent local category CHF dividend_pnl",
+      "passed": true,
+      "absolute_error": 3.0664638148081856e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent local category CHF interest_pnl",
+      "passed": true,
+      "absolute_error": 1.6398782888849114e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent local category CHF split_roundoff_pnl",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent local category CHF flow_roundoff_pnl",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "External flows excluded from P&L CHF",
+      "passed": true,
+      "absolute_error": 5.446903051966804e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Converted wealth bridge CHF",
+      "passed": true,
+      "absolute_error": 1.6906295556425554e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Every stage reconciles CHF",
+      "passed": true
+    },
+    {
+      "case": "Exact archived report replay CHF",
+      "passed": true
+    },
+    {
+      "case": "Native accepted AUD",
+      "passed": true
+    },
+    {
+      "case": "Independent account CAD/AUD equity_start",
+      "passed": true,
+      "absolute_error": 2.989417989417989e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account CAD/AUD equity_end",
+      "passed": true,
+      "absolute_error": 2.4361849834454767e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account CAD/AUD net_external_flows",
+      "passed": true,
+      "absolute_error": 5.331029293047363e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account CAD/AUD local_pnl",
+      "passed": true,
+      "absolute_error": 1.1149088682181255e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account CAD/AUD fx_pnl",
+      "passed": true,
+      "absolute_error": 1.4154104697272835e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account CAD/AUD interaction_pnl",
+      "passed": true,
+      "absolute_error": 2.964169739382812e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Every committed revision retained CAD/AUD",
+      "passed": true
+    },
+    {
+      "case": "Independent account USD/AUD equity_start",
+      "passed": true,
+      "absolute_error": 4.920634920634921e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account USD/AUD equity_end",
+      "passed": true,
+      "absolute_error": 2.2315497169710564e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account USD/AUD net_external_flows",
+      "passed": true,
+      "absolute_error": 6.803567879469531e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account USD/AUD local_pnl",
+      "passed": true,
+      "absolute_error": 1.5069865040680447e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account USD/AUD fx_pnl",
+      "passed": true,
+      "absolute_error": 1.756039826585812e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account USD/AUD interaction_pnl",
+      "passed": true,
+      "absolute_error": 4.0584011026176997e-16,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Every committed revision retained USD/AUD",
+      "passed": true
+    },
+    {
+      "case": "Independent account EUR/AUD equity_start",
+      "passed": true,
+      "absolute_error": 4.920634920634921e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account EUR/AUD equity_end",
+      "passed": true,
+      "absolute_error": 2.898750400512656e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account EUR/AUD net_external_flows",
+      "passed": true,
+      "absolute_error": 1.0025622633939472e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account EUR/AUD local_pnl",
+      "passed": true,
+      "absolute_error": 1.8086784597824161e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account EUR/AUD fx_pnl",
+      "passed": true,
+      "absolute_error": 2.4856113074600216e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account EUR/AUD interaction_pnl",
+      "passed": true,
+      "absolute_error": 1.1910915813511135e-16,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Every committed revision retained EUR/AUD",
+      "passed": true
+    },
+    {
+      "case": "Independent account GBP/AUD equity_start",
+      "passed": true,
+      "absolute_error": 1.5925925925925926e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account GBP/AUD equity_end",
+      "passed": true,
+      "absolute_error": 3.5831464274271067e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account GBP/AUD net_external_flows",
+      "passed": true,
+      "absolute_error": 2.688319711097662e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account GBP/AUD local_pnl",
+      "passed": true,
+      "absolute_error": 2.0134816543186743e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account GBP/AUD fx_pnl",
+      "passed": true,
+      "absolute_error": 1.8781392748522957e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account GBP/AUD interaction_pnl",
+      "passed": true,
+      "absolute_error": 3.572051574163077e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Every committed revision retained GBP/AUD",
+      "passed": true
+    },
+    {
+      "case": "Independent account JPY/AUD equity_start",
+      "passed": true,
+      "absolute_error": 9.206349206349206e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account JPY/AUD equity_end",
+      "passed": true,
+      "absolute_error": 3.844921499519385e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account JPY/AUD net_external_flows",
+      "passed": true,
+      "absolute_error": 4.9070780109444174e-17,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account JPY/AUD local_pnl",
+      "passed": true,
+      "absolute_error": 5.885153947201805e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account JPY/AUD fx_pnl",
+      "passed": true,
+      "absolute_error": 1.5152649699901233e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account JPY/AUD interaction_pnl",
+      "passed": true,
+      "absolute_error": 3.069690219353789e-17,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Every committed revision retained JPY/AUD",
+      "passed": true
+    },
+    {
+      "case": "Independent account CHF/AUD equity_start",
+      "passed": true,
+      "absolute_error": 1.6666666666666667e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account CHF/AUD equity_end",
+      "passed": true,
+      "absolute_error": 1.06247997436719e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account CHF/AUD net_external_flows",
+      "passed": true,
+      "absolute_error": 1.0258476604871088e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account CHF/AUD local_pnl",
+      "passed": true,
+      "absolute_error": 1.8671803585631037e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account CHF/AUD fx_pnl",
+      "passed": true,
+      "absolute_error": 2.0838308803494883e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account CHF/AUD interaction_pnl",
+      "passed": true,
+      "absolute_error": 4.005140446438108e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Every committed revision retained CHF/AUD",
+      "passed": true
+    },
+    {
+      "case": "Independent account AUD/AUD equity_start",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account AUD/AUD equity_end",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account AUD/AUD net_external_flows",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account AUD/AUD local_pnl",
+      "passed": true,
+      "absolute_error": 1e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account AUD/AUD fx_pnl",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account AUD/AUD interaction_pnl",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Every committed revision retained AUD/AUD",
+      "passed": true
+    },
+    {
+      "case": "Independent account NZD/AUD equity_start",
+      "passed": true,
+      "absolute_error": 4.55026455026455e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account NZD/AUD equity_end",
+      "passed": true,
+      "absolute_error": 1.3401687493324788e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account NZD/AUD net_external_flows",
+      "passed": true,
+      "absolute_error": 6.261991324617156e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account NZD/AUD local_pnl",
+      "passed": true,
+      "absolute_error": 8.011374324507347e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account NZD/AUD fx_pnl",
+      "passed": true,
+      "absolute_error": 1.9590964186230583e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account NZD/AUD interaction_pnl",
+      "passed": true,
+      "absolute_error": 6.075583036233469e-16,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Every committed revision retained NZD/AUD",
+      "passed": true
+    },
+    {
+      "case": "Independent total AUD equity_start",
+      "passed": true,
+      "absolute_error": 1.8624338624338623e-12,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent total AUD equity_end",
+      "passed": true,
+      "absolute_error": 1.3936772402007903e-12,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent total AUD net_external_flows",
+      "passed": true,
+      "absolute_error": 1.9964884009115126e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent total AUD local_pnl",
+      "passed": true,
+      "absolute_error": 1.0535521737929081e-12,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent total AUD fx_pnl",
+      "passed": true,
+      "absolute_error": 6.648390123376913e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent total AUD interaction_pnl",
+      "passed": true,
+      "absolute_error": 1.0634667697404e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent local category AUD price_pnl",
+      "passed": true,
+      "absolute_error": 4.013639169563843e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent local category AUD execution_pnl",
+      "passed": true,
+      "absolute_error": 9.74994708994709e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent local category AUD fee_pnl",
+      "passed": true,
+      "absolute_error": 3.789809810841822e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent local category AUD dividend_pnl",
+      "passed": true,
+      "absolute_error": 2.6318018208765617e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent local category AUD interest_pnl",
+      "passed": true,
+      "absolute_error": 5.790810925259369e-16,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent local category AUD split_roundoff_pnl",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent local category AUD flow_roundoff_pnl",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "External flows excluded from P&L AUD",
+      "passed": true,
+      "absolute_error": 3.112784937578128e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Converted wealth bridge AUD",
+      "passed": true,
+      "absolute_error": 5.312433777669279e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Every stage reconciles AUD",
+      "passed": true
+    },
+    {
+      "case": "Exact archived report replay AUD",
+      "passed": true
+    },
+    {
+      "case": "Native accepted NZD",
+      "passed": true
+    },
+    {
+      "case": "Independent account CAD/NZD equity_start",
+      "passed": true,
+      "absolute_error": 6.167788710512688e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account CAD/NZD equity_end",
+      "passed": true,
+      "absolute_error": 4.025091479351803e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account CAD/NZD net_external_flows",
+      "passed": true,
+      "absolute_error": 3.798259637255978e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account CAD/NZD local_pnl",
+      "passed": true,
+      "absolute_error": 1.2400509727559815e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account CAD/NZD fx_pnl",
+      "passed": true,
+      "absolute_error": 1.0184458048803666e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account CAD/NZD interaction_pnl",
+      "passed": true,
+      "absolute_error": 1.7652357347841894e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Every committed revision retained CAD/NZD",
+      "passed": true
+    },
+    {
+      "case": "Independent account USD/NZD equity_start",
+      "passed": true,
+      "absolute_error": 1.144484722941481e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account USD/NZD equity_end",
+      "passed": true,
+      "absolute_error": 1.6204913748039728e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account USD/NZD net_external_flows",
+      "passed": true,
+      "absolute_error": 1.1390094908129408e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account USD/NZD local_pnl",
+      "passed": true,
+      "absolute_error": 2.0419548599116942e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account USD/NZD fx_pnl",
+      "passed": true,
+      "absolute_error": 8.228298233616828e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account USD/NZD interaction_pnl",
+      "passed": true,
+      "absolute_error": 1.0019333768813939e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Every committed revision retained USD/NZD",
+      "passed": true
+    },
+    {
+      "case": "Independent account EUR/NZD equity_start",
+      "passed": true,
+      "absolute_error": 1.4603832211289487e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account EUR/NZD equity_end",
+      "passed": true,
+      "absolute_error": 4.906429691583899e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account EUR/NZD net_external_flows",
+      "passed": true,
+      "absolute_error": 6.3064946807759145e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account EUR/NZD local_pnl",
+      "passed": true,
+      "absolute_error": 1.9949664098006154e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account EUR/NZD fx_pnl",
+      "passed": true,
+      "absolute_error": 1.347855292644482e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account EUR/NZD interaction_pnl",
+      "passed": true,
+      "absolute_error": 2.2759821202094315e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Every committed revision retained EUR/NZD",
+      "passed": true
+    },
+    {
+      "case": "Independent account GBP/NZD equity_start",
+      "passed": true,
+      "absolute_error": 2.0559295701708958e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account GBP/NZD equity_end",
+      "passed": true,
+      "absolute_error": 6.042864610559331e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account GBP/NZD net_external_flows",
+      "passed": true,
+      "absolute_error": 1.8483382654841096e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account GBP/NZD local_pnl",
+      "passed": true,
+      "absolute_error": 2.366277574614709e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account GBP/NZD fx_pnl",
+      "passed": true,
+      "absolute_error": 6.625066871056005e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account GBP/NZD interaction_pnl",
+      "passed": true,
+      "absolute_error": 1.6002020572262665e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Every committed revision retained GBP/NZD",
+      "passed": true
+    },
+    {
+      "case": "Independent account JPY/NZD equity_start",
+      "passed": true,
+      "absolute_error": 4.3915069911962714e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account JPY/NZD equity_end",
+      "passed": true,
+      "absolute_error": 1.8348144276006273e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account JPY/NZD net_external_flows",
+      "passed": true,
+      "absolute_error": 4.0925650408138647e-16,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account JPY/NZD local_pnl",
+      "passed": true,
+      "absolute_error": 7.27356840262447e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account JPY/NZD fx_pnl",
+      "passed": true,
+      "absolute_error": 5.296584657723509e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account JPY/NZD interaction_pnl",
+      "passed": true,
+      "absolute_error": 1.0427336252840076e-17,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Every committed revision retained JPY/NZD",
+      "passed": true
+    },
+    {
+      "case": "Independent account CHF/NZD equity_start",
+      "passed": true,
+      "absolute_error": 2.6897980321077164e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account CHF/NZD equity_end",
+      "passed": true,
+      "absolute_error": 2.9796131730266595e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account CHF/NZD net_external_flows",
+      "passed": true,
+      "absolute_error": 1.0362298443845751e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account CHF/NZD local_pnl",
+      "passed": true,
+      "absolute_error": 2.3274948612656787e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account CHF/NZD fx_pnl",
+      "passed": true,
+      "absolute_error": 1.99268375089196e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account CHF/NZD interaction_pnl",
+      "passed": true,
+      "absolute_error": 4.234329695996457e-16,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Every committed revision retained CHF/NZD",
+      "passed": true
+    },
+    {
+      "case": "Independent account AUD/NZD equity_start",
+      "passed": true,
+      "absolute_error": 6.214396685655101e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account AUD/NZD equity_end",
+      "passed": true,
+      "absolute_error": 5.750130684788291e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account AUD/NZD net_external_flows",
+      "passed": true,
+      "absolute_error": 1.3319361019308745e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account AUD/NZD local_pnl",
+      "passed": true,
+      "absolute_error": 1.269446712648816e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account AUD/NZD fx_pnl",
+      "passed": true,
+      "absolute_error": 4.568016579817626e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account AUD/NZD interaction_pnl",
+      "passed": true,
+      "absolute_error": 4.116878291652714e-16,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Every committed revision retained AUD/NZD",
+      "passed": true
+    },
+    {
+      "case": "Independent account NZD/NZD equity_start",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account NZD/NZD equity_end",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account NZD/NZD net_external_flows",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account NZD/NZD local_pnl",
+      "passed": true,
+      "absolute_error": 1e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account NZD/NZD fx_pnl",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent account NZD/NZD interaction_pnl",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Every committed revision retained NZD/NZD",
+      "passed": true
+    },
+    {
+      "case": "Independent total NZD equity_start",
+      "passed": true,
+      "absolute_error": 4.6607975142413256e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent total NZD equity_end",
+      "passed": true,
+      "absolute_error": 1.6267642446419237e-12,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent total NZD net_external_flows",
+      "passed": true,
+      "absolute_error": 3.305863264044132e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent total NZD local_pnl",
+      "passed": true,
+      "absolute_error": 1.251245570697125e-12,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent total NZD fx_pnl",
+      "passed": true,
+      "absolute_error": 1.8675340293628908e-13,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent total NZD interaction_pnl",
+      "passed": true,
+      "absolute_error": 2.2417615253696327e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent local category NZD price_pnl",
+      "passed": true,
+      "absolute_error": 3.287322891643733e-14,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent local category NZD execution_pnl",
+      "passed": true,
+      "absolute_error": 1.1903019161056447e-12,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent local category NZD fee_pnl",
+      "passed": true,
+      "absolute_error": 5.553178862144773e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent local category NZD dividend_pnl",
+      "passed": true,
+      "absolute_error": 1.0187110187110188e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent local category NZD interest_pnl",
+      "passed": true,
+      "absolute_error": 3.388773388773389e-15,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent local category NZD split_roundoff_pnl",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Independent local category NZD flow_roundoff_pnl",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "External flows excluded from P&L NZD",
+      "passed": true,
+      "absolute_error": 1.0768504062354662e-12,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Converted wealth bridge NZD",
+      "passed": true,
+      "absolute_error": 1.0801562694995104e-12,
+      "absolute_tolerance": 1e-05
+    },
+    {
+      "case": "Every stage reconciles NZD",
+      "passed": true
+    },
+    {
+      "case": "Exact archived report replay NZD",
+      "passed": true
+    },
+    {
+      "case": "Paper revisions unchanged by reporting",
+      "passed": true
+    },
+    {
+      "case": "No provider requests",
+      "passed": true
+    },
+    {
+      "case": "No isolated credential connections",
+      "passed": true
+    }
+  ],
+  "runs": [
+    {
+      "id": "0445e244eb6241dcbae261ff9d0a6501",
+      "method": "fx_ledger_attribution",
+      "reporting_currency": "CAD",
+      "receipt_hash": "60b94fa5ff58a112b3fb6321b7d39e440e4405459ada16918ec02aa01a79d2d3",
+      "reproduced": true
+    },
+    {
+      "id": "8209d48646424ad8a04916f3200b07d0",
+      "method": "fx_ledger_attribution",
+      "reporting_currency": "USD",
+      "receipt_hash": "f973af888fc65164e209a532b683d23802887d8a85ac1ecbbe6c39624d957c5a",
+      "reproduced": true
+    },
+    {
+      "id": "c0be5b99314040a3a0cf02b5b75e5ff1",
+      "method": "fx_ledger_attribution",
+      "reporting_currency": "EUR",
+      "receipt_hash": "669c387f767d824060cb3eae95f6899fcfc1c4fa66427166e6ca445a276dd1fd",
+      "reproduced": true
+    },
+    {
+      "id": "95f4362c9ebe4485a9f61532dff46845",
+      "method": "fx_ledger_attribution",
+      "reporting_currency": "GBP",
+      "receipt_hash": "5370e2a8597b3e432349136129c4617f94ac82c8a1f99f8cc0a3fdeada631311",
+      "reproduced": true
+    },
+    {
+      "id": "0f1dbc3e264e4a4193e68996419f38e0",
+      "method": "fx_ledger_attribution",
+      "reporting_currency": "JPY",
+      "receipt_hash": "382473c83ff88bec9d9a29c61533af58a39a65ebd553940f3b349bbcfb2c2079",
+      "reproduced": true
+    },
+    {
+      "id": "1a41679967b54108b5834b418f4d129a",
+      "method": "fx_ledger_attribution",
+      "reporting_currency": "CHF",
+      "receipt_hash": "f6651c441a8841006d422924f48fc12b7a075c105f4f58cf20ad1d1660a1fcb7",
+      "reproduced": true
+    },
+    {
+      "id": "898e4865492c4e4aa23b44ca4f3e252f",
+      "method": "fx_ledger_attribution",
+      "reporting_currency": "AUD",
+      "receipt_hash": "8d0d0319e88a4c12beebf3d0e187b8b413c7f19bcfe34b58fe6416bb21425f9c",
+      "reproduced": true
+    },
+    {
+      "id": "23a5eaca7cba48ae955ff009178a6006",
+      "method": "fx_ledger_attribution",
+      "reporting_currency": "NZD",
+      "receipt_hash": "b98c597e6a07ada8aaa194b7957e556494e61df5a1e502b527d698f68d5f9001",
+      "reproduced": true
+    }
+  ],
+  "sources": [
+    {
+      "id": "48fcfd93c2db4cb491a903b762ff9ba2",
+      "source_id": "bank_of_canada",
+      "raw_hash": "9fa8a4c159bd939eafb531716394bc125b7d0520564e80322025d2dbf404da52",
+      "records_hash": "56a647900e31ea9458036fc67a192ba102b4e7c854abac7b49ef3ed06d3a563c",
+      "fetched_at": "2026-12-07T02:51:27.624772Z",
+      "count": 60,
+      "currency": "USD",
+      "copied_dataset_id": "75d0b8834aa34da6acb5ac43185bc7eb"
+    },
+    {
+      "id": "39b78251256c4cf585c2fb537dd4a4ef",
+      "source_id": "bank_of_canada",
+      "raw_hash": "8f9bd084aec907f144681232ff2c5fb0f06ec430f383578eeaff51dba4574611",
+      "records_hash": "05aacaf3d577e1bf77d0db39a718102f3a7d96fe5084742d575f3d41f9053b91",
+      "fetched_at": "2026-12-07T02:51:28.252728Z",
+      "count": 60,
+      "currency": "EUR",
+      "copied_dataset_id": "6ccc3cec9165408d870f4698ddc24cb3"
+    },
+    {
+      "id": "7e0f58ec36c34ee7897d5690fbea6076",
+      "source_id": "bank_of_canada",
+      "raw_hash": "1fe7e46dfe21b2cff1a849288812ae88ece22f4b151facd3df17c8ff74367d0e",
+      "records_hash": "180e22635c321341431082faf81e281f43c091bd16a8ab0dd25aacfd49e8059e",
+      "fetched_at": "2026-12-07T02:51:28.995059Z",
+      "count": 60,
+      "currency": "GBP",
+      "copied_dataset_id": "65404620cc6d4e9f82fdcadb9aa5e51e"
+    },
+    {
+      "id": "77067fdf0248481db95322d0a93f4c50",
+      "source_id": "bank_of_canada",
+      "raw_hash": "aad8417fa616d2b0456e79bf59fe8086db67c4d0c5b78c88fc46efd2ae2e05c6",
+      "records_hash": "1a424296adacb441cc69c3b80286d5098a56a7807455ec9608156423111fe7a9",
+      "fetched_at": "2026-12-07T02:51:29.778252Z",
+      "count": 60,
+      "currency": "JPY",
+      "copied_dataset_id": "3d5d724ed53b496abf4046919463a558"
+    },
+    {
+      "id": "6a150e1269034453ad8dd7cd3dd853d2",
+      "source_id": "bank_of_canada",
+      "raw_hash": "9faf99801af95fb8e913036faabab6ba7dbc094e699684a4197a80f0096101e8",
+      "records_hash": "319d309228f41f00aa72f214f77c8c3c5391b6b6ab2af89f6759cc44c1f4a2c4",
+      "fetched_at": "2026-12-07T02:51:30.642274Z",
+      "count": 60,
+      "currency": "CHF",
+      "copied_dataset_id": "aa1b66f2335545fc8f965bcae7b1d01d"
+    },
+    {
+      "id": "676a273755594fbc94f2cfa4689c2092",
+      "source_id": "bank_of_canada",
+      "raw_hash": "6e5bc241c564dcac759022e975b6cf61df903099703162717d43ead6952e5d28",
+      "records_hash": "befac8474f005f14b551ac06b235b99130cfa478a7f7dfe50381a07bbf7adda4",
+      "fetched_at": "2026-12-07T02:51:31.330647Z",
+      "count": 60,
+      "currency": "AUD",
+      "copied_dataset_id": "40a7eb78a8ee43e1bdb656a1487c1012"
+    },
+    {
+      "id": "f313ddd1f26c4d3fbdc42f60b0d7aecb",
+      "source_id": "bank_of_canada",
+      "raw_hash": "068f9dcd1704f670150d171f3d53c47bde4d6254aa82f76ead4474e455dc7e43",
+      "records_hash": "0e9f7d90034bbd683df122504d43dae84e13f5b3e4171858774b2c51e88f591f",
+      "fetched_at": "2026-12-07T02:51:32.026109Z",
+      "count": 60,
+      "currency": "NZD",
+      "copied_dataset_id": "e79d5f948823494dbe8f0a255b7b7752"
+    }
+  ],
+  "data_scope": "Actual saved Bank of Canada daily FX; all account capital, shares, local marks and ledger events are synthetic",
+  "fx_observation_dates": [
+    "2026-12-02",
+    "2026-12-03",
+    "2026-12-04"
+  ],
+  "finished_at": "2026-12-07T07:45:01.596106+00:00",
+  "check_count": 641,
+  "failed_check_count": 0,
+  "replay_count": 8,
+  "account_count": 8,
+  "status": "passed",
+  "limitations": [
+    "All paper holdings, share prices, fills, flows and corporate actions are synthetic test assumptions.",
+    "Actual daily average FX is retrospective current-vintage reporting data, not event-time observable or executable prices.",
+    "This validates a defined additive money bridge, not linked percentage performance, forecasts, GIPS compliance or FX trading."
+  ],
+  "receipt_hash": "b991e122d93d4bdd9f9c08248371bd353be06a3ab76b00c8d926d0a3178c5b83"
+}

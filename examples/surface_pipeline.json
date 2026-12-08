@@ -1,0 +1,183 @@
+{
+  "name": "Hypothetical convex surface calibration and C++ pricing",
+  "steps": [
+    {
+      "id": "fit",
+      "method": "convex_calibrate",
+      "params": {
+        "quotes": [
+          {
+            "id": "quarter-75",
+            "maturity": 0.25,
+            "forward": 100,
+            "discount_factor": 1,
+            "strike": 75,
+            "bid": 26.23,
+            "ask": 26.27
+          },
+          {
+            "id": "quarter-100",
+            "maturity": 0.25,
+            "forward": 100,
+            "discount_factor": 1,
+            "strike": 100,
+            "bid": 2.48,
+            "ask": 2.52
+          },
+          {
+            "id": "quarter-112",
+            "maturity": 0.25,
+            "forward": 100,
+            "discount_factor": 1,
+            "strike": 112.5,
+            "bid": 1.855,
+            "ask": 1.895,
+            "holdout": true
+          },
+          {
+            "id": "quarter-125",
+            "maturity": 0.25,
+            "forward": 100,
+            "discount_factor": 1,
+            "strike": 125,
+            "bid": 1.23,
+            "ask": 1.27
+          },
+          {
+            "id": "half-75",
+            "maturity": 0.5,
+            "forward": 100,
+            "discount_factor": 1,
+            "strike": 75,
+            "bid": 26.747766953,
+            "ask": 26.787766953
+          },
+          {
+            "id": "half-100",
+            "maturity": 0.5,
+            "forward": 100,
+            "discount_factor": 1,
+            "strike": 100,
+            "bid": 3.515533906,
+            "ask": 3.555533906
+          },
+          {
+            "id": "half-112",
+            "maturity": 0.5,
+            "forward": 100,
+            "discount_factor": 1,
+            "strike": 112.5,
+            "bid": 2.631650429,
+            "ask": 2.671650429,
+            "holdout": true
+          },
+          {
+            "id": "half-125",
+            "maturity": 0.5,
+            "forward": 100,
+            "discount_factor": 1,
+            "strike": 125,
+            "bid": 1.747766953,
+            "ask": 1.787766953
+          },
+          {
+            "id": "one-75",
+            "maturity": 1,
+            "forward": 100,
+            "discount_factor": 1,
+            "strike": 75,
+            "bid": 27.48,
+            "ask": 27.52
+          },
+          {
+            "id": "one-100",
+            "maturity": 1,
+            "forward": 100,
+            "discount_factor": 1,
+            "strike": 100,
+            "bid": 4.98,
+            "ask": 5.02
+          },
+          {
+            "id": "one-112",
+            "maturity": 1,
+            "forward": 100,
+            "discount_factor": 1,
+            "strike": 112.5,
+            "bid": 3.73,
+            "ask": 3.77,
+            "holdout": true
+          },
+          {
+            "id": "one-125",
+            "maturity": 1,
+            "forward": 100,
+            "discount_factor": 1,
+            "strike": 125,
+            "bid": 2.48,
+            "ask": 2.52
+          },
+          {
+            "id": "two-75",
+            "maturity": 2,
+            "forward": 100,
+            "discount_factor": 1,
+            "strike": 75,
+            "bid": 28.515533906,
+            "ask": 28.555533906
+          },
+          {
+            "id": "two-100",
+            "maturity": 2,
+            "forward": 100,
+            "discount_factor": 1,
+            "strike": 100,
+            "bid": 7.051067812,
+            "ask": 7.091067812
+          },
+          {
+            "id": "two-112",
+            "maturity": 2,
+            "forward": 100,
+            "discount_factor": 1,
+            "strike": 112.5,
+            "bid": 5.283300859,
+            "ask": 5.323300859,
+            "holdout": true
+          },
+          {
+            "id": "two-125",
+            "maturity": 2,
+            "forward": 100,
+            "discount_factor": 1,
+            "strike": 125,
+            "bid": 3.515533906,
+            "ask": 3.555533906
+          }
+        ],
+        "holdout_expiries": [
+          0.5
+        ],
+        "extrapolation": "none",
+        "time_limit": 20
+      }
+    },
+    {
+      "id": "price",
+      "method": "convex_surface",
+      "surface_fit_id": {
+        "$ref": "fit.id"
+      },
+      "params": {
+        "queries": [
+          {
+            "maturity": 0.5,
+            "forward": 100,
+            "discount_factor": 1,
+            "strike": 112.5
+          }
+        ]
+      }
+    }
+  ]
+}

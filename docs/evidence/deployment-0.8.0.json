@@ -1,0 +1,45 @@
+{
+  "version": "0.8.0",
+  "checked_at": "2026-12-07T01:08:04.647655+00:00",
+  "status": "passed",
+  "deployment": "authenticated loopback on port8765",
+  "native_available": true,
+  "native_engine_sha256": "16fe8c07746377a98fe2ce6570fa93a75b32aaafd96f67318e8b36f9035ffbdf",
+  "solver_available": true,
+  "monitor_worker": {
+    "last_tick": "2026-12-07T01:08:01.747010+00:00",
+    "checked_rules": 0,
+    "state": "running",
+    "local_only": true,
+    "requires_running_service": true
+  },
+  "unauthenticated_paper_api": "rejected HTTP401",
+  "served_assets_sha256": {
+    "index.html": "22e535b90cef34b84afaf1cb822c7614d3fb71135298f1daaef4a1e367b26aff",
+    "app.js": "29b67db63def9131c3a5f94a3d37172838642d8d7e6c473ad1d279515f21b7f3",
+    "styles.css": "aee386a5a4da630650677122f6329b9bbfb4d18b9428e998724dfa7e8a84ada6",
+    "theme.js": "af36adf249c5af8898c5478ffd692d1f992144200185cdddd5b90fb2c7e7bed4"
+  },
+  "configured_connections_preserved": 38,
+  "datasets": 83,
+  "user_paper_account_count": 0,
+  "private_predeployment_backup_exists": true,
+  "validation_accounts": "isolated development stores only",
+  "browser_qa": [
+    "CAD account creation",
+    "costed paper fill and P&L",
+    "frozen rebalance preview and commit",
+    "archived ledger replay",
+    "monitor thresholds and concentration alert",
+    "alert acknowledgement",
+    "monitor native replay",
+    "orange light and dark modes",
+    "serif headings and sans serif body",
+    "custom scrollbar"
+  ],
+  "limits": [
+    "Local service or continuous worker must remain running for scheduled checks.",
+    "Automatic marks consume eligible saved snapshots; provider refresh is a separate ingestion operation."
+  ],
+  "receipt_hash": "460d058d78e24e30824c62c75998e1662450c85a0bc04585cae177146b6cb707"
+}

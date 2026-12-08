@@ -1,0 +1,43 @@
+[
+  {
+    "id":"eurex_curves",
+    "name":"Eurex published OIS and EURIBOR settlement curves",
+    "category":"Rates / published discount and projection curves",
+    "status":"implemented",
+    "key_required":false,
+    "credential_fields":[],
+    "free_tier":true,
+    "docs_url":"https://www.eurex.com/ec-en/clear/eurex-otc-clear/settlement-prices",
+    "terms_url":"https://www.eurex.com/ec-en/disclaimer",
+    "sample_params":{"currency":"EUR"},
+    "limitations":"Exact published clearing discount factors for USD SOFR, EUR ESTR, GBP SONIA, JPY TONAR and CHF SARON; explicit EURIBOR projection curve IDs are separate. No CAD/AUD/NZD substitution. Personal non-commercial informational-copy conditions apply; commercial redistribution rights are not asserted. Original full CSV is bounded, compressed losslessly and retained privately. Derived curve-node risk is not executable par-quote risk."
+  },
+  {
+    "id":"boe_ois_curve",
+    "name":"Bank of England fitted SONIA OIS spot curve",
+    "category":"Rates / official fitted OIS curves",
+    "status":"implemented",
+    "key_required":false,
+    "credential_fields":[],
+    "free_tier":true,
+    "docs_url":"https://www.bankofengland.co.uk/statistics/yield-curves",
+    "terms_url":"https://www.bankofengland.co.uk/legal",
+    "sample_params":{"segment":"whole"},
+    "limitations":"Published current-month SONIA OIS continuous annual spot yields. Whole and short fitted segments remain separate; source year horizons are retained without invented maturity dates. Instantaneous forwards and gilt curves are not substituted. Source fitting instruments/code are not fully public; local interpolation and any receipt-date roll are explicit model assumptions. Exact missing dates fail instead of substituting another date."
+  },
+  {
+    "id":"bluegamma_curves",
+    "name":"BlueGamma overnight discount curves (key required)",
+    "category":"Rates / vendor discount curves",
+    "status":"implemented",
+    "validation_status":"synthetic-fixture-tested; live validation pending an entitled API key",
+    "key_required":true,
+    "credential_fields":[{"name":"api_key","label":"BlueGamma API key","required":true,"secret":true}],
+    "free_tier":false,
+    "trial_days":14,
+    "docs_url":"https://www.bluegamma.io/documentation/integrations/api/api-reference#discount-curve",
+    "terms_url":"https://www.bluegamma.io/legal/rate-data-terms",
+    "sample_params":{"currency":"CAD","index":"CORRA","end_date":"30Y","frequency":"1M"},
+    "limitations":"An entitled API key is required in the x-api-key header. All-index free trial lasts 14 days; permanent free access is not asserted. Documented CORRA/CAD and AONIA/AUD curves plus OCR/NZD are supported by the adapter, pending live response verification. OCR maps explicitly to contractual NZIONA; separately selected NZONIA retains a distinct benchmark identity. Exact supplied discount-factor schedule, timestamps, source precision and actual receipt are retained. Provider fitting inputs, collateral conventions and executable bid/ask instruments are not independently verified."
+  }
+]

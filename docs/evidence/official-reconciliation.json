@@ -1,0 +1,428 @@
+{
+  "created_at": "2026-12-06T07:27:05.390085+00:00",
+  "event_report": {
+    "id": "8dc407692adc439ab96d6051aae569c3",
+    "kind": "security_events",
+    "created_at": "2026-12-06T07:26:57.040360+00:00",
+    "status": "reconciled",
+    "result_hash": "aadde089ed524dfbec892821d0fea09ad3a0f2ce40bf0e9d58c0fb16b3d10b1c",
+    "counts": {
+      "documents": 3,
+      "document_bindings": 3,
+      "issuers": 2,
+      "securities": 2,
+      "events": 6,
+      "aliases": 4,
+      "coverage_declarations": 0,
+      "supersession_lineage": 0,
+      "quarantined": 0,
+      "limitations": 4,
+      "superseded_assertion_ids": 0
+    },
+    "payload_hash": "756a0f83e84f48e082fdf2fead694a37e838c0ff55ac09f47d5b50bdf9162eb6",
+    "receipt_hash": "3dd46975b82b9000859498c231b9793828c661f2a731c7aa4730b90bfc129ef1"
+  },
+  "event_replay": {
+    "id": "8dc407692adc439ab96d6051aae569c3",
+    "matches": true,
+    "replay_engine": "archived",
+    "kind": "security_events",
+    "original_hash": "aadde089ed524dfbec892821d0fea09ad3a0f2ce40bf0e9d58c0fb16b3d10b1c",
+    "rerun_hash": "aadde089ed524dfbec892821d0fea09ad3a0f2ce40bf0e9d58c0fb16b3d10b1c",
+    "verified_artifacts": 3
+  },
+  "global_complete": false,
+  "original_vintage_complete": false,
+  "scope": "Specific Meta/Twitter source-linked event cases",
+  "cases": [
+    {
+      "date": "2019-12-31",
+      "source_view_hash": "89227f736747897e1dc8a14193a24a60b49f09ff5843a755ae9ad0e392065f11",
+      "resolved_receipt": {
+        "id": "36e78d67c5b544da8c849874d3c31367",
+        "kind": "resolved_history",
+        "created_at": "2026-12-06T07:26:58.711172+00:00",
+        "status": "ready",
+        "result_hash": "fc3e17564e2594fbdb80c27fd5e312708487e9efe9ef1083a573ed3478905451",
+        "counts": {
+          "rows": 3
+        },
+        "payload_hash": "82146d778f9cc36b43518f45ff7d090651690c9a8c6e1ced515a6da399a0409a",
+        "receipt_hash": "919e28896fcd3647976cd59da2296beb19432b3217dcceab880c25dfecc14bdd"
+      },
+      "replay_matches": true,
+      "observations": [
+        {
+          "provider_symbol": "META",
+          "economic_symbol": "FB",
+          "listing_id": "bd713976f9843c64003e1ed08394d77bca6349fb15bd32c50c72053b3d1764e3",
+          "security_id": "qls:c14e7dd1-7889-5d7e-be2f-cd13100319a7",
+          "alias_resolution": "verified",
+          "trading_eligibility": {
+            "basis": [],
+            "eligible": null,
+            "status": "not_certified"
+          }
+        },
+        {
+          "provider_symbol": "S",
+          "economic_symbol": null,
+          "listing_id": "3fe3a7c66d623cc3f951e6cc8514091f94d7dc81890bfb57a53ff1162e22c6b4",
+          "security_id": null,
+          "alias_resolution": "unresolved",
+          "trading_eligibility": {
+            "basis": [],
+            "eligible": null,
+            "status": "not_certified"
+          }
+        },
+        {
+          "provider_symbol": "TWTR",
+          "economic_symbol": null,
+          "listing_id": "1291648f64754684f021632db3194d7d4e4905a51568482069c162fb596d9009",
+          "security_id": "qls:f648071d-8871-58f7-96bd-037863dd2a98",
+          "alias_resolution": "unresolved",
+          "trading_eligibility": {
+            "basis": [],
+            "eligible": null,
+            "status": "not_certified"
+          }
+        }
+      ]
+    },
+    {
+      "date": "2022-06-08",
+      "source_view_hash": "dbf74caab0816cf80e840ecd9025ef78704fe87d7b92c22cbe1f09ed2aa9335c",
+      "resolved_receipt": {
+        "id": "42e5aab774384142b8436fd9f56f1f60",
+        "kind": "resolved_history",
+        "created_at": "2026-12-06T07:27:00.372400+00:00",
+        "status": "ready",
+        "result_hash": "5c3e6d1e83b4d46bed56b285cf0ad12dcca09073bc3156bdf7d0a6227a0e5a0e",
+        "counts": {
+          "rows": 4
+        },
+        "payload_hash": "801b18f788b57a22407154f68fa904313284b559084e45989f990d59df8896fd",
+        "receipt_hash": "d9ebd9a112a76c259c04922eb957853f9e8ad049682b2779fc8546d2b2b080fc"
+      },
+      "replay_matches": true,
+      "observations": [
+        {
+          "provider_symbol": "META",
+          "economic_symbol": "FB",
+          "listing_id": "bd713976f9843c64003e1ed08394d77bca6349fb15bd32c50c72053b3d1764e3",
+          "security_id": "qls:c14e7dd1-7889-5d7e-be2f-cd13100319a7",
+          "alias_resolution": "verified",
+          "trading_eligibility": {
+            "basis": [],
+            "eligible": null,
+            "status": "not_certified"
+          }
+        },
+        {
+          "provider_symbol": "S",
+          "economic_symbol": null,
+          "listing_id": "0c47e3187b2cc5f34c3eeaa8496fb335e60de3dbc14517682a9e0e7a76a55d84",
+          "security_id": null,
+          "alias_resolution": "unresolved",
+          "trading_eligibility": {
+            "basis": [],
+            "eligible": null,
+            "status": "not_certified"
+          }
+        },
+        {
+          "provider_symbol": "TWTR",
+          "economic_symbol": null,
+          "listing_id": "1291648f64754684f021632db3194d7d4e4905a51568482069c162fb596d9009",
+          "security_id": "qls:f648071d-8871-58f7-96bd-037863dd2a98",
+          "alias_resolution": "unresolved",
+          "trading_eligibility": {
+            "basis": [],
+            "eligible": null,
+            "status": "not_certified"
+          }
+        },
+        {
+          "provider_symbol": "S",
+          "economic_symbol": null,
+          "listing_id": "3fe3a7c66d623cc3f951e6cc8514091f94d7dc81890bfb57a53ff1162e22c6b4",
+          "security_id": null,
+          "alias_resolution": "unresolved",
+          "trading_eligibility": {
+            "basis": [],
+            "eligible": null,
+            "status": "not_certified"
+          }
+        }
+      ]
+    },
+    {
+      "date": "2022-06-09",
+      "source_view_hash": "56ea48919ed5bd958a23e4b110816d18ee5ea115202119470b8e50ba583f7bc3",
+      "resolved_receipt": {
+        "id": "af5b11b9d45c48f6ae7f60d1fd8195c1",
+        "kind": "resolved_history",
+        "created_at": "2026-12-06T07:27:02.009872+00:00",
+        "status": "ready",
+        "result_hash": "a295da84b2adbd05799b835de14cc2dd9d4587c1e46b034bc902910b8b2aaa80",
+        "counts": {
+          "rows": 4
+        },
+        "payload_hash": "328b2a8dd6207bc14a48413c9fc30153f5c4b194be12110401e225089d012e61",
+        "receipt_hash": "6e19e270317b5851aa9df9d329e7a09569e26da1fac38263687e1281bc2c0e69"
+      },
+      "replay_matches": true,
+      "observations": [
+        {
+          "provider_symbol": "META",
+          "economic_symbol": "META",
+          "listing_id": "bd713976f9843c64003e1ed08394d77bca6349fb15bd32c50c72053b3d1764e3",
+          "security_id": "qls:c14e7dd1-7889-5d7e-be2f-cd13100319a7",
+          "alias_resolution": "verified",
+          "trading_eligibility": {
+            "basis": [],
+            "eligible": null,
+            "status": "not_certified"
+          }
+        },
+        {
+          "provider_symbol": "S",
+          "economic_symbol": null,
+          "listing_id": "0c47e3187b2cc5f34c3eeaa8496fb335e60de3dbc14517682a9e0e7a76a55d84",
+          "security_id": null,
+          "alias_resolution": "unresolved",
+          "trading_eligibility": {
+            "basis": [],
+            "eligible": null,
+            "status": "not_certified"
+          }
+        },
+        {
+          "provider_symbol": "TWTR",
+          "economic_symbol": null,
+          "listing_id": "1291648f64754684f021632db3194d7d4e4905a51568482069c162fb596d9009",
+          "security_id": "qls:f648071d-8871-58f7-96bd-037863dd2a98",
+          "alias_resolution": "unresolved",
+          "trading_eligibility": {
+            "basis": [],
+            "eligible": null,
+            "status": "not_certified"
+          }
+        },
+        {
+          "provider_symbol": "S",
+          "economic_symbol": null,
+          "listing_id": "3fe3a7c66d623cc3f951e6cc8514091f94d7dc81890bfb57a53ff1162e22c6b4",
+          "security_id": null,
+          "alias_resolution": "unresolved",
+          "trading_eligibility": {
+            "basis": [],
+            "eligible": null,
+            "status": "not_certified"
+          }
+        }
+      ]
+    },
+    {
+      "date": "2022-11-09",
+      "source_view_hash": "14385591d3f837a09e08d40d71c339a010cf1f227b566bed477a7887799a2594",
+      "resolved_receipt": {
+        "id": "3e5d2713d38645c1a710438277b43511",
+        "kind": "resolved_history",
+        "created_at": "2026-12-06T07:27:03.658183+00:00",
+        "status": "ready",
+        "result_hash": "43c171b04d1f7b7448ac9a145fa5f015115de07e2f84b52936241a2a3832afa4",
+        "counts": {
+          "rows": 4
+        },
+        "payload_hash": "e1f6148e1ba0ac2f3193cbd953dbc2702e429ec01dce8a853e1a4262ca8b9c75",
+        "receipt_hash": "ff851066d7c143078f132cb6d46a3b65898f0ddc6dde9ee6087acb947a07a33f"
+      },
+      "replay_matches": true,
+      "observations": [
+        {
+          "provider_symbol": "META",
+          "economic_symbol": "META",
+          "listing_id": "bd713976f9843c64003e1ed08394d77bca6349fb15bd32c50c72053b3d1764e3",
+          "security_id": "qls:c14e7dd1-7889-5d7e-be2f-cd13100319a7",
+          "alias_resolution": "verified",
+          "trading_eligibility": {
+            "basis": [],
+            "eligible": null,
+            "status": "not_certified"
+          }
+        },
+        {
+          "provider_symbol": "S",
+          "economic_symbol": null,
+          "listing_id": "0c47e3187b2cc5f34c3eeaa8496fb335e60de3dbc14517682a9e0e7a76a55d84",
+          "security_id": null,
+          "alias_resolution": "unresolved",
+          "trading_eligibility": {
+            "basis": [],
+            "eligible": null,
+            "status": "not_certified"
+          }
+        },
+        {
+          "provider_symbol": "S",
+          "economic_symbol": null,
+          "listing_id": "3fe3a7c66d623cc3f951e6cc8514091f94d7dc81890bfb57a53ff1162e22c6b4",
+          "security_id": null,
+          "alias_resolution": "unresolved",
+          "trading_eligibility": {
+            "basis": [],
+            "eligible": null,
+            "status": "not_certified"
+          }
+        },
+        {
+          "provider_symbol": "TWTR",
+          "economic_symbol": null,
+          "listing_id": "1291648f64754684f021632db3194d7d4e4905a51568482069c162fb596d9009",
+          "security_id": "qls:f648071d-8871-58f7-96bd-037863dd2a98",
+          "alias_resolution": "unresolved",
+          "trading_eligibility": {
+            "basis": [
+              "twitter-cash-merger-2022",
+              "twitter-legal-delisting-2022",
+              "twitter-suspension-2022"
+            ],
+            "eligible": false,
+            "signals": [
+              {
+                "assertion_id": "twitter-cash-merger-2022",
+                "eligible": false,
+                "event_type": "cash_merger",
+                "later_resumption_or_relisting_not_certified": true,
+                "status": "reported_cash_merger"
+              },
+              {
+                "assertion_id": "twitter-suspension-2022",
+                "eligible": false,
+                "event_type": "trading_suspension",
+                "later_resumption_or_relisting_not_certified": true,
+                "status": "reported_trading_suspension"
+              },
+              {
+                "assertion_id": "twitter-legal-delisting-2022",
+                "eligible": false,
+                "event_type": "delisting",
+                "later_resumption_or_relisting_not_certified": true,
+                "status": "reported_delisting"
+              }
+            ],
+            "status": "reported_restrictions"
+          }
+        }
+      ]
+    },
+    {
+      "date": "2026-12-04",
+      "source_view_hash": "888f84beec70f80d10b714fea9947217c82959486febc56fd0fa1c18ec593879",
+      "resolved_receipt": {
+        "id": "1fb35c5f37da476f8c6318d5636644f3",
+        "kind": "resolved_history",
+        "created_at": "2026-12-06T07:27:05.274379+00:00",
+        "status": "ready",
+        "result_hash": "cba5f82ecdcbe5f4b7214da104e549821024ba893b0e778d4ea45a749cbb407f",
+        "counts": {
+          "rows": 5
+        },
+        "payload_hash": "854e9b290a5ffe1d17cd0b0a496867a9b001ea7fac01a6016bef9d280db4188c",
+        "receipt_hash": "ad58c297d4878642268bb2ff82a31488a7d0d08a772fc0ca2a3c84a74cf8bee1"
+      },
+      "replay_matches": true,
+      "observations": [
+        {
+          "provider_symbol": "FB",
+          "economic_symbol": null,
+          "listing_id": "7bb24f27c338e8a910e1c2cb906c0ddaf3c8e896772ecde3f32110d97a3c7bed",
+          "security_id": null,
+          "alias_resolution": "unresolved",
+          "trading_eligibility": {
+            "basis": [],
+            "eligible": null,
+            "status": "not_certified"
+          }
+        },
+        {
+          "provider_symbol": "META",
+          "economic_symbol": null,
+          "listing_id": "bd713976f9843c64003e1ed08394d77bca6349fb15bd32c50c72053b3d1764e3",
+          "security_id": "qls:c14e7dd1-7889-5d7e-be2f-cd13100319a7",
+          "alias_resolution": "unresolved",
+          "trading_eligibility": {
+            "basis": [],
+            "eligible": null,
+            "status": "not_certified"
+          }
+        },
+        {
+          "provider_symbol": "S",
+          "economic_symbol": null,
+          "listing_id": "0c47e3187b2cc5f34c3eeaa8496fb335e60de3dbc14517682a9e0e7a76a55d84",
+          "security_id": null,
+          "alias_resolution": "unresolved",
+          "trading_eligibility": {
+            "basis": [],
+            "eligible": null,
+            "status": "not_certified"
+          }
+        },
+        {
+          "provider_symbol": "S",
+          "economic_symbol": null,
+          "listing_id": "3fe3a7c66d623cc3f951e6cc8514091f94d7dc81890bfb57a53ff1162e22c6b4",
+          "security_id": null,
+          "alias_resolution": "unresolved",
+          "trading_eligibility": {
+            "basis": [],
+            "eligible": null,
+            "status": "not_certified"
+          }
+        },
+        {
+          "provider_symbol": "TWTR",
+          "economic_symbol": null,
+          "listing_id": "1291648f64754684f021632db3194d7d4e4905a51568482069c162fb596d9009",
+          "security_id": "qls:f648071d-8871-58f7-96bd-037863dd2a98",
+          "alias_resolution": "unresolved",
+          "trading_eligibility": {
+            "basis": [
+              "twitter-cash-merger-2022",
+              "twitter-legal-delisting-2022",
+              "twitter-suspension-2022"
+            ],
+            "eligible": false,
+            "signals": [
+              {
+                "assertion_id": "twitter-cash-merger-2022",
+                "eligible": false,
+                "event_type": "cash_merger",
+                "later_resumption_or_relisting_not_certified": true,
+                "status": "reported_cash_merger"
+              },
+              {
+                "assertion_id": "twitter-suspension-2022",
+                "eligible": false,
+                "event_type": "trading_suspension",
+                "later_resumption_or_relisting_not_certified": true,
+                "status": "reported_trading_suspension"
+              },
+              {
+                "assertion_id": "twitter-legal-delisting-2022",
+                "eligible": false,
+                "event_type": "delisting",
+                "later_resumption_or_relisting_not_certified": true,
+                "status": "reported_delisting"
+              }
+            ],
+            "status": "reported_restrictions"
+          }
+        }
+      ]
+    }
+  ]
+}

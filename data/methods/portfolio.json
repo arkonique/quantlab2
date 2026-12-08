@@ -1,0 +1,38 @@
+[
+  {
+    "id": "portfolio_optimize",
+    "name": "Constrained mean-variance allocation",
+    "category": "Portfolio construction",
+    "description": "Convex mean-variance allocation with fully invested long-only box bounds, optional minimum expected return, and quadratic regularization toward prior holdings. Reports constraint and projected-gradient residuals.",
+    "parameters": ["covariance", "expected_returns", "risk_aversion", "lower_bounds", "upper_bounds", "prior_weights", "turnover_penalty", "target_return", "max_iterations", "tolerance"],
+    "sample_params": {"covariance": [[0.04,0.006],[0.006,0.09]], "expected_returns": [0.06,0.09], "risk_aversion": 3, "lower_bounds": [0,0], "upper_bounds": [0.8,0.8], "prior_weights": [0.5,0.5], "turnover_penalty": 0.01},
+    "assumptions": ["Input expected returns and covariance share the same horizon.", "Fully invested long-only allocation; no implicit sector/leverage/turnover cap.", "turnover_penalty is a quadratic L2 regularizer, not an L1 trading-cost model.", "Nonconverged output is an intermediate numerical result, not an accepted allocation."]
+  },
+  {
+    "id": "black_litterman",
+    "name": "Black-Litterman posterior estimates",
+    "category": "Portfolio construction",
+    "description": "Combines a market-equilibrium excess-return prior with absolute or relative Gaussian views, separating posterior mean uncertainty from predictive return covariance.",
+    "parameters": ["covariance", "market_weights", "risk_aversion", "tau", "views", "view_returns", "view_uncertainty"],
+    "sample_params": {"covariance": [[0.04,0.006],[0.006,0.09]], "market_weights": [0.6,0.4], "risk_aversion": 2.5, "tau": 0.05, "views": [[1,-1]], "view_returns": [0.02], "view_uncertainty": [0.003]},
+    "assumptions": ["Covariance is positive definite and all expectations/views use one horizon.", "Outputs expected excess returns, not absolute total returns.", "View uncertainty is a positive-definite covariance or positive diagonal vector; default is diagonal P(tau Sigma)P transpose.", "Posterior estimates do not themselves enforce portfolio constraints."]
+  },
+  {
+    "id": "hrp",
+    "name": "Hierarchical risk parity",
+    "category": "Portfolio construction",
+    "description": "Single-link correlation clustering and recursive bisection using inverse-variance cluster portfolios, with full linkage and leaf-order diagnostics.",
+    "parameters": ["covariance"],
+    "sample_params": {"covariance": [[0.04,0.006,0.002],[0.006,0.09,0.004],[0.002,0.004,0.025]]},
+    "assumptions": ["Positive-definite covariance with positive marginal variances.", "Correlation distance is sqrt((1-rho)/2); linkage uses condensed pairwise distances conceptually.", "HRP is a heuristic, not a mean-variance optimizer; tie/leaf ordering can affect allocations."]
+  },
+  {
+    "id": "multi_asset_backtest",
+    "name": "Publication-aware multi-asset simulation",
+    "category": "Strategy simulation",
+    "description": "Long-only cash/share accounting with drifting holdings, explicitly published target signals, delayed execution, post-fee target solving, and absorbing total-loss delistings.",
+    "parameters": ["prices", "target_weights", "availability_indices", "execution_lag", "commission_bps", "slippage_bps", "initial_cash", "periods_per_year", "confidence", "liquidate_final"],
+    "sample_params": {"prices": [[100,100],[100,100],[110,90],[121,81],[121,90]], "target_weights": [[0.5,0.5],null,null,[0,0],null], "availability_indices": [0,1,2,3,4], "execution_lag": 1, "commission_bps": 1, "slippage_bps": 1, "initial_cash": 100000, "periods_per_year": 252, "liquidate_final": false},
+    "assumptions": ["Targets are long-only fractions summing to at most one; null means no new target.", "A target executes only after its availability close plus positive execution_lag.", "Cash earns zero interest; fixed proportional fees stand in for commission and slippage.", "No volume, borrowing, order-book, corporate-action, or execution-capacity model is inferred.", "Zero prices are explicit absorbing total-loss delistings, never missing data; initial prices must be positive."]
+  }
+]

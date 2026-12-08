@@ -1,0 +1,25 @@
+{
+  "kind": "independent-decimal-cash-share-and-fx-ledger-reference",
+  "checked_at": "2026-12-07T07:39:41.640832+00:00",
+  "status": "passed",
+  "checks": 210380,
+  "failed": 0,
+  "max_absolute_error": 5.482209383500364e-09,
+  "decimal_precision": 50,
+  "random_cases": 40,
+  "reporting_currencies": [
+    "CAD",
+    "USD",
+    "EUR",
+    "GBP",
+    "JPY",
+    "CHF",
+    "AUD",
+    "NZD"
+  ],
+  "engine_sha256": "cffa1841b0d4081c48d88433344878d1efe4a41060c46115f7ee633f742b90ff",
+  "validator_sha256": "ca013d36b2b5a76f7ae9df8a1630851f39cf0dd011e1be149d4c9d881ff1c9ed",
+  "reference_scope": "Independent Decimal inventory/cash replay, local event categories, cross-rate conversion and event/stage/account wealth identities; synthetic data, no investment-performance claim.",
+  "failures": [],
+  "receipt_hash": "1f2c22a98bec9ba678afe40277c0c996b09697b043244eef7891fb27c43fc192"
+}

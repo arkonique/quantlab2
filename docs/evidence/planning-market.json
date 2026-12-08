@@ -1,0 +1,286 @@
+{
+  "id": "0be685534c4542ea9a1ed6adfa7ded6b",
+  "kind": "saved-quote-and-synthetic-forecast-planning-validation",
+  "started_at": "2026-12-07T07:43:56.170904+00:00",
+  "engine_sha256": "cffa1841b0d4081c48d88433344878d1efe4a41060c46115f7ee633f742b90ff",
+  "validator_sha256": "c945e66aa147981d21440130c6be414ca90bfb4860b0aa8a95101ba07ef34a4e",
+  "checks": [
+    {
+      "case": "Actual saved IBM source",
+      "passed": true
+    },
+    {
+      "case": "Raw daily prices are retained",
+      "passed": true
+    },
+    {
+      "case": "Unchanged copied raw_hash",
+      "passed": true
+    },
+    {
+      "case": "Unchanged copied records_hash",
+      "passed": true
+    },
+    {
+      "case": "Unchanged copied fetched_at",
+      "passed": true
+    },
+    {
+      "case": "Frozen quote equals original raw close",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-10
+    },
+    {
+      "case": "Native plan accepted",
+      "passed": true
+    },
+    {
+      "case": "Native trajectory reconciles",
+      "passed": true
+    },
+    {
+      "case": "Native plan accepted",
+      "passed": true
+    },
+    {
+      "case": "Native trajectory reconciles",
+      "passed": true
+    },
+    {
+      "case": "Planning leaves paper revision unchanged",
+      "passed": true
+    },
+    {
+      "case": "Future withdrawal changes today's optimal allocation",
+      "passed": true
+    },
+    {
+      "case": "Withdrawal cash is reserved before next trade",
+      "passed": true
+    },
+    {
+      "case": "Future withdrawal does not occur today",
+      "passed": true
+    },
+    {
+      "case": "Decimal projected cash 0",
+      "passed": true,
+      "absolute_error": 3.321898e-13,
+      "absolute_tolerance": 1e-06
+    },
+    {
+      "case": "Decimal projected execution cost 0",
+      "passed": true,
+      "absolute_error": 2.1898e-15,
+      "absolute_tolerance": 1e-06
+    },
+    {
+      "case": "Decimal projected holdings 0",
+      "passed": true,
+      "absolute_error": 3.355e-13,
+      "absolute_tolerance": 1e-06
+    },
+    {
+      "case": "Decimal projected equity 0",
+      "passed": true,
+      "absolute_error": 3.3102e-15,
+      "absolute_tolerance": 1e-06
+    },
+    {
+      "case": "Strict projected cash and exposure constraints 0",
+      "passed": true
+    },
+    {
+      "case": "Decimal projected cash 1",
+      "passed": true,
+      "absolute_error": 4.287135556e-12,
+      "absolute_tolerance": 1e-06
+    },
+    {
+      "case": "Decimal projected execution cost 1",
+      "passed": true,
+      "absolute_error": 2.4644e-17,
+      "absolute_tolerance": 1e-06
+    },
+    {
+      "case": "Decimal projected holdings 1",
+      "passed": true,
+      "absolute_error": 1.34221e-12,
+      "absolute_tolerance": 1e-06
+    },
+    {
+      "case": "Decimal projected equity 1",
+      "passed": true,
+      "absolute_error": 2.429345556e-12,
+      "absolute_tolerance": 1e-06
+    },
+    {
+      "case": "Strict projected cash and exposure constraints 1",
+      "passed": true
+    },
+    {
+      "case": "Decimal forecast terminal wealth",
+      "passed": true,
+      "absolute_error": 3.256189756e-12,
+      "absolute_tolerance": 1e-06
+    },
+    {
+      "case": "Decimal whole-horizon wealth identity",
+      "passed": true,
+      "absolute_error": 5.6645e-12,
+      "absolute_tolerance": 1e-06
+    },
+    {
+      "case": "Frozen preview exactly matches native first-step parameters",
+      "passed": true
+    },
+    {
+      "case": "Frozen preview exactly matches first-step fills and costs",
+      "passed": true
+    },
+    {
+      "case": "Preview is idempotent",
+      "passed": true
+    },
+    {
+      "case": "Exactly first step adds one revision",
+      "passed": true
+    },
+    {
+      "case": "Future projected withdrawal was not booked",
+      "passed": true
+    },
+    {
+      "case": "Committed cash equals accepted first step",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-06
+    },
+    {
+      "case": "Committed holdings equal accepted first step",
+      "passed": true,
+      "absolute_error": 0.0,
+      "absolute_tolerance": 1e-06
+    },
+    {
+      "case": "Strict actual nonnegative cash",
+      "passed": true
+    },
+    {
+      "case": "Commit and original preview retries stay idempotent",
+      "passed": true
+    },
+    {
+      "case": "Changed account blocks a new stale-plan preview",
+      "passed": true
+    },
+    {
+      "case": "Archived plan reproduces after book changed",
+      "passed": true
+    },
+    {
+      "case": "Archived plan reproduces after book changed",
+      "passed": true
+    },
+    {
+      "case": "Archived paper financial/plan replay",
+      "passed": true
+    },
+    {
+      "case": "Archived paper financial/plan replay",
+      "passed": true
+    },
+    {
+      "case": "Archived paper financial/plan replay",
+      "passed": true
+    },
+    {
+      "case": "No future operations scheduled",
+      "passed": true
+    },
+    {
+      "case": "No provider requests or credentials copied",
+      "passed": true
+    }
+  ],
+  "plans": [
+    {
+      "id": "2e7099b8484543f38e148814a09aca59",
+      "receipt_hash": "2f097d6861b7365aa338496bd115af1b80f42d4921d57b6428758415b5801762",
+      "forecast_hash": "651feaf2b7853926cb510b55f1ed1e8e490081b932e0d4507a04cadf7e254f09",
+      "period_count": 1,
+      "accepted": true,
+      "engine_sha256": "cffa1841b0d4081c48d88433344878d1efe4a41060c46115f7ee633f742b90ff"
+    },
+    {
+      "id": "3e6eb236f2c94b92b2df523880650dd3",
+      "receipt_hash": "cd8ab6b8c8335c5f6454b55be67d65efc94898e5cc97d0e68a8608968fd6272e",
+      "forecast_hash": "338bfe23d287057a79fe17beab1a32e07d9db93e7cfa8977e9f942267bd854a5",
+      "period_count": 2,
+      "accepted": true,
+      "engine_sha256": "cffa1841b0d4081c48d88433344878d1efe4a41060c46115f7ee633f742b90ff"
+    }
+  ],
+  "replays": [
+    {
+      "id": "2e7099b8484543f38e148814a09aca59",
+      "kind": "plan",
+      "reproduced": true
+    },
+    {
+      "id": "3e6eb236f2c94b92b2df523880650dd3",
+      "kind": "plan",
+      "reproduced": true
+    },
+    {
+      "id": "782ddebd4e5b496890f881655d6a6591",
+      "kind": "rebalance_commit",
+      "reproduced": true
+    },
+    {
+      "id": "a38e51fd2f774fbba915fb3a491031a5",
+      "kind": "rebalance_preview",
+      "reproduced": true
+    },
+    {
+      "id": "a7fdf95336244d7c9bd619337463885c",
+      "kind": "rebalance_commit",
+      "reproduced": true
+    }
+  ],
+  "assumptions": "Synthetic USD100000 paper capital, initial80percent IBM allocation, per-week mean2percent/variance0.0004, future USD70000 withdrawal. These are test inputs, not recommendations or forecasts.",
+  "source": {
+    "id": "d7807cd660d542148279658250c4c06e",
+    "source_id": "alpha_vantage",
+    "raw_hash": "ac104580dcb29e9c86c136dcc8e6e95636f26f727ca9032ee29cc140310025db",
+    "records_hash": "8f86a14fdd6b2f7d36d62909f4140771226d8d209670ac1fdbb92f169d60a081",
+    "fetched_at": "2026-12-07T00:51:20.428562Z",
+    "count": 100,
+    "copied_dataset_id": "4866a270169c44ca96e049269f52f5da",
+    "quote_date": "2026-12-04",
+    "currency_basis": "Explicit account source-currency assertion; not independently encoded by this provider response",
+    "availability_basis": "Actual completed snapshot receipt; original publication time remains unknown"
+  },
+  "workflow": {
+    "initial_revision": 1,
+    "final_revision": 2,
+    "future_cash_flow_posted": false,
+    "future_trades_scheduled": false,
+    "first_step_committed": true,
+    "forecast_affected_first_step": true,
+    "paper_request_idempotency": "passed",
+    "no_provider_requests": true
+  },
+  "finished_at": "2026-12-07T07:44:02.394799+00:00",
+  "check_count": 43,
+  "failed_check_count": 0,
+  "replay_count": 5,
+  "status": "passed",
+  "limitations": [
+    "Actual saved raw IBM prices are valuation inputs, not executable quotes. USD and raw adjustment semantics remain explicit source bindings.",
+    "Forecast returns, covariance, capital and future withdrawal are synthetic declared assumptions; no prediction accuracy or investment performance claim.",
+    "Deterministic single-currency fractional planning with proportional fees and first-step-only paper execution; no stochastic recourse, fixed-fee/lot optimization, live orders or automatic future funding."
+  ],
+  "receipt_hash": "e5ae0cdb2f914e8bbd63fb0f5aed9fc6ba8d1974870cd3b676a6437d5c23bdf1"
+}

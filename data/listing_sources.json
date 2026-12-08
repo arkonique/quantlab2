@@ -1,0 +1,22 @@
+[
+  {
+    "id": "alpha_listings",
+    "name": "Alpha Vantage historical listing status",
+    "category": "Historical instrument reference",
+    "status": "implemented",
+    "key_required": true,
+    "setup_required": true,
+    "credential_fields": [{"name":"api_key","label":"Your Alpha Vantage API key","secret":true,"required":true}],
+    "free_tier": true,
+    "docs_url": "https://www.alphavantage.co/documentation/#listing-status",
+    "terms_url": "https://www.alphavantage.co/terms_of_service/",
+    "access": "Own free or premium API key; historical listing CSV",
+    "coverage": "Provider-reported active or delisted US stocks and ETFs; source-specific listing episodes, not permanent security identities",
+    "history": "Requested dates after 2010-01-01; retrospective answers, not original publication or correction vintages",
+    "update_frequency": "Provider latest trading-day list or explicit historical query",
+    "cost": "Documented free-key route, normally 25 shared requests per day; entitlement and coverage checked on actual requests",
+    "sample_params": {"state":"active"},
+    "integration_notes": "Configure your own key in source setup. Fetch active and delisted with the identical historical date for a paired membership reconstruction. Receipt time remains the known-from time; historical query dates are not backdated availability.",
+    "limitations": "No permanent security/issuer IDs, original-vintage guarantee, delisting proceeds or index-constituent history. Exact CSV schema and dates are validated without silent row dropping. Default terms are private individual noncommercial use; commercial/redistribution rights require separate agreement."
+  }
+]

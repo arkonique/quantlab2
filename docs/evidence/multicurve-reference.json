@@ -1,0 +1,383 @@
+{
+  "schema_version": 1,
+  "created_utc": "2026-12-07T07:39:42.315133+00:00",
+  "status": "passed",
+  "checks": 3051,
+  "failed": 0,
+  "groups": {
+    "projected_calendar_quantlib_parity": {
+      "checks": 2796,
+      "failed": 0,
+      "maximum_absolute_error": 0.0,
+      "tolerances": [
+        {
+          "absolute": 0,
+          "relative": 0
+        }
+      ],
+      "failures": []
+    },
+    "official_good_friday_2026": {
+      "checks": 1,
+      "failed": 0,
+      "maximum_absolute_error": 0.0,
+      "tolerances": [
+        {
+          "absolute": 0,
+          "relative": 0
+        }
+      ],
+      "failures": []
+    },
+    "dated_fixing_revisions": {
+      "checks": 3,
+      "failed": 0,
+      "maximum_absolute_error": 0.0,
+      "tolerances": [
+        {
+          "absolute": 0,
+          "relative": 0
+        }
+      ],
+      "failures": []
+    },
+    "overnight_quantlib_amount": {
+      "checks": 23,
+      "failed": 0,
+      "maximum_absolute_error": 4.736193659482524e-10,
+      "tolerances": [
+        {
+          "absolute": 2e-07,
+          "relative": 2e-10
+        }
+      ],
+      "failures": []
+    },
+    "overnight_direct_product": {
+      "checks": 23,
+      "failed": 0,
+      "maximum_absolute_error": 4.736193659482524e-10,
+      "tolerances": [
+        {
+          "absolute": 2e-07,
+          "relative": 2e-10
+        }
+      ],
+      "failures": []
+    },
+    "overnight_rates_and_weights": {
+      "checks": 23,
+      "failed": 0,
+      "maximum_absolute_error": 3.754635491404201e-14,
+      "tolerances": [
+        {
+          "absolute": 2e-12,
+          "relative": 2e-10
+        }
+      ],
+      "failures": []
+    },
+    "overnight_shift_scaling": {
+      "checks": 23,
+      "failed": 0,
+      "maximum_absolute_error": 1.1102230246251565e-16,
+      "tolerances": [
+        {
+          "absolute": 2e-12,
+          "relative": 2e-12
+        }
+      ],
+      "failures": []
+    },
+    "dated_observations_quantlib": {
+      "checks": 23,
+      "failed": 0,
+      "maximum_absolute_error": 0.0,
+      "tolerances": [
+        {
+          "absolute": 2e-13,
+          "relative": 2e-12
+        }
+      ],
+      "failures": []
+    },
+    "dated_payment_lag_quantlib": {
+      "checks": 23,
+      "failed": 0,
+      "maximum_absolute_error": 0.0,
+      "tolerances": [
+        {
+          "absolute": 2e-13,
+          "relative": 2e-12
+        }
+      ],
+      "failures": []
+    },
+    "dated_coupon_amount": {
+      "checks": 23,
+      "failed": 0,
+      "maximum_absolute_error": 4.736193659482524e-10,
+      "tolerances": [
+        {
+          "absolute": 2e-07,
+          "relative": 2e-10
+        }
+      ],
+      "failures": []
+    },
+    "telescopic_future_special_case": {
+      "checks": 1,
+      "failed": 0,
+      "maximum_absolute_error": 0.0,
+      "tolerances": [
+        {
+          "absolute": 2e-07,
+          "relative": 2e-10
+        }
+      ],
+      "failures": []
+    },
+    "fixing_guards": {
+      "checks": 2,
+      "failed": 0,
+      "maximum_absolute_error": 0.0,
+      "tolerances": [
+        {
+          "absolute": 0,
+          "relative": 0
+        }
+      ],
+      "failures": []
+    },
+    "partial_realized_coupon": {
+      "checks": 2,
+      "failed": 0,
+      "maximum_absolute_error": 2.3533175408374518e-11,
+      "tolerances": [
+        {
+          "absolute": 2e-07,
+          "relative": 2e-10
+        },
+        {
+          "absolute": 0,
+          "relative": 0
+        }
+      ],
+      "failures": []
+    },
+    "ois_term_basis_bootstrap": {
+      "checks": 2,
+      "failed": 0,
+      "maximum_absolute_error": 0.0,
+      "tolerances": [
+        {
+          "absolute": 0,
+          "relative": 0
+        }
+      ],
+      "failures": []
+    },
+    "quantlib_curve_nodes": {
+      "checks": 3,
+      "failed": 0,
+      "maximum_absolute_error": 2.2567059332345707e-11,
+      "tolerances": [
+        {
+          "absolute": 7e-10,
+          "relative": 2e-10
+        }
+      ],
+      "failures": []
+    },
+    "quantlib_quote_repricing": {
+      "checks": 12,
+      "failed": 0,
+      "maximum_absolute_error": 7.834144574378477e-12,
+      "tolerances": [
+        {
+          "absolute": 2e-10,
+          "relative": 2e-09
+        }
+      ],
+      "failures": []
+    },
+    "quantlib_multicurve_instrument_pv": {
+      "checks": 2,
+      "failed": 0,
+      "maximum_absolute_error": 1.5846077076275833e-05,
+      "tolerances": [
+        {
+          "absolute": 7e-05,
+          "relative": 2e-09
+        }
+      ],
+      "failures": []
+    },
+    "quote_refit_risk": {
+      "checks": 4,
+      "failed": 0,
+      "maximum_absolute_error": 0.0,
+      "tolerances": [
+        {
+          "absolute": 0,
+          "relative": 0
+        },
+        {
+          "absolute": 1e-10,
+          "relative": 2e-12
+        }
+      ],
+      "failures": []
+    },
+    "quantlib_quote_bump_refits": {
+      "checks": 24,
+      "failed": 0,
+      "maximum_absolute_error": 2.8909931188536575e-05,
+      "tolerances": [
+        {
+          "absolute": 0.00012,
+          "relative": 2e-08
+        }
+      ],
+      "failures": []
+    },
+    "quote_refit_residuals": {
+      "checks": 24,
+      "failed": 0,
+      "maximum_absolute_error": 0.0,
+      "tolerances": [
+        {
+          "absolute": 0,
+          "relative": 0
+        }
+      ],
+      "failures": []
+    },
+    "quantlib_parallel_quote_refits": {
+      "checks": 2,
+      "failed": 0,
+      "maximum_absolute_error": 1.7640661098994315e-05,
+      "tolerances": [
+        {
+          "absolute": 0.00012,
+          "relative": 2e-08
+        }
+      ],
+      "failures": []
+    },
+    "quantlib_separate_zero_risk": {
+      "checks": 2,
+      "failed": 0,
+      "maximum_absolute_error": 7.275957614183426e-12,
+      "tolerances": [
+        {
+          "absolute": 3e-06,
+          "relative": 2e-08
+        }
+      ],
+      "failures": []
+    },
+    "distinct_risk_coordinates": {
+      "checks": 1,
+      "failed": 0,
+      "maximum_absolute_error": 0.0,
+      "tolerances": [
+        {
+          "absolute": 0,
+          "relative": 0
+        }
+      ],
+      "failures": []
+    },
+    "negative_rates_and_deposits": {
+      "checks": 2,
+      "failed": 0,
+      "maximum_absolute_error": 2.614630734143475e-11,
+      "tolerances": [
+        {
+          "absolute": 3e-10,
+          "relative": 2e-10
+        }
+      ],
+      "failures": []
+    },
+    "quote_knowledge_guards": {
+      "checks": 1,
+      "failed": 0,
+      "maximum_absolute_error": 0.0,
+      "tolerances": [
+        {
+          "absolute": 0,
+          "relative": 0
+        }
+      ],
+      "failures": []
+    },
+    "calibration_budget_rejection": {
+      "checks": 2,
+      "failed": 0,
+      "maximum_absolute_error": 0.0,
+      "tolerances": [
+        {
+          "absolute": 0,
+          "relative": 0
+        }
+      ],
+      "failures": []
+    },
+    "historical_term_fixing": {
+      "checks": 2,
+      "failed": 0,
+      "maximum_absolute_error": 3.54702933691442e-11,
+      "tolerances": [
+        {
+          "absolute": 3e-07,
+          "relative": 2e-10
+        },
+        {
+          "absolute": 0,
+          "relative": 0
+        }
+      ],
+      "failures": []
+    },
+    "fifty_year_dated_ois": {
+      "checks": 2,
+      "failed": 0,
+      "maximum_absolute_error": 3.4924596548080444e-10,
+      "tolerances": [
+        {
+          "absolute": 2e-06,
+          "relative": 2e-10
+        },
+        {
+          "absolute": 0,
+          "relative": 0
+        }
+      ],
+      "failures": []
+    }
+  },
+  "versions": {
+    "python": "3.15.1",
+    "quantlib": "1.44",
+    "numpy": "2.5.4"
+  },
+  "engine_sha256": "cffa1841b0d4081c48d88433344878d1efe4a41060c46115f7ee633f742b90ff",
+  "reference_script_sha256": "c245f4efd1a1cfd4dfae7d39cf9e69455ac790e6d841c05af1ec553ce1e685a8",
+  "dated_adapter_sha256": "5061d4858e2e44f99cb3f27ddf200bed0e365a80b2425639b4b948e21b55ce20",
+  "primary_sources": [
+    "https://www.newyorkfed.org/markets/reference-rates/additional-information-about-reference-rates",
+    "https://www.newyorkfed.org/medialibrary/Microsites/arrc/files/2021/users-guide-to-sofr2021-update.pdf",
+    "https://www.newyorkfed.org/markets/opolicy/operating_policy_260312a",
+    "https://www.sifma.org/news/press-releases/sifma-fixed-income-market-close-recommendations-in-the-u-s-the-u-k-and-japan-for-good-friday-easter-monday-holidays-2026",
+    "https://raw.githubusercontent.com/lballabio/QuantLib/v1.44/ql/cashflows/overnightindexedcouponpricer.cpp"
+  ],
+  "validation_helper_sha256": "a47aa03e9cfdc28de531471e4b688ff363b7412986f01105dec159dfbaf9dadb",
+  "limits": [
+    "Inputs are synthetic numerical fixtures, not market quotes or historical publication receipts.",
+    "Projected calendar parity with QuantLib is implementation cross-checking, not an official guarantee of future holidays.",
+    "Observation-period and interest-period weighting differ when shifted observation/accrual day counts differ; both are explicitly checked.",
+    "Risk uses deterministic curve refits with historical fixings unchanged; no counterparty, funding, option convexity or stochastic basis model is inferred."
+  ]
+}

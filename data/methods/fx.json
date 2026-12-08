@@ -1,0 +1,16 @@
+[
+  {
+    "id":"currency_consolidation","name":"Cross-currency portfolio consolidation","category":"Currency risk",
+    "description":"Convert frozen long-only account marks into one reporting currency, reconcile exposures and apply explicit FX-only shocks.",
+    "parameters":["reporting_currency","quote_currency","fx_rates","accounts","scenarios"],
+    "sample_params":{"reporting_currency":"CAD","quote_currency":"CAD","fx_rates":{"CAD":1,"USD":1.4,"EUR":1.5},"accounts":[{"id":"cad-cash","currency":"CAD","cash":1000,"positions":[]},{"id":"usd-paper","currency":"USD","cash":100,"positions":[{"instrument_id":"SYNTH","market_value":2000}]}],"scenarios":[{"id":"usd-down-10pct","shocks":{"USD":-0.1}}]},
+    "assumptions":["Synthetic example. FX inputs are quote_currency units per one currency unit; native reporting cross rates divide each pivot quote by the reporting currency quote. quote_currency must have rate exactly one.","Supported currencies: CAD, USD, EUR, GBP, JPY, CHF, AUD, NZD. Long-only nonnegative cash and marked positions; no currency trading, borrowing, settlement, funding, tax or cross-currency derivative valuation.","Scenarios are hypothetical proportional shocks to reporting-currency units per foreign unit. Reporting currency cannot be shocked. Foreign shocks lie in (-1,10]; omitted shocks are zero. FX delta is reporting exposure to a unit proportional FX change.","At most 100 accounts, 200 positions per account and 100 scenarios. Scalar cash/market values are at most 1e15, FX pivot and derived rates lie in [1e-12,1e12], local account equity at most 1e20 and aggregate converted values at most 1e24. Zero-equity exposure weights and scenario returns are null."]
+  },
+  {
+    "id":"fx_attribution","name":"Fixed-holdings asset and FX attribution","category":"Currency risk",
+    "description":"Exact endpoint P&L decomposition into local asset, FX and interaction terms for unchanged quantities.",
+    "parameters":["reporting_currency","quote_currency","fx_start","fx_end","holdings"],
+    "sample_params":{"reporting_currency":"CAD","quote_currency":"CAD","fx_start":{"CAD":1,"USD":1.4},"fx_end":{"CAD":1,"USD":1.3},"holdings":[{"id":"SYNTH","currency":"USD","quantity":10,"price_start":100,"price_end":110},{"id":"usd-cash","currency":"USD","quantity":500,"price_start":1,"price_end":1}]},
+    "assumptions":["Quantities are frozen over the endpoint interval; host workflows reject intervening trades, flows, fees, income or corporate actions. Cash is represented by its local balance as quantity with both prices equal to one.","P&L identity: Q*(P1-P0)*F0 + Q*P0*(F1-F0) + Q*(P1-P0)*(F1-F0). F denotes native reporting cross rates; interaction is reported separately rather than assigned implicitly.","Both endpoints use the same supported currency coverage and quote_currency rate exactly one. No historical availability, executable prices, currency hedges or intraperiod path is inferred by this numerical method.","At most 20100 holdings (20000 marked positions plus 100 cash balances); composite holding IDs have at most 200 characters. Nonnegative quantity/prices at most 1e15; local holding values at most 1e20; pivot/derived rates in [1e-12,1e12]; converted values and aggregates at most 1e24. Zero prices and quantities have defined endpoint attribution."]
+  }
+]

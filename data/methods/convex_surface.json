@@ -1,0 +1,20 @@
+[
+  {
+    "id": "convex_surface",
+    "name": "Global convex-call surface evaluation",
+    "category": "Volatility surfaces",
+    "description": "Evaluate a shared-grid normalized-call surface with global convexity/calendar controls and an explicit finite-support atomic distribution. Supplies prices, implied volatility, one-sided Greeks and atom measures without inventing smooth densities.",
+    "parameters": ["surface", "queries"],
+    "sample_params": {
+      "surface": {"maturities": [0.25, 1.0], "strike_ratios": [0, 0.5, 1, 1.5, 2], "normalized_calls": [[1, 0.52, 0.08, 0.02, 0], [1, 0.55, 0.15, 0.05, 0]], "time_interpolation": "sqrt_time", "extrapolation": "none"},
+      "queries": [{"maturity": 0.5, "forward": 100, "discount_factor": 0.98, "strike": 100, "option": "call"}]
+    },
+    "assumptions": [
+      "Hypothetical sample node calls are mathematical examples, not observed market data.",
+      "Shared strike-ratio knots include 0, 1 and an explicit finite upper support X. Piecewise-linear calls imply an atomic marginal law.",
+      "All maturity interpolation is affine in sqrt(time), including interpolation through intrinsic calls at time zero. Long flat_call extension must be explicitly selected.",
+      "Certificate covers every nonnegative strike ratio and supported maturity in normalized-call coordinates; caller-supplied carry curves require separate validation.",
+      "Smooth terminal density is intentionally null. One-sided deltas, atom probabilities and second-derivative measure masses replace false smooth Greeks at atoms."
+    ]
+  }
+]

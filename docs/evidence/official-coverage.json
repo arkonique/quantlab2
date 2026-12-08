@@ -1,0 +1,330 @@
+{
+  "created_at": "2026-12-06T07:30:53.530740+00:00",
+  "coverage_receipt": {
+    "id": "0c4a6adc4c714e0e95bd76af11aa788c",
+    "kind": "coverage",
+    "created_at": "2026-12-06T07:30:53.413103+00:00",
+    "status": "blocked",
+    "result_hash": "67425ed7b2a22b614f7db9154d653b152db3ad1512fa36e8a6995eae49188c04",
+    "counts": {
+      "blockers": 16,
+      "vintage_blockers": 30,
+      "verification_basis": 0,
+      "limitations": 3
+    },
+    "payload_hash": "38053a5eee32d1c347a63808ba49169c0da221ca1e78c87678a7e176fabd6350",
+    "receipt_hash": "a203e5fd0feb0b96f8a6e21fa5087734db08b6e957a0a1e5daefebc0f6c7da60"
+  },
+  "replay": {
+    "id": "0c4a6adc4c714e0e95bd76af11aa788c",
+    "matches": true,
+    "replay_engine": "archived",
+    "kind": "coverage",
+    "original_hash": "67425ed7b2a22b614f7db9154d653b152db3ad1512fa36e8a6995eae49188c04",
+    "rerun_hash": "67425ed7b2a22b614f7db9154d653b152db3ad1512fa36e8a6995eae49188c04",
+    "verified_artifacts": 3
+  },
+  "result": {
+    "assurance": "Finite-scope declared-evidence and consistency gate; semantic truth remains a qualified vendor/user assertion, not an independent external audit",
+    "blockers": [
+      {
+        "code": "qualified_scope_attestation_missing",
+        "component": "actions"
+      },
+      {
+        "code": "alias_history_gap",
+        "component": "aliases",
+        "security_id": "qls:f648071d-8871-58f7-96bd-037863dd2a98",
+        "venue": "NYSE"
+      },
+      {
+        "code": "qualified_scope_attestation_missing",
+        "component": "aliases"
+      },
+      {
+        "code": "persistent_security_identity_unverified",
+        "component": "identity",
+        "security_id": "qls:c14e7dd1-7889-5d7e-be2f-cd13100319a7"
+      },
+      {
+        "code": "persistent_security_identity_unverified",
+        "component": "identity",
+        "security_id": "qls:f648071d-8871-58f7-96bd-037863dd2a98"
+      },
+      {
+        "code": "qualified_scope_attestation_missing",
+        "component": "identity"
+      },
+      {
+        "code": "membership_reference_mismatch",
+        "component": "membership",
+        "security_id": "qls:c14e7dd1-7889-5d7e-be2f-cd13100319a7",
+        "venue": "NASDAQ"
+      },
+      {
+        "code": "membership_reference_mismatch",
+        "component": "membership",
+        "security_id": "qls:f648071d-8871-58f7-96bd-037863dd2a98",
+        "venue": "NYSE"
+      },
+      {
+        "code": "qualified_scope_attestation_missing",
+        "component": "membership"
+      },
+      {
+        "code": "termination_reference_lifecycle_mismatch",
+        "component": "membership",
+        "security_id": "qls:f648071d-8871-58f7-96bd-037863dd2a98"
+      },
+      {
+        "code": "qualified_scope_attestation_missing",
+        "component": "population"
+      },
+      {
+        "code": "reference_member_missing",
+        "component": "population",
+        "security_id": "qls:c14e7dd1-7889-5d7e-be2f-cd13100319a7"
+      },
+      {
+        "code": "reference_member_missing",
+        "component": "population",
+        "security_id": "qls:f648071d-8871-58f7-96bd-037863dd2a98"
+      },
+      {
+        "code": "confirmed_cash_payment_missing",
+        "component": "terminal_values",
+        "record_id": "06acc159267ab7d275dd1880bc8feb06c63a2fb3b8950b9f0ddd06812fdeb2f8",
+        "security_id": "qls:f648071d-8871-58f7-96bd-037863dd2a98"
+      },
+      {
+        "code": "qualified_scope_attestation_missing",
+        "component": "terminal_values"
+      },
+      {
+        "code": "termination_date_missing",
+        "component": "terminal_values",
+        "security_id": "qls:f648071d-8871-58f7-96bd-037863dd2a98"
+      }
+    ],
+    "bundle_hash": "f560f68ccd62d6b30fd2fbb3aa84ad2d5625219c8dad0aa4b73257dc3c35f0fe",
+    "component_checks": {
+      "actions": {
+        "count": 6,
+        "qualified_verifications": [],
+        "records_hash": "8947b016665759c639ca9cfbbb8d9affe211d96e5da106c3e925b96f067af104"
+      },
+      "aliases": {
+        "count": 4,
+        "qualified_verifications": [],
+        "records_hash": "edb082e1764410fead3db6de0111463030b56ceb332ec1f6192cedad6607f5d5"
+      },
+      "identity": {
+        "count": 2,
+        "qualified_verifications": [],
+        "records_hash": "6e77d2d0e5f998758e7f8f35f24536dc077deb22eda6c9fa0ded40a21eb9d2c0"
+      },
+      "membership": {
+        "count": 2,
+        "qualified_verifications": [],
+        "records_hash": "4bd7197dc9a8548afcf7ff3cb34b9075cab274e3e555bffc9dc15ed4bf638231"
+      },
+      "population": {
+        "count": 0,
+        "qualified_verifications": [],
+        "records_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "terminal_values": {
+        "count": 0,
+        "qualified_verifications": [],
+        "records_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      }
+    },
+    "engine": {
+      "source_path": "quantlab/coverage.py",
+      "source_sha256": "50ea20e292b2cca5fad1228c09911950aa9f3bd77b0a1b2b0c696c7857210978"
+    },
+    "global_complete": false,
+    "kind": "historical-instrument-coverage-certificate",
+    "limitations": [
+      "No all-market/global coverage inference from a finite roster.",
+      "No price-history, index-constituent, execution or return-series certification.",
+      "Source URLs/hashes and official event notices alone do not prove complete populations, alias history or realized settlements."
+    ],
+    "original_vintage_complete": false,
+    "receipt_hash": "f2b95eea7b322ec924e3ede2a05b23809cebe55c18f3006a7921eadcc24dbe64",
+    "require_original_vintage": true,
+    "scope": {
+      "asset_types": [
+        "Stock"
+      ],
+      "end": "2022-11-10",
+      "scope_id": "Two reviewed official event cases; not an all-market universe",
+      "security_ids": [
+        "qls:c14e7dd1-7889-5d7e-be2f-cd13100319a7",
+        "qls:f648071d-8871-58f7-96bd-037863dd2a98"
+      ],
+      "start": "2022-06-08",
+      "venues": [
+        "NASDAQ",
+        "NYSE"
+      ]
+    },
+    "scope_complete": false,
+    "scope_hash": "ea2c0abb192bbdcdf61906b77c9c3575f83bfc68f2e8805f0c46ff054eb33711",
+    "status": "blocked",
+    "verification_basis": [],
+    "verification_registry_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    "vintage_blockers": [
+      {
+        "code": "original_publication_unverified",
+        "component": "aliases",
+        "security_id": "qls:c14e7dd1-7889-5d7e-be2f-cd13100319a7"
+      },
+      {
+        "code": "original_publication_unverified",
+        "component": "aliases",
+        "security_id": "qls:c14e7dd1-7889-5d7e-be2f-cd13100319a7"
+      },
+      {
+        "code": "original_publication_unverified",
+        "component": "aliases",
+        "security_id": "qls:c14e7dd1-7889-5d7e-be2f-cd13100319a7"
+      },
+      {
+        "code": "original_publication_unverified",
+        "component": "aliases",
+        "security_id": "qls:c14e7dd1-7889-5d7e-be2f-cd13100319a7"
+      },
+      {
+        "code": "original_record_version_missing",
+        "component": "aliases",
+        "security_id": "qls:c14e7dd1-7889-5d7e-be2f-cd13100319a7"
+      },
+      {
+        "code": "original_record_version_missing",
+        "component": "aliases",
+        "security_id": "qls:c14e7dd1-7889-5d7e-be2f-cd13100319a7"
+      },
+      {
+        "code": "original_record_version_missing",
+        "component": "aliases",
+        "security_id": "qls:c14e7dd1-7889-5d7e-be2f-cd13100319a7"
+      },
+      {
+        "code": "original_record_version_missing",
+        "component": "aliases",
+        "security_id": "qls:c14e7dd1-7889-5d7e-be2f-cd13100319a7"
+      },
+      {
+        "code": "original_publication_unverified",
+        "component": "events",
+        "security_id": "qls:c14e7dd1-7889-5d7e-be2f-cd13100319a7"
+      },
+      {
+        "code": "original_publication_unverified",
+        "component": "events",
+        "security_id": "qls:c14e7dd1-7889-5d7e-be2f-cd13100319a7"
+      },
+      {
+        "code": "original_publication_unverified",
+        "component": "events",
+        "security_id": "qls:c14e7dd1-7889-5d7e-be2f-cd13100319a7"
+      },
+      {
+        "code": "original_publication_unverified",
+        "component": "events",
+        "security_id": "qls:f648071d-8871-58f7-96bd-037863dd2a98"
+      },
+      {
+        "code": "original_publication_unverified",
+        "component": "events",
+        "security_id": "qls:f648071d-8871-58f7-96bd-037863dd2a98"
+      },
+      {
+        "code": "original_publication_unverified",
+        "component": "events",
+        "security_id": "qls:f648071d-8871-58f7-96bd-037863dd2a98"
+      },
+      {
+        "code": "original_record_version_missing",
+        "component": "events",
+        "security_id": "qls:c14e7dd1-7889-5d7e-be2f-cd13100319a7"
+      },
+      {
+        "code": "original_record_version_missing",
+        "component": "events",
+        "security_id": "qls:c14e7dd1-7889-5d7e-be2f-cd13100319a7"
+      },
+      {
+        "code": "original_record_version_missing",
+        "component": "events",
+        "security_id": "qls:c14e7dd1-7889-5d7e-be2f-cd13100319a7"
+      },
+      {
+        "code": "original_record_version_missing",
+        "component": "events",
+        "security_id": "qls:f648071d-8871-58f7-96bd-037863dd2a98"
+      },
+      {
+        "code": "original_record_version_missing",
+        "component": "events",
+        "security_id": "qls:f648071d-8871-58f7-96bd-037863dd2a98"
+      },
+      {
+        "code": "original_record_version_missing",
+        "component": "events",
+        "security_id": "qls:f648071d-8871-58f7-96bd-037863dd2a98"
+      },
+      {
+        "code": "original_publication_unverified",
+        "component": "membership",
+        "security_id": "qls:c14e7dd1-7889-5d7e-be2f-cd13100319a7"
+      },
+      {
+        "code": "original_publication_unverified",
+        "component": "membership",
+        "security_id": "qls:f648071d-8871-58f7-96bd-037863dd2a98"
+      },
+      {
+        "code": "original_record_version_missing",
+        "component": "membership",
+        "security_id": "qls:c14e7dd1-7889-5d7e-be2f-cd13100319a7"
+      },
+      {
+        "code": "original_record_version_missing",
+        "component": "membership",
+        "security_id": "qls:f648071d-8871-58f7-96bd-037863dd2a98"
+      },
+      {
+        "code": "original_revision_ledger_missing",
+        "component": "original_vintages"
+      },
+      {
+        "code": "original_vintage_attestation_missing",
+        "component": "original_vintages"
+      },
+      {
+        "code": "original_publication_unverified",
+        "component": "securities",
+        "security_id": "qls:c14e7dd1-7889-5d7e-be2f-cd13100319a7"
+      },
+      {
+        "code": "original_publication_unverified",
+        "component": "securities",
+        "security_id": "qls:f648071d-8871-58f7-96bd-037863dd2a98"
+      },
+      {
+        "code": "original_record_version_missing",
+        "component": "securities",
+        "security_id": "qls:c14e7dd1-7889-5d7e-be2f-cd13100319a7"
+      },
+      {
+        "code": "original_record_version_missing",
+        "component": "securities",
+        "security_id": "qls:f648071d-8871-58f7-96bd-037863dd2a98"
+      }
+    ]
+  },
+  "note": "Known event terms are not a complete security master, population census, settlement confirmation or original-vintage ledger.",
+  "receipt_hash": "86889f18cc592f2c7f1773d32b1764073ed3277bd4a0fdc9b4a20ac48307e0fe"
+}

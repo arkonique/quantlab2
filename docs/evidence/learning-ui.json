@@ -1,0 +1,153 @@
+{
+  "schema": "quantlab2.learning-ui-evidence.v1",
+  "status": "passed",
+  "version": "0.12.0",
+  "checked_at": "2026-12-08T01:02:40.937Z",
+  "command": "node build/qa_exports_ui.js",
+  "technique": "Synthetic DOM and instrumented fetch/blob execution of shipping exports.js with real locally generated native-receipt/exporter artifacts.",
+  "shipping_edits": "Exact canonical manifest_json required and downloaded verbatim; parsed manifest equivalence checked before accepting an artifact.",
+  "checks": [
+    {
+      "name": "All three explicit specs and exact script/manifest blob bytes",
+      "status": "passed"
+    },
+    {
+      "name": "Supported retained native backtest in all three targets",
+      "status": "passed"
+    },
+    {
+      "name": "Hidden source fields disabled; active numeric min/max/step validation",
+      "status": "passed"
+    },
+    {
+      "name": "Unsupported receipt attachment displays actual translator rejection",
+      "status": "passed"
+    },
+    {
+      "name": "Missing receipt rejected locally and controls restored",
+      "status": "passed"
+    },
+    {
+      "name": "Busy source/target inputs disabled; duplicate generate/open ignored",
+      "status": "passed"
+    },
+    {
+      "name": "Canceled dialog ignores late successful artifact; reopen recovers",
+      "status": "passed"
+    },
+    {
+      "name": "Network and HTTP errors preserve safe text and recover controls",
+      "status": "passed"
+    },
+    {
+      "name": "Untrusted source/error/code/metadata strings remain text",
+      "status": "passed"
+    },
+    {
+      "name": "Invalid artifact/canonical manifest rejected without downloads",
+      "status": "passed"
+    },
+    {
+      "name": "Late suggestions failure cannot replace generation error or success",
+      "status": "passed"
+    },
+    {
+      "name": "Stale recent-run list cannot replace newer dialog suggestions",
+      "status": "passed"
+    },
+    {
+      "name": "Downloaded canonical manifests verify with Python including 1.0 values",
+      "status": "passed"
+    },
+    {
+      "name": "Blob object URLs revoked and temporary anchors removed",
+      "status": "passed"
+    }
+  ],
+  "artifacts": [
+    {
+      "case": "explicit-spec-tradingview",
+      "target": "tradingview",
+      "script_bytes": 2617,
+      "script_sha256": "e3b546ceb77aed6d7a25a99c32f062dc20cab7709afb3911234da8b27ed60d1d",
+      "manifest_bytes": 844,
+      "download_manifest_sha256": "1a835657288fababc30bab45b79c35105f5189a6b6cfb61b6f527b6eac72d210",
+      "manifest_sha256": "cc37f57c7f3b8d229d866fc23f5837b3fe03b9afd40d2b4ae46cebcd840872c6",
+      "canonical_manifest_verified": true
+    },
+    {
+      "case": "explicit-spec-ibkr",
+      "target": "ibkr",
+      "script_bytes": 11301,
+      "script_sha256": "1188ce846a0d0a9b9dcba098facecf4f18c2b132c6967a66fd56922fc4212b6b",
+      "manifest_bytes": 837,
+      "download_manifest_sha256": "4c966243e3e4a5d01779bdacf4c72fe007903ac04e1e96646c5b7382ac707f8f",
+      "manifest_sha256": "4bcac63a466013570786c970735693c4c90c8a3aac06f73dc3c6b2366708e1b6",
+      "canonical_manifest_verified": true
+    },
+    {
+      "case": "explicit-spec-questrade",
+      "target": "questrade",
+      "script_bytes": 10891,
+      "script_sha256": "1d87086eb5f2a93d34caaa1feb02eae2580f3569a5ef076de760258f55f64753",
+      "manifest_bytes": 842,
+      "download_manifest_sha256": "8710e12be1cef5d04f8cdc966ae001364925ee18a09dabad0628f83b2e4c40ad",
+      "manifest_sha256": "fe026e3d34c407449ccf47dfc912e1a8011926a202609f651d98a8d6f7a29745",
+      "canonical_manifest_verified": true
+    },
+    {
+      "case": "retained-receipt-tradingview",
+      "target": "tradingview",
+      "script_bytes": 2622,
+      "script_sha256": "6f9a2e5fb9eb805dd10542cfdcfca0b266e7a00962a2253d97acb8f93dbce40a",
+      "manifest_bytes": 1330,
+      "download_manifest_sha256": "c231b601a86e2e8f27c7c330f5b6cfd0669c0d48b58cf7253cf47c4c99752a74",
+      "manifest_sha256": "9a4025df6ca14ab553f9aae7bbb841ef1b47e089fdc88791c5f00240dc959f30",
+      "canonical_manifest_verified": true
+    },
+    {
+      "case": "retained-receipt-ibkr",
+      "target": "ibkr",
+      "script_bytes": 11778,
+      "script_sha256": "d546d47ab30fa1354febb195f0bd5027a153b3bf7ae88787ffdd8c88a47b49f2",
+      "manifest_bytes": 1323,
+      "download_manifest_sha256": "e7c24d73949c98d0e345e83337acd500e537402b917bca53ed128d71c2e89f18",
+      "manifest_sha256": "4d541037f4cc1ce776ca50003250dde032dbd32fb0708f95342f7eb77dd824b3",
+      "canonical_manifest_verified": true
+    },
+    {
+      "case": "retained-receipt-questrade",
+      "target": "questrade",
+      "script_bytes": 11368,
+      "script_sha256": "b39e95b84f26b4f72e9d5c1ba84114c3007209a154fdb5fe813c858ac9046b71",
+      "manifest_bytes": 1328,
+      "download_manifest_sha256": "c8d71dfe5f760e7da5bb6f4a007dfa5dd7cd84344e0fd1d9cd425a196e587440",
+      "manifest_sha256": "073790daee7c26e9a10b1c06553c648224b6cefc49f7e971d01564f9eeb1ce9b",
+      "canonical_manifest_verified": true
+    },
+    {
+      "case": "synthetic-html-unicode-crlf-stress",
+      "target": "ibkr",
+      "script_bytes": 84,
+      "script_sha256": "af057d77179ea2ea4770bf92046b92534700f00c6f3adadf4bd0998b963e35f4",
+      "manifest_bytes": 837,
+      "download_manifest_sha256": "8a681a54b41f6b94b3821444c0868e9cd77200e84b9b6c1956e735df51ecad19",
+      "manifest_sha256": "64ab1083383d983b948257628529346d5bf523cd71ad659c80c4ee5f8e249264",
+      "canonical_manifest_verified": true
+    }
+  ],
+  "request_count": 31,
+  "source_sha256": {
+    "web/exports.js": "a6b8f09c5d45e625f383399d03484f407b37ed7b2a29d732916d3b567a7b4026",
+    "web/exports.css": "2cab8b65fa091681fd5634a631e67cf11284ba8bf30a0e8a8dcc91124b0f1c3d",
+    "build/qa_exports_ui.js": "5e3595462572301dc0431a0b30d72aaa2320f4f15f7a00e4c19da4241ccdf86d",
+    "quantlab/strategy_exports.py": "77faae3bdfbb03dcfa72604d53d3854384bbfdf47c6a46f38d337de3b6396917"
+  },
+  "limits": [
+    "No Chromium or WebView2 download manager, OS save dialog, or filesystem download was exercised; Blob bytes and anchor activation were captured locally.",
+    "HTML constraint min/max/step and disabled attributes were inspected with a synthetic validity model; native browser validation/rendering is outside this harness.",
+    "No broker, market-data provider, TradingView runtime, credentials, account endpoints or order submission were used. Only isolated native backtest/pricing fixtures ran locally.",
+    "Tour first-launch/navigation/pause/resume/decline browser coverage is maintained separately by the parent; this evidence covers the export UI DOM path."
+  ],
+  "receipt_hash": "d258c7fc4a7dc646b99410809ee404519d845974addd1297d71d50762ee57495"
+}

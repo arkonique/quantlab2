@@ -1,0 +1,158 @@
+{
+  "issue_id": "E1",
+  "checked_at": "2026-12-07T07:39:01.956639+00:00",
+  "status": "bounded_source_verification_complete",
+  "scope": "AUD and NZD free-source checks for the existing OIS coverage issue; no new gap or numerical model requirement.",
+  "user_decision": "Public data may be used personally. No additional permission question is pending.",
+  "source_evidence": {
+    "AUD": {
+      "checked_at": "2026-12-07T07:36:03.781779+00:00",
+      "file": "build/rates-coverage-check/aud-verified/evidence.json",
+      "sha256": "6d9ccf7e12ab16751a77fcb59635d9300ab5bf9a8ca543b61a8a16d6b0d24869"
+    },
+    "NZD": {
+      "checked_at": "2026-12-07T07:36:13.896545+00:00",
+      "file": "build/rates-coverage-check/nzd-verified/evidence.json",
+      "sha256": "55243c981dcf4bff07c7f6d20f3a501e084f70e7cd4b90265f9f9f009f020309"
+    }
+  },
+  "AUD": {
+    "verification_status": "checked_sources_verified_with_instrument_scope",
+    "contract": {
+      "url": "https://www.asx.com.au/markets/trade-our-derivatives-market/overview/interest-rate-derivatives/short-term-derivatives",
+      "access": "primary page retrieved",
+      "commodity_code": "IB",
+      "underlying": "Average monthly Interbank Overnight Cash Rate",
+      "max_listed_horizon_months": 18,
+      "quotation": "100 minus yield percent per annum",
+      "cash_settlement": "100 minus monthly average Interbank Overnight Cash Rate, rounded to 0.001"
+    },
+    "numeric_source": {
+      "url": "https://www.asx.com.au/content/dam/asx/data/yield_curve.csv",
+      "access": "HTTP 200",
+      "content_type": "text/csv",
+      "actual_format": "JSON",
+      "last_modified": "Sun, 06 Dec 2026 12:22:55 GMT",
+      "raw_sha256": "8a336ab960332f4dfeb273b0396fc2914075364bc698b3d9e166500077527174",
+      "source_market_date": "2026-12-04",
+      "target_cash_rate_percent": 4.85,
+      "node_count": 18,
+      "unit": "percent per annum",
+      "curve_kind": "Monthly cash futures implied yields",
+      "complete_ois_curve": false
+    },
+    "sample_observations": [
+      {
+        "Expiry_Month": "Dec-26",
+        "Implied_Yield": 4.845
+      },
+      {
+        "Expiry_Month": "May-28",
+        "Implied_Yield": 4.3
+      }
+    ],
+    "rate_tracker": {
+      "url": "https://www.asx.com.au/markets/trade-our-derivatives-market/futures-market/rba-rate-tracker",
+      "access": "HTTP 200 raw HTML retrieved",
+      "raw_html_sha256": "5676cb510c7fa1ba61a7e3bd029ad70a10d31c71aebbfaaf9481855205de1df2",
+      "documented_public_route": "/content/dam/asx/data/yield_curve.csv",
+      "purpose": "Cash-rate futures implied yields and official cash-rate expectations; not a published compounded AONIA OIS discount curve"
+    },
+    "boundary": "18 monthly average-overnight-cash futures yields are not a complete compounded AONIA OIS curve. Futures averaging and convexity conventions cannot be silently replaced with OIS conventions.",
+    "complete_free_ois_curve_verified": false,
+    "bounded_check_limits": [
+      "AFMA numeric AONIA OIS publication was not independently retrieved",
+      "This check does not prove all free AUD sources exhausted"
+    ]
+  },
+  "NZD": {
+    "verification_status": "checked_sources_verified_with_benchmark_scope",
+    "NZFMA": {
+      "name": "NZFMA NZ Benchmark Data",
+      "url": "https://www.nzfma.org/nzdata/",
+      "retrieval": "Public HTML successfully read without credentials",
+      "confirmed_free_scope": [
+        "24-hour delayed BKBM",
+        "Bank Bill Daily Transaction Reports",
+        "1 and 3 year NZD interest-rate swaps",
+        "NZ OCR Compound Index"
+      ],
+      "confirmed_paid_scope": [
+        "real-time Overnight Index Swaps",
+        "RFR/RFR basis",
+        "RFR/BKBM basis",
+        "Bills/OIS basis",
+        "OIS RBNZ meeting-date rates"
+      ],
+      "result": "NZFMA page explicitly distinguishes its free scope from paid OIS. It does not establish a freely accessible full delayed OIS curve."
+    },
+    "RBNZ_B2": {
+      "url": "https://www.rbnz.govt.nz/statistics/series/exchange-and-interest-rates/wholesale-interest-rates",
+      "retrieval": "Public HTML successfully read without credentials; linked XLSX not retrievable here (web inaccessible, shell HTTP 403).",
+      "page_release_date": "2026-12-07",
+      "latest_html_observation_date": "2026-12-04",
+      "daily_publication_lag": "one business day",
+      "documented_history": [
+        "daily close 2018-current workbook",
+        "daily close 1985-2017 workbook"
+      ],
+      "documented_irs_tenors_years": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        7,
+        10,
+        15
+      ],
+      "confirmed_irs_floating_reference": "NZ 90-day bank bill rate",
+      "numeric_identity_note": "1/2/5/10-year values in the public HTML table are government-bond yields, not the workbook IRS columns. No unsupported IRS quote values assigned.",
+      "documented_download_url": "https://www.rbnz.govt.nz/-/media/project/sites/rbnz/files/statistics/series/b/b2/hb2-daily-close.xlsx"
+    },
+    "sample_observations_percent_pa": {
+      "date": "2026-12-04",
+      "OCR": 2.75,
+      "bank_bill_90d": 3.28
+    },
+    "Business_Borrowing": {
+      "url": "https://businessborrowing.co.nz/",
+      "retrieval": "Public HTML successfully read without account",
+      "date": "2026-12-03",
+      "BKBM_90d_percent": 3.27,
+      "displayed_curve_1y_percent": 3.63,
+      "displayed_curve_10y_percent": 4.42,
+      "basis_evidence": "Homepage describes swap rates and BKBM; documented /forwards search result defines its forward rates as 90-day BKBM inferred from the swap curve.",
+      "basis_evidence_url": "https://businessborrowing.co.nz/forwards",
+      "result": "Free displayed numeric curve exists. No evidence checked establishes these rates as a full OCR/NZIONA OIS curve; cannot safely import them as OIS."
+    },
+    "boundary": "Ordinary BKBM IRS, bank bills, government yields and realized OCR are not NZIONA OIS forward quotes. A complete free OCR/NZIONA OIS input curve was not established in the checked sources.",
+    "complete_free_ois_curve_verified": false
+  },
+  "retained_DTCC_audit": {
+    "source": "curve-market.json",
+    "report_url": "https://pddata.dtcc.com/ppd/api/report/cumulative/cftc/CFTC_CUMULATIVE_RATES_2026_12_04.zip",
+    "date": "2026-12-04",
+    "original_zip_sha256": "596ad35536dca32b14707b30a1c82a746f6bb735241d4e709d5e4d435eca5c3c",
+    "AUD": {
+      "same_currency_ois_rows": 28,
+      "unreconciled_new_nonpackage_candidates": 19,
+      "near_start_calendar_day_candidates": 7,
+      "full_curve_established": false
+    },
+    "NZD": {
+      "same_currency_ois_rows": 8,
+      "unreconciled_new_nonpackage_candidates": 4,
+      "near_start_calendar_day_candidates": 0,
+      "full_curve_established": false
+    },
+    "limitations": [
+      "Unreconciled lifecycle rows; candidate transactions are not independent accepted quotes",
+      "Schedules, payment lags and calendars, overnight observation conventions, collateral agreements not established",
+      "Sparse maturity coverage cannot support an asserted complete curve"
+    ]
+  },
+  "conclusion": "Bounded verification is complete for these checked sources. Useful free data is confirmed; complete usable free AUD/NZD OIS curves were not established. This does not assert that no other free source exists.",
+  "no_free_source_exists_asserted": false,
+  "receipt_hash": "8e03f2e2c3e69ed3bcda1c4efa78351ae0d5a4f349fcdec3e7b88793cb4ef273"
+}

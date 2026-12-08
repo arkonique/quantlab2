@@ -1,0 +1,88 @@
+{
+  "status": "passed",
+  "version": "0.12.0",
+  "checked_at": "2026-12-08T01:03:33.330678+00:00",
+  "isolated_paths_with_spaces": true,
+  "manifest_files_verified": 407,
+  "application_code_matches_release_inputs": true,
+  "matched_application_files": 188,
+  "app_local_venv": true,
+  "solver_available": true,
+  "pinned_solver_install": {
+    "numpy": "2.5.4",
+    "scipy": "1.18.1"
+  },
+  "synthetic_config_imported": true,
+  "synthetic_connections": 2,
+  "fresh_learning_status": "new",
+  "learning_coverage": {
+    "methods": 58,
+    "sources": 98,
+    "commands": 63,
+    "steps": 263,
+    "chapters": 11
+  },
+  "learning_exports_passed": true,
+  "tour_estimated_minutes": {
+    "min": 120,
+    "max": 160
+  },
+  "manuals_verified": {
+    "user": "605c600610f0b788c0fae05e1f931fba5173a6895d8e1772b4839ca61da56d72",
+    "research": "0840056a2d8eed8284e2f82a8284dff3d6fb8f301ee1f5c57e940ec79070e5e1",
+    "reference": "59c35f762f381fdae10e111a4de9da0568aaa17098d7dc0f8ece71b6a85923f4",
+    "limitations": "0e17d3a363515a17ec3f04788e427502e94cce2f7c3e4c8158b4bd4ed74ec0aa"
+  },
+  "exports_verified": {
+    "tradingview": {
+      "content_sha256": "f74cafc4badaf74784075fbc84858b01e79e5de05510253aa3240585bbf09a3b",
+      "manifest_sha256": "3dc84f536678595b67fbadd0bf99af50212ad2adc99f4ae6ce80b6bc4cece8a0",
+      "standalone_self_test": null,
+      "external_runtime_verified": false
+    },
+    "ibkr": {
+      "content_sha256": "2458a373fcd5a0013b06688539418dd3c9ced5e6f15912da6b090c55c49175e4",
+      "manifest_sha256": "4b2c9bdb5c37829cf7b4e121af9904d680630177bfede778f5724976790d52b3",
+      "standalone_self_test": {
+        "self_test": true,
+        "network_requests": 0,
+        "live_orders": false,
+        "rule_sha256": "24dbf4dc8c1a9dc2ba5780aa6c563c669c241a724bf9be2b8b31318b3d27ea0b"
+      },
+      "external_runtime_verified": false
+    },
+    "questrade": {
+      "content_sha256": "99904aa5520e4835632f903a12140235f105f1c13e2b646ed4d15970c04370e4",
+      "manifest_sha256": "65379b2fdb380d3c3da74cdd3995c2ecfe7546f6a00c7fa664d598e7f3e21cf1",
+      "standalone_self_test": {
+        "self_test": true,
+        "network_requests": 0,
+        "live_orders": false,
+        "rule_sha256": "24dbf4dc8c1a9dc2ba5780aa6c563c669c241a724bf9be2b8b31318b3d27ea0b"
+      },
+      "external_runtime_verified": false
+    }
+  },
+  "native_pricing_replay": true,
+  "paper_history_frozen_pages": true,
+  "history_rows_checked": {
+    "valuations": 4,
+    "events": 6,
+    "receipts": 4
+  },
+  "native_ledger_replay": true,
+  "native_desktop_self_test": {
+    "checks": 35,
+    "passed": true,
+    "runtime_available": true
+  },
+  "native_desktop_sha256": "9ce10ac71d375abfe8a76d467fca214cffb1d120dd0ad8e8a2b338a2ce7fc2eb",
+  "native_engine_sha256": "cffa1841b0d4081c48d88433344878d1efe4a41060c46115f7ee633f742b90ff",
+  "native_binaries_unchanged": true,
+  "provider_requests": 0,
+  "production_state_changed": false,
+  "real_profile_shortcuts_created": false,
+  "pine_runtime_verified": false,
+  "live_broker_export_adapters_verified": false,
+  "receipt_hash": "9843a7830c95848d2060687bcb99b2b566d35791bf0bcc82e9705657b4fe5c47"
+}

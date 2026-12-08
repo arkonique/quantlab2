@@ -1,0 +1,5 @@
+{"document_id": "fixture", "validation": "case_facts_validated", "raw_hash": "2a9456c3a9b01a6dc906361c66cd3ad63c6d21fba161992929f557f917a83a18"}
+----------------------------------------------------------------------
+Ran 555 tests in 50.315s
+
+OK

@@ -1,0 +1,29 @@
+[
+  {
+    "id": "heston",
+    "name": "Heston stochastic-volatility European options",
+    "category": "Derivatives & volatility",
+    "description": "Stable characteristic-function Fourier valuation with deterministic variance limits and empirical quadrature/domain convergence diagnostics.",
+    "parameters": ["spot", "strike", "rate", "dividend", "maturity", "option", "initial_variance", "kappa", "theta", "vol_of_vol", "rho", "integration_limit", "integration_steps", "tolerance"],
+    "sample_params": {"spot": 100, "strike": 100, "rate": 0.01, "dividend": 0.02, "maturity": 1, "option": "call", "initial_variance": 0.04, "kappa": 4, "theta": 0.25, "vol_of_vol": 1, "rho": -0.5, "integration_limit": 150, "integration_steps": 4096, "tolerance": 0.000001},
+    "assumptions": ["Risk-neutral variance process dv=kappa*(theta-v)dt+vol_of_vol*sqrt(v)dW; variance inputs are squared volatility.", "Little-trap characteristic function and Lewis single-integral representation; no parameter calibration or stochastic-volatility Greeks.", "converged requires mesh/tail differences within absolute price tolerance and valid price bounds. The empirical error estimate is not a rigorous bound."]
+  },
+  {
+    "id": "finite_difference",
+    "name": "European / American option PDE",
+    "category": "Derivatives & volatility",
+    "description": "Monotone implicit log-price finite differences with American PSOR complementarity and independent mesh/domain checks.",
+    "parameters": ["spot", "strike", "rate", "dividend", "volatility", "maturity", "option", "american", "space_steps", "time_steps", "domain_stddevs", "tolerance", "solver_tolerance", "omega", "max_iterations", "include_grid"],
+    "sample_params": {"spot": 100, "strike": 100, "rate": 0.05, "dividend": 0, "volatility": 0.2, "maturity": 1, "option": "put", "american": true, "space_steps": 200, "time_steps": 400, "domain_stddevs": 6, "tolerance": 0.02, "solver_tolerance": 0.00000001},
+    "assumptions": ["Flat rates/dividends and constant volatility; explicit European/American vanilla exercise only.", "American exercise uses a linear complementarity solve at every time step; grid refinement and domain expansion independently gate convergence.", "No discrete cash dividends, stochastic-volatility PDE, exotics or inferred calendar conventions."]
+  },
+  {
+    "id": "credit_survival",
+    "name": "Hazard survival, defaultable bonds and CDS",
+    "category": "Credit & default risk",
+    "description": "Piecewise-constant hazard survival with exact discounted recovery/protection integrals and CDS default-premium accrual.",
+    "parameters": ["hazard_times", "hazard_rates", "rate", "curve_times", "discount_factors", "cashflow_times", "cashflows", "maturity", "notional", "recovery_rate", "query_times", "cds_payment_times", "cds_accruals", "cds_spread", "premium_accrual_on_default", "extrapolate", "extrapolate_hazard"],
+    "sample_params": {"hazard_times": [1, 3, 5], "hazard_rates": [0.01, 0.02, 0.03], "rate": 0.03, "maturity": 5, "notional": 100, "recovery_rate": 0.4, "query_times": [1, 2, 3, 4, 5], "cds_payment_times": [0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5], "cds_accruals": [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5], "premium_accrual_on_default": true},
+    "assumptions": ["Risk-neutral hazard inputs are supplied; no CDS-quote calibration or issuer default forecast is inferred.", "Recovery of notional at default; scheduled bond cashflows require survival. Piecewise default and accrued-premium integrals are analytical.", "Explicit schedules omit step-in, accrual rebate and settlement conventions; this is not an ISDA-standard CDS implementation."]
+  }
+]
