@@ -1,0 +1,384 @@
+{
+  "schema": "quantlab2.workflow-interaction-validation.v1",
+  "version": "0.12.4",
+  "status": "passed_with_stated_scope",
+  "recorded_at": "2026-12-08T22:13:16.674659+00:00",
+  "final_observed_at": "2026-12-08, after 22:04:56 UTC (root observation window)",
+  "observation_basis": "Root-operated browser observations in the isolated QuantLab2 QA workspace. The recorder did not repeat or infer these UI actions from source code.",
+  "retained_verification_basis": "Separate read-only verification of exact retained graph, run, workflow, dataset, plot and blob identities.",
+  "scope": "The concrete interactions and visible layout cases below; no universal renderer, provider access, scientific result or final release artifact claim.",
+  "previous_redesign_receipt": {
+    "path": "docs/evidence/interface-redesign-validation.json",
+    "receipt_hash": "42a71b193402e10540880679ab337dc5fc5e0fd0299c5fd014bd8acb4e80a472",
+    "file_sha256": "a18afad879955ccbf490be184f28dc575d46b36e6814a8c72dfb14bb6406c17f",
+    "modified": false
+  },
+  "assets": {
+    "web/styles.css": "5e665bda10af8d3a9b44b58fcc45a750099bf6cb1a5572d03ccd1d7b0c4be783",
+    "web/workflow-shell.css": "683ea7aec3ee0af65a1d3e6aae0ddcfcd3657a14398bf6977170c37b91dc2263",
+    "web/index.html": "3b6c2d55d426446f9b1c3b4937e397bd7446f04de64be36d0d0d6c6b52d707b0",
+    "web/app.js": "2d0d433b4af1ea16e23b0e649cc0e5490c5603aceb545c4a12323a4491ac807e",
+    "web/workflow.js": "bc669a3943561b98cf074dac8d66439980303c7cff832daa59b288cff3948910",
+    "web/workflow.css": "d17a0b007ac63f366947f414eebb05176adb131d5fb8067646b1ec9b275d74b2",
+    "web/explorer.js": "105f223927f276e168c904e73d0adc7ebde5bcf1e912a163a7c26d98a98a7883",
+    "web/explorer.css": "efdc8cab62e0213f58aa5c0f1ba06f0d531b1e47a487c1b038aaca55a0973379",
+    "web/vendor/workflow/manifest.json": "5995252bb2998088fee3a2590b99e6063835f894f321ce8e8353caeffdcead59",
+    "web/vendor/fonts/manifest.json": "705ad4288acc8e5bd0bbeccaabdeb3be99b872e32d2edb72dbf123708717b049",
+    "ui/workflow/src/index.jsx": "f19fb0a2af8a323862cf3d1bc5b0297e255961ee2ae656fe5d4555a29c5fc1a6",
+    "ui/workflow/src/library.js": "427bd6f9c87539ada9a15c0eb327991ab504c1db5f4424e3fde1becc2d8a561f",
+    "ui/workflow/src/library.jsx": "abbd56489e68ce8e3b3d869fd7a8b5cc6700edb364befe556ff0e5d18a87a300",
+    "ui/workflow/src/ports.js": "e51c99f7539d883b1e26c5aa78be28d21240fe1ae8c062bfd715efda3fe5a170",
+    "ui/workflow/src/connections.js": "9408ee58f29d6164ba6fd8cbef3abfb0a1ec0d99a4053ad22f4f7814a88dc40a",
+    "ui/workflow/src/model.js": "59223416ac9cc3e57b271e6d97a2950909f36993c5954eda676372270275b4cb",
+    "ui/workflow/src/run-view.js": "2219f72aa48f37c7bbdf852053b0d8f8d7adde4641beb5ae2e0f78c9f81c2189",
+    "ui/workflow/src/workflow.css": "21b1a027abe30289f77661cabaa3726880c1851eb0005ec648a75ca014fbcfe9",
+    "ui/workflow/tests/connections.test.mjs": "9ba5689bd1d086a4252a6ff7c076873a59cdfdb47e94e9e3cc8a09c7185cbf86",
+    "ui/workflow/tests/library.test.mjs": "7bdcc7cc0095293b1c821d63babaecabb76f390f0451d954f8cceb356e7906e2",
+    "ui/workflow/tests/run-view.test.mjs": "cb41dd2c9cf0baa3b034e708abde2469290c02b2b015f118d3cf99bd68d4cce9"
+  },
+  "cases": [
+    {
+      "id": "source_socket_search",
+      "status": "passed",
+      "observed_action": "Dragged a Data source socket onto blank canvas, searched for 2d scatter, cancelled, then repeated and selected the result.",
+      "dialog_title": "Add & connect",
+      "compatible_nodes_shown": 66,
+      "search_results": 1,
+      "after_escape": {
+        "nodes": 1,
+        "edges": 0,
+        "dialogs": 0
+      },
+      "after_insertion": {
+        "nodes": 2,
+        "edges": 1
+      },
+      "observed_status_summary": "The node was added and its Data port was connected.",
+      "claim_limit": "The cancellation and insertion counts are actual UI observations; the transient unsaved graph was not independently replayed by this recorder."
+    },
+    {
+      "id": "ambiguous_port_choice",
+      "status": "passed",
+      "observed_action": "Searched for Join and chose the Feature table input explicitly.",
+      "matching_nodes": 1,
+      "compatible_inputs": 2,
+      "before_port_choice": {
+        "nodes": 2,
+        "edges": 1
+      },
+      "after_port_choice": {
+        "nodes": 3,
+        "edges": 2
+      },
+      "chosen_port": "operations.0.dataset_id",
+      "inspector_feature_table": "Connected data",
+      "primary_dataset_input_remained_unbound": true
+    },
+    {
+      "id": "target_socket_search",
+      "status": "passed",
+      "observed_action": "Dragged from a globe Data input into blank canvas, searched for Saved dataset and inserted the selected source.",
+      "search_results": 1,
+      "after_insertion": {
+        "nodes": 2,
+        "edges": 1
+      },
+      "edge": {
+        "from": {
+          "node": "dataset_1",
+          "port": "dataset"
+        },
+        "to": {
+          "node": "plot_1",
+          "port": "plot_data"
+        }
+      }
+    },
+    {
+      "id": "minimap",
+      "status": "passed",
+      "observed_frame_px": {
+        "width": 168,
+        "height": 108
+      },
+      "observed_svg_px": {
+        "width": 168,
+        "height": 108
+      },
+      "category_colors_and_viewport_outline_visible": true,
+      "not_cropped": true,
+      "hidden_with_narrow_inspector_canvas": true
+    },
+    {
+      "id": "retained_earthquake_chart",
+      "status": "passed",
+      "observed_action": "Configured retained earthquake latitude, longitude, magnitude and place fields, saved the dataset and globe graph, then ran it.",
+      "graph_name": "QA | retained earthquakes | cable search",
+      "dataset_id": "280420c292e14dbd9b8c30a76a24877f",
+      "chart_tab_selected_automatically": true,
+      "observed_status": "Chart displayed · saved revision 1.",
+      "maplibre_quality": {
+        "plotted": 12,
+        "excluded": 0,
+        "examined": 12,
+        "total": 12
+      },
+      "unknown_publication_retained": true,
+      "execution_operations": [
+        "dataset",
+        "plot"
+      ]
+    },
+    {
+      "id": "layout_only_output_note",
+      "status": "passed",
+      "observed_action": "Used Fit View after the retained result; the interface identified unsaved layout changes without claiming analysis inputs had changed.",
+      "saved_output_origin_revision": 1,
+      "scientific_or_replay_gates_changed": false,
+      "input_change_check": {
+        "action": "Changed globe Value mapping from mag to depth_km",
+        "prior_input_warning_shown": true,
+        "undo_restored_valid_output": true
+      }
+    },
+    {
+      "id": "chart_visibility",
+      "status": "passed",
+      "final_viewport_px": {
+        "width": 1168,
+        "height": 893
+      },
+      "map_device_pixel_ratio": 1,
+      "observed_configurations": [
+        {
+          "dock_height_px": 310,
+          "inspector_open": true,
+          "map_css_px": {
+            "width": 414,
+            "height": 146.609375
+          },
+          "canvas_bitmap_px": {
+            "width": 414,
+            "height": 147
+          }
+        },
+        {
+          "dock_height_px": 310,
+          "inspector_open": false,
+          "map_css_px": {
+            "width": 769,
+            "height": 146.609375
+          },
+          "canvas_bitmap_px": {
+            "width": 769,
+            "height": 147
+          }
+        },
+        {
+          "dock_height_px": 330,
+          "inspector_open": false,
+          "action": "ArrowUp on the result splitter",
+          "map_css_px": {
+            "width": 769,
+            "height": 166.609375
+          },
+          "canvas_bitmap_px": {
+            "width": 769,
+            "height": 167
+          }
+        }
+      ],
+      "same_retained_plot_and_run": true,
+      "provider_refetch_or_chart_reload_for_resize": false,
+      "map_canvas_sized_to_visible_dock": true,
+      "map_controls": {
+        "button_size_px": 32,
+        "plus_minus_compass_icons_visible": true,
+        "white_button_background_observed": true
+      },
+      "automatic_and_manual_saved_run_chart_open": true,
+      "retained_usgs_rows_plotted": 12,
+      "new_errors_or_warnings_after_220456_utc": false,
+      "earlier_drag_interaction_viewport_px": {
+        "width": 1280,
+        "height": 720
+      },
+      "final_720px_height_retest_claimed": false
+    },
+    {
+      "id": "sidebar_final",
+      "status": "passed",
+      "settled_observations": [
+        {
+          "condition": "Hover only, without focus",
+          "sidebar_width_px": 232,
+          "main_left_px": 76
+        },
+        {
+          "condition": "Keyboard focus on Projects only, without hover",
+          "sidebar_width_px": 232,
+          "main_left_px": 76
+        },
+        {
+          "condition": "After an outside Inspector click, without hover or focus",
+          "sidebar_width_px": 76,
+          "main_left_px": 76
+        }
+      ],
+      "backdrop_filter": "blur(18px) saturate(1.3)",
+      "dark_dot_pattern_observed": true,
+      "light_glass_rgba": [
+        255,
+        250,
+        244,
+        0.74
+      ],
+      "light_and_dark_screens_visually_checked": true,
+      "appearance_restored_to": "Dark",
+      "scrollbar": {
+        "reserved_track_width_px": 9,
+        "static_css_thumb_border_px": {
+          "rest": 3,
+          "hover": 1
+        },
+        "expected_thumb_width_from_rules_px": {
+          "rest": 3,
+          "hover": 7
+        },
+        "actual_visual_observation": "The narrow thumb grew and turned orange on hover.",
+        "computed_pseudo_hover_confirmation": false,
+        "limit": "The computed pseudo-element snapshot stayed at a 3 px border during hover; numerical hover widths come from the CSS rule and the visual change, not a computed hover measurement."
+      },
+      "original_user_graph_draft_reloaded": false,
+      "no_direct_actions_on_original_tab": true,
+      "existing_native_window_received_input": false
+    }
+  ],
+  "automated_checks": {
+    "status": "passed",
+    "tests": 59,
+    "failures": 0,
+    "skips": 0,
+    "basis": "Root and implementation agents recorded the complete frontend run separately; this recorder did not rerun it.",
+    "explorer_targeted_checks": {
+      "status": "passed",
+      "tests": 38,
+      "basis": "Separate targeted Explorer tests reported by the renderer implementation agent and accepted by root; not repeated by this recorder."
+    },
+    "full_python_regression": {
+      "status": "passed",
+      "tests": 1896,
+      "skips": 11,
+      "receipt": "docs/evidence/regression-validation.json",
+      "basis": "Separate complete Python run recorded by root; no broad rerun for the final CSS-only polish."
+    }
+  },
+  "retained_bindings": {
+    "basis": "Read-only SQLite queries and content hash checks; no graph execution, provider request, credential access or personal state initialization.",
+    "graph": {
+      "id": "31a10468183f46aa982f6eb07282d9f5",
+      "name": "QA | retained earthquakes | cable search",
+      "revision": 1,
+      "receipt_hash": "2a3b4aeabcbc5ab298dce2734df466354b2a608dcd15ad7a97bde9af101851a8",
+      "graph_hash": "081602f72d544c1f7bbfc8eacaabada5fff26e8f87a0573267032f2e95d507d9",
+      "operations": [
+        "dataset",
+        "plot"
+      ],
+      "edges": [
+        {
+          "from": {
+            "node": "dataset_1",
+            "port": "dataset"
+          },
+          "to": {
+            "node": "plot_1",
+            "port": "plot_data"
+          }
+        }
+      ]
+    },
+    "run": {
+      "id": "05766c73e1d248af9d2d9ffaf9e2d9ce",
+      "receipt_hash": "a63a296017578b00b7abc8350f09d94bb10ecaa2ff07c223b2983e162a8eab97",
+      "status": "completed",
+      "dependency_mode": "ancestors",
+      "compiled_blob_hash": "d7984c7f31f058f954cedcbe2f943a5307eb59feab97a93e46f2c3a45f36d10e",
+      "compiled_specification_hash": "e038aa50c09c4505f7803d8ae82a357c2809703994a65ab5fcbc6722b1afe4f3"
+    },
+    "workflow": {
+      "id": "aa1fa09ca41444e98a64c2c7ef00434b",
+      "receipt_hash": "4af12c806765d0dcd4017f7b4e8b48e8a64d4e85e69d290b63f2c1d192bcbb03",
+      "status": "completed",
+      "step_ids": [
+        "dataset_1",
+        "plot_1"
+      ],
+      "operations": [
+        "dataset",
+        "plot"
+      ],
+      "contains_fetch_step": false
+    },
+    "dataset": {
+      "id": "280420c292e14dbd9b8c30a76a24877f",
+      "source_id": "usgs_earthquakes",
+      "simulated": false,
+      "rows": 12,
+      "unknown_publication_rows": 12,
+      "raw_hash": "cd93979875f1e2f68939e94bff8a82293c04bd2bfba5c998ed5d70b36691b079",
+      "records_hash": "eff7d76b333c7f73522a2082190c7cf8b1dbdcf7a26c1febce4c0346c234538e",
+      "metadata_hash": "2dc6b75821f15f76d353737ee3006e6d34afda7cdd16b31fcca0b94fdf46ac2d"
+    },
+    "plot": {
+      "id": "d3ae04897b5a43a3ac42811533bd27df",
+      "receipt_hash": "fc034dcb5f595eecfccffb894934e65ad6ae8c475de1aa88e16d98ea853b46c8",
+      "spec_hash": "7476146d5f71f49beb823e9ea360bd8f8b83fef0cc255c890972c2109ab54cb3",
+      "spec": {
+        "collection": "records",
+        "collection_path": [],
+        "dataset_id": "280420c292e14dbd9b8c30a76a24877f",
+        "mappings": {
+          "label": [
+            "place"
+          ],
+          "lat": [
+            "latitude"
+          ],
+          "lon": [
+            "longitude"
+          ],
+          "value": [
+            "mag"
+          ]
+        },
+        "options": {
+          "limit": 5000,
+          "projection": "globe"
+        },
+        "raw_hash": "cd93979875f1e2f68939e94bff8a82293c04bd2bfba5c998ed5d70b36691b079",
+        "records_hash": "eff7d76b333c7f73522a2082190c7cf8b1dbdcf7a26c1febce4c0346c234538e",
+        "schema": "quantlab2.plot.v1",
+        "type": "globe"
+      }
+    },
+    "immutable_blob_hashes_checked": [
+      "081602f72d544c1f7bbfc8eacaabada5fff26e8f87a0573267032f2e95d507d9",
+      "cd93979875f1e2f68939e94bff8a82293c04bd2bfba5c998ed5d70b36691b079",
+      "d7984c7f31f058f954cedcbe2f943a5307eb59feab97a93e46f2c3a45f36d10e",
+      "eff7d76b333c7f73522a2082190c7cf8b1dbdcf7a26c1febce4c0346c234538e"
+    ],
+    "immutable_blob_count_checked": 4
+  },
+  "provider_requests_by_this_recorder": 0,
+  "credentials_read_by_this_recorder": false,
+  "personal_state_used": false,
+  "os_settings_changed": false,
+  "limits": [
+    "UI observations and retained record checks are distinct evidence sources.",
+    "The recorded dataset and plot graph has no fetch step. This does not make a claim about unrelated background activity.",
+    "Unknown source publication time remains unknown; rendering the observations is not historical predictive validation.",
+    "Packaging, clean installation, uploaded release bytes and registry publication have separate validation."
+  ],
+  "receipt_hash": "befeb7cb584a9eb9fc6991aa96a30d3e6861a0840b89f1a7979abfe881152ef1"
+}

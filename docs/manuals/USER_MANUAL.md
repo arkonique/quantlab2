@@ -24,13 +24,25 @@ Credentials and permitted-use settings remain in **Connections / keys**.
 
 Double-click empty canvas space, or choose **Add node**, to open quick search.
 Use arrow keys to choose a result, Enter to insert it, and Escape to close.
-Insertion does not fetch data or run a model. The center holds the
+You can also drag a socket's cable onto empty canvas space: search results are
+limited to compatible nodes, and choosing one inserts and connects it. Choose
+the input or output if several sockets match. Escape cancels without changing
+the graph. Insertion does not fetch data or run a model. The center holds the
 canvas; drag nodes to arrange it, pan/zoom, or use its controls and minimap.
 The right inspector edits the selected node. The bottom **Data**, **Chart**,
 **Runs** and **Project** tabs inspect retained results. Resize the panels with
 their dividers; **Inspector** hides or restores that panel. **Undo / Redo**
 change the graph draft. They do not undo a completed fetch, saved result or paper
 transaction.
+
+A successful run opens its final saved plot in **Chart**. You can reopen a
+completed plot with **Open chart** in **Runs**. Moving nodes, panning or zooming
+does not invalidate its calculation; the output still names the revision that
+produced it. Changing inputs, field mappings or connections marks it as prior
+output until you run the edited graph.
+
+On desktop, the sidebar expands when hovered or keyboard-focused and collapses
+to icons when you leave it. Its labels remain available to screen readers.
 
 For a first graph:
 

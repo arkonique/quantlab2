@@ -23,7 +23,9 @@
 .explorer-map { position: relative; }
 .explorer-map .maplibregl-ctrl-attrib { color: #1a1a1a; }
 .explorer-map .maplibregl-ctrl-attrib a { color: #623000; }
-.explorer-map .maplibregl-ctrl-group button { border-radius: 0; }
+.explorer-map .maplibregl-ctrl-group button { display: block; width: 32px; height: 32px; min-width: 32px; min-height: 32px; padding: 0; border: 0; border-radius: 0; background-color: #fff; color: #1a1a1a; box-shadow: none; transform: none; }
+.explorer-map .maplibregl-ctrl-group button + button { border-top: 1px solid #ddd; }
+.explorer-map .maplibregl-ctrl-group button:hover { background-color: #ece8e2; }
 .explorer-map .maplibregl-canvas:focus-visible { outline-offset: -3px; }
 .explorer-popup { white-space: pre-wrap; overflow-wrap: anywhere; font: 13px/1.5 var(--sans); color: #171310; max-height: 300px; overflow: auto; }
 .explorer-raster { display: block; margin: 0 auto; width: auto; max-width: 100%; max-height: 700px; object-fit: contain; image-rendering: pixelated; }
@@ -40,6 +42,32 @@
 .explorer-file input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
 .explorer-file:focus-within { outline: 2px solid var(--accent); outline-offset: 4px; }
 .explorer-csv-setting { padding: 16px 22px; margin: 0; font-size: 12px; }
+.explorer--compact [hidden] { display: none !important; }
+.explorer--compact { height: 100%; min-height: 0; display: flex; flex-direction: column; }
+.explorer--compact #ex-source { display: none; }
+.explorer--compact .explorer-layout,
+.explorer--compact .explorer-output { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: stretch; width: 100%; gap: 0; }
+.explorer--compact .explorer-output > .panel { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; margin: 0; }
+.explorer--compact .explorer-toolbar { flex: none; flex-direction: row; align-items: center; justify-content: flex-end; padding: 2px 6px; gap: 4px; }
+.explorer--compact .explorer-toolbar h2 { display: none; }
+.explorer--compact .explorer-toolbar .form-actions { margin: 0; gap: 4px; }
+.explorer--compact .explorer-toolbar button { min-height: 22px; padding: 2px 6px; font-size: 11px; line-height: 1.2; }
+.explorer--compact .explorer-status { flex: none; margin: 4px 8px; min-height: 0; font-size: 11px; }
+.explorer--compact[aria-busy="false"] .explorer-status:not(.error-box) { display: none; }
+.explorer--compact .explorer-chart { flex: 1; min-height: 0; height: auto; }
+.explorer--compact .explorer-chart .explorer-map,
+.explorer--compact .explorer-chart .explorer-plot { height: 100%; }
+.explorer--compact .explorer-chart .explorer-raster { max-height: 100%; }
+.explorer--compact .explorer-caption { flex: none; margin: 1px 0; padding: 0 8px; font-size: 10px; }
+.explorer--compact .explorer-quality { flex: none; display: flex; align-items: baseline; flex-wrap: wrap; gap: 3px 8px; max-height: 60%; overflow: auto; padding: 3px 8px; border-top-width: 1px; }
+.explorer--compact .explorer-quality > strong { flex: 1; margin: 0; font-size: 10px; font-weight: 400; }
+.explorer--compact .explorer-quality details { margin: 0; font-size: 10px; }
+.explorer--compact .explorer-quality summary { padding: 0; font: inherit; line-height: 1.4; }
+.explorer--compact .explorer-quality details[open] { flex-basis: 100%; }
+.explorer--compact .explorer-quality pre { max-height: 180px; font-size: 11px; line-height: 1.4; }
+.explorer--compact[data-plot-type="table"] .explorer-table-panel:not([hidden]) { display: flex; order: -1; }
+.explorer--compact[data-plot-type="table"] .explorer-output > .panel:not(.explorer-table-panel) { flex: none; }
+.explorer--compact[data-plot-type="table"] .explorer-table-panel .table-wrap { flex: 1; min-height: 0; max-height: none; }
 @media (min-width: 1600px) { .explorer-layout { grid-template-columns: 290px minmax(0,1fr); }.explorer-plot,.explorer-map { height: 650px; } }
 @media (max-width: 1200px) { .explorer-datasets { grid-template-columns: 1fr 1fr; }.explorer-layout { grid-template-columns: 220px minmax(0,1fr); gap: 18px; }.explorer-controls .panel-body { padding: 16px; }.explorer-plot,.explorer-map { height: 480px; } }
 @media (max-width: 850px) { .explorer-layout { grid-template-columns: 1fr; }.explorer-controls { position: static; max-height: none; }#ex-mappings { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }.explorer-plot,.explorer-map { height: 440px; }.explorer-datasets { grid-template-columns: 1fr; }.explorer-toolbar { align-items: start; flex-direction: column; } }

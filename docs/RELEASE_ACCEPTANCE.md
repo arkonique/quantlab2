@@ -1,14 +1,22 @@
 # Release acceptance against the original plan
 
 The research journeys below have retained operator and interface evidence.
-Final regression and candidate clean installation/upgrade passed. Exact versioned
-distribution checks are recorded with the release assets. This fixed checklist reconciles the
+Regression and isolated clean installation/upgrade receipts identify the bytes
+and observation time they cover. Exact versioned distribution checks accompany
+the release assets; earlier candidate checks do not certify later interface
+changes. This fixed checklist reconciles the
 [original plan](../quant_research_platform_plan_with_data_sources.md) and the
 fourteen cases in [DELIVERY_CONTRACT.md](DELIVERY_CONTRACT.md).
 The final glass-theme and categorized-library follow-up is recorded separately
 in [interface redesign validation](evidence/interface-redesign-validation.json),
 including actual search, favorites, quick insertion, keyboard dismissal and
-narrow-canvas visibility checks. The final frontend suite passed 42 tests.
+narrow-canvas visibility checks. Current automated counts and bound source files
+are recorded in [regression validation](evidence/regression-validation.json).
+The later [workflow interaction receipt](evidence/workflow-interaction-validation.json)
+records loose-cable node creation, explicit port choices, minimap geometry,
+compact chart sizing and settled sidebar behavior against the current assets.
+It distinguishes the final 1168 × 893 layout checks from earlier 1280 × 720
+drag interactions; it does not claim a final 720-pixel-height retest.
 
 ## Scope and evidence rules
 
@@ -64,7 +72,7 @@ inside its existing case; it does not add another feature work package.
 | **P5-B** | Retain causal decision/feature/label clocks, costs, holdouts, warnings/rejections and exact inputs; replay with the saved engine/runtime contract. | **Replay and visible rejection passed.** Browser reproduction reported a match and saved-input execution completed. The native UI displayed the deliberate unknown-clock failure and retained its error rather than a successful fit. Operator cold restore/replay passed; causal/analytical tests check the broader boundaries. |
 | **P6-A** | Compare variants; use the 32 declared explorer views; export source/manifests, artifacts, plots, frozen signal replays and saved-revision offline HTML reports. | **Representative export/report checks passed with explicit observation limits.** Operator validation checked variant comparison, source/artifact bytes, three signal exports, offline broker companions and canonical report/manifest identities. Actual GUI rendered scatter/globe/table, downloaded and hash-checked a SQL artifact, and reported successful saved-report/manifest download actions. Browser report-file bytes were not independently located on disk; exact HTML/manifest generation was verified separately by the operator exercise. Tests cover the remaining declared views/export definitions; every view is not claimed as manually inspected. |
 | **P6-B** | Create a paused recurrence, dispatch/enable/pause it and inspect durable results; exercise paper accounting, monitoring and backup/restore. | **Operator and recurrence interface passed.** Actual browser schedule `1cdd54d3d43e42d09cd2a2aa76881e52` completed one manual dispatch and was left paused at revision 3. Operator validation checked one scheduled job, paper preview/commit/history, monitor receipts, backup and cold native/workflow/all-language restore replay. The separate actual `restore` CLI test passed. Timing/restart/lease tests supplement the short GUI exercise. No OS scheduler is installed. |
-| **P7-A** | Use authenticated localhost routes, origin/CSRF checks, encrypted masked connections and bounded runtime; keep broker MFA manual. | **Security/operator and final regression checks passed.** Actual 401/403 checks and container isolation are recorded separately from GUI observations. The final complete suite passed 1,892 tests with 13 skips and zero failures/errors; [sealed result](evidence/regression-validation.json). Final package/source privacy checks must bind shipping files. Normal Windows filesystem access was used for immutable snapshot hard links; no OS settings were changed. No Registry, certificate-store, service or autorun change is authorized by these checks. No enterprise roles/app MFA/tenant isolation are claimed. |
+| **P7-A** | Use authenticated localhost routes, origin/CSRF checks, encrypted masked connections and bounded runtime; keep broker MFA manual. | **Security/operator and final regression checks passed.** Actual 401/403 checks and container isolation are recorded separately from GUI observations. The complete regression run passed 1,896 tests with 11 skips and zero failures/errors; [sealed result](evidence/regression-validation.json). Final package/source privacy checks must bind shipping files. Normal Windows filesystem access was used for immutable snapshot hard links; no OS settings were changed. No Registry, certificate-store, service or autorun change is authorized by these checks. No enterprise roles/app MFA/tenant isolation are claimed. |
 | **P7-B** | Install/upgrade preserving state, reopen research, verify prerequisites, recover backups and supply usable illustrated manuals/tutorials. | **Candidate installation, manuals and recovery passed.** [Installation evidence](evidence/installation-validation.json) records a clean default-solver install, 0.12.3 upgrade, same-version reinstall and cold reopen with prior state retained. Five PDFs dated 2026-12-08 passed structural checks on all 354 pages and visual review of 66 selected rendered pages. All 14 embedded refreshed screenshot assets were reviewed; the legacy workspace capture was reviewed separately. Not every page was visually inspected. The guided inventory is 58 methods, 140 sources, 110 commands and 433 steps in 14 chapters, estimated 210–280 minutes. Exact shipping ZIP/installer/NuGet bytes and registry publication have separate release-bound validation files and checksums; candidate evidence alone does not establish those results. |
 
 ## One coherent acceptance exercise

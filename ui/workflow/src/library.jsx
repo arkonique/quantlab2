@@ -15,6 +15,7 @@ export function NodeLibrary({items,query,setQuery,category,setCategory,includePa
    onDragStart={event=>{event.dataTransfer.setData('application/quantlab-node',item.id);event.dataTransfer.effectAllowed='copy';}}
    onClick={()=>onAdd(item)} title={item.path.join(' › ')}>
    {flat&&<span className="wf-library-path">{item.path.join(' › ')}</span>}<strong>{item.name}</strong>
+   {item.connectionPorts&&<small className="wf-library-connection">{item.connectionPorts.length===1?(item.connectionDirection==='input'?'→ ':'')+item.connectionPorts[0].label+(item.connectionDirection==='output'?' →':''):item.connectionPorts.length+' compatible '+item.connectionDirection+'s'}</small>}
    {item.source?.free_tier===false&&<small className="wf-paid">Paid / BYO</small>}
    {item.source?.free_tier===null&&<small className="wf-paid">BYO · access varies</small>}
   </button>
@@ -54,14 +55,17 @@ export function NodeLibrary({items,query,setQuery,category,setCategory,includePa
  </>;
 }
 
-export function QuickAdd({items,includePaid,setIncludePaid,favorites,onFavorite,onAdd,onClose}){
- const dialog=useRef(null),search=useRef(null),[query,setQuery]=useState(''),[category,setCategory]=useState('all');
+export function QuickAdd({items,includePaid,setIncludePaid,favorites,onFavorite,onAdd,onClose,connectionLabel,error}){
+ const dialog=useRef(null),search=useRef(null),portList=useRef(null),[query,setQuery]=useState(''),[category,setCategory]=useState('all'),[choice,setChoice]=useState(null);
  useEffect(()=>{const element=dialog.current,previous=document.activeElement;element.showModal();search.current?.focus();return()=>{if(element.open)element.close();if(previous?.isConnected)previous.focus({preventScroll:true});};},[]);
+ useEffect(()=>{if(choice)portList.current?.querySelector('[data-connection-port]')?.focus();},[choice]);
+ function choose(item){if(item.connectionPorts?.length>1)setChoice(item);else onAdd(item,item.connectionPorts?.[0]?.port);}
  return <dialog ref={dialog} className="wf-quick-add" aria-labelledby="wf-quick-add-title" onCancel={event=>{event.preventDefault();onClose();}}
   onClick={event=>{if(event.target===event.currentTarget)onClose();}}>
-  <div className="wf-quick-add-header"><h2 id="wf-quick-add-title">Add a node</h2><button type="button" onClick={onClose} aria-label="Close node search">×</button></div>
-  <div className="wf-quick-add-body"><NodeLibrary items={items} query={query} setQuery={setQuery} category={category} setCategory={setCategory}
-   includePaid={includePaid} setIncludePaid={setIncludePaid} favorites={favorites} onFavorite={onFavorite} onAdd={onAdd} quick searchRef={search}/></div>
+  <div className="wf-quick-add-header"><h2 id="wf-quick-add-title">{connectionLabel?'Add & connect':'Add a node'}</h2><button type="button" onClick={onClose} aria-label="Close node search">×</button></div>
+  {connectionLabel&&<p className="wf-connect-context">{connectionLabel}</p>}{error&&<p className="wf-error" role="alert">{error}</p>}
+  <div className="wf-quick-add-body">{choice?<section className="wf-connection-ports" ref={portList}><button type="button" onClick={()=>{setChoice(null);requestAnimationFrame(()=>search.current?.focus());}}>← Back to nodes</button><h3>{choice.name}</h3><p>Choose the {choice.connectionDirection} to connect.</p>{choice.connectionPorts.map(port=><button type="button" className="wf-connection-port" data-connection-port={port.port} key={port.port} onClick={()=>onAdd(choice,port.port)}><strong>{port.label}</strong><span>{port.port} · {port.type}</span></button>)}</section>:<NodeLibrary items={items} query={query} setQuery={setQuery} category={category} setCategory={setCategory}
+   includePaid={includePaid} setIncludePaid={setIncludePaid} favorites={favorites} onFavorite={onFavorite} onAdd={choose} quick searchRef={search}/>}</div>
   <p className="wf-quick-add-help">Enter adds the first search result. Arrow keys browse results. Esc closes.</p>
  </dialog>;
 }

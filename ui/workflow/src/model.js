@@ -73,7 +73,7 @@ export const BUILTINS=[
 
 export function enableDataBinding(request){if(RESEARCH_METHODS.has(request.method))return enableResearchBinding(request);if(!DATA_METHODS.has(request.method))throw Error('This model uses explicit parameters or its dedicated selection contract.');const next=clone(request);next.params={...(next.params||{})};for(const key of ['prices','returns','series','observations','quotes','holdout_expiries'])delete next.params[key];next.dataset_id=null;if(!request.method.endsWith('_calibrate'))next.value_field=next.value_field||'close';return next;}
 export function removeNodes(graph,identifiers){const ids=new Set(identifiers),next=clone(graph);next.nodes=next.nodes.filter(n=>!ids.has(n.id));next.edges=next.edges.filter(e=>!ids.has(e.from.node)&&!ids.has(e.to.node));next.layout.nodes=Object.fromEntries(Object.entries(next.layout.nodes).filter(([id])=>!ids.has(id)));return next;}
-export function createRunLoader({gate,fetchReceipt,fetchWorkflow,onStart,onCommit,onError,onFinish}){
+export function createRunLoader({gate,fetchReceipt,fetchWorkflow,fetchGraph,onStart,onCommit,onError,onFinish}){
  let intent=0;
  return {
   intent:()=>intent,
@@ -86,7 +86,16 @@ export function createRunLoader({gate,fetchReceipt,fetchWorkflow,onStart,onCommi
     if(!gate.isCurrent(token))return null;
     const workflow=await fetchWorkflow(receipt.workflow_id);
     if(!gate.isCurrent(token))return null;
-    const value={receipt,workflow};onCommit(value);return value;
+    let graph;
+    if(fetchGraph){
+     graph=await fetchGraph(receipt);
+     if(!gate.isCurrent(token))return null;
+     if(receipt.id!==id||workflow.id!==receipt.workflow_id||workflow.receipt_hash!==receipt.workflow_receipt_hash||workflow.status!==receipt.status
+      ||!graph?.graph||graph.receipt?.graph_id!==receipt.graph_id||graph.receipt.revision!==receipt.graph_revision||graph.receipt.receipt_hash!==receipt.graph_receipt_hash)
+      throw Error('The selected run, workflow and saved graph revision do not match. Reopen the run.');
+     validateGraphDocument(graph.graph);
+    }
+    const value={receipt,workflow,...(fetchGraph?{graph}:{})};onCommit(value);return value;
    }catch(error){if(gate.isCurrent(token))onError?.(error);return null;}
    finally{if(gate.isCurrent(token))onFinish?.();}
   }

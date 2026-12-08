@@ -14,7 +14,7 @@
           "title": "Workflow is the primary workspace",
           "route": "workflow",
           "minutes": 1,
-          "body": "Open Workflow. Node library groups sources by topic, analysis by discipline, and visualizations by type. Expand folders or search names and categories; star useful nodes for Favorites. Double-click empty canvas or choose Add node for quick search; arrows select, Enter inserts, Escape closes. Select a node to edit Inspector. Data, Chart, Runs and Project inspect retained outputs. Standard workflows do not require custom code."
+          "body": "Open Workflow. Node library groups sources by topic, analysis by discipline, and visualizations by type. Expand folders or search names and categories; star useful nodes for Favorites. Double-click empty canvas or choose Add node for quick search; arrows select, Enter inserts, Escape closes. Drop a socket cable on empty canvas to search compatible nodes and insert one with its connection. Select a node to edit Inspector. Data, Chart, Runs and Project inspect retained outputs. Standard workflows do not require custom code."
         },
         {
           "id": "canvas-explicit-actions",
@@ -126,7 +126,7 @@
           "title": "Add charts, maps, globes and retained pixels",
           "route": "workflow",
           "minutes": 1,
-          "body": "Open Visualizations in Node library: Tables, 2D plots, Financial charts, 3D plots, Maps & globes, Hierarchy & flows, or Images & rasters. Choose one of the 32 presets, connect Data and select typed mappings. Inspect Data and Chart outputs, samples/exclusions, masks and source hashes. Explorer also provides PNG/SVG/CSV/spec controls. A display sample does not change model inputs."
+          "body": "Open Visualizations in Node library: Tables, 2D plots, Financial charts, 3D plots, Maps & globes, Hierarchy & flows, or Images & rasters. Choose one of the 32 presets, connect Data and select typed mappings. Successful plot runs open Chart directly; Runs also offers Open chart. Inspect samples/exclusions, masks and source hashes. Panning and moving nodes preserve the saved output; edited requests or wiring require a new run. Explorer also provides PNG/SVG/CSV/spec controls. A display sample does not change model inputs."
         },
         {
           "id": "canvas-run",

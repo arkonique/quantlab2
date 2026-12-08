@@ -12,6 +12,20 @@ Choose **Add node** or double-click empty canvas space for quick search. Arrow
 keys select a result, Enter inserts it at the chosen position, and Escape
 closes the search. Adding a node does not run a connector or calculation.
 
+Drag a socket's cable onto empty canvas space to search for compatible nodes.
+Choosing a node inserts it near the drop point and connects the compatible
+socket. If it has several compatible sockets, choose which one to connect.
+Escape cancels the search without changing the graph. You can also drag
+backward from an input to find a source for it.
+
+Successful runs open their final chart in **Chart**. **Runs** also provides
+**Open chart** for completed plot outputs. The preview shows the saved plot and
+its source information; the full **Explorer** has the editing and export tools.
+Panning, zooming and moving nodes retain the output's original revision label.
+Changes to requests, mappings or connections mark the output as prior evidence
+until the changed graph is run. Saving and reproduction still retain the exact
+graph revision, including its layout.
+
 A research graph is an editable recipe. It compiles into the existing research
 workflow runner; it does not introduce another numerical engine, source adapter
 or code execution environment. Python, SQL and C++ nodes use the existing isolated
