@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://schemas.microsoft.com/packaging/2013/05/nuspec.xsd">
+  <metadata>
+    <id>QuantLab2.Windows</id>
+    <version>0.12.2</version>
+    <authors>QuantLab2 project</authors>
+    <description>Verified QuantLab2 Windows x64 application, including native C++ desktop and research engine, web interface and Python host. Application payload under tools/QuantLab2; not a .NET reference library. Setup is explicit and no NuGet install scripts execute.</description>
+    <projectUrl>https://github.com/arkonique/quantlab2</projectUrl>
+    <repository type="git" url="https://github.com/arkonique/quantlab2" commit="8fdac2bfa93c43367e87e529f4c12b428d5e064f" />
+    <readme>README.md</readme>
+    <requireLicenseAcceptance>false</requireLicenseAcceptance>
+    <tags>QuantLab2 Windows application C++ quantitative-research</tags>
+  </metadata>
+  <files>
+    <file src="$PayloadRoot$\**\*" target="tools\QuantLab2" />
+    <file src="$PackageReadme$" target="README.md" />
+  </files>
+</package>

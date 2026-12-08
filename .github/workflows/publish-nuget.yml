@@ -1,0 +1,106 @@
+name: Publish verified Windows package
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Published release version (major.minor.patch)
+        required: true
+        type: string
+        default: '0.12.2'
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: publish-nuget-${{ github.repository }}-${{ inputs.version }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - name: Verify release, publish and verify registry bytes
+        shell: pwsh
+        env:
+          PACKAGE_VERSION: ${{ inputs.version }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DOTNET_NOLOGO: 'true'
+          DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $version = $env:PACKAGE_VERSION
+          if ($version -cnotmatch '^(0|[1-9][0-9]{0,8})\.(0|[1-9][0-9]{0,8})\.(0|[1-9][0-9]{0,8})$') { throw 'Use numeric major.minor.patch.' }
+          $repo = $env:GITHUB_REPOSITORY
+          if ($repo -notmatch '^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$') { throw 'Invalid repository context.' }
+          $owner = $repo.Split('/')[0]
+          $tempRoot = [IO.Path]::GetFullPath($env:RUNNER_TEMP)
+          $work = Join-Path $tempRoot ('quantlab2-nuget-' + [guid]::NewGuid().ToString('N'))
+          $stage = 'Release verification'
+          New-Item -ItemType Directory -Path $work | Out-Null
+          try {
+            $env:DOTNET_CLI_HOME = $work
+            $env:NUGET_HTTP_CACHE_PATH = Join-Path $work 'cache'
+            $headers = @{ Authorization = "Bearer $env:GITHUB_TOKEN"; Accept = 'application/vnd.github+json'; 'X-GitHub-Api-Version' = '2022-11-28' }
+            $repository = Invoke-RestMethod "https://api.github.com/repos/$repo" -Headers $headers
+            if (-not $repository.private) { throw 'This workflow requires a private repository.' }
+            $release = Invoke-RestMethod "https://api.github.com/repos/$repo/releases/tags/v$version" -Headers $headers
+            if ($release.tag_name -cne "v$version" -or $release.draft -or $release.prerelease) { throw 'Use a published stable release.' }
+            $name = "QuantLab2.Windows.$version.nupkg"
+            $downloadHeaders = $headers.Clone(); $downloadHeaders.Accept = 'application/octet-stream'
+            foreach ($filename in @($name, "$name.sha256")) {
+              $assets = @($release.assets | Where-Object { $_.name -ceq $filename -and $_.state -eq 'uploaded' })
+              if ($assets.Count -ne 1) { throw 'The release must contain exactly one package and checksum asset.' }
+              Invoke-WebRequest "https://api.github.com/repos/$repo/releases/assets/$($assets[0].id)" -Headers $downloadHeaders -OutFile (Join-Path $work $filename)
+            }
+            $checksum = (Get-Content -LiteralPath (Join-Path $work "$name.sha256") -Raw).Trim()
+            if ($checksum -cnotmatch ('^([0-9a-fA-F]{64})  ' + [regex]::Escape($name) + '$')) { throw 'Invalid package checksum file.' }
+            $expected = $Matches[1].ToLowerInvariant()
+            $package = Join-Path $work $name
+            if ((Get-FileHash -LiteralPath $package -Algorithm SHA256).Hash.ToLowerInvariant() -cne $expected) { throw 'Release package checksum failed.' }
+            $archive = [IO.Compression.ZipFile]::OpenRead($package)
+            try {
+              $entries = @($archive.Entries | Where-Object { $_.FullName -ceq 'QuantLab2.Windows.nuspec' })
+              if ($entries.Count -ne 1) { throw 'Package manifest is missing.' }
+              $settings = [Xml.XmlReaderSettings]::new(); $settings.DtdProcessing = [Xml.DtdProcessing]::Prohibit; $settings.XmlResolver = $null
+              $reader = [Xml.XmlReader]::Create($entries[0].Open(), $settings)
+              try { $spec = [Xml.XmlDocument]::new(); $spec.Load($reader) } finally { $reader.Dispose() }
+              if ($spec.package.metadata.id -cne 'QuantLab2.Windows' -or $spec.package.metadata.version -cne $version -or $spec.package.metadata.repository.url -cne "https://github.com/$repo") { throw 'Package ID, version or repository differs.' }
+            } finally { $archive.Dispose() }
+            $stage = 'NuGet publication'
+            $sdk = (& dotnet --version).Trim()
+            if ($LASTEXITCODE -ne 0 -or [version]($sdk.Split('-')[0]) -lt [version]'9.0') { throw 'The runner requires .NET SDK 9 or newer.' }
+            $config = Join-Path $work 'nuget.config'
+            '<configuration><packageSources><clear /></packageSources></configuration>' | Set-Content -LiteralPath $config -Encoding utf8
+            $source = "https://nuget.pkg.github.com/$owner/index.json"
+            & dotnet nuget add source $source --name github --username $owner --password $env:GITHUB_TOKEN --store-password-in-clear-text --configfile $config
+            if ($LASTEXITCODE -ne 0) { throw 'NuGet source setup failed.' }
+            & dotnet nuget push $package --source github --api-key $env:GITHUB_TOKEN --configfile $config --skip-duplicate --timeout 180
+            if ($LASTEXITCODE -ne 0) { throw 'NuGet push failed.' }
+            $stage = 'Registry download verification'
+            $basic = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes("${owner}:$env:GITHUB_TOKEN"))
+            $registryHeaders = @{ Authorization = "Basic $basic" }
+            $index = Invoke-RestMethod $source -Headers $registryHeaders
+            $resources = @($index.resources | Where-Object { $_.'@type' -eq 'PackageBaseAddress/3.0.0' })
+            if ($resources.Count -ne 1) { throw 'NuGet package content endpoint is missing.' }
+            $base = [uri]$resources[0].'@id'
+            if ($base.Scheme -ne 'https' -or $base.Host -ne 'nuget.pkg.github.com' -or $base.Port -ne 443 -or $base.UserInfo -or $base.Query -or $base.Fragment -or -not $base.AbsolutePath.StartsWith("/$owner/", [StringComparison]::OrdinalIgnoreCase)) { throw 'Unexpected registry content origin.' }
+            $id = 'quantlab2.windows'
+            $url = $base.AbsoluteUri.TrimEnd('/') + "/$id/$version/$id.$version.nupkg"
+            $verified = Join-Path $work 'registry.nupkg'
+            for ($attempt = 0; $attempt -lt 6; $attempt++) {
+              try { Invoke-WebRequest $url -Headers $registryHeaders -OutFile $verified; break }
+              catch { if ($attempt -eq 5) { throw }; Start-Sleep -Seconds 5 }
+            }
+            if ((Get-FileHash -LiteralPath $verified -Algorithm SHA256).Hash.ToLowerInvariant() -cne $expected) { throw 'Published registry bytes differ from the release asset.' }
+            $page = "https://github.com/users/$owner/packages/nuget/package/QuantLab2.Windows"
+            if ($repository.owner.type -eq 'Organization') { $page = "https://github.com/orgs/$owner/packages/nuget/package/QuantLab2.Windows" }
+            "### QuantLab2.Windows $version`n`n[Verified package]($page)`n`nSHA256: ``$expected```n`nRegistry download matches the release asset byte for byte." | Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY
+          } catch { throw "$stage failed. Check the release assets and repository package permissions." }
+          finally {
+            $prefix = $tempRoot.TrimEnd([IO.Path]::DirectorySeparatorChar) + [IO.Path]::DirectorySeparatorChar
+            $resolved = [IO.Path]::GetFullPath($work)
+            if ($resolved.StartsWith($prefix, [StringComparison]::OrdinalIgnoreCase) -and (Test-Path -LiteralPath $resolved)) { Remove-Item -LiteralPath $resolved -Recurse -Force }
+          }
