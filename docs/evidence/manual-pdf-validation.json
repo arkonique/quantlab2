@@ -18,47 +18,47 @@
     {
       "filename": "USER_MANUAL.pdf",
       "pages": 27,
-      "bytes": 5342095,
-      "sha256": "9b0564a0ec5fda02b18103143024cd0299765999a41191daf33ab40594cc6675",
-      "extracted_characters": 46131,
-      "source_markdown_sha256": "751572804f5cf3e8055a2a78788d205dacf178099912a33ecfa3fb80aa4da45c"
+      "bytes": 5515842,
+      "sha256": "d707ed771501b5f180ef0872476d5118c23d06f34585ee03fcb9784e96f41892",
+      "extracted_characters": 46870,
+      "source_markdown_sha256": "56e1426a925de1c616060bd3e983a5bb2b53751320e481a6a600cc25fa48a4b4"
     },
     {
       "filename": "RESEARCH_MANUAL.pdf",
       "pages": 18,
-      "bytes": 2302289,
-      "sha256": "5c32bac86e650aaf59a179fbeb18a22787bda928ba2ff8ad7bedb7f67ca7f3a4",
+      "bytes": 2517160,
+      "sha256": "68eab6ecef76bcebe2ce2f436c39ae1baa3d82d023c8df16abb26f997e831fff",
       "extracted_characters": 37194,
       "source_markdown_sha256": "3ab6d85ece3b1e9d0342a48baeb14a45cf573b8861e96e285a43ee66ad213f18"
     },
     {
       "filename": "REFERENCE_MANUAL.pdf",
       "pages": 281,
-      "bytes": 1568666,
-      "sha256": "3bc1b522461a929e78e153dc1a5ca49c17012e85365ca0fc64e132706686fd02",
-      "extracted_characters": 447063,
-      "source_markdown_sha256": "fc2862e7c175698f5e669f37976e6eafc3ba678220839170f8c2ee91c1f586e4"
+      "bytes": 1647678,
+      "sha256": "9ed3285c1b5017ce9b382abd1ec03ee4c5712dc2761cf1b939cc86132094b233",
+      "extracted_characters": 447306,
+      "source_markdown_sha256": "21fb679f1445ca537410e290bc4791c8fee10d3f5f82c5d24ff4bda7c0f00b5a"
     },
     {
       "filename": "LIMITATIONS.pdf",
       "pages": 8,
-      "bytes": 727836,
-      "sha256": "de0e5df7b830283d627907a4450a86d997cf11bd252c422b04e5e15d89d4a79f",
+      "bytes": 830107,
+      "sha256": "6424556d0db3f75fd788b2ad69ac3b7a8bdfbb63f4044dc598263a6cf5eb38e2",
       "extracted_characters": 15384,
       "source_markdown_sha256": "a451b14ecd9a725093f814e2db6155ab7dcdc96d3aa99407be47635bd347e47e"
     },
     {
       "filename": "TUTORIAL_WORKBOOK.pdf",
       "pages": 20,
-      "bytes": 1108847,
-      "sha256": "afe20e7a5e2419352eeae4c899db3a8ca704b1352400a9c5b99262a2288ec566",
+      "bytes": 1190791,
+      "sha256": "4debcb2d572b31caa02b5bd2b3501ac1809377a608a12131795f7d3a76f2639d",
       "extracted_characters": 39981,
       "source_markdown_sha256": "1d1d6795ef599ed2931339645253d300e0afd6cdba49102621ad0da7106fbacb"
     }
   ],
   "structural_review": {
     "status": "passed",
-    "report_sha256": "2e6c083c3424a42df73f1c49ac6d6ef6b346eab2e0035b59a19d3b728875edae",
+    "report_sha256": "986024b6a2b56aabe37ed7ab9ad642dd7d5a36cec42789ab6a68b86fc58a4a36",
     "pages_checked": 354,
     "bookmarks_checked": 410,
     "image_placements_checked": 21,
@@ -94,7 +94,6 @@
         20,
         21,
         23,
-        24,
         25,
         27
       ],
@@ -106,13 +105,8 @@
         5,
         6,
         7,
-        9,
         11,
-        13,
         14,
-        15,
-        16,
-        17,
         18
       ],
       "REFERENCE_MANUAL.pdf": [
@@ -145,16 +139,12 @@
         3,
         4,
         7,
-        9,
         11,
-        12,
-        13,
-        14,
         18,
         20
       ]
     },
-    "reviewed_page_count": 66,
+    "reviewed_page_count": 56,
     "workflow_photo_pages": {
       "USER_MANUAL": {
         "workflow-overview.png": [
@@ -196,11 +186,11 @@
     },
     "findings": [
       "All five covers, contents and sampled final pages retain consistent serif headings, sans-serif body, orange rules and the explicit 2026-12-08 footer date.",
-      "All 14 embedded refreshed screenshot assets were reviewed on their rendered PDF pages and at enlarged size. The actual native glass-style UI and node library remain legible; source screenshot contents were not redrawn.",
-      "Screenshot section headings now stay with their images. Project and optional-code images are present under the current manual headings.",
+      "All 14 embedded refreshed screenshot assets were reviewed on their rendered PDF pages and at enlarged size. The actual native glass-style UI, compact navigation rail, node library and minimap remain legible; source screenshot contents were not redrawn.",
+      "Screenshot section headings stay with their images; the saved earthquake globe, runtime input selection and source-quality details remain visible in the refreshed captures. Project and optional-code images are present under the current manual headings.",
       "Reviewed text, real retained Sentinel-2 inputs and intentional causal failure retain distinct captions and simulation/publication limitations.",
       "Sampled navigation, product-study and combined-study tables wrap within margins; method/source/command/tour reference entries and the bounded Vancouver chart show no observed clipping or overlap.",
-      "No remaining PDF visual formatting defect was observed in the 66 selected pages. All 354 pages passed structural checks; full visual page-by-page inspection is not claimed."
+      "No remaining PDF visual formatting defect was observed in the 56 selected pages. All 354 pages passed structural checks; full visual page-by-page inspection is not claimed."
     ],
     "issues": [],
     "all_embedded_refreshed_screenshot_pages": {
@@ -280,43 +270,55 @@
     },
     "source_only_review": {
       "filename": "workspace.jpg",
-      "sha256": "2b94b3d9791b9a519809991cd61641f1f3466c482e2e6e74ea9ccc3299a23742",
+      "sha256": "d84996d6be4a609604bc671b90a86f3b3cf76325ba6d2dbe0ffb4f743003f591",
       "viewed": true,
       "scope": "Distinct empty-workspace capture of the same general workspace topic, reviewed as a source-only legacy asset. The populated workspace-current.png capture is separately embedded and reviewed in the PDF.",
       "pixel_identical_to_embedded_workspace_current": false
     },
     "all_pages_visually_inspected": false,
-    "scope": "66 selected rendered pages reviewed, including contact sheets and enlarged critical screenshot/table/reference pages; all 354 pages checked structurally. The 281-page reference was sampled visually, not inspected page by page."
+    "scope": "56 selected rendered pages reviewed, including contact sheets and enlarged critical screenshot/table/reference pages; all 354 pages checked structurally. The 281-page reference was sampled visually, not inspected page by page."
   },
   "actual_app_screenshot_sha256": {
-    "workspace.jpg": "2b94b3d9791b9a519809991cd61641f1f3466c482e2e6e74ea9ccc3299a23742",
-    "setup-ibkr-off.jpg": "c790d7c20718be0640f1023202c16a7553b6ab6e63f70f5261ca491091dbbeae",
-    "models.jpg": "29bf15f41f4eeb633d7628d2d5a5ed250fd047ee3fdf71f438e186f662538275",
-    "options-result.jpg": "a9d085ccf25f108d6125ce944e3115faaa4b66f459f05df5ca8998279faa17e5",
-    "shipping-source.jpg": "e74e969465977023e796f412112235d7af0d7b38662818444a25a8d0188e9698",
-    "workspace-current.png": "c24217e05f6df85f588dc00dde97b27d5c7b69aeb0958bb59222523e8f2b760c",
-    "research-project.png": "caab5ca15fac9dec1b172e613e9be483b6b7b87ca932a55e9f2ad8297b0b732e",
-    "research-code.png": "0b48bb8dc263a26cf7a9246556309ba368943c32b287f975cb0d6a0e58d21113",
-    "research-code-inputs.png": "62e04a084fa695b33efd0d920d10987635efb312aa04fcc11195858e1001a4e2",
-    "explorer-globe.png": "15c44308eb5f0c115518dc3f3bc18fc2af27eeb73ad2696a7c5246b5600aa3d8",
-    "workflow-overview.png": "d0e0c3593b0000a2bdd5ec778d2392ec89701c86778202ca1b6a0af99a4e7da5",
-    "workflow-native-mapping.png": "ee0316a8a2e0c953f481bc5386e6365bdd5914de9ef548581333291d03949c02",
-    "workflow-text-review.png": "4a567ad0c5a902c8eaa813dd7f13a7acdeb1821ba4ef9670dee95f1690125cc6",
-    "workflow-raster-join.png": "fc20e09733d2b8b2eea5dbdc2204bfdbc102f7bc435048da05c5d6ef414f90cd",
-    "workflow-failure.png": "bafdd36f0434219ab6c783a94c2c96d83e0217e7e153d5a57a0e79bf2e31efe4"
+    "workspace.jpg": "d84996d6be4a609604bc671b90a86f3b3cf76325ba6d2dbe0ffb4f743003f591",
+    "setup-ibkr-off.jpg": "2daaf36636621129f41db2a5b2bfa7b6c1f94f8db30e3d29920458a56b805927",
+    "models.jpg": "36b977d636dee2bd2b609166571f6ccadd0b6bcb4db0cc6465b09a6e04de767c",
+    "options-result.jpg": "603ebd5eae712415abd8cfe684d523149a241a08386747f2d287950b0de7baf5",
+    "shipping-source.jpg": "2991d955462038031a5b259017d64a36198e7e788d80ecc468d30ad7d3d2208e",
+    "workspace-current.png": "898bf0d9d33423dc61fbec19e3b7fbf08a3eb69f60924c4268027bd9e712172f",
+    "research-project.png": "5b337724db63fdb331101c5167b7345cb5ec3e796a71dca9733ae753fce976b8",
+    "research-code.png": "25b826ccd74b1af1c23f107138b489d69c66d1f62ce820d9eb7999e815e5cc83",
+    "research-code-inputs.png": "a801f2873869297edc162a6d6f0a1a17271fc2f6ae09739083bd26cbfb853471",
+    "explorer-globe.png": "fda35dbf85bb9d7ede4bc3840673da8ed580d936f012e7b0c18b2add1b0857c9",
+    "workflow-overview.png": "4bece35b68ae1d920191726b12f6dbcc46fa5f1d49b1d14b4c2407a101ccfc52",
+    "workflow-native-mapping.png": "da6f766cb88bc51f591e0eae993daca808228619c1bd9b513811ee668f451ad3",
+    "workflow-text-review.png": "8df414ce491926d4e33360092f21c08449ba4727bbf15e881035e2bb7a5cb5c8",
+    "workflow-raster-join.png": "d0e13a9539d4766a4587710c4ddb3fb2b578020533e7d5843f76ec81cb6b6573",
+    "workflow-failure.png": "3c824fe40f936e19a0a011d8af94e7deb54df266c1913e0385e061a632b97f43"
   },
-  "local_validation_receipt_hash": "a4e43b6eeefa5a5065c5670340e7f38ea203628b3f6bb16584addd7dc6adf743",
+  "local_validation_receipt_hash": "88787077a93610c1d12620fc2ea44b7178879c43b8690362c791bcf09b24d16d",
   "photo_validation": {
     "status": "passed",
-    "receipt_hash": "2cb404ea1cc47fba9ef2d53f450923517fffa4386870cf36f499ddf7ad942fd4",
-    "manifest_sha256": "6d0c1af5baba1503913ce8dc904d052fe9572e38b6d54fa736afcc3a30bba95a",
+    "receipt_hash": "a799a90f707c126cc49b96cff5fb7d155e43d62b49f9eefe1a74477cd92a5d57",
+    "manifest_sha256": "136daf3a15d3e141056e74d30fc078d603f164fc23e40b2230b2908c82f6ef6f",
     "required_source_images_hash_verified": 15,
     "embedded_refreshed_source_images_reviewed": 14,
     "legacy_workspace_scope": "workspace.jpg is a distinct capture of the same workspace topic, reviewed separately as a source-only asset; workspace-current.png is reviewed on its embedded PDF page. They are not pixel-identical."
+  },
+  "extracted_text_privacy": {
+    "status": "passed",
+    "receipt_hash": "ef3a60790d4ff13fd985524742f55e0bc45ae0758a86b73e3b9c7de0b4b00303",
+    "pages_checked": 354,
+    "configured_eligible_fields": 32,
+    "unique_private_values_checked": 32,
+    "contact_tokens_checked": 1,
+    "matching_private_values": 0,
+    "private_values_logged": false,
+    "method": "Extract every PDF page using pypdf; match exact and whitespace-removed values. No extracted text or private values retained in this report.",
+    "scope": "Extracted PDF text only. Screenshot pixels have separate visual evidence; no OCR or broader privacy claim."
   },
   "documentation_generator_sha256": "b1e2abfbe4e9803b24c561e710fe3b1afc0908078db29c18097f0dbb4be17bae",
   "source_images_are_actual_app_captures": true,
   "all_pages_visually_inspected": false,
   "scope": "Manual PDF validation only; no overall release acceptance claim.",
-  "receipt_hash": "731bd016962d8be1340ae5fb98fa13c266597a4fa221d8085732c8952e99e271"
+  "receipt_hash": "6cd16d45d1bb4dd5fe50d9147e7a7949ea9fc0a9b128178a0521de0ca84575e4"
 }
