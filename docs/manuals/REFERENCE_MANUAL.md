@@ -9,8 +9,8 @@ live access, complete historical coverage or a user's entitlement.
 
 ## Interface and state contracts
 
-All clients use `quantlab.service.Service`. 99% of numerical computation runs in the
-warm persistent C++20 engine (`build/quantlab-core.exe`, compiled with `/O2 /openmp /arch:AVX2`
+All clients use `quantlab.service.Service`. Numerical computation runs in the
+persistent C++20 engine (`build/quantlab-core.exe`, compiled with `/O2 /openmp /arch:AVX2`
 and DirectCompute D3D11 HLSL GPU shaders for AMD Radeon, NVIDIA, and Intel GPUs);
 `cvar_optimize` and `convex_calibrate` use pinned native C++ HiGHS through
 the declared SciPy adapter. User Python custom nodes are automatically transpiled
@@ -20,7 +20,7 @@ fallback). Python handles orchestration, source connectors, plotting, and archiv
 
 | Interface | Entry | Authority and persistence |
 |---|---|---|
-| Native Windows Desktop | `build/QuantLab2.exe` | Own window, owned loopback backend and isolated WebView2 profile (standalone browser webapp removed) |
+| Native Windows Desktop | `build/QuantLab2.exe` | Own window, owned loopback backend, and isolated WebView2 profile |
 | Background Signal Listener | `build/quantlab-listener.exe` | Detached C++20 Windows System Tray daemon polling node-based listeners and firing Windows Toast alerts |
 | Terminal CLI | Terminal launcher / `python -m quantlab` | Trusted local user; global `--home` precedes command |
 | Local SDK | `LocalClient(home)` | Trusted local Python with current user's filesystem/credential authority |
@@ -2962,6 +2962,92 @@ Hypothetical complete sample:
 }
 ```
 
+### linear_prediction — Frozen linear prediction and price contributions
+
+Apply retained regression coefficients to held-out observations without fitting, with additive model contributions and forecast error diagnostics.
+
+Parameters: `factors`, `y`, `coefficients`, `intercept`, `baseline_value`.
+
+- Feature order and units must match the fitted coefficients.
+- The supplied coefficients must be frozen before evaluation; this method cannot establish their training provenance by itself.
+- Additive contributions are model attributions, not identified causal effects. Retrospective data does not establish historical tradability.
+
+Hypothetical complete sample:
+
+```json
+{
+  "factors": [
+    [
+      1
+    ],
+    [
+      2
+    ],
+    [
+      3
+    ]
+  ],
+  "y": [
+    0.01,
+    0.02,
+    0.025
+  ],
+  "coefficients": [
+    0,
+    0.01
+  ],
+  "intercept": true,
+  "baseline_value": 0
+}
+```
+
+### forecast_comparison — Out-of-sample forecast edge comparison (Clark-West & Diebold-Mariano)
+
+Compare frozen baseline and augmented holdout forecasts on identical targets using OOS R-squared, IC, directional accuracy, and Bartlett HAC Clark-West and Diebold-Mariano tests.
+
+Parameters: `baseline_predictions`, `baseline_residuals`, `augmented_predictions`, `augmented_residuals`, `hac_lags`, `alpha`.
+
+- Both models must evaluate identical held-out target observations using frozen ex-ante coefficients.
+- Set hac_lags to reflect multi-step overlapping forecast horizons (e.g., h for h-period overlapping returns).
+- Tests predictive accuracy on supplied holdout errors; does not adjust for multiple hypothesis testing or trading costs.
+
+Hypothetical complete sample:
+
+```json
+{
+  "baseline_predictions": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "baseline_residuals": [
+    0.02,
+    -0.01,
+    0.03,
+    -0.02,
+    0.015
+  ],
+  "augmented_predictions": [
+    0.012,
+    -0.008,
+    0.018,
+    -0.011,
+    0.009
+  ],
+  "augmented_residuals": [
+    0.008,
+    -0.002,
+    0.012,
+    -0.009,
+    0.006
+  ],
+  "hac_lags": 1,
+  "alpha": 0.05
+}
+```
+
 ### factor_model — Multifactor regression with Newey-West inference
 
 Column-pivoted Householder QR with Bartlett HAC coefficient covariance, residuals, and asymptotic inference.
@@ -3752,15 +3838,15 @@ Provider parameter template:
 }
 ```
 
-### kraken — Kraken public OHLC
+### kraken — Kraken public spot market data
 
 State: `implemented`. Free tier: True.
 
 No credential fields declared.
 
-Limitations: At most 720 recent venue-specific candles; current unfinished candle excluded. No exchange keys needed for public data.
+Limitations: The OHLC route keeps its recent-window/unfinished-candle limits. Level timestamps describe individual book levels, not an atomic whole-book clock. Ticker quotes do not report an exchange quote timestamp. Whole-lot and lot volumes remain separate.
 
-Docs url: https://docs.kraken.com/api/docs/rest-api/get-ohlc-data/
+Docs url: https://docs.kraken.com/api-reference/market-data/get-recent-trades
 
 Terms url: https://docs.kraken.com/api/docs/rest-api/get-ohlc-data/
 
@@ -3773,15 +3859,15 @@ Provider parameter template:
 }
 ```
 
-### coinbase — Coinbase Exchange candles
+### coinbase — Coinbase Exchange public spot market data
 
 State: `implemented`. Free tier: True.
 
 No credential fields declared.
 
-Limitations: At most 300 venue-specific candles. No account key required for this public endpoint.
+Limitations: Public trade side is the maker side and is labelled accordingly. Ticker time describes the last trade, not the quote. Level 2 returns a full aggregated source snapshot before local depth slicing, subject to an 8 MiB response cap; level 3 is deliberately unsupported. Auction fields and sequence are retained.
 
-Docs url: https://docs.cdp.coinbase.com/api-reference/exchange-api/rest-api/products/get-product-candles
+Docs url: https://docs.cdp.coinbase.com/api-reference/exchange-api/rest-api/products/get-product-book
 
 Terms url: https://docs.cdp.coinbase.com/api-reference/exchange-api/rest-api/products/get-product-candles
 
@@ -3794,15 +3880,15 @@ Provider parameter template:
 }
 ```
 
-### binance — Binance spot klines
+### binance — Binance public spot market data
 
 State: `implemented`. Free tier: True.
 
 No credential fields declared.
 
-Limitations: Geographical restrictions and venue terms apply. Do not circumvent unavailable venue access.
+Limitations: Venue terms and geographic restrictions apply. QuantLab2 does not switch hosts or proxies around unavailable access. Book update IDs are retained; book/quote timestamps absent from the response remain unknown. Current data is locally known at retrieval.
 
-Docs url: https://developers.binance.com/docs/binance-spot-api-docs/rest-api/market-data-endpoints
+Docs url: https://developers.binance.com/en/docs/catalog/core-trading-spot-trading/api/rest-api/market
 
 Terms url: https://developers.binance.com/docs/binance-spot-api-docs/rest-api/market-data-endpoints
 
@@ -3816,15 +3902,15 @@ Provider parameter template:
 }
 ```
 
-### defillama — DeFiLlama chain TVL
+### defillama — DeFiLlama TVL, stablecoins, fees and pool history
 
 State: `implemented`. Free tier: True.
 
 No credential fields declared.
 
-Limitations: Aggregate historical TVL. Attribution/provenance and endpoint coverage vary; premium data is separate.
+Limitations: Free yield /chart/{pool} is officially deprecated and can close; no permanent free-yield guarantee or paid API fallback. APY stays in percent, null components stay null, peg-unit supplies are not silently converted to USD, negative reported fees/revenue are retained. No economic signal or return is inferred from summary values.
 
-Docs url: https://defillama.com/docs/api
+Docs url: https://api-docs.defillama.com/llms-free.txt
 
 Terms url: https://defillama.com/docs/api
 
@@ -3857,13 +3943,13 @@ Provider parameter template:
 }
 ```
 
-### alpha_vantage — Alpha Vantage daily prices
+### alpha_vantage — Alpha Vantage prices / fundamentals / calendar
 
 State: `implemented`. Free tier: True.
 
 - `api_key`: API key; required; masked.
 
-Limitations: Free key and quota required. Implemented method is TIME_SERIES_DAILY (unadjusted), not every provider product.
+Limitations: Free key and quota required; each mode has its own contract and entitlement. Current official docs mark OVERVIEW and NEWS_SENTIMENT premium. Earnings-calendar dates are expected/upcoming, not confirmed announcements or a historical expectation-vintage archive; release session is a provider label without an exact time/timezone. Daily prices remain unadjusted. Fiscal dates are not publication timestamps. Quota/premium/schema messages reject ingestion.
 
 Docs url: https://www.alphavantage.co/documentation/
 
@@ -3965,13 +4051,13 @@ Provider parameter template:
 }
 ```
 
-### nasdaq_data_link — Nasdaq Data Link datasets
+### nasdaq_data_link — Nasdaq Data Link tables / time series
 
 State: `implemented`. Free tier: True.
 
 - `api_key`: API key; required; masked.
 
-Limitations: Each dataset has separate license/availability. Sample dataset identifier is illustrative and may need replacing.
+Limitations: The free account key accesses eligible datasets and limited provider samples; it does not unlock paid products or full histories. The default is a dated SHARADAR SEP sample, not current consolidated prices or a historical security master. Legacy time-series dataset requests remain available where the product still serves them; old examples can be discontinued.
 
 Docs url: https://docs.data.nasdaq.com/
 
@@ -3981,8 +4067,13 @@ Provider parameter template:
 
 ```json
 {
-  "dataset": "FRED/GDP",
-  "limit": 100
+  "mode": "table",
+  "table": "SHARADAR/SEP",
+  "filters": {
+    "ticker": "AAPL",
+    "date": "2018-09-04"
+  },
+  "limit": 5
 }
 ```
 
@@ -4176,15 +4267,15 @@ Provider parameter template:
 }
 ```
 
-### gdelt — GDELT DOC article discovery
+### gdelt — GDELT events / DOC article discovery
 
 State: `implemented`. Free tier: True.
 
 No credential fields declared.
 
-Limitations: DOC 2.0 article-link search over the last day. Duplicates and source bias apply. Does not license article full text.
+Limitations: Default bulk_events ingests one latest or explicitly selected UTC 15-minute event batch, bounded to 8 MiB compressed/expanded and 20,000 file rows. Selected normalized output is limited explicitly; full ZIP is retained. This is not keyword/full-text article search. DOC remains a separate mode and can return provider rate limits; no bypass or silent replacement occurs. SQLDATE and DATEADDED are separate clocks, and neither establishes independently verified article-publication availability.
 
-Docs url: https://blog.gdeltproject.org/gdelt-doc-2-0-api-debuts/
+Docs url: https://www.gdeltproject.org/data.html
 
 Terms url: https://blog.gdeltproject.org/gdelt-doc-2-0-api-debuts/
 
@@ -4192,18 +4283,18 @@ Provider parameter template:
 
 ```json
 {
-  "query": "inflation",
-  "limit": 50
+  "mode": "bulk_events",
+  "limit": 100
 }
 ```
 
-### github — GitHub repository releases
+### github — GitHub repository activity and releases
 
 State: `implemented`. Free tier: True.
 
 - `api_key`: Optional GitHub read-only token; optional; masked.
 
-Limitations: Read-only public release metadata; optional token improves limits. No account write actions.
+Limitations: Public current snapshots and bounded pages, not complete historical software adoption or company mappings. Editable text/counters are not backdated to creation. Commit clocks are assertions, not first-public times. Issues can include PRs and are explicitly marked. Continuation page numbers are candidates, not verified Link-header pagination; no star-account scraping, private resource discovery or automatic complete history.
 
 Docs url: https://docs.github.com/en/rest/releases/releases
 
@@ -4259,13 +4350,13 @@ Provider parameter template:
 }
 ```
 
-### openfda — openFDA drug enforcement reports
+### openfda — openFDA labels, safety reports and recalls
 
 State: `implemented`. Free tier: True.
 
-- `api_key`: API key; required; masked.
+- `api_key`: Optional API key (higher daily quota); optional; masked.
 
-Limitations: Free API key requested/required by this client. Reports do not establish causality or incidence.
+Limitations: Current FDA records and date semantics are not historical public-release vintages. Adverse reports do not establish causality or incidence; submitted labels are not proof of approval. API/no-match/rate-limit errors remain explicit; no empty success is invented for HTTP404. Optional free key is collected in setup and sent only to FDA. Pages are bounded and never automatically traverse a large result set.
 
 Docs url: https://open.fda.gov/apis/authentication/
 
@@ -4344,13 +4435,13 @@ Provider parameter template:
 }
 ```
 
-### tfl — Transport for London road disruptions
+### tfl — Transport for London roads / cameras
 
 State: `implemented`. Free tier: True.
 
 - `api_key`: Optional TfL app key; optional; masked.
 
-Limitations: Current roadway disruptions, not historic store footfall. Optional app key requested during setup.
+Limitations: Legacy disruptions remain available. Explicit cameras/camera_image modes retain current public roadway views up to 2 MiB; these are not private CCTV or historical footfall panels. Optional existing TfL app key applies only to API requests, never to image downloads. Capture time is unknown.
 
 Docs url: https://api.tfl.gov.uk/
 
@@ -4383,13 +4474,13 @@ Provider parameter template:
 }
 ```
 
-### ontario_511 — Ontario 511 roadway events
+### ontario_511 — Ontario 511 roads / cameras
 
 State: `implemented`. Free tier: True.
 
 - `api_key`: API key; required; masked.
 
-Limitations: Free developer key required. Roadway events only; not private retail CCTV or a footfall panel.
+Limitations: Legacy events remain available. Camera modes need the same free Ontario511 key already requested in setup. Only enabled views whose API-returned image URL is an approved 511on.ca/map/Cctv path are downloaded, up to 2 MiB. Provider verification/login restrictions are respected; other hosts are not fetched automatically. Capture time and image geotransform are unknown.
 
 Docs url: https://511on.ca/developers/doc
 
@@ -4403,7 +4494,7 @@ Provider parameter template:
 
 ### custom_rest — Bring your own REST API
 
-State: `configurable`. Free tier: False.
+State: `configurable`. Free tier: None.
 
 - `api_key`: Provider API key / access token; optional; masked.
 
@@ -4424,229 +4515,291 @@ Provider parameter template:
 }
 ```
 
-### yahoo_finance — Yahoo Finance / yfinance
+### yahoo_finance — Yahoo Finance (unofficial personal research)
 
-State: `manual`. Free tier: True.
+State: `implemented`. Free tier: True.
 
 No credential fields declared.
 
-Limitations: Unofficial wrapper; download permitted personal-use files externally and import CSV. No dependable licensed commercial adapter.
+Limitations: Unsupported unofficial endpoint, personal research only under provider data rights. 401/403/quotas are honored; no cookies, crumb or paid-download bypass. No delisting completeness or guaranteed adjustment accuracy. CSV import accepts files already available to the user; Yahoo official CSV downloads may require Gold.
 
 Docs url: https://github.com/ranaroussi/yfinance
 
-Terms url: https://github.com/ranaroussi/yfinance
+Terms url: https://legal.yahoo.com/us/en/yahoo/terms/product-atos/apiforydn/index.html
 
 Provider parameter template:
 
 ```json
-{}
+{
+  "symbol": "AAPL",
+  "start": "2026-11-30",
+  "end": "2026-12-05",
+  "limit": 1000
+}
 ```
 
-### stooq — Stooq
+### stooq — Stooq daily prices
 
-State: `manual`. Free tier: True.
+State: `implemented`. Free tier: True.
 
 No credential fields declared.
 
-Limitations: Manual CSV import. Automated downloads may be browser/CAPTCHA gated; client does not bypass access controls.
+Limitations: Live download currently returns a browser verification challenge in this environment. Import an official Stooq CSV obtained by the user; the adapter does not bypass browser challenges. No historical security-master completeness guarantee.
 
-Docs url: https://stooq.com/
+Docs url: https://stooq.com/q/d/?s=aapl.us
 
 Terms url: https://stooq.com/
 
 Provider parameter template:
 
 ```json
-{}
+{
+  "symbol": "aapl.us",
+  "start": "2026-11-30",
+  "end": "2026-12-04",
+  "limit": 1000
+}
 ```
 
-### sec_archive — SEC filing archive / Forms 4, 13F, 13D/G
+### sec_archive — SEC filing documents / archive XML
 
-State: `manual`. Free tier: True.
+State: `implemented`. Free tier: True.
 
-No credential fields declared.
+- `user_agent`: SEC application name + contact email (for downloads); optional; nonsecret setup field.
 
-Limitations: Use official archive links or import downloaded files. SEC submissions adapter indexes filing metadata; form-specific parsing is pending.
+Limitations: filing_text/document resolves the requested accession through official issuer submissions and requires an exact filename from that accession directory. Current bytes are known at local retrieval; acceptanceDateTime, filed date, report period and amendment flags remain separate. HTML extraction is visible text, not a replacement for unit/fiscal-aware XBRL. PDFs are retained exactly for explicit built-in digital text extraction; OCR is not included. Aggregate SEC fair-access limits apply across all clients.
 
-Docs url: https://www.sec.gov/edgar
-
-Terms url: https://www.sec.gov/edgar
-
-Provider parameter template:
-
-```json
-{}
-```
-
-### sedar_plus — SEDAR+
-
-State: `manual`. Free tier: True.
-
-No credential fields declared.
-
-Limitations: Official document/search export import. No documented general-purpose public API established.
-
-Docs url: https://www.sedarplus.ca/
-
-Terms url: https://www.sedarplus.ca/
-
-Provider parameter template:
-
-```json
-{}
-```
-
-### issuer_ir — Company investor-relations sites
-
-State: `manual`. Free tier: True.
-
-No credential fields declared.
-
-Limitations: Issuer-specific official downloads; preserve publication times and source URL. No generic website scraper.
-
-Docs url: https://www.sec.gov/edgar/searchedgar/companysearch
-
-Terms url: https://www.sec.gov/edgar/searchedgar/companysearch
-
-Provider parameter template:
-
-```json
-{}
-```
-
-### aqr — AQR Data Library
-
-State: `manual`. Free tier: True.
-
-No credential fields declared.
-
-Limitations: Import permitted downloaded research datasets. Dataset-specific terms apply; not a live price feed.
-
-Docs url: https://www.aqr.com/Insights/Datasets
-
-Terms url: https://www.aqr.com/Insights/Datasets
-
-Provider parameter template:
-
-```json
-{}
-```
-
-### occ — OCC public reports
-
-State: `manual`. Free tier: True.
-
-No credential fields declared.
-
-Limitations: Import official reports. Public summaries are not full OPRA quote/trade history.
-
-Docs url: https://www.theocc.com/market-data/market-data-reports
-
-Terms url: https://www.theocc.com/market-data/market-data-reports
-
-Provider parameter template:
-
-```json
-{}
-```
-
-### finra — FINRA Developer Center / fixed income
-
-State: `manual`. Free tier: True.
-
-No credential fields declared.
-
-Limitations: Dataset-specific credentials and entitlements; configure authorized REST endpoint with custom_rest. TRACE and short-interest products differ.
-
-Docs url: https://developer.finra.org/
-
-Terms url: https://developer.finra.org/
-
-Provider parameter template:
-
-```json
-{}
-```
-
-### issuer_rss — Issuer newsrooms / regulatory RSS
-
-State: `manual`. Free tier: True.
-
-No credential fields declared.
-
-Limitations: Source-specific feed import; link originals instead of republishing article text.
-
-Docs url: https://www.sec.gov/about/developer-resources
+Docs url: https://www.sec.gov/search-filings/edgar-search-assistance/accessing-edgar-data
 
 Terms url: https://www.sec.gov/about/developer-resources
 
 Provider parameter template:
 
 ```json
-{}
+{
+  "mode": "filing_text",
+  "cik": "320193",
+  "forms": [
+    "10-Q"
+  ],
+  "limit": 20
+}
 ```
 
-### indeed_hiring_lab — Indeed Hiring Lab
+### sedar_plus — SEDAR+ document-search export
 
-State: `manual`. Free tier: True.
+State: `implemented`. Free tier: True.
 
 No credential fields declared.
 
-Limitations: Import datasets under each repository license; aggregate hiring research rather than a complete jobs feed.
+Limitations: Import filing-search metadata, not full filing text, parsed financial statements or a certified Canadian ownership master. Submitted date is not first-publication time. Public document download limit is 30 files per batch; the CSV results list can be exported separately.
 
-Docs url: https://github.com/hiring-lab
+Docs url: https://systems.securities-administrators.ca/onlinehelp/general-help/search-sedar/search-and-download-documents/
 
-Terms url: https://github.com/hiring-lab
+Terms url: https://www.sedarplus.ca/
 
 Provider parameter template:
 
 ```json
-{}
+{
+  "mode": "import",
+  "limit": 1000
+}
 ```
 
-### product_reviews — Product pages / review sites
+### issuer_ir — Issuer IR documents / RSS
 
-State: `manual`. Free tier: True.
+State: `implemented`. Free tier: True.
 
 No credential fields declared.
 
-Limitations: User-authorized feeds/files only; no general scraper or assumed reuse permission.
+Limitations: The user selects a permitted public document URL with no query tokens/fragments. Private destinations and redirects are blocked; linked scripts/assets are never executed or fetched. Issuer ownership is not inferred from a URL. Source publication remains unknown unless separately supported; current document bytes become observed at retrieval. PDF text extraction is an explicit isolated-runtime operation; no paywalled transcript or OCR access is implied.
 
-Docs url: https://www.rfc-editor.org/rfc/rfc9309
+Docs url: https://www.rssboard.org/rss-specification
+
+Terms url: https://www.rfc-editor.org/rfc/rfc4287
+
+Provider parameter template:
+
+```json
+{
+  "mode": "document",
+  "url": "https://www.apple.com/newsroom/2025/10/apple-reports-fourth-quarter-results/",
+  "title": "Apple Q4 2025 earnings release"
+}
+```
+
+### aqr — AQR research datasets
+
+State: `implemented`. Free tier: True.
+
+No credential fields declared.
+
+Limitations: Download an official AQR workbook, then import its data sheet as CSV or XLSX. Confirm decimal vs percent units from that workbook; these are research portfolios, not AQR fund returns. No stable documented public REST API is assumed.
+
+Docs url: https://www.aqr.com/Insights/Datasets
+
+Terms url: https://www.aqr.com/Terms-of-Use
+
+Provider parameter template:
+
+```json
+{
+  "mode": "import",
+  "dataset": "Betting Against Beta equity factors daily",
+  "return_units": "decimal",
+  "source_url": "https://www.aqr.com/Insights/Datasets/Betting-Against-Beta-Equity-Factors-Daily",
+  "limit": 1000
+}
+```
+
+### occ — OCC daily contract volume
+
+State: `implemented`. Free tier: True.
+
+No credential fields declared.
+
+Limitations: Not OPRA quotes, option chains or a complete corporate-action master. Daily URL returns the requested month; normalized rows are filtered to requested date. OCC totals include futures; separate futures-table rows overlap and must not be added to OCC totals.
+
+Docs url: https://www.theocc.com/market-data/market-data-reports/other-market-data-info/batch-processing/volume-statistics-daily-batch-processing
+
+Terms url: https://www.theocc.com/specialpages/terms-and-conditions
+
+Provider parameter template:
+
+```json
+{
+  "date": "2026-12-04",
+  "limit": 1000
+}
+```
+
+### finra — FINRA free Treasury aggregates and short-sale volume
+
+State: `implemented`. Free tier: True.
+
+- `client_id`: FINRA free Public API client ID; optional; masked.
+- `client_secret`: FINRA Public API client secret; optional; masked.
+- `access_token`: Optional current FINRA access token; optional; masked.
+
+Limitations: Free Public account/client credentials required for Treasury API; import needs no credentials. Optional access_token expires; client_id/client_secret automatically obtain a fresh token. Public aggregate access is not licensed security-level TRACE trade history. Short-sale volume is neither short interest nor total market activity. Daily Treasury publication is next day; exact intraday publication time unknown. Provider notice checked 2026-12-08: Bills/TIPS information is incomplete since 2026-10-22; affected files/grids are pending regeneration. Check the current FINRA notice before using those categories.
+
+Docs url: https://developer.finra.org/docs
+
+Terms url: https://developer.finra.org/terms-of-service
+
+Provider parameter template:
+
+```json
+{
+  "mode": "treasury_daily",
+  "limit": 1000,
+  "offset": 0
+}
+```
+
+### issuer_rss — Issuer RSS / Atom and SEC structured-filing feed
+
+State: `implemented`. Free tier: True.
+
+- `user_agent`: SEC application name + contact email (for downloads); optional; nonsecret setup field.
+
+Limitations: SEC download requires application/contact User-Agent; issuer imports need no key. Arbitrary issuer URLs are provenance only and are not fetched. No full article scraping. Feed publication stamps are unverified provider assertions; Atom updated alone is not treated as initial publication.
+
+Docs url: https://www.sec.gov/data-research/structured-data/structured-disclosure-rss-feeds
+
+Terms url: https://www.sec.gov/about/developer-resources
+
+Provider parameter template:
+
+```json
+{
+  "mode": "sec_xbrl",
+  "limit": 100
+}
+```
+
+### indeed_hiring_lab — Indeed Hiring Lab job-postings indices
+
+State: `implemented`. Free tier: True.
+
+No credential fields declared.
+
+Limitations: CC BY 4.0 attribution to Indeed Hiring Lab required. Indices are not vacancy counts or real-time hiring data. A pinned Git commit preserves file version, not historical first availability.
+
+Docs url: https://github.com/hiring-lab/job_postings_tracker
+
+Terms url: https://github.com/hiring-lab/job_postings_tracker/blob/master/LICENSE
+
+Provider parameter template:
+
+```json
+{
+  "country": "CA",
+  "dataset": "aggregate",
+  "limit": 1000
+}
+```
+
+### product_reviews — Authorized product / review observations
+
+State: `implemented`. Free tier: True.
+
+No credential fields declared.
+
+Limitations: No generic retailer/site scraping and no assumed reuse permission. Product observations and sampling are user assertions; ratings/counts are not sales. Prices require currency labels. No review text aggregation or artificial publication timestamp.
+
+Docs url: https://www.rfc-editor.org/rfc/rfc4180
 
 Terms url: https://www.rfc-editor.org/rfc/rfc9309
 
 Provider parameter template:
 
 ```json
-{}
+{
+  "mode": "import",
+  "rating_max": 5,
+  "currency": "CAD",
+  "limit": 1000
+}
 ```
 
-### copernicus — Copernicus Data Space Sentinel
+### copernicus — Copernicus Sentinel imagery and STAC
 
-State: `manual`. Free tier: True.
+State: `implemented`. Free tier: True.
 
 No credential fields declared.
 
-Limitations: Connect an authorized STAC/OData endpoint using custom_rest or import metadata/files. Raster processing and authenticated asset downloads are pending.
+Limitations: Search/collections metadata; explicit asset mode downloads approved public PNG/JPEG/TIFF assets up to 8 MiB with source metadata and SHA256. catalog=earthsearch offers public Sentinel COG/preview assets. Native CDSE full products/S3 may require separate free registration; no paid/requester-pays downloads. Preview footprints do not establish a pixel transform.
 
-Docs url: https://documentation.dataspace.copernicus.eu/
+Docs url: https://documentation.dataspace.copernicus.eu/APIs/STAC.html
 
-Terms url: https://documentation.dataspace.copernicus.eu/
+Terms url: https://dataspace.copernicus.eu/terms-and-conditions
 
 Provider parameter template:
 
 ```json
-{}
+{
+  "mode": "search",
+  "bbox": [
+    -79.5,
+    43.5,
+    -79.2,
+    43.8
+  ],
+  "start": "2024-01-01",
+  "end": "2024-02-01",
+  "limit": 5
+}
 ```
 
-### landsat — USGS Landsat
+### landsat — Landsat imagery and STAC
 
-State: `manual`. Free tier: True.
+State: `implemented`. Free tier: True.
 
 No credential fields declared.
 
-Limitations: Import official imagery/metadata; dataset-specific account workflow. Typical 30 m data cannot resolve individual cars.
+Limitations: STAC search and approved-host image downloads up to 8 MiB. catalog=planetary_computer offers public rendered_preview pixels and Landsat COG assets with free ephemeral read signing; no subscription key is required. catalog=usgs assets can require free EarthExplorer sign-in. S3 requester-pays assets are never downloaded. Typical 30 m imagery cannot resolve individual cars.
 
 Docs url: https://www.usgs.gov/landsat-missions/landsat-data-access
 
@@ -4655,52 +4808,72 @@ Terms url: https://www.usgs.gov/landsat-missions/landsat-data-access
 Provider parameter template:
 
 ```json
-{}
+{
+  "mode": "search",
+  "bbox": [
+    -79.5,
+    43.5,
+    -79.2,
+    43.8
+  ],
+  "start": "2024-01-01",
+  "end": "2024-02-01",
+  "limit": 5
+}
 ```
 
-### nasa_earthdata — NASA Earthdata / GIBS
+### nasa_earthdata — NASA Earthdata GIBS imagery
 
-State: `manual`. Free tier: True.
+State: `implemented`. Free tier: True.
 
 No credential fields declared.
 
-Limitations: Import permitted metadata/rasters or configure provider API. OAuth and raster workflow not built into this adapter.
+Limitations: GIBS PNG colors are rendered browse products, not calibrated spectral bands or radiance arrays. WMS requested date may describe composites rather than each contributing acquisition. No unrequested nearest-date fallback, object counting or inferred historical publication.
 
-Docs url: https://www.earthdata.nasa.gov/data/tools/gibs
+Docs url: https://nasa-gibs.github.io/gibs-api-docs/python-usage/
 
-Terms url: https://www.earthdata.nasa.gov/data/tools/gibs
+Terms url: https://www.earthdata.nasa.gov/engage/open-data-services-and-software/data-and-information-policy
 
 Provider parameter template:
 
 ```json
-{}
+{
+  "mode": "gibs_layers",
+  "query": "DayNightBand",
+  "limit": 10
+}
 ```
 
-### municipal_open_data — Municipal open-data portals
+### municipal_open_data — Municipal CKAN and Socrata data
 
-State: `manual`. Free tier: True.
+State: `implemented`. Free tier: True.
 
 No credential fields declared.
 
-Limitations: Use custom_rest for JSON portals or import official CSVs. Each municipality has its own schema, rights and cadence.
+Limitations: 100 rows per request, bounded offsets, no automatic pagination. Per-city dataset schema/license/cadence vary. Public HTTPS origins only; private addresses, redirects and DNS rebinding are blocked. No publication date inferred from catalog-modified fields.
 
-Docs url: https://www.opendatasoft.com/
+Docs url: https://docs.ckan.org/en/latest/api/index.html
 
-Terms url: https://www.opendatasoft.com/
+Terms url: https://open.toronto.ca/open-data-license/
 
 Provider parameter template:
 
 ```json
-{}
+{
+  "platform": "ckan",
+  "mode": "search",
+  "query": "traffic",
+  "limit": 5
+}
 ```
 
 ### marine_cadastre — NOAA Marine Cadastre AIS
 
-State: `manual`. Free tier: True.
+State: `implemented`. Free tier: True.
 
 No credential fields declared.
 
-Limitations: Download/import permitted AIS files; streaming and large geospatial ingest are pending.
+Limitations: US-coastal AIS positions only. Import at most 4 MiB and 10,000 rows from a small NOAA AccessAIS export. Provider origin and original publication times are not established by importing a file. No complete global AIS, cargo manifest, realtime stream or automatic port-call inference.
 
 Docs url: https://marinecadastre.gov/ais/
 
@@ -4709,331 +4882,1424 @@ Terms url: https://marinecadastre.gov/ais/
 Provider parameter template:
 
 ```json
-{}
+{
+  "mode": "csv_import",
+  "csv_text": "MMSI,BaseDateTime,LAT,LON,SOG\n"
+}
 ```
 
-### canadabuys — CanadaBuys
+### canadabuys — CanadaBuys tender notices
 
-State: `manual`. Free tier: True.
+State: `implemented`. Free tier: True.
 
 No credential fields declared.
 
-Limitations: Import official export files or configure an authorized documented feed; no scraping.
+Limitations: No historical publication instant is inferred from date-only or timezone-free fields. Observation values retain provider units/scalar codes; transformations must be explicit.
 
-Docs url: https://canadabuys.canada.ca/en/tender-opportunities
+Docs url: https://canadabuys.canada.ca/en/procurement-and-contracting-data
 
-Terms url: https://canadabuys.canada.ca/en/tender-opportunities
+Terms url: https://open.canada.ca/en/open-government-licence-canada
 
 Provider parameter template:
 
 ```json
-{}
+{
+  "dataset": "new_tenders",
+  "limit": 1000
+}
 ```
 
 ### uspto — USPTO Open Data Portal
 
-State: `manual`. Free tier: True.
+State: `implemented`. Free tier: True.
 
-No credential fields declared.
+- `api_key`: API key (required for live API; not for JSON export import); optional; masked.
 
-Limitations: User registration/current API product required; configure documented REST feed. No assumed legacy endpoint.
+Limitations: Free registered USPTO.gov account/personalized key required for API; identity-verification requirements apply. Bounded application search/metadata only, not complete patent full text or all historical vintages. Real keyed validation requires your own eligible account.
 
-Docs url: https://data.uspto.gov/
+Docs url: https://data.uspto.gov/apis/getting-started
 
-Terms url: https://data.uspto.gov/
-
-Provider parameter template:
-
-```json
-{}
-```
-
-### broker_apis — Interactive Brokers / other broker APIs
-
-State: `manual`. Free tier: True.
-
-No credential fields declared.
-
-Limitations: Account-specific gateway/OAuth setup and exchange permissions. No order routes or broker execution implemented.
-
-Docs url: https://www.interactivebrokers.com/campus/ibkr-api-page/
-
-Terms url: https://www.interactivebrokers.com/campus/ibkr-api-page/
+Terms url: https://www.uspto.gov/terms-use-uspto-websites
 
 Provider parameter template:
 
 ```json
-{}
-```
-
-### earnings_calendar — EarningsCalendar.net
-
-State: `manual`. Free tier: False.
-
-- `api_key`: API key; required; masked.
-
-Limitations: BYO contract/account. Configure an authorized JSON REST endpoint with custom_rest; provider-specific OAuth, pagination and schema mapping may require an additional adapter. No prepaid entitlement or automatic redistribution rights.
-
-Docs url: https://api.earningscalendar.net/documentation
-
-Terms url: https://api.earningscalendar.net/documentation
-
-Provider parameter template:
-
-```json
-{}
-```
-
-### reddit — Reddit Data API
-
-State: `manual`. Free tier: False.
-
-- `api_key`: API key; required; masked.
-
-Limitations: BYO contract/account. Configure an authorized JSON REST endpoint with custom_rest; provider-specific OAuth, pagination and schema mapping may require an additional adapter. No prepaid entitlement or automatic redistribution rights.
-
-Docs url: https://redditinc.com/policies/data-api-terms
-
-Terms url: https://redditinc.com/policies/data-api-terms
-
-Provider parameter template:
-
-```json
-{}
-```
-
-### x_api — X API
-
-State: `manual`. Free tier: False.
-
-- `api_key`: API key; required; masked.
-
-Limitations: BYO contract/account. Configure an authorized JSON REST endpoint with custom_rest; provider-specific OAuth, pagination and schema mapping may require an additional adapter. No prepaid entitlement or automatic redistribution rights.
-
-Docs url: https://docs.x.com/
-
-Terms url: https://docs.x.com/
-
-Provider parameter template:
-
-```json
-{}
-```
-
-### planet — Planet imagery
-
-State: `manual`. Free tier: False.
-
-- `api_key`: API key; required; masked.
-
-Limitations: BYO contract/account. Configure an authorized JSON REST endpoint with custom_rest; provider-specific OAuth, pagination and schema mapping may require an additional adapter. No prepaid entitlement or automatic redistribution rights.
-
-Docs url: https://docs.planet.com/
-
-Terms url: https://docs.planet.com/
-
-Provider parameter template:
-
-```json
-{}
-```
-
-### maxar — Maxar imagery
-
-State: `manual`. Free tier: False.
-
-- `api_key`: API key; required; masked.
-
-Limitations: BYO contract/account. Configure an authorized JSON REST endpoint with custom_rest; provider-specific OAuth, pagination and schema mapping may require an additional adapter. No prepaid entitlement or automatic redistribution rights.
-
-Docs url: https://developers.maxar.com/
-
-Terms url: https://developers.maxar.com/
-
-Provider parameter template:
-
-```json
-{}
-```
-
-### airbus — Airbus imagery
-
-State: `manual`. Free tier: False.
-
-- `api_key`: API key; required; masked.
-
-Limitations: BYO contract/account. Configure an authorized JSON REST endpoint with custom_rest; provider-specific OAuth, pagination and schema mapping may require an additional adapter. No prepaid entitlement or automatic redistribution rights.
-
-Docs url: https://www.intelligence-airbusds.com/
-
-Terms url: https://www.intelligence-airbusds.com/
-
-Provider parameter template:
-
-```json
-{}
+{
+  "mode": "search",
+  "query": "applicationMetaData.applicationTypeLabelName:Utility",
+  "limit": 5
+}
 ```
 
 ### global_fishing_watch — Global Fishing Watch
 
-State: `manual`. Free tier: False.
+State: `implemented`. Free tier: True.
 
-- `api_key`: API key; required; masked.
+- `api_key`: Personal GFW API access token; required; masked.
 
-Limitations: BYO contract/account. Configure an authorized JSON REST endpoint with custom_rest; provider-specific OAuth, pagination and schema mapping may require an additional adapter. No prepaid entitlement or automatic redistribution rights.
+Limitations: CC BY-NC4.0 noncommercial licence: API/token access does not grant profit-directed or trading-use rights. No complete global fleet/raw tracking, guaranteed cargo/owner identity, or historical publication clocks. Grids use at most25 square degrees,31-day ranges and100000 retained rows; events at most1000/provider page; statistics at most366 days. Every transport response is capped at8MiB. GFW service/data lags and eligibility limits apply.
 
 Docs url: https://globalfishingwatch.org/our-apis/documentation
 
-Terms url: https://globalfishingwatch.org/our-apis/documentation
+Terms url: https://globalfishingwatch.org/our-apis/documentation/docs/license-rate-limits
 
 Provider parameter template:
 
 ```json
-{}
+{
+  "mode": "activity",
+  "dataset": "presence",
+  "bbox": [
+    103.7,
+    1.1,
+    104.0,
+    1.4
+  ],
+  "start": "2026-11-01",
+  "end": "2026-11-02",
+  "limit": 100,
+  "offset": 0
+}
 ```
 
-### opensky — OpenSky Network
+### opensky — OpenSky aircraft state vectors
 
-State: `manual`. Free tier: False.
+State: `implemented`. Free tier: True.
 
-- `api_key`: API key; required; masked.
+- `client_id`: Optional OpenSky OAuth API Client ID (use with client secret); optional; nonsecret setup field.
+- `client_secret`: Optional OpenSky OAuth API Client secret (use with client ID); optional; masked.
 
-Limitations: BYO contract/account. Configure an authorized JSON REST endpoint with custom_rest; provider-specific OAuth, pagination and schema mapping may require an additional adapter. No prepaid entitlement or automatic redistribution rights.
+Limitations: Current provider terms require written agreement for operational REST API integration and commercial/for-profit use. Free research access does not establish those rights. Anonymous access provides current states only (documented 400 credits/day/IP); an optional OAuth pair raises quota and enables up to one hour of recent states. Coverage is incomplete; positions are not passenger/cargo totals. No fetch occurs before user connection setup.
 
-Docs url: https://openskynetwork.github.io/opensky-api/
+Docs url: https://openskynetwork.github.io/opensky-api/rest.html
 
-Terms url: https://openskynetwork.github.io/opensky-api/
+Terms url: https://opensky-network.org/about/terms-of-use
 
 Provider parameter template:
 
 ```json
-{}
+{
+  "bbox": [
+    -79.8,
+    43.4,
+    -79.2,
+    44.0
+  ],
+  "limit": 100
+}
 ```
 
-### placer_ai — Placer.ai
+### crucix_live — Crucix public dashboard / raw sweep import
 
-State: `manual`. Free tier: False.
-
-- `api_key`: API key; required; masked.
-
-Limitations: BYO contract/account. Configure an authorized JSON REST endpoint with custom_rest; provider-specific OAuth, pagination and schema mapping may require an additional adapter. No prepaid entitlement or automatic redistribution rights.
-
-Docs url: https://www.placer.ai/
-
-Terms url: https://www.placer.ai/
-
-Provider parameter template:
-
-```json
-{}
-```
-
-### consumer_edge — Consumer Edge
-
-State: `manual`. Free tier: False.
-
-- `api_key`: API key; required; masked.
-
-Limitations: BYO contract/account. Configure an authorized JSON REST endpoint with custom_rest; provider-specific OAuth, pagination and schema mapping may require an additional adapter. No prepaid entitlement or automatic redistribution rights.
-
-Docs url: https://www.consumeredge.com/
-
-Terms url: https://www.consumeredge.com/
-
-Provider parameter template:
-
-```json
-{}
-```
-
-### similarweb — Similarweb
-
-State: `manual`. Free tier: False.
-
-- `api_key`: API key; required; masked.
-
-Limitations: BYO contract/account. Configure an authorized JSON REST endpoint with custom_rest; provider-specific OAuth, pagination and schema mapping may require an additional adapter. No prepaid entitlement or automatic redistribution rights.
-
-Docs url: https://developers.similarweb.com/
-
-Terms url: https://developers.similarweb.com/
-
-Provider parameter template:
-
-```json
-{}
-```
-
-### crucix_live — Crucix Live
-
-State: `candidate`. Free tier: True.
+State: `implemented`. Free tier: True.
 
 No credential fields declared.
 
-Limitations: A public website is not a documented reusable feed. Verify API stability, provenance, history and reuse rights before enabling. No scraper or presumed connector.
+Limitations: The hosted /api/data and /api/health routes returned 404 in the bounded audit even though local upstream server code declares them. public_dashboard explicitly parses only the published inline JSON value from www.crucix.live without executing JavaScript. This is secondary context and may contain derived interpretations/reference values. Provider success counts are not independent verification. The AGPL application license is not a blanket underlying-data license.
 
-Docs url: https://crucix.live/
+Docs url: https://github.com/calesthio/Crucix
 
-Terms url: https://crucix.live/
+Terms url: https://github.com/calesthio/Crucix/blob/master/LICENSE
 
 Provider parameter template:
 
 ```json
-{}
+{
+  "mode": "public_dashboard",
+  "limit": 100
+}
 ```
 
-### world_monitor — World Monitor
+### world_monitor — World Monitor public intelligence snapshots
 
-State: `candidate`. Free tier: True.
+State: `implemented`. Free tier: True.
+
+- `api_key`: Optional hosted World Monitor API key (paid API entitlement); optional; masked.
+
+Limitations: Public cached secondary data can be stale, empty, heuristic or upstream-unavailable; flags remain visible. Source dates are not certified historical text/data availability. No browser-session minting, cookies or paid-route bypass. Source/upstream terms remain applicable. Public bootstrap interfaces can change; missing requested groups fail explicitly.
+
+Docs url: https://www.worldmonitor.app/docs/api-reference
+
+Terms url: https://github.com/koala73/worldmonitor/blob/main/LICENSE
+
+Provider parameter template:
+
+```json
+{
+  "mode": "public_weather",
+  "limit": 100
+}
+```
+
+### osiris_ai — Osiris public intelligence snapshots
+
+State: `implemented`. Free tier: True.
 
 No credential fields declared.
 
-Limitations: A public website is not a documented reusable feed. Verify API stability, provenance, history and reuse rights before enabling. No scraper or presumed connector.
+Limitations: Hosted code version is not certified by the reference source commit. Current README target osirislive.app failed DNS in this environment; official legacy osirisai.live returned usable anonymous JSON. No auth/cookie bypass, scanning, AI/account action, linked article, image, stream or tile download. Air-quality route returned no observations and is not advertised as working; direct OpenAQ is separate. Maritime reference has no verified live ship coverage. Curated/editorial risk and status are not calibrated probabilities or measured congestion/availability.
 
-Docs url: https://worldmonitor.app/
+Docs url: https://github.com/simplifaisoul/osiris
 
-Terms url: https://worldmonitor.app/
+Terms url: https://github.com/simplifaisoul/osiris/blob/ad6ab87f2f91354e85913306d237d44a7d652c5b/LICENSE
 
 Provider parameter template:
 
 ```json
-{}
+{
+  "mode": "public_snapshot",
+  "dataset": "earthquakes",
+  "limit": 100
+}
 ```
 
-### osiris_ai — Osiris AI
+### google_trends — Google Trends official CSV exports
 
-State: `candidate`. Free tier: True.
+State: `implemented`. Free tier: True.
 
 No credential fields declared.
 
-Limitations: A public website is not a documented reusable feed. Verify API stability, provenance, history and reuse rights before enabling. No scraper or presumed connector.
+Limitations: Relative sampled interest is not absolute search volume. Preserve <1 censoring, missing values and partial periods; partial status stays unknown when absent. Related-query growth is distinct from 0–100 interest. Google Trends API is still limited-access alpha and uses different scaling; no API or pytrends bypass is claimed.
 
-Docs url: https://osirisai.live/
+Docs url: https://support.google.com/trends/answer/4365538
 
-Terms url: https://osirisai.live/
+Terms url: https://policies.google.com/terms
 
 Provider parameter template:
 
 ```json
-{}
+{
+  "mode": "import",
+  "dataset": "interest_over_time",
+  "geography": "CA",
+  "limit": 1000
+}
 ```
 
-### google_trends — Google Trends
+### imf_portwatch — IMF PortWatch global ports and chokepoints
 
-State: `candidate`. Free tier: True.
+State: `implemented`. Free tier: True.
 
 No credential fields declared.
 
-Limitations: A public website is not a documented reusable feed. Verify API stability, provenance, history and reuse rights before enabling. No scraper or presumed connector.
+Limitations: AIS-derived aggregate coverage and current revised history, without as-issued release/vintage clocks. Pages/counts can change between requests and are not an atomic inventory snapshot. Query caps are1000 rows/page,20 explicit activity IDs and366 inclusive days. No global raw vessel tracks or verified firm/brand ownership mapping.
 
-Docs url: https://developers.google.com/search/apis/trends
+Docs url: https://portwatch.imf.org/pages/data-and-methodology
 
-Terms url: https://developers.google.com/search/apis/trends
+Terms url: https://www.imf.org/en/About/copyright-and-terms
 
 Provider parameter template:
 
 ```json
-{}
+{
+  "mode": "ports",
+  "limit": 100,
+  "offset": 0
+}
+```
+
+### statcan — Statistics Canada WDS series
+
+State: `implemented`. Free tier: True.
+
+No credential fields declared.
+
+Limitations: No historical publication instant is inferred from date-only or timezone-free fields. Observation values retain provider units/scalar codes; transformations must be explicit.
+
+Docs url: https://www.statcan.gc.ca/en/developers/wds
+
+Terms url: https://www.statcan.gc.ca/en/reference/licence
+
+Provider parameter template:
+
+```json
+{
+  "vector_ids": [
+    41690973
+  ],
+  "latest_n": 12
+}
+```
+
+### adsb_lol — adsb.lol aircraft positions
+
+State: `implemented`. Free tier: True.
+
+- `api_key`: Optional adsb.lol API key for higher quotas; optional; masked.
+
+Limitations: Incomplete aircraft coverage; counts are not passenger/cargo totals or complete flight movements. ODbL-1.0 attribution and applicable database-sharing conditions apply. Historical availability is unknown before local retrieval.
+
+Docs url: https://www.adsb.lol/docs/open-data/api
+
+Terms url: https://www.adsb.lol/docs/privacy-and-license/
+
+Provider parameter template:
+
+```json
+{
+  "latitude": 40.7,
+  "longitude": -74.0,
+  "radius_nm": 25,
+  "limit": 100
+}
+```
+
+### faa_nas_status — FAA airport disruptions
+
+State: `implemented`. Free tier: True.
+
+No credential fields declared.
+
+Limitations: Reported disruptions only, with no complete per-flight schedule or passenger/freight counts. Some closure notices restrict selected aircraft rather than all commercial traffic. Missing airports are not proven delay-free. Start/reopen strings without a year remain text.
+
+Docs url: https://nasstatus.faa.gov/
+
+Terms url: https://www.faa.gov/website_policies
+
+Provider parameter template:
+
+```json
+{
+  "limit": 100
+}
+```
+
+### bts_transportation — BTS monthly transport activity
+
+State: `implemented`. Free tier: True.
+
+No credential fields declared.
+
+Limitations: National aggregate series, not live flight schedules, manifests or airport-level cargo data. Units, scale and seasonal adjustment differ across fields; source labels are retained and no undocumented unit is inferred. Unknown publication times exclude historical as-of use unless supported separately.
+
+Docs url: https://data.bts.gov/stories/s/Monthly-Transportation-Statistics/m9eb-yevh/
+
+Terms url: https://www.bts.gov/learn-about-bts-and-our-work/about-bts/policies
+
+Provider parameter template:
+
+```json
+{
+  "mode": "observations",
+  "start": "2024-01-01",
+  "limit": 120
+}
+```
+
+### aviation_weather — NOAA aviation weather
+
+State: `implemented`. Free tier: True.
+
+No credential fields declared.
+
+Limitations: Forecasts are not realized observations. Provider report/receipt/issue times are retained separately and do not establish when the current API representation first became publicly available. Not a flight schedule or airline demand series.
+
+Docs url: https://aviationweather.gov/data/api/
+
+Terms url: https://www.weather.gov/disclaimer
+
+Provider parameter template:
+
+```json
+{
+  "mode": "metar",
+  "stations": [
+    "KJFK",
+    "CYYZ"
+  ],
+  "limit": 100
+}
+```
+
+### us_wzdx — US official work-zone registry / feeds
+
+State: `implemented`. Free tier: True.
+
+No credential fields declared.
+
+Limitations: Only explicitly selected approved keyless WZDx/CWZ registry endpoints are ingested. Work-zone construction/lane restrictions are not traffic flow, speed, incidents or camera coverage. Fifty states plus DC are enumerated in coverage mode; absent entries are not proof no public data exists. Keyed feeds are listed, not queried with another provider key. Provider revisions, malformed feeds and empty snapshots remain explicit.
+
+Docs url: https://data.transportation.gov/stories/s/Work-Zone-Data-Initiative-Partnership/jixs-h7uw/
+
+Terms url: https://data.transportation.gov/stories/s/Work-Zone-Data-Initiative-Partnership/jixs-h7uw/
+
+Provider parameter template:
+
+```json
+{
+  "mode": "events",
+  "feed_id": "idot",
+  "limit": 100
+}
+```
+
+### caltrans — Caltrans cameras, lane closures and travel times
+
+State: `implemented`. Free tier: True.
+
+No credential fields declared.
+
+Limitations: No all-road traffic coverage, raw vehicle traces or historical camera archive. Camera image fetches retain one approved still up to2MiB without authentication workarounds. Travel-time files may remain online with old observations; availability is not freshness. New lane/travel modes validate one full district feed capped at32MiB then apply local limit/offset/bbox; this is not server pagination and limit does not narrow the download. This source-specific bound does not change other connectors. Full source bounds and dated outcomes are in docs/CALIFORNIA_TRAFFIC.md and the public validation receipt.
+
+Docs url: https://cwwp2.dot.ca.gov/
+
+Terms url: https://dot.ca.gov/conditions-of-use
+
+Provider parameter template:
+
+```json
+{
+  "mode": "cameras",
+  "district": 3,
+  "limit": 100
+}
+```
+
+### iowa_511 — Iowa511 official events / cameras
+
+State: `implemented`. Free tier: True.
+
+No credential fields declared.
+
+Limitations: Current selected agency roadway data, not all-road coverage or a historical footfall/traffic panel. Camera capture/publication clock is unknown; coordinates are camera location, not image georeferencing. Public still-image download is one explicit approved image, at most2MiB, without redirects/cookies. Local time strings are preserved without inventing UTC.
+
+Docs url: https://iowadot.gov/travel-tools/iowa-511/511-data-feeds
+
+Terms url: https://iowadot.gov/travel-tools/iowa-511/511-data-feeds
+
+Provider parameter template:
+
+```json
+{
+  "mode": "events",
+  "limit": 100
+}
+```
+
+### wsdot — Washington official highway cameras
+
+State: `implemented`. Free tier: True.
+
+No credential fields declared.
+
+Limitations: Current selected agency roadway data, not all-road coverage or a historical footfall/traffic panel. Camera capture/publication clock is unknown; coordinates are camera location, not image georeferencing. Public still-image download is one explicit approved image, at most2MiB, without redirects/cookies. Local time strings are preserved without inventing UTC.
+
+Docs url: https://wsdot.wa.gov/Traffic/api/
+
+Terms url: https://wsdot.wa.gov/Traffic/api/
+
+Provider parameter template:
+
+```json
+{
+  "mode": "cameras",
+  "limit": 100
+}
+```
+
+### wisconsin_511 — Wisconsin511 events / cameras
+
+State: `implemented`. Free tier: True.
+
+- `api_key`: This state Developer API key; required; masked.
+
+Limitations: Current selected agency roadway data, not all-road coverage or a historical footfall/traffic panel. Camera capture/publication clock is unknown; coordinates are camera location, not image georeferencing. Public still-image download is one explicit approved image, at most2MiB, without redirects/cookies. Local time strings are preserved without inventing UTC.
+
+Docs url: https://511wi.gov/developers/doc
+
+Terms url: https://511wi.gov/developers/doc
+
+Provider parameter template:
+
+```json
+{
+  "mode": "cameras",
+  "limit": 100
+}
+```
+
+### new_york_511 — New York511 public cameras / events
+
+State: `implemented`. Free tier: True.
+
+No credential fields declared.
+
+Limitations: Current official SPA production configuration publishes a keyless CARS map-features data API. This is distinct from the separately approved NYSDOT TrafficEventsJSON/CameraInventoryXML/WinterJSON/SignsJSON program and the obsolete classic-key workflow. Public camera inventory includes multiple views; capture time is unknown, not camera.lastUpdated. API stability, usage/retention restrictions and permission remain provider-controlled. No historical image archive or full New York traffic-flow completeness is claimed.
+
+Docs url: https://511ny.org/help/24
+
+Terms url: https://511ny.org/help/24
+
+Provider parameter template:
+
+```json
+{
+  "mode": "cameras",
+  "limit": 100
+}
+```
+
+### oregon_tripcheck — Oregon public TripCheck camera mirror
+
+State: `implemented`. Free tier: True.
+
+No credential fields declared.
+
+Limitations: Current selected agency roadway data, not all-road coverage or a historical footfall/traffic panel. Camera capture/publication clock is unknown; coordinates are camera location, not image georeferencing. Public still-image download is one explicit approved image, at most2MiB, without redirects/cookies. Local time strings are preserved without inventing UTC.
+
+Docs url: https://tripcheck.com/Pages/Frequently-Asked-Questions
+
+Terms url: https://tripcheck.com/Pages/Frequently-Asked-Questions
+
+Provider parameter template:
+
+```json
+{
+  "mode": "cameras",
+  "limit": 100
+}
+```
+
+### austin_traffic — Austin regional traffic incidents
+
+State: `implemented`. Free tier: True.
+
+No credential fields declared.
+
+Limitations: City of Austin regional incident records only, not statewide Texas traffic/cameras. Dataset includes archived reports; default status ACTIVE filters explicitly. Floating provider timestamps are retained without inventing timezone/publication availability. Dataset metadata has no explicit license ID; permitted-use confirmation and City attribution remain necessary.
+
+Docs url: https://data.austintexas.gov/Transportation-and-Mobility/Real-Time-Traffic-Incident-Reports/dx9v-zd7x
+
+Terms url: https://data.austintexas.gov/Transportation-and-Mobility/Real-Time-Traffic-Incident-Reports/dx9v-zd7x
+
+Provider parameter template:
+
+```json
+{
+  "mode": "events",
+  "status": "ACTIVE",
+  "limit": 100
+}
+```
+
+### alaska_511 — Alaska official511 events / cameras
+
+State: `implemented`. Free tier: True.
+
+- `api_key`: This state Developer API key; required; masked.
+
+Limitations: Current selected agency roadway data, not all-road coverage or a historical footfall/traffic panel. Camera capture/publication clock is unknown; coordinates are camera location, not image georeferencing. Public still-image download is one explicit approved image, at most2MiB, without redirects/cookies. Local time strings are preserved without inventing UTC.
+
+Docs url: https://511.alaska.gov/developers/doc
+
+Terms url: https://511.alaska.gov/developers/doc
+
+Provider parameter template:
+
+```json
+{
+  "mode": "cameras",
+  "limit": 100
+}
+```
+
+### arizona_511 — Arizona official511 events / cameras
+
+State: `implemented`. Free tier: True.
+
+- `api_key`: This state Developer API key; required; masked.
+
+Limitations: Current selected agency roadway data, not all-road coverage or a historical footfall/traffic panel. Camera capture/publication clock is unknown; coordinates are camera location, not image georeferencing. Public still-image download is one explicit approved image, at most2MiB, without redirects/cookies. Local time strings are preserved without inventing UTC.
+
+Docs url: https://www.az511.com/developers/doc
+
+Terms url: https://www.az511.com/developers/doc
+
+Provider parameter template:
+
+```json
+{
+  "mode": "cameras",
+  "limit": 100
+}
+```
+
+### idaho_511 — Idaho official511 events / cameras
+
+State: `implemented`. Free tier: True.
+
+- `api_key`: This state Developer API key; required; masked.
+
+Limitations: Current selected agency roadway data, not all-road coverage or a historical footfall/traffic panel. Camera capture/publication clock is unknown; coordinates are camera location, not image georeferencing. Public still-image download is one explicit approved image, at most2MiB, without redirects/cookies. Local time strings are preserved without inventing UTC.
+
+Docs url: https://511.idaho.gov/developers/doc
+
+Terms url: https://511.idaho.gov/developers/doc
+
+Provider parameter template:
+
+```json
+{
+  "mode": "cameras",
+  "limit": 100
+}
+```
+
+### nevada_511 — Nevada official511 events / cameras
+
+State: `implemented`. Free tier: True.
+
+- `api_key`: This state Developer API key; required; masked.
+
+Limitations: Current selected agency roadway data, not all-road coverage or a historical footfall/traffic panel. Camera capture/publication clock is unknown; coordinates are camera location, not image georeferencing. Public still-image download is one explicit approved image, at most2MiB, without redirects/cookies. Local time strings are preserved without inventing UTC.
+
+Docs url: https://www.nvroads.com/developers/doc
+
+Terms url: https://www.nvroads.com/developers/doc
+
+Provider parameter template:
+
+```json
+{
+  "mode": "cameras",
+  "limit": 100
+}
+```
+
+### connecticut_roads — Connecticut official511 events
+
+State: `implemented`. Free tier: True.
+
+- `api_key`: This state Developer API key; required; masked.
+
+Limitations: Current selected agency roadway data, not all-road coverage or a historical footfall/traffic panel. Camera capture/publication clock is unknown; coordinates are camera location, not image georeferencing. Public still-image download is one explicit approved image, at most2MiB, without redirects/cookies. Local time strings are preserved without inventing UTC.
+
+Docs url: https://ctroads.org/developers/doc
+
+Terms url: https://ctroads.org/developers/doc
+
+Provider parameter template:
+
+```json
+{
+  "mode": "events",
+  "limit": 100
+}
+```
+
+### georgia_511 — Georgia official511 events / cameras
+
+State: `implemented`. Free tier: True.
+
+- `api_key`: This state Developer API key; required; masked.
+
+Limitations: Current selected agency roadway data, not all-road coverage or a historical footfall/traffic panel. Camera capture/publication clock is unknown; coordinates are camera location, not image georeferencing. Public still-image download is one explicit approved image, at most2MiB, without redirects/cookies. Local time strings are preserved without inventing UTC.
+
+Docs url: https://511ga.org/developers/doc
+
+Terms url: https://511ga.org/developers/doc
+
+Provider parameter template:
+
+```json
+{
+  "mode": "cameras",
+  "limit": 100
+}
+```
+
+### louisiana_511 — Louisiana official511 events / cameras
+
+State: `implemented`. Free tier: True.
+
+- `api_key`: This state Developer API key; required; masked.
+
+Limitations: Current selected agency roadway data, not all-road coverage or a historical footfall/traffic panel. Camera capture/publication clock is unknown; coordinates are camera location, not image georeferencing. Public still-image download is one explicit approved image, at most2MiB, without redirects/cookies. Local time strings are preserved without inventing UTC.
+
+Docs url: https://511la.org/developers/doc
+
+Terms url: https://511la.org/developers/doc
+
+Provider parameter template:
+
+```json
+{
+  "mode": "cameras",
+  "limit": 100
+}
+```
+
+### utah_traffic — Utah official511 events / cameras
+
+State: `implemented`. Free tier: True.
+
+- `api_key`: This state Developer API key; required; masked.
+
+Limitations: Current selected agency roadway data, not all-road coverage or a historical footfall/traffic panel. Camera capture/publication clock is unknown; coordinates are camera location, not image georeferencing. Public still-image download is one explicit approved image, at most2MiB, without redirects/cookies. Local time strings are preserved without inventing UTC.
+
+Docs url: https://udottraffic.utah.gov/developers/doc
+
+Terms url: https://udottraffic.utah.gov/developers/doc
+
+Provider parameter template:
+
+```json
+{
+  "mode": "cameras",
+  "limit": 100
+}
+```
+
+### colorado_traffic — Colorado public COtrip cameras / events
+
+State: `implemented`. Free tier: True.
+
+No credential fields declared.
+
+Limitations: The official frontend publishes map-features JSON, distinct from Traveliqv2 and legacy keyed COtrip APIs. Returned camera response contained1000 features; no documented total/paging was confirmed, so complete inventory is not claimed. Camera image-update metadata is provider-asserted, not independently verified capture/publication. Only fixed public cocam still-image paths are downloaded; HLS streams are retained as metadata, not fetched.
+
+Docs url: https://www.cotrip.org/
+
+Terms url: https://www.cotrip.org/
+
+Provider parameter template:
+
+```json
+{
+  "mode": "cameras",
+  "limit": 100
+}
+```
+
+### penndot_traffic — PennDOT free RCRS event data
+
+State: `implemented`. Free tier: True.
+
+- `username`: Issued RCRS data-feed username; required; nonsecret setup field.
+- `password`: Issued RCRS data-feed password; required; masked.
+
+Limitations: Public event-feed credentials require an approved request. Modes events/planned_events only, not the separate licensed camera/video partner program. Cleared events may remain30minutes. Provider timestamps have no documented timezone in examples; first-publication/UTC is not fabricated. From/to points approximate event location, not complete road geometry.
+
+Docs url: https://www.pa.gov/agencies/penndot/programs-and-doing-business/online-services/developer-resources-documentation-api
+
+Terms url: https://www.pa.gov/agencies/penndot/programs-and-doing-business/online-services/developer-resources-documentation-api
+
+Provider parameter template:
+
+```json
+{
+  "mode": "events",
+  "limit": 100
+}
+```
+
+### minnesota_511 — Minnesota approved CARS JSON events
+
+State: `implemented`. Free tier: True.
+
+- `username`: Issued Minnesota JSON feed username; required; nonsecret setup field.
+- `password`: Issued Minnesota JSON feed password; required; masked.
+
+Limitations: Access requires agency/vendor approval and credentials authorizing this JSON endpoint. No camera route is inferred from XML or another state. Published ZonedDateTime object units are unspecified; clocks remain raw/unknown rather than guessing seconds or milliseconds. Future fees, limits or revocation are reserved by provider; permanently free/unlimited access is not promised. Paging headers are not retained by text transport, so final-page completion is unknown.
+
+Docs url: https://mn.carsprogram.org/carsapi_v1/console/
+
+Terms url: https://www.dot.state.mn.us/metro/developer.html
+
+Provider parameter template:
+
+```json
+{
+  "mode": "events",
+  "limit": 100,
+  "offset": 0
+}
+```
+
+### us_road_activity — US road activity · FHWA HPMS 2024
+
+State: `implemented`. Free tier: True.
+
+No credential fields declared.
+
+Limitations: Annual averages are not live road traffic, camera coverage or unique vehicle counts. Not every section has every attribute. Single-unit truck counts include buses. Adjacent full-join sections may repeat AADT; summing section AADTs does not yield regional vehicles. Missing values remain null and source zeros are not independently certified. Unknown publication times prevent historical as-of claims before local retrieval.
+
+Docs url: https://data.transportation.gov/Roadways-and-Bridges/HPMS-Spatial-All-Sections-2024/42um-tgh5
+
+Terms url: https://www.fhwa.dot.gov/Policyinformation/hpms/fieldmanual/page05.cfm
+
+Provider parameter template:
+
+```json
+{
+  "mode": "segments",
+  "state_fips": "36",
+  "bbox": [
+    -74.01,
+    40.7,
+    -74.0,
+    40.71
+  ],
+  "limit": 100,
+  "offset": 0
+}
+```
+
+### news_rss — Direct world and Canadian news feeds
+
+State: `implemented`. Free tier: True.
+
+No credential fields declared.
+
+Limitations: RSS access is not a full-text or unrestricted republication license. No linked article pages are scraped. Country/category/language filters select editorial feed coverage, not inferred story locations. Each request selects at most eight feeds; partial failures and selection/output truncation are explicit. Retained current text becomes available at retrieval; source-reported publication dates do not establish earlier versions of that text.
+
+Docs url: https://www.bbc.com/news/10628494
+
+Terms url: https://www.bbc.co.uk/usingthebbc/terms/
+
+Provider parameter template:
+
+```json
+{
+  "mode": "fetch",
+  "feed_ids": [
+    "bbc_world",
+    "cbc_world",
+    "un_en"
+  ],
+  "limit": 100
+}
+```
+
+### guardian — The Guardian article text
+
+State: `implemented`. Free tier: True.
+
+- `api_key`: Guardian Open Platform API key; required; masked.
+
+Limitations: One explicit page of at most 50 articles per request. A free key is not blanket commercial or redistribution permission. Current body text is not backdated to first publication. API availability, content rights and quota remain provider-specific; no article-page scraping or automatic order/signal generation occurs.
+
+Docs url: https://open-platform.theguardian.com/documentation/
+
+Terms url: https://www.theguardian.com/open-platform/terms-and-conditions
+
+Provider parameter template:
+
+```json
+{
+  "mode": "search",
+  "query": "economy",
+  "limit": 20,
+  "include_body": true
+}
+```
+
+### usgs_earthquakes — USGS earthquakes / ComCat
+
+State: `implemented`. Free tier: True.
+
+No credential fields declared.
+
+Limitations: Revised current catalog is not an immutable first-release archive. Observation and updated timestamps are retained separately; historical publication remains unknown. Bounded pages are not complete global coverage.
+
+Docs url: https://earthquake.usgs.gov/fdsnws/event/1/
+
+Terms url: https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits
+
+Provider parameter template:
+
+```json
+{
+  "bbox": [
+    125,
+    25,
+    150,
+    45
+  ],
+  "start": "2024-01-01",
+  "end": "2024-01-02",
+  "min_magnitude": 5,
+  "limit": 25
+}
+```
+
+### usgs_water — USGS water observations / stations
+
+State: `implemented`. Free tier: True.
+
+- `api_key`: Optional free api.data.gov key for higher USGS quotas; optional; masked.
+
+Limitations: Latest may be an old observation from a discontinued sensor. Data is provisional/revisable where marked. last_modified is not treated as first publication. Old labs Observations API is not used.
+
+Docs url: https://api.waterdata.usgs.gov/docs/ogcapi/
+
+Terms url: https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits
+
+Provider parameter template:
+
+```json
+{
+  "mode": "latest-continuous",
+  "monitoring_location_id": "USGS-01646500",
+  "parameter_code": "00060",
+  "limit": 25
+}
+```
+
+### nasa_eonet — NASA EONET natural events
+
+State: `implemented`. Free tier: True.
+
+No credential fields declared.
+
+Limitations: Aggregated reported events are not a complete inventory. Geometry dates can have only daily source precision. Dates do not establish publication or immutable revisions.
+
+Docs url: https://eonet.gsfc.nasa.gov/docs/v3
+
+Terms url: https://eonet.gsfc.nasa.gov/disclaimer
+
+Provider parameter template:
+
+```json
+{
+  "category": "wildfires",
+  "status": "all",
+  "days": 30,
+  "bbox": [
+    -125,
+    25,
+    -60,
+    50
+  ],
+  "limit": 25,
+  "geometry": "latest"
+}
+```
+
+### noaa_ndbc — NOAA NDBC buoy / coastal observations
+
+State: `implemented`. Free tier: True.
+
+No credential fields declared.
+
+Limitations: No station is assumed operational. A missing station/year file returns a clear provider error. Field-specific missing codes stay null. Annual history uses current station-index position only where known and labels that basis; no historical station movement is reconstructed.
+
+Docs url: https://www.ndbc.noaa.gov/faq/rt_data_access.shtml
+
+Terms url: https://www.weather.gov/disclaimer
+
+Provider parameter template:
+
+```json
+{
+  "mode": "observations",
+  "station": "44013",
+  "limit": 100
+}
+```
+
+### noaa_nhc — NOAA NHC tropical cyclones / best tracks
+
+State: `implemented`. Free tier: True.
+
+No credential fields declared.
+
+Limitations: Empty current results mean no active storms in scope. HURDAT2 is revised retrospective best-track data, not historical as-issued forecast evidence. Publication clocks stay unknown. Forecast GIS URLs are retained references and are not silently downloaded.
+
+Docs url: https://www.nhc.noaa.gov/data/
+
+Terms url: https://www.weather.gov/disclaimer
+
+Provider parameter template:
+
+```json
+{
+  "mode": "history",
+  "basin": "atlantic",
+  "storm_id": "AL092021",
+  "start": "2021-08-26",
+  "end": "2021-09-02",
+  "limit": 100
+}
+```
+
+### nws_alerts — NOAA NWS weather alerts
+
+State: `implemented`. Free tier: True.
+
+- `user_agent`: Optional application/contact User-Agent; optional; nonsecret setup field.
+
+Limitations: Not a long-term alert archive. Some alerts have no geometry; bbox filtering excludes those and cannot replace native zone/area coverage. Active endpoint has no native limit; transport is bounded and retained records are locally capped. CAP sent is preserved as explicit publication time.
+
+Docs url: https://www.weather.gov/documentation/services-web-api
+
+Terms url: https://www.weather.gov/disclaimer
+
+Provider parameter template:
+
+```json
+{
+  "mode": "active",
+  "area": "CA",
+  "limit": 100
+}
+```
+
+### nasa_firms — NASA FIRMS satellite fire detections
+
+State: `implemented`. Free tier: True.
+
+- `map_key`: Free NASA FIRMS MAP_KEY; required; masked.
+
+Limitations: Detections are not distinct fires or surveyed perimeters. Cloud, overpass, confidence and product differences affect coverage. Acquisition is not publication. Responses bounded to8MiB; large areas must be split. Key never retained in request paths or raw receipts.
+
+Docs url: https://firms.modaps.eosdis.nasa.gov/api/area/
+
+Terms url: https://firms.modaps.eosdis.nasa.gov/
+
+Provider parameter template:
+
+```json
+{
+  "source": "VIIRS_NOAA20_NRT",
+  "bbox": [
+    -125,
+    32,
+    -114,
+    43
+  ],
+  "day_range": 1,
+  "limit": 1000
+}
+```
+
+### open_meteo — Open-Meteo forecast / reanalysis
+
+State: `implemented`. Free tier: True.
+
+No credential fields declared.
+
+Limitations: Forecasts are future model values, not realized observations. Historical reanalysis is not station data or an immutable historical issue archive. Free endpoint is for non-commercial personal use and has no service guarantee. Bbox is an explicit sparse grid, not complete raster coverage.
+
+Docs url: https://open-meteo.com/en/docs
+
+Terms url: https://open-meteo.com/en/terms
+
+Provider parameter template:
+
+```json
+{
+  "mode": "forecast",
+  "latitude": 43.65,
+  "longitude": -79.38,
+  "forecast_days": 2,
+  "hourly": [
+    "temperature_2m",
+    "relative_humidity_2m",
+    "precipitation",
+    "wind_speed_10m",
+    "cloud_cover",
+    "shortwave_radiation"
+  ],
+  "limit": 1000
+}
+```
+
+### openaq — OpenAQ global air-quality measurements
+
+State: `implemented`. Free tier: True.
+
+- `api_key`: OpenAQ v3 API key; required; masked.
+
+Limitations: Sampling, units and licences differ by provider. Current historical readings can be revised and have no certified release/vintage clock. One explicit page is retained; no automatic full-history claim, representative panel or missing-value fill. OpenAQ v1/v2 are retired; this adapter uses v3 only.
+
+Docs url: https://docs.openaq.org/using-the-api/api-key
+
+Terms url: https://docs.openaq.org/about/terms
+
+Provider parameter template:
+
+```json
+{
+  "mode": "locations",
+  "country": "CA",
+  "limit": 20
+}
+```
+
+### celestrak — CelesTrak satellite orbital elements
+
+State: `implemented`. Free tier: True.
+
+No credential fields declared.
+
+Limitations: GP epoch is a UTC reference time, not data publication time. This supplies orbital elements, not observed satellite locations, mission classification, image rights or a certified collision assessment. Large groups can exceed transport bounds; select smaller groups or explicit NORAD IDs.
+
+Docs url: https://celestrak.org/NORAD/documentation/gp-data-formats.php
+
+Terms url: https://celestrak.org/
+
+Provider parameter template:
+
+```json
+{
+  "norad_id": 25544,
+  "limit": 10
+}
+```
+
+### noaa_space_weather — NOAA space weather and solar activity
+
+State: `implemented`. Free tier: True.
+
+No credential fields declared.
+
+Limitations: Forecasts and observations remain distinct products. Selection retains the last rows in provider order with full bounded raw response. Observation/issuance dates do not certify historical publication; missing sentinels remain missing. No deterministic loss/market-impact inference.
+
+Docs url: https://www.swpc.noaa.gov/content/data-access
+
+Terms url: https://www.weather.gov/disclaimer
+
+Provider parameter template:
+
+```json
+{
+  "product": "kp_1m",
+  "limit": 100
+}
+```
+
+### cisa_kev — CISA known-exploited vulnerability catalog
+
+State: `implemented`. Free tier: True.
+
+No credential fields declared.
+
+Limitations: Catalog inclusion is contextual risk evidence, not an active scan or evidence that a particular company installation is affected. Addition dates have day precision and no exact publication timestamp. Current descriptions can change; full raw catalog retained.
+
+Docs url: https://www.cisa.gov/known-exploited-vulnerabilities-catalog
+
+Terms url: https://www.cisa.gov/about/website-policies
+
+Provider parameter template:
+
+```json
+{
+  "limit": 100
+}
+```
+
+### openstreetmap — OpenStreetMap facilities and places
+
+State: `implemented`. Free tier: True.
+
+No credential fields declared.
+
+Limitations: Queries require 1–4 explicit equality filters and at most 0.25 square degrees, with up to 1000 results. Choose private_coffee global data or an explicit Europe/North America/Central America/South America/Asia/Africa/Oceania instance. The North America query was live-verified; Private.coffee returned an upstream database error on 2026-12-08. Continental endpoints use regional daily extracts. A result at the limit is potentially truncated. Centers are not verified building outlines; community tags can be incomplete/outdated and do not certify corporate ownership. Failure is explicit, with no silent provider change.
+
+Docs url: https://wiki.openstreetmap.org/wiki/Overpass_API
+
+Terms url: https://www.openstreetmap.org/copyright
+
+Provider parameter template:
+
+```json
+{
+  "bbox": [
+    -79.45,
+    43.6,
+    -79.3,
+    43.75
+  ],
+  "tags": {
+    "shop": "supermarket"
+  },
+  "limit": 100,
+  "instance": "north_america"
+}
+```
+
+### safecast — Safecast radiation measurements
+
+State: `implemented`. Free tier: True.
+
+No credential fields declared.
+
+Limitations: At most 100 records from one explicit page. Radius is bounded to 500 km. Bbox uses an enclosing radius plus a local page filter, not all matching measurements. Units/devices differ; CPM is not converted to dose or classified against a universal danger threshold. Captured time is distinct from observation availability at retrieval.
+
+Docs url: https://api.safecast.org/
+
+Terms url: https://safecast.org/frequently-asked-questions/openness-and-data-access/
+
+Provider parameter template:
+
+```json
+{
+  "mode": "measurements",
+  "latitude": 35.68,
+  "longitude": 139.76,
+  "radius_km": 10,
+  "limit": 20
+}
+```
+
+### gdacs — GDACS disaster events
+
+State: `implemented`. Free tier: True.
+
+No credential fields declared.
+
+Limitations: Up to 100 events per page, no automatic full-history download. Bbox filters the returned page only. Alert/severity units differ by hazard. Date strings without a timezone remain source-reported text; no UTC or historical publication clock is invented.
+
+Docs url: https://www.gdacs.org/gdacsapi/swagger/index.html
+
+Terms url: https://www.gdacs.org/documents/2025/GDACS_Terms_of_use_Mar_25.pdf
+
+Provider parameter template:
+
+```json
+{
+  "mode": "search",
+  "event_types": [
+    "EQ",
+    "FL"
+  ],
+  "limit": 20
+}
+```
+
+### ofac_sdn — OFAC current SDN list
+
+State: `implemented`. Free tier: True.
+
+No credential fields declared.
+
+Limitations: The current export is downloaded within an 8 MiB/100,000-entry bound, then filtered/paged locally. This is not automated name matching, legal advice or a compliance decision. Per-entry effective/publication dates are unknown. Short-lived public artifact query tokens are never retained.
+
+Docs url: https://ofac.treasury.gov/sanctions-list-service
+
+Terms url: https://ofac.treasury.gov/faqs/topic/1641
+
+Provider parameter template:
+
+```json
+{
+  "mode": "sdn",
+  "limit": 100
+}
+```
+
+### reliefweb — ReliefWeb humanitarian reports
+
+State: `implemented`. Free tier: True.
+
+- `appname`: Approved organization appname (only for optional historical reports API; public RSS needs none); optional; nonsecret setup field.
+
+Limitations: Public RSS is a separate current feed, not a substitute for authenticated historical API access. No borrowed appname is used. Original-source content rights apply; no linked report or attachment is downloaded automatically. Current text is not backdated to its first publication.
+
+Docs url: https://apidoc.reliefweb.int/
+
+Terms url: https://reliefweb.int/terms-conditions
+
+Provider parameter template:
+
+```json
+{
+  "mode": "rss",
+  "limit": 20
+}
+```
+
+### usda_fas — USDA FAS agricultural production / sales / trade
+
+State: `implemented`. Free tier: True.
+
+- `api_key`: Free api.data.gov key; required; masked.
+
+Limitations: Current forecasts/revisions are not historical as-issued vintages. Marketing years differ by commodity/country. Period and latest release labels do not establish historical row availability. Units are retained by ID rather than inferred; join the system-specific dictionaries. No documented server paging; each response is bounded to 8 MiB and 100,000 rows, with local offset/limit selection. Annual or all-country requests may require a narrower route.
+
+Docs url: https://apps.fas.usda.gov/opendatawebv2/
+
+Terms url: https://www.fas.usda.gov/policies-and-links
+
+Provider parameter template:
+
+```json
+{
+  "mode": "psd",
+  "scope": "world",
+  "commodity_code": "0440000",
+  "year": 2024,
+  "limit": 100
+}
+```
+
+### un_comtrade — UN Comtrade global goods / services trade
+
+State: `implemented`. Free tier: True.
+
+- `api_key`: Free UN Comtrade subscription key (data mode; preview is keyless); optional; masked.
+
+Limitations: Free key can require renewal; bulk and async downloads are premium and unused here. A bounded preview/data response does not certify completeness. Missing/zero quantities are not interchangeable. Current revisions and dataset-level release dates do not reconstruct historical row vintages or vessel cargo manifests. Redistribution/commercial use remains subject to UN terms.
+
+Docs url: https://comtrade.un.org/en/api-docs
+
+Terms url: https://comtrade.un.org/en/license-agreement
+
+Provider parameter template:
+
+```json
+{
+  "mode": "preview",
+  "reporter_code": 124,
+  "period": "2024",
+  "partner_code": 0,
+  "commodity_code": "TOTAL",
+  "flow": "M",
+  "limit": 10
+}
+```
+
+### planetary_computer — Planetary Computer spectral scenes / AOI data
+
+State: `implemented`. Free tier: True.
+
+No credential fields declared.
+
+Limitations: Full scenes are not downloaded. Requested dimensions/resampling can differ from native resolution. The final band is a validity mask; cloud/shadow screening remains separate. Numeric source DN is not automatically physical reflectance. Calibration=reflectance currently requires one Sentinel-2 L2A spectral band with verified scene-linked XML quantification and offset. No car counts, inferred ownership or historical publication clocks.
+
+Docs url: https://planetarycomputer.microsoft.com/api/data/v1/openapi.json
+
+Terms url: https://planetarycomputer.microsoft.com/terms
+
+Provider parameter template:
+
+```json
+{
+  "mode": "search",
+  "collection": "sentinel-2-l2a",
+  "bbox": [
+    -79.4,
+    43.6,
+    -79.3,
+    43.7
+  ],
+  "start": "2024-06-01",
+  "end": "2024-08-01",
+  "max_cloud_cover": 10,
+  "limit": 5
+}
+```
+
+### nasa_cmr — NASA CMR science collections / granules
+
+State: `implemented`. Free tier: True.
+
+No credential fields declared.
+
+Limitations: This source returns real searchable metadata and references, not downloaded granule pixels. Some file links require free Earthdata Login or separate provider access. Collection coverage is not an individual observation, and composite periods/revision clocks are not exact first-release history.
+
+Docs url: https://cmr.earthdata.nasa.gov/search/site/docs/search/api.html
+
+Terms url: https://www.earthdata.nasa.gov/data/use-policy
+
+Provider parameter template:
+
+```json
+{
+  "mode": "collections",
+  "short_name": "MOD13Q1",
+  "version": "061",
+  "limit": 5
+}
+```
+
+### public_file — Direct public data files
+
+State: `implemented`. Free tier: True.
+
+No credential fields declared.
+
+Limitations: This is a file-transport/parser adapter, not a claim to represent every file host as an independent integrated provider. The sample is a current community-maintained constituent list, not a historical security master. File size defaults to8MiB and can be explicitly raised to64MiB; no redirects, embedded credentials, signed-URL secrets or private/loopback destinations. CSV typing and user-asserted clock mappings are explicit. Opaque formats are retained bytes until selected processing. Provider licensing and accuracy remain separate.
+
+Docs url: https://www.rfc-editor.org/rfc/rfc9110
+
+Terms url: https://dataprotocols.org/open-data-fundamentals/
+
+Provider parameter template:
+
+```json
+{
+  "url": "https://raw.githubusercontent.com/datasets/s-and-p-500-companies/main/data/constituents.csv",
+  "filename": "constituents.csv",
+  "maximum_bytes": 1048576
+}
+```
+
+### public_arcgis — Public ArcGIS records and geometry
+
+State: `implemented`. Free tier: True.
+
+No credential fields declared.
+
+Limitations: Only anonymous, public HTTPS services on port 443. No private services, tokens, editing, attachments or arbitrary SQL. Portal results can be stale and are not automatically followed. Pages are not atomic; limits, pagination support and unknown continuation are retained. Object IDs can change when a publisher refreshes a service. Access does not establish redistribution rights.
+
+Docs url: https://developers.arcgis.com/rest/services-reference/enterprise/query-feature-service-layer/
+
+Terms url: https://www.esri.com/en-us/legal/terms/full-master-agreement
+
+Provider parameter template:
+
+```json
+{
+  "mode": "query",
+  "service_url": "https://services.arcgis.com/cJ9YHowT8TU7DUyn/arcgis/rest/services/FRS_Wastewater/FeatureServer",
+  "layer_id": 0,
+  "fields": [
+    "REGISTRY_ID",
+    "CWP_NAME",
+    "CWP_STATE",
+    "CWP_CITY",
+    "NAICS_CODES"
+  ],
+  "filters": [
+    {
+      "field": "CWP_STATE",
+      "op": "eq",
+      "value": "NY"
+    }
+  ],
+  "include_count": true,
+  "limit": 5
+}
+```
+
+### barentswatch_ais — BarentsWatch Norwegian open AIS
+
+State: `implemented`. Free tier: True.
+
+- `client_id`: BarentsWatch AIS full client ID; required; masked.
+- `client_secret`: BarentsWatch AIS client secret; required; masked.
+
+Limitations: Norwegian EEZ plus Svalbard/Jan Mayen protection zones, excluding fishing vessels under15m and leisure/sailing vessels under45m. No older-than14-day provider archive, full global fleet, verified ownership or historical publication certification. The8MiB response bound can require a smaller bbox/MMSI/time selection. limit/offset are local, not provider pagination.
+
+Docs url: https://developer.barentswatch.no/docs/AIS/live-ais-api/
+
+Terms url: https://www.barentswatch.no/om/api-vilkar
+
+Provider parameter template:
+
+```json
+{
+  "mode": "latest",
+  "bbox": [
+    5.2,
+    60.3,
+    5.4,
+    60.5
+  ],
+  "limit": 100
+}
 ```
 
 ### nyfed_rates — New York Fed reference rates
@@ -5095,14 +6361,14 @@ Provider parameter template:
 }
 ```
 
-### ibkr_gateway — IBKR local Gateway market data
+### ibkr_gateway — IBKR Client Portal Gateway market data
 
 State: `implemented`. Free tier: False.
 
-- `port`: Local Gateway port (default 5000); optional; nonsecret setup field.
+- `port`: Client Portal Gateway port (default 5000); optional; nonsecret setup field.
 - `tls_certificate_sha256`: Verified local TLS certificate SHA256 (optional with trusted certificate); optional; nonsecret setup field.
 
-Limitations: Read-only local market data only; no accounts, balances, positions, orders, authentication automation or session POSTs. TLS verification is strict unless an exact certificate pin was explicitly configured. Snapshots may be delayed, frozen or incomplete. Live account/entitlement validation requires your authenticated local Gateway.
+Limitations: Read-only local market data only; no accounts, balances, positions, orders, automated login or session POSTs. Managed startup requires the optional installation and an enabled connection; external Gateways are started by the user. Managed Python TLS uses the exact private Gateway certificate pin. No Windows certificate-store, Registry, service, task or autorun changes are made. Browser certificate warnings require the user's manual review. Snapshots may be delayed, frozen or incomplete. SSO readiness does not verify brokerage-session or market-data permissions.
 
 Docs url: https://www.interactivebrokers.com/docs/web-api/authentication/cpgw/installation-authentication
 
@@ -5704,6 +6970,51 @@ options:
   -h, --help  show this help message and exit
 ```
 
+### custom-node-import
+
+```text
+usage: quantlab custom-node-import [-h] file
+
+positional arguments:
+  file
+
+options:
+  -h, --help  show this help message and exit
+```
+
+### custom-node-result
+
+```text
+usage: quantlab custom-node-result [-h] id
+
+positional arguments:
+  id
+
+options:
+  -h, --help  show this help message and exit
+```
+
+### custom-node-run
+
+```text
+usage: quantlab custom-node-run [-h] file
+
+positional arguments:
+  file
+
+options:
+  -h, --help  show this help message and exit
+```
+
+### custom-nodes
+
+```text
+usage: quantlab custom-nodes [-h]
+
+options:
+  -h, --help  show this help message and exit
+```
+
 ### dataset
 
 ```text
@@ -5787,6 +7098,17 @@ options:
   -h, --help  show this help message and exit
 ```
 
+### export-signals
+
+```text
+usage: quantlab export-signals [-h] --file FILE [--output OUTPUT]
+
+options:
+  -h, --help       show this help message and exit
+  --file FILE      JSON target/dataset_id/symbol/timeframe/fields selection
+  --output OUTPUT  New source filename; creates its .manifest.json companion
+```
+
 ### export-strategy
 
 ```text
@@ -5801,6 +7123,36 @@ options:
   --file FILE           JSON quantlab2.sma.v1 rule specification
   --output OUTPUT       New script filename; omit to inspect the artifact as
                         JSON
+```
+
+### extract-document
+
+```text
+usage: quantlab extract-document [-h] [--start-page START_PAGE]
+                                 [--max-pages MAX_PAGES]
+                                 id
+
+positional arguments:
+  id
+
+options:
+  -h, --help            show this help message and exit
+  --start-page START_PAGE
+                        First PDF page, numbered from 1
+  --max-pages MAX_PAGES
+                        At most 100 PDF pages per extraction
+```
+
+### extracted-document
+
+```text
+usage: quantlab extracted-document [-h] id
+
+positional arguments:
+  id
+
+options:
+  -h, --help  show this help message and exit
 ```
 
 ### fetch
@@ -5850,6 +7202,155 @@ options:
   -h, --help  show this help message and exit
 ```
 
+### graph
+
+```text
+usage: quantlab graph [-h] [--revision REVISION] id
+
+positional arguments:
+  id
+
+options:
+  -h, --help           show this help message and exit
+  --revision REVISION
+```
+
+### graph-capabilities
+
+```text
+usage: quantlab graph-capabilities [-h]
+
+options:
+  -h, --help  show this help message and exit
+```
+
+### graph-compile
+
+```text
+usage: quantlab graph-compile [-h] --file FILE [--node NODE]
+
+options:
+  -h, --help   show this help message and exit
+  --file FILE
+  --node NODE
+```
+
+### graph-create
+
+```text
+usage: quantlab graph-create [-h] --file FILE
+
+options:
+  -h, --help   show this help message and exit
+  --file FILE
+```
+
+### graph-export
+
+```text
+usage: quantlab graph-export [-h] [--revision REVISION] [--output OUTPUT] id
+
+positional arguments:
+  id
+
+options:
+  -h, --help           show this help message and exit
+  --revision REVISION
+  --output OUTPUT      New JSON export filename; omit for terminal output
+```
+
+### graph-import
+
+```text
+usage: quantlab graph-import [-h] --file FILE
+
+options:
+  -h, --help   show this help message and exit
+  --file FILE
+```
+
+### graph-run
+
+```text
+usage: quantlab graph-run [-h] [--revision REVISION]
+                          [--expected-hash EXPECTED_HASH] [--node NODE]
+                          [--saved-inputs SAVED_INPUTS] [--queue]
+                          id
+
+positional arguments:
+  id
+
+options:
+  -h, --help            show this help message and exit
+  --revision REVISION
+  --expected-hash EXPECTED_HASH
+  --node NODE
+  --saved-inputs SAVED_INPUTS
+                        Verified previous graph-run ID from the same saved
+                        revision
+  --queue               Queue the exact saved revision and return its job ID
+```
+
+### graph-run-receipt
+
+```text
+usage: quantlab graph-run-receipt [-h] id
+
+positional arguments:
+  id
+
+options:
+  -h, --help  show this help message and exit
+```
+
+### graph-runs
+
+```text
+usage: quantlab graph-runs [-h] id
+
+positional arguments:
+  id
+
+options:
+  -h, --help  show this help message and exit
+```
+
+### graph-save
+
+```text
+usage: quantlab graph-save [-h] --file FILE --expected-revision
+                           EXPECTED_REVISION --expected-hash EXPECTED_HASH
+                           id
+
+positional arguments:
+  id
+
+options:
+  -h, --help            show this help message and exit
+  --file FILE
+  --expected-revision EXPECTED_REVISION
+  --expected-hash EXPECTED_HASH
+```
+
+### graph-validate
+
+```text
+usage: quantlab graph-validate [-h] --file FILE
+
+options:
+  -h, --help   show this help message and exit
+  --file FILE
+```
+
+### graphs
+
+```text
+usage: quantlab graphs [-h]
+
+options:
+  -h, --help  show this help message and exit
+```
+
 ### history-report
 
 ```text
@@ -5887,6 +7388,32 @@ positional arguments:
 options:
   -h, --help   show this help message and exit
   --name NAME
+```
+
+### import-file
+
+```text
+usage: quantlab import-file [-h] [--name NAME] [--media-type MEDIA_TYPE]
+                            [--column-types COLUMN_TYPES]
+                            [--clock-columns CLOCK_COLUMNS]
+                            [--availability-policy {unknown,user_asserted}]
+                            [--simulated]
+                            file
+
+positional arguments:
+  file
+
+options:
+  -h, --help            show this help message and exit
+  --name NAME
+  --media-type MEDIA_TYPE
+  --column-types COLUMN_TYPES
+                        Explicit CSV column type JSON
+  --clock-columns CLOCK_COLUMNS
+                        Map event_time and available_at to exact input columns
+                        or nested paths
+  --availability-policy {unknown,user_asserted}
+  --simulated
 ```
 
 ### import-json
@@ -5955,6 +7482,27 @@ usage: quantlab learning [-h]
 
 options:
   -h, --help  show this help message and exit
+```
+
+### listener-daemon
+
+```text
+usage: quantlab listener-daemon [-h] [--interval INTERVAL]
+
+options:
+  -h, --help           show this help message and exit
+  --interval INTERVAL  Seconds between poll checks
+```
+
+### listener-tick
+
+```text
+usage: quantlab listener-tick [-h] [--force] [--no-notify]
+
+options:
+  -h, --help   show this help message and exit
+  --force      Evaluate all enabled listeners immediately
+  --no-notify  Suppress Windows toast notifications
 ```
 
 ### manual
@@ -6095,6 +7643,103 @@ options:
   -h, --help  show this help message and exit
 ```
 
+### project
+
+```text
+usage: quantlab project [-h] [--revision REVISION] id
+
+positional arguments:
+  id
+
+options:
+  -h, --help           show this help message and exit
+  --revision REVISION
+```
+
+### project-compare
+
+```text
+usage: quantlab project-compare [-h]
+                                [--experiments EXPERIMENTS [EXPERIMENTS ...]]
+                                [--revision REVISION]
+                                id
+
+positional arguments:
+  id
+
+options:
+  -h, --help            show this help message and exit
+  --experiments EXPERIMENTS [EXPERIMENTS ...]
+  --revision REVISION
+```
+
+### project-create
+
+```text
+usage: quantlab project-create [-h] file
+
+positional arguments:
+  file
+
+options:
+  -h, --help  show this help message and exit
+```
+
+### project-entities
+
+```text
+usage: quantlab project-entities [-h] --effective-date EFFECTIVE_DATE
+                                 [--knowledge-as-of KNOWLEDGE_AS_OF]
+                                 [--revision REVISION]
+                                 id
+
+positional arguments:
+  id
+
+options:
+  -h, --help            show this help message and exit
+  --effective-date EFFECTIVE_DATE
+  --knowledge-as-of KNOWLEDGE_AS_OF
+  --revision REVISION
+```
+
+### project-report
+
+```text
+usage: quantlab project-report [-h] [--revision REVISION] [--output OUTPUT] id
+
+positional arguments:
+  id
+
+options:
+  -h, --help           show this help message and exit
+  --revision REVISION
+  --output OUTPUT      New HTML file; its evidence manifest is saved alongside
+                       it
+```
+
+### project-revise
+
+```text
+usage: quantlab project-revise [-h] id file
+
+positional arguments:
+  id
+  file        JSON content including expected_revision
+
+options:
+  -h, --help  show this help message and exit
+```
+
+### projects
+
+```text
+usage: quantlab projects [-h]
+
+options:
+  -h, --help  show this help message and exit
+```
+
 ### queue
 
 ```text
@@ -6103,6 +7748,28 @@ usage: quantlab queue [-h] --file FILE
 options:
   -h, --help   show this help message and exit
   --file FILE  JSON with action, payload, optional run_at and max_attempts
+```
+
+### raster-feature
+
+```text
+usage: quantlab raster-feature [-h] id
+
+positional arguments:
+  id
+
+options:
+  -h, --help  show this help message and exit
+```
+
+### raster-features
+
+```text
+usage: quantlab raster-features [-h] --file FILE
+
+options:
+  -h, --help   show this help message and exit
+  --file FILE  JSON raster feature request
 ```
 
 ### reconcile-events
@@ -6129,10 +7796,34 @@ options:
   -h, --help  show this help message and exit
 ```
 
+### reproduce-document
+
+```text
+usage: quantlab reproduce-document [-h] id
+
+positional arguments:
+  id
+
+options:
+  -h, --help  show this help message and exit
+```
+
 ### reproduce-history
 
 ```text
 usage: quantlab reproduce-history [-h] id
+
+positional arguments:
+  id
+
+options:
+  -h, --help  show this help message and exit
+```
+
+### reproduce-raster-feature
+
+```text
+usage: quantlab reproduce-raster-feature [-h] id
 
 positional arguments:
   id
@@ -6153,6 +7844,256 @@ options:
   -h, --help  show this help message and exit
 ```
 
+### reproduce-workflow
+
+```text
+usage: quantlab reproduce-workflow [-h] id
+
+positional arguments:
+  id
+
+options:
+  -h, --help  show this help message and exit
+```
+
+### research-artifact
+
+```text
+usage: quantlab research-artifact [-h] --output OUTPUT script_id artifact_id
+
+positional arguments:
+  script_id
+  artifact_id
+
+options:
+  -h, --help       show this help message and exit
+  --output OUTPUT
+```
+
+### research-execute
+
+```text
+usage: quantlab research-execute [-h] [--language {python,cpp,sql}]
+                                 [--name NAME] [--input INPUT]
+                                 [--dataset DATASET] [--asset ASSET]
+                                 [--timeout TIMEOUT]
+                                 file
+
+positional arguments:
+  file
+
+options:
+  -h, --help            show this help message and exit
+  --language {python,cpp,sql}
+  --name NAME
+  --input INPUT         JSON parameter file
+  --dataset DATASET     Saved dataset ID; repeat to select more
+  --asset ASSET         Selected retained file/image dataset ID, optionally
+                        followed by :filename
+  --timeout TIMEOUT
+```
+
+### research-export
+
+```text
+usage: quantlab research-export [-h] [--output OUTPUT]
+                                [--manifest-output MANIFEST_OUTPUT]
+                                id
+
+positional arguments:
+  id
+
+options:
+  -h, --help            show this help message and exit
+  --output OUTPUT       New source filename; omit to inspect the complete
+                        export as JSON
+  --manifest-output MANIFEST_OUTPUT
+                        New manifest filename; requires --output
+```
+
+### research-file
+
+```text
+usage: quantlab research-file [-h] --output OUTPUT id
+
+positional arguments:
+  id
+
+options:
+  -h, --help       show this help message and exit
+  --output OUTPUT
+```
+
+### research-get
+
+```text
+usage: quantlab research-get [-h] id
+
+positional arguments:
+  id
+
+options:
+  -h, --help  show this help message and exit
+```
+
+### research-prepare
+
+```text
+usage: quantlab research-prepare [-h] --file FILE
+
+options:
+  -h, --help   show this help message and exit
+  --file FILE  JSON preparation specification
+```
+
+### research-publish
+
+```text
+usage: quantlab research-publish [-h] [--name NAME]
+                                 [--column-types COLUMN_TYPES]
+                                 [--availability-policy {unknown,user_asserted}]
+                                 script_id artifact_id
+
+positional arguments:
+  script_id
+  artifact_id
+
+options:
+  -h, --help            show this help message and exit
+  --name NAME
+  --column-types COLUMN_TYPES
+                        Explicit CSV types, e.g. {"feature":"number"}; other
+                        columns remain text
+  --availability-policy {unknown,user_asserted}
+```
+
+### research-reproduce
+
+```text
+usage: quantlab research-reproduce [-h] id
+
+positional arguments:
+  id
+
+options:
+  -h, --help  show this help message and exit
+```
+
+### research-runtime
+
+```text
+usage: quantlab research-runtime [-h] [--build]
+
+options:
+  -h, --help  show this help message and exit
+  --build
+```
+
+### research-save
+
+```text
+usage: quantlab research-save [-h] [--language {python,cpp,sql}] [--name NAME]
+                              [--input INPUT] [--dataset DATASET]
+                              [--asset ASSET] [--timeout TIMEOUT]
+                              file
+
+positional arguments:
+  file
+
+options:
+  -h, --help            show this help message and exit
+  --language {python,cpp,sql}
+  --name NAME
+  --input INPUT         JSON parameter file
+  --dataset DATASET     Saved dataset ID; repeat to select more
+  --asset ASSET         Selected retained file/image dataset ID, optionally
+                        followed by :filename
+  --timeout TIMEOUT
+```
+
+### research-schedule
+
+```text
+usage: quantlab research-schedule [-h] id
+
+positional arguments:
+  id
+
+options:
+  -h, --help  show this help message and exit
+```
+
+### research-schedule-action
+
+```text
+usage: quantlab research-schedule-action [-h] --expected-revision
+                                         EXPECTED_REVISION
+                                         [--request-id REQUEST_ID]
+                                         {pause,resume,cancel,run_now} id
+
+positional arguments:
+  {pause,resume,cancel,run_now}
+  id
+
+options:
+  -h, --help            show this help message and exit
+  --expected-revision EXPECTED_REVISION
+  --request-id REQUEST_ID
+                        Idempotency token for an explicit run_now
+```
+
+### research-schedule-save
+
+```text
+usage: quantlab research-schedule-save [-h] --file FILE
+
+options:
+  -h, --help   show this help message and exit
+  --file FILE
+```
+
+### research-schedules
+
+```text
+usage: quantlab research-schedules [-h]
+
+options:
+  -h, --help  show this help message and exit
+```
+
+### research-script
+
+```text
+usage: quantlab research-script [-h] id
+
+positional arguments:
+  id
+
+options:
+  -h, --help  show this help message and exit
+```
+
+### research-script-reproduce
+
+```text
+usage: quantlab research-script-reproduce [-h] id
+
+positional arguments:
+  id
+
+options:
+  -h, --help  show this help message and exit
+```
+
+### research-scripts
+
+```text
+usage: quantlab research-scripts [-h]
+
+options:
+  -h, --help  show this help message and exit
+```
+
 ### resolve-history
 
 ```text
@@ -6167,6 +8108,21 @@ options:
   --symbols SYMBOLS  Exact comma-separated provider symbols
 ```
 
+### restore
+
+```text
+usage: quantlab restore [-h] --destination DESTINATION archive
+
+positional arguments:
+  archive               Verified state backup ZIP
+
+options:
+  -h, --help            show this help message and exit
+  --destination DESTINATION
+                        New state directory; existing directories are
+                        preserved
+```
+
 ### run
 
 ```text
@@ -6178,6 +8134,7 @@ usage: quantlab run [-h] [--params PARAMS | --file FILE] [--dataset DATASET]
                     [--rate-selection RATE_SELECTION]
                     [--rate-curve-fit RATE_CURVE_FIT]
                     [--fixing-datasets FIXING_DATASETS]
+                    [--research-selection RESEARCH_SELECTION]
                     method
 
 positional arguments:
@@ -6215,6 +8172,9 @@ options:
   --fixing-datasets FIXING_DATASETS
                         Comma-separated official or declared imported fixing
                         snapshot IDs
+  --research-selection RESEARCH_SELECTION
+                        JSON file with an explicit research dataset and
+                        field/clock mappings
 ```
 
 ### script
@@ -6252,12 +8212,11 @@ options:
 ### serve
 
 ```text
-usage: quantlab serve [-h] [--port PORT] [--open]
+usage: quantlab serve [-h] [--port PORT]
 
 options:
   -h, --help   show this help message and exit
   --port PORT
-  --open       Open the authenticated dashboard in your default browser
 ```
 
 ### session-setup
@@ -6293,6 +8252,17 @@ usage: quantlab shell [-h]
 
 options:
   -h, --help  show this help message and exit
+```
+
+### text-features
+
+```text
+usage: quantlab text-features [-h] --file FILE
+
+options:
+  -h, --help   show this help message and exit
+  --file FILE  JSON preview or reviewed-publication specification; no custom
+               code
 ```
 
 ### token

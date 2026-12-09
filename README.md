@@ -4,14 +4,14 @@ A local C++20 & GPU-accelerated quantitative research workstation for Windows De
 
 ## Features
 
-- **99% Native C++20 Compute Engine + GPU Acceleration**: Warm persistent C++20 daemon compiled with `/O2 /openmp /arch:AVX2` and DirectCompute (D3D11 HLSL) GPU shaders supporting AMD Radeon, NVIDIA, and Intel GPUs, respecting your configured CPU thread, GPU, and RAM budgets.
-- **Automatic User Python → C++20 Compiler**: Typed Python custom nodes are automatically transpiled via Python AST to standalone C++20 and compiled with MSVC into cached native binaries (`<UserData>\cache\compiled_nodes\`), with optional Cython and transparent Python fallback.
-- **Node-Based Signal Listeners & Windows Notifications**: Build signal listeners directly in the Workflow canvas (`Signal listener` node) or **Listeners** dashboard, score incoming text/news polarity in C++20 OpenMP with segregated positive/negative lexicons and evidence gating, and run them in the background via `quantlab-listener.exe` (Windows System Tray + native Windows 10/11 Toast notifications).
-- **Liquid Glass Aurora Desktop UI**: Native Windows WebView2 workstation (`QuantLab2.exe`) with animated multi-orb aurora gradient, multi-tier frosted glass surfaces, subtle micro-grain textures, spring transitions, light/dark themes, domain-colored collapsible sidebar icons, and slim custom scrollbars (standalone browser webapp mode removed).
+- **Native C++20 Compute Engine + GPU Acceleration**: Persistent C++20 daemon compiled with `/O2 /openmp /arch:AVX2` and DirectCompute (D3D11 HLSL) GPU shaders supporting AMD Radeon, NVIDIA, and Intel GPUs, respecting your configured CPU thread, GPU, and RAM limits.
+- **Automatic Python → C++20 Custom Node Compiler**: Typed Python custom nodes are transpiled via Python AST to standalone C++20 and compiled with MSVC into cached native binaries (`<UserData>\cache\compiled_nodes\`), with optional Cython and Python fallback.
+- **Node-Based Signal Listeners & Windows Notifications**: Build signal listeners in the Workflow canvas (`Signal listener` node) or **Listeners** view, score incoming text/news polarity in C++20 OpenMP with segregated positive/negative lexicons and evidence gating, and run them in the background via `quantlab-listener.exe` (Windows System Tray + Windows 10/11 notifications).
+- **Windows Desktop Workstation**: Native WebView2 application (`QuantLab2.exe`) with visual node workflow editor, data explorer, model workbenches, and light/dark themes.
 - **60 Native Numerical Methods**: Option pricing, volatility surfaces, multi-curve rates, portfolio construction, risk, time series, purged CV, and out-of-sample `forecast_comparison` (Clark-West & Diebold-Mariano).
-- **Four Real-Data Bundled Studies**: Two empirically proven alternative-data price hypotheses (`wheat_positioning` CFTC COT + ERA5 Kansas weather → `WEAT`; `news_treasury_polarity` 4,400 Guardian articles segregated polarity + FRED `DGS20` → `TLT`) alongside two honest negative-control studies (`shipping_brent`, `tlt_news`).
-- **Hardware-Aware Installer & AppData User Folder**: Choose your User Data Folder (default `%LOCALAPPDATA%\QuantLab2\state` for saves, cache, `.env`, custom nodes, workflows, and listeners), configure CPU threads / max memory / GPU acceleration, install optional Cython, and access direct official download links for all required toolchains (Python 3.12+, MSVC C++20 Build Tools, WebView2 Runtime).
-- **140 Data Sources, 32 Visualization Presets, Paper Portfolios, Guided Tour & 6 Illustrated Manuals**.
+- **Four Real-Data Bundled Studies**: Two empirically supported alternative-data studies (`wheat_positioning` CFTC COT + ERA5 Kansas weather → `WEAT`; `news_treasury_polarity` 4,400 Guardian articles segregated polarity + FRED `DGS20` → `TLT`) and two negative-control studies (`shipping_brent`, `tlt_news`).
+- **Configurable User Data Folder & Compute Limits**: Choose your User Data Folder (default `%LOCALAPPDATA%\QuantLab2\state` for saves, cache, `.env`, custom nodes, workflows, and listeners), set CPU/RAM/GPU budgets, and install optional Cython.
+- **140 Data Sources, 32 Visualization Presets, Paper Portfolios, Guided Tour & 6 Manuals**.
 
 The application is a single-user research workstation. Broker order submission
 is not implemented. See the [limitations](docs/manuals/LIMITATIONS.md) for data
@@ -19,7 +19,7 @@ coverage, product accounting and model assumptions.
 
 ## Install
 
-Download the Windows installer (`QuantLab2-1.1.1-setup.exe`), portable ZIP, or NuGet package from the
+Download the Windows installer (`QuantLab2-1.2.0-setup.exe`), portable ZIP, or NuGet package from the
 [latest release](https://github.com/arkonique/quantlab2/releases/latest).
 The installer checks for 64-bit Python 3.12+, MSVC C++20 Build Tools, and
 Microsoft Edge WebView2 Runtime — providing direct download links for
@@ -42,7 +42,7 @@ Rerun the installer with IBKR selected to add the managed runtime later. You can
 also use your own Client Portal Gateway and select **Setup → Use IBKR**.
 The [IBKR guide](docs/IBKR.md) covers both choices and unattended installation.
 
-[Release notes](docs/releases/1.1.1.md) summarize the 1.0.0 overhaul, 1.1.0 desktop and icon update, and 1.1.1 US Letter manuals.
+See [release notes](docs/releases/1.2.0.md) for version history and distribution files.
 Use the selected release's `SHA256SUMS` to check downloads. Personal credentials
 and research state are not included.
 
@@ -83,7 +83,7 @@ For the interactive terminal or background signal listener:
 .\build\quantlab-listener.exe
 ```
 
-The desktop window owns its local loopback service and shuts it down on exit. Standalone browser webapp mode has been removed; use `QuantLab2.exe` directly or the Terminal CLI.
+The desktop window owns its local loopback service and shuts it down on exit. Use `QuantLab2.exe` or the Terminal CLI.
 
 ## Set up data sources
 

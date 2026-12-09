@@ -1,11 +1,6 @@
 # QuantLab2 user manual
 
-This manual describes the native Windows Desktop workstation (`QuantLab2.exe`),
-Terminal CLI, background Windows Signal Listener daemon (`quantlab-listener.exe`),
-and Python SDK. Standalone browser webapp mode has been removed.
-**Workflow** is the primary research workspace. The [research manual](RESEARCH_MANUAL.md) teaches the research process;
-the [reference](REFERENCE_MANUAL.md) explains contracts and registers every model
-and source. Read [limitations](LIMITATIONS.md) before interpreting market results.
+This manual covers QuantLab2 Desktop (`QuantLab2.exe`), Terminal CLI, background Windows Signal Listener (`quantlab-listener.exe`), and the Python SDK. **Workflow** is the primary research workspace. See the [research manual](RESEARCH_MANUAL.md) for study design, the [reference](REFERENCE_MANUAL.md) for method/source contracts, and [limitations](LIMITATIONS.md) for system boundaries.
 
 ## Installation, User Data Folder & Compute Budget
 
@@ -23,27 +18,20 @@ During Windows installation (`Install-QuantLab2.ps1`), QuantLab2 asks for:
    download links for the latest versions whenever a prerequisite is missing, plus an optional
    checkbox to install **Cython** into QuantLab2's private environment.
 
-## Liquid Glass Desktop Interface
-
-QuantLab2 Desktop uses a frosted **Liquid Glass Aurora** interface with an animated
-multi-orb gradient backdrop, subtle micro-grain surface texture, domain-colored navigation icons,
-and light/dark appearance themes. On desktop, the sidebar smoothly expands when hovered or
-keyboard-focused and collapses to icons when you leave it, while preserving slim custom scrollbars.
-
 ## Node-Based Signal Listeners & Windows Notifications
 
 Open **Listeners** in the sidebar (or drag a **Signal listener (Polarity / Rule)** node onto the
-**Workflow** canvas) to convert live data sources or saved datasets into real-time Windows alerts:
+**Workflow** canvas) to convert live data sources or saved datasets into Windows notifications:
 
 - Wire a Data Source, Saved Dataset, or **Text features** node into a **Signal listener** node.
 - Configure segregated **Positive lexicon terms** and **Negative lexicon terms** (scored in parallel
   via C++20 OpenMP `text_polarity_batch`), directional thresholds (`positive_threshold`,
   `negative_threshold`), minimum evidence count (`min_evidence`), polling interval, and cooldown.
 - Deploy listeners to the detached Windows background service (`build/quantlab-listener.exe`),
-  which runs quietly in the Windows System Tray, optionally starts at Windows sign-in, and fires
-  native **Windows 10/11 Toast Notifications** whenever directional evidence crosses your thresholds.
+  which runs in the Windows System Tray, optionally starts at Windows sign-in, and fires
+  Windows 10/11 notifications whenever directional evidence crosses your thresholds.
 
-![QuantLab2 Liquid Glass Signal Listeners dashboard with Windows background service controls and C++20 polarity alerts](images/listeners-dashboard.png)
+![Signal Listeners dashboard and background service controls](images/listeners-dashboard.png)
 
 ## Start in Workflow
 
@@ -60,7 +48,7 @@ has argument controls and input/output sockets inferred from the function.
 Importing does not run code; execution uses the offline research runtime.
 Saved graphs retain the exact source version. See the
 [custom-node guide](../CUSTOM_NODES.md) for examples, supported types,
-data inputs, replay and the illustrated companion PDF.
+data inputs, replay, and the companion PDF.
 
 The left library has expandable categories: **Data sources**, **Saved data**,
 **Data preparation**, **Text & documents**, **Imagery analysis**,
@@ -89,9 +77,6 @@ completed plot with **Open chart** in **Runs**. Moving nodes, panning or zooming
 does not invalidate its calculation; the output still names the revision that
 produced it. Changing inputs, field mappings or connections marks it as prior
 output until you run the edited graph.
-
-On desktop, the sidebar expands when hovered or keyboard-focused and collapses
-to icons when you leave it. Its labels remain available to screen readers.
 
 For a first graph:
 
@@ -145,7 +130,7 @@ return target is separate from the raw OHLC display.
 Use **••• → Restore previous draft** to return to the draft you left when
 opening the study.
 
-![Actual web dashboard: the populated 20-node TLT attribution workflow and its saved 247-observation holdout scatter. Layout changes leave the saved analysis output intact.](images/study-tlt-workflow.jpg)
+![20-node TLT attribution workflow and saved 247-observation holdout scatter](images/study-tlt-workflow.jpg)
 
 These study graphs contain a short supplied Python step to arrange native
 prediction/contribution outputs into a chartable table. Build the optional
@@ -162,9 +147,9 @@ Select a scatter, timeline, table or waterfall output node to inspect its saved
 view. The contribution waterfall is for the first holdout observation, fixed
 by date rather than selected for a favorable result.
 
-![Actual web dashboard: the first held-out TLT observation's three fitted model contributions. These terms describe the model prediction.](images/study-tlt-contributions.jpg)
+![First held-out TLT observation model contributions](images/study-tlt-contributions.jpg)
 
-![Actual web dashboard: 742 retained TLT OHLC observations mapped to a candlestick chart in Inspector. Cash distributions belong to the separate return calculation.](images/study-tlt-candles.jpg)
+![742 retained TLT OHLC observations mapped to a candlestick chart](images/study-tlt-candles.jpg)
 
 In **TLT · review original Fed statements**, run **Extract terms and numbers**
 to inspect the original text and numeric candidates. The passage **0 to 1/4
@@ -173,13 +158,13 @@ reviewed **percent** unit for `federal_funds_upper_bound`; entity/date evidence
 remain **Unassigned** until reviewed. Checking a candidate is a review
 selection, not publication of a financial fact.
 
-![Actual web dashboard: the retained Fed statement and its 0 to 1/4 percent source span, with publication unknown.](images/study-tlt-news-source.jpg)
+![Retained Fed statement showing the 0 to 1/4 percent source span](images/study-tlt-news-source.jpg)
 
-![Actual web dashboard: High 0.25 is selected for the percent range. Entity/date evidence are Unassigned and the reviewed feature remains unpublished.](images/study-tlt-news.jpg)
+![Reviewed High 0.25 percent range selection with unassigned entity/date evidence](images/study-tlt-news.jpg)
 
-![Actual web dashboard: the 17-node Panama shipping/weather/Brent workflow, its 52-observation holdout scatter and the open Templates menu containing Bundled studies.](images/study-shipping-workflow.jpg)
+![17-node Panama shipping, weather, and Brent workflow with 52-observation holdout scatter](images/study-shipping-workflow.jpg)
 
-![Actual web dashboard: the expanded saved shipping holdout scatter displays all 52 observations with zero excluded. Its weak visual relationship is retained.](images/study-shipping-holdout.jpg)
+![Expanded 52-observation shipping holdout scatter](images/study-shipping-holdout.jpg)
 
 The study nodes labelled **Match observation date** (`observation_join`) align exact observation keys,
 not historical availability. The explicit retrospective model mode permits a
@@ -232,7 +217,7 @@ built-in numeric features as well. A new preview never automatically approves
 its candidates. Nearby company names do not establish issuer exposure or a
 fiscal quarter.
 
-![Actual native text review of a simulated news item: select a quantity and review its feature name, unit, entity and date evidence before publishing](images/workflow-text-review.png)
+![Text review: selecting a quantity and reviewing feature name, unit, entity, and date evidence](images/workflow-text-review.png)
 
 For numeric satellite work, obtain compatible retained spectral AOIs, then use
 **Spectral band summary** or **NDVI + quality mask**. NDVI requires calibrated
@@ -242,7 +227,7 @@ pixels, units and acquisition/publication clocks. A thumbnail, GIBS color image
 or uncalibrated band is not interchangeable with reflectance. A vegetation
 statistic is not a count of cars or evidence of a retailer's sales.
 
-![Actual retained Sentinel-2 B04, B08 and SCL inputs connected to NDVI. These are real spectral observations; publication time remains unknown and no issuer mapping is assigned](images/workflow-raster-join.png)
+![Retained Sentinel-2 B04, B08, and SCL inputs connected to NDVI](images/workflow-raster-join.png)
 
 **Assert entity / feature labels** adds only reviewed text labels and their
 evidence/knowledge clocks. It cannot overwrite numeric measurements or original
@@ -275,21 +260,19 @@ paper event or place an order. **Minimize** folds the guide; **Pause** saves the
 current step and visits in this workspace. Reopen **Help / Tour** to resume,
 revisit or restart. A declined/completed tour does not automatically reopen.
 
-Use **Manuals** in the sidebar or **Help / Tour → Manuals** to read these five
+Use **Manuals** in the sidebar or **Help / Tour → Manuals** to read the bundled
 manuals. **Download Markdown** saves the full selected manual, including the
 complete model/source/terminal reference. Terminal equivalents are `manuals`
 and `manual user --output NEW_FILE.md`.
 
 ## Install, launch and choose a workspace
 
-Run the Windows installer as your own user. It installs the native desktop,
-separate web launcher and terminal launcher, with an application Python
+Run the Windows installer as your own user. It installs the desktop application (`QuantLab2.exe`),
+background signal listener (`quantlab-listener.exe`), and terminal launcher, along with a private Python
 environment. **User content** has its own text field and **Browse...** button.
 Choose the folder for saved research, workflows, custom nodes, `.env`, API
-configuration and local state. The initial default is
-`%LOCALAPPDATA%\QuantLab2\state`; updates remember the selected folder. The
-installer shows it again in the completion summary. Keep a verified backup
-before updating.
+configuration and local state. The default is `%LOCALAPPDATA%\QuantLab2\state`;
+updates preserve the selected folder. Keep a verified backup before updating.
 
 The selected folder contains:
 
@@ -306,7 +289,7 @@ Selecting an existing folder reuses its saved state. A new folder starts a
 separate home; setup does not move or delete the previous folder's contents.
 Application versions keep their own recorded home. To change a previously
 installed version's home, use a separate install location rather than replacing
-its launch settings. The desktop, web and terminal launchers use the same
+its launch settings. The desktop, listener, and terminal launchers use the same
 selection. Explicit terminal `--home` or launcher `-HomeDirectory` options can
 open another home for a separate session.
 
@@ -334,18 +317,14 @@ or start the managed Gateway. An unattended upgrade keeps the existing choice
 unless an IBKR option is supplied. Rerun the installer with IBKR selected to
 install the managed runtime later.
 
-Open **QuantLab2** for the native window. **QuantLab2 Web** opens the authenticated
-dashboard in your normal browser. **QuantLab2 Terminal** opens the command
-environment. Both interfaces use the selected local state. A separate launch can
-own a separate local backend; closing one desktop does not stop an independently
-started web service. Scheduled local work requires a service or continuous worker
+Open **QuantLab2** for the desktop application, or **QuantLab2 Terminal** for the command
+environment. Both interfaces use the selected local state. Scheduled local work requires a service or continuous worker
 to remain running.
 
-The desktop needs Microsoft WebView2 Runtime. Its missing-runtime dialog links
+QuantLab2 Desktop requires Microsoft WebView2 Runtime. If missing, the startup dialog links
 to Microsoft's installer. The backend chooses an available loopback port and
-uses a one-use launch ticket privately. Refresh the loaded page rather than
-copying a consumed ticket. To use the ordinary browser, use the web launcher.
-Never share a launch URL, service token, state backup or API configuration file.
+uses a one-use launch ticket privately. Never share a launch URL, service token,
+state backup, or API configuration file.
 
 For a source checkout, run `./scripts/build-core.ps1` and
 `./scripts/build-desktop.ps1`, then use the project launcher. `python -m quantlab
@@ -453,13 +432,10 @@ generalize that statement to every US product or every futures contract.
 | Operations | Source evidence, jobs and operational status | Observation basis, dated explicit check and latest attempt |
 | Setup | Sources, keys, sign-ins and preferences | Required fields and actual connection status |
 
-Use **Appearance** for Light, Dark or System. Navigation and controls use the
-same glass theme throughout the app. Fonts are bundled for offline use;
-decorative gradients and transitions respect reduced-motion preferences.
-Orange is the primary accent; red and green express status.
-A green numerical result is not a forecast or trading
-approval. The learning tour can be paused and resumed; selecting a model step
-loads its hypothetical contract for inspection and does not run it automatically.
+Use **Appearance** to switch between Light, Dark, or System. A passing numerical
+check is not a forecast or trading approval. The learning tour can be paused and
+resumed; selecting a model step loads its sample contract for inspection without
+running it.
 
 ## Fetch, import and inspect data
 

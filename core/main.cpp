@@ -388,7 +388,7 @@ static Value dispatch_request(const Value& request) {
     else if(method=="raster_ndvi")return ql_accel::raster_ndvi(p);
     else if(method=="table_transform")return ql_accel::table_transform(p);
     else if(method=="evaluate_signal_rule")return ql_accel::evaluate_signal_rule(p);
-    else if(method=="version"){Value result=Value::object();result["version"]="1.1.1";result["engine"]="C++20 + OpenMP + DirectCompute";return result;}
+    else if(method=="version"){Value result=Value::object();result["version"]="1.2.0";result["engine"]="C++20 + OpenMP + DirectCompute";return result;}
     else throw std::invalid_argument("unknown method: "+method);
 }
 

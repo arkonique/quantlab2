@@ -1,4 +1,4 @@
-"""Build the five illustrated US Letter manuals; PDF libraries are build-time dependencies."""
+"""Build the five QuantLab2 manuals; PDF libraries are build-time dependencies."""
 from __future__ import annotations
 
 import argparse
@@ -30,7 +30,7 @@ sys.path.insert(0, str(ROOT))
 from quantlab import __version__
 from quantlab.service import Service
 
-# Executive Liquid Glass Aurora PDF Palette (US Letter Portrait)
+# PDF color palette
 INDIGO = colors.HexColor("#4F46E5")
 INDIGO_DARK = colors.HexColor("#312E81")
 CYAN = colors.HexColor("#06B6D4")
@@ -47,7 +47,7 @@ DARK_BG = colors.HexColor("#070B18")
 # Backward-compatible aliases used by companion scripts
 ORANGE = INDIGO
 
-PAGE_W, PAGE_H = letter  # 612 x 792 pt (8.5 x 11 inches, US Letter Portrait)
+PAGE_W, PAGE_H = letter  # 612 x 792 pt
 MARGIN_X = 50
 MARGIN_TOP = 64
 MARGIN_BOTTOM = 54
@@ -62,12 +62,12 @@ PDF_NAMES = {
 }
 
 COVER_MAP = {
-    "USER_MANUAL": ("cover-user-manual.jpg", "Desktop Workstation, Signal Listeners & Hardware Compute Guide"),
-    "RESEARCH_MANUAL": ("cover-research-manual.jpg", "Empirical Hypothesis Design, Alternative Data & Out-of-Sample Validation"),
-    "REFERENCE_MANUAL": ("cover-reference-manual.jpg", "Complete Numerical Contracts, 140 Data Sources, CLI & Tour Registry"),
-    "LIMITATIONS": ("cover-limitations.jpg", "System Scope, Data Vintages, Statistical Rigor & Risk Boundaries"),
-    "TUTORIAL_WORKBOOK": ("cover-tutorial-workbook.jpg", "Hands-On Node Workflows, Proven Real-Data Studies & Live Alerts"),
-    "CUSTOM_NODES_GUIDE": ("cover-custom-nodes.jpg", "Python-to-C++20 Compilation, Typed Graph Sockets & Isolated Execution"),
+    "USER_MANUAL": ("cover-user-manual.jpg", "Windows Desktop Workstation, Signal Listeners & Hardware Compute"),
+    "RESEARCH_MANUAL": ("cover-research-manual.jpg", "Hypothesis Design, Multi-Source Data & Out-of-Sample Validation"),
+    "REFERENCE_MANUAL": ("cover-reference-manual.jpg", "Numerical Method Contracts, Data Sources & CLI Reference"),
+    "LIMITATIONS": ("cover-limitations.jpg", "System Scope, Data Coverage, Statistical & Risk Boundaries"),
+    "TUTORIAL_WORKBOOK": ("cover-tutorial-workbook.jpg", "Workflow Exercises, Bundled Studies & Signal Alerts"),
+    "CUSTOM_NODES_GUIDE": ("cover-custom-nodes.jpg", "Python & C++ Custom Functions, Graph Sockets & Isolated Execution"),
 }
 
 
@@ -225,7 +225,7 @@ class FramedImage(Flowable):
         # Soft elevation shadow
         c.setFillColor(colors.HexColor("#E2E8F0"))
         c.roundRect(x + 2, 0, self.box_w, self.box_h, 8, fill=1, stroke=0)
-        # Clean frosted frame
+        # Image border frame
         c.setFillColor(colors.white)
         c.setStrokeColor(BORDER)
         c.setLineWidth(0.75)
@@ -329,7 +329,7 @@ class ManualDocument(BaseDocTemplate):
         # Deep obsidian canvas background
         canvas.setFillColor(DARK_BG)
         canvas.rect(0, 0, PAGE_W, PAGE_H, fill=1, stroke=0)
-        # Full-bleed bespoke Liquid Glass Aurora cover artwork (aspect-preserving cover fill)
+        # Cover artwork (aspect-preserving fill)
         if self.cover_image and self.cover_image.is_file():
             ir = ImageReader(str(self.cover_image))
             iw, ih = ir.getSize()
@@ -339,7 +339,7 @@ class ManualDocument(BaseDocTemplate):
             dy = (PAGE_H - dh) / 2.0
             canvas.drawImage(ir, dx, dy, width=dw, height=dh, mask="auto")
 
-        # Smooth vertical alpha-gradient top & bottom scrims (zero seam) for crisp cover typography
+        # Top & bottom readability scrims
         canvas.saveState()
         canvas.setFillColor(colors.HexColor("#060A18"))
         top_h, top_steps = 330.0, 36
@@ -358,7 +358,7 @@ class ManualDocument(BaseDocTemplate):
             canvas.rect(0, y0, PAGE_W, step_b + 0.6, fill=1, stroke=0)
         canvas.restoreState()
 
-        # Luminous multi-color aurora top edge stripe
+        # Top edge accent bar
         seg = PAGE_W / 3.0
         canvas.setFillColor(CYAN)
         canvas.rect(0, PAGE_H - 5, seg, 5, fill=1, stroke=0)
@@ -367,7 +367,7 @@ class ManualDocument(BaseDocTemplate):
         canvas.setFillColor(VIOLET)
         canvas.rect(2 * seg, PAGE_H - 5, seg, 5, fill=1, stroke=0)
 
-        # Top editorial badge bar
+        # Top header bar
         canvas.setFillColor(CYAN_LIGHT)
         canvas.setFont("Body-Bold", 9.5)
         canvas.drawString(MARGIN_X, PAGE_H - 58, "QUANTLAB2  ·  QUANTITATIVE RESEARCH WORKSTATION")
@@ -389,7 +389,7 @@ class ManualDocument(BaseDocTemplate):
             canvas.drawString(MARGIN_X, y, line)
             y -= 44
 
-        # Glowing cyan/indigo accent bar below title
+        # Accent bar below title
         canvas.setFillColor(CYAN)
         canvas.roundRect(MARGIN_X, y + 18, 72, 4, 2, fill=1, stroke=0)
         canvas.setFillColor(INDIGO)
@@ -405,7 +405,7 @@ class ManualDocument(BaseDocTemplate):
                 canvas.drawString(MARGIN_X, sy, sline)
                 sy -= 18
 
-        # Bottom glass footer metadata panel
+        # Bottom footer metadata panel
         canvas.setStrokeColor(colors.HexColor("#334155"))
         canvas.setLineWidth(0.75)
         canvas.line(MARGIN_X, 118, PAGE_W - MARGIN_X, 118)
@@ -414,8 +414,8 @@ class ManualDocument(BaseDocTemplate):
         canvas.drawString(MARGIN_X, 94, plain(self.metadata_line or f"Version {__version__}  ·  {self.build_date}"))
         canvas.setFillColor(colors.HexColor("#94A3B8"))
         canvas.setFont("Body", 8.5)
-        canvas.drawString(MARGIN_X, 74, "C++20 OpenMP + DirectCompute GPU Engine  ·  Windows Desktop & Signal Listeners")
-        canvas.drawString(MARGIN_X, 58, "Isolated local research state  ·  Simulated examples and retained public data are labelled explicitly.")
+        canvas.drawString(MARGIN_X, 74, "C++20 OpenMP + DirectCompute GPU Engine  ·  Windows Desktop & CLI")
+        canvas.drawString(MARGIN_X, 58, "Local single-user research state  ·  Simulated and public data labelled explicitly")
         canvas.restoreState()
 
     def page_frame(self, canvas, doc):
@@ -445,7 +445,7 @@ class ManualDocument(BaseDocTemplate):
         canvas.setFont("Body", 8)
         canvas.drawString(MARGIN_X, 24, f"QuantLab2 v{__version__}  ·  {self.build_date}")
 
-        # Indigo pill badge for page number
+        # Page number badge
         pnum = str(doc.page)
         pw = max(24, len(pnum) * 6.5 + 14)
         canvas.setFillColor(PALE)
@@ -503,17 +503,17 @@ def markdown_story(markdown, source, sheet, images):
     lines = markdown.splitlines()
     result, index, number = [], 0, 0
     picture_rules = [
-        ("First-run source wizard", "setup-ibkr-off.jpg"),
-        ("Workspace and navigation", "workspace-current.png"),
-        ("Research projects: preparation, code and saved-data tests", "research-project.png"),
-        ("One project from frozen inputs", "research-project.png"),
-        ("Optional custom code with selected inputs", "research-code.png"),
-        ("Optional custom code with selected inputs", "research-code-inputs.png"),
-        ("Charts, maps and imagery", "explorer-globe.png"),
-        ("Run, inspect and reproduce", "models.jpg"),
-        ("Complete method contracts", "models.jpg"),
-        ("Options", "options-result.jpg"),
-        ("Obtain actual free port activity", "shipping-source.jpg"),
+        ("First-run source wizard", "setup-ibkr-off.jpg", "First-run source setup wizard."),
+        ("Workspace and navigation", "workspace-current.png", "QuantLab2 workspace overview."),
+        ("Research projects: preparation, code and saved-data tests", "research-project.png", "Research project workspace."),
+        ("One project from frozen inputs", "research-project.png", "Research project workspace."),
+        ("Optional custom code with selected inputs", "research-code.png", "Custom code editor."),
+        ("Optional custom code with selected inputs", "research-code-inputs.png", "Selected inputs for custom code execution."),
+        ("Charts, maps and imagery", "explorer-globe.png", "Data explorer 3D globe view."),
+        ("Run, inspect and reproduce", "models.jpg", "Model library and parameter inspector."),
+        ("Complete method contracts", "models.jpg", "Model library and parameter inspector."),
+        ("Options", "options-result.jpg", "Options pricing output and diagnostics."),
+        ("Obtain actual free port activity", "shipping-source.jpg", "IMF PortWatch source configuration."),
     ]
     used = set()
     while index < len(lines):
@@ -568,12 +568,10 @@ def markdown_story(markdown, source, sheet, images):
             number += 1
             h = heading(text, min(level, 4), source.stem + "-" + str(number), sheet["h2" if level == 2 else "h3"])
             matched_shots = []
-            for phrase, filename in picture_rules:
+            for phrase, filename, caption in picture_rules:
                 path = images / filename
                 if phrase.lower() in text.lower() and filename not in used and path.is_file():
-                    matched_shots.append(
-                        screenshot(path, "QuantLab2 Liquid Glass Desktop workstation screen. Capture counts are illustrative; the live registry appendix is authoritative.", sheet)
-                    )
+                    matched_shots.append(screenshot(path, caption, sheet))
                     used.add(filename)
             if level == 2:
                 header_items = [h, SectionRule(), Spacer(1, 4)]
@@ -647,30 +645,22 @@ def build(path, title, markdown, source, sheet, args, coverage, extra=None):
     cover_path = args.images / "covers" / cover_file
     meta_line = f"Version {__version__}  ·  {args.date}  ·  {coverage['methods']} C++20 Methods  ·  {coverage['sources']} Data Sources"
 
-    # Page 1 is pure full-bleed cover art drawn by cover_frame; switch immediately to manual template on Page 2
+    # Page 1 is cover drawn by cover_frame; switch immediately to manual template on Page 2
     story = [
         NextPageTemplate("manual"),
         Spacer(1, 1),
         PageBreak(),
         Paragraph("Contents", sheet["h1"]),
         SectionRule(),
-        Spacer(1, 6),
-        Paragraph("PDF bookmarks include every major section, numerical model, data source, and terminal command.", sheet["small"]),
-        Workflow(),
-        Spacer(1, 10),
+        Spacer(1, 8),
     ]
     toc = TableOfContents()
-    toc_gap = 4 if path.stem == "TUTORIAL_WORKBOOK" else 6
+    toc_gap = 4 if path.stem == "TUTORIAL_WORKBOOK" else 5
     toc.levelStyles = [
         ParagraphStyle("TOC0", fontName="Body-Bold", fontSize=9.6, leading=13.5, textColor=INK, spaceBefore=toc_gap),
         ParagraphStyle("TOC1", fontName="Body", fontSize=8.5, leading=11.8, textColor=MUTED, leftIndent=14, spaceBefore=2),
     ]
     story += [toc, PageBreak()]
-    story += screenshot(
-        args.images / "study-tlt-workflow.jpg",
-        "QuantLab2 Liquid Glass Aurora Desktop: populated multi-source workflow canvas with frosted glass nodes, luminous wires, and retained research datasets.",
-        sheet,
-    )
     story += markdown_story(refresh_counts(markdown, coverage, args.estimate), source, sheet, args.images)
     if extra:
         story += extra

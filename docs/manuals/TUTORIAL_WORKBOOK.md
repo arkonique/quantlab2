@@ -26,28 +26,6 @@ synthetic comparisons.
      + negative-control next-session statement count).
    - **Shipping · Maritime activity vs Brent** (negative-control maritime study).
    Read each study's retained sources, date coverage, question, and clock notes before installing it.
-
-## Tutorial: Node-Based News Polarity Listener & Windows Notifications
-
-1. Open **Listeners** in the sidebar (or drag a **Signal listener (Polarity / Rule)**
-   node onto the **Workflow** canvas and wire a News/Dataset source into its `dataset_id` port).
-2. Click **Deploy News Polarity Template** to create a ready-to-run listener with
-   segregated positive and negative macro/earnings lexicons (`positive_threshold = +0.22`,
-   `negative_threshold = -0.22`, `min_evidence = 3`) evaluated in C++20 OpenMP.
-3. Click **Start Windows Service** to launch the detached `quantlab-listener.exe`
-   system-tray background process, and click **Test Windows Notification** to confirm
-   Windows 10/11 Toast alert delivery.
-4. Click **Evaluate now** on your listener card to test the rule immediately and
-   inspect the polarity score, evidence count, and alert history table.
-
-## Tutorial: Configure C++20 OpenMP, DirectCompute GPU & Python-to-C++20 Compilation
-
-1. Open **Setup** (`#settings`) and inspect the **Compute Engine, GPU & C++20 Compiler** card.
-2. Adjust **Max CPU threads (OpenMP)**, **Max allowed memory (MB)**, and **GPU acceleration**
-   (`Auto`, specific DXGI GPU adapter, or `CPU Only`), and ensure automatic Python-to-C++20
-   compilation is enabled.
-3. Click **Save compute budget**, then click **Run GPU vs CPU Benchmark** to measure live
-   1,000,000-path GBM simulation speed on your GPU versus multi-threaded CPU OpenMP.
 2. Choose **Install & open study**. The app creates local datasets and a populated
    saved graph. Your previous draft is preserved. There is no provider fetch,
    key prompt or automatic graph execution.
@@ -75,7 +53,29 @@ synthetic comparisons.
    save a separate revision and record it as another trial; do not rewrite the
    original test after seeing the holdout.
 
-![Actual web dashboard: the populated TLT workflow and saved holdout scatter after execution. Select a node to inspect its controls and output.](images/study-tlt-workflow.jpg)
+![TLT workflow and saved holdout scatter after execution](images/study-tlt-workflow.jpg)
+
+## Signal listeners and Windows notifications
+
+1. Open **Listeners** in the sidebar (or drag a **Signal listener (Polarity / Rule)**
+   node onto the **Workflow** canvas and wire a News/Dataset source into its `dataset_id` port).
+2. Click **Deploy News Polarity Template** to create a listener with segregated positive
+   and negative macro/earnings lexicons (`positive_threshold = +0.22`,
+   `negative_threshold = -0.22`, `min_evidence = 3`) evaluated in C++20 OpenMP.
+3. Click **Start Windows Service** to launch the detached `quantlab-listener.exe`
+   system-tray background process, and click **Test Windows Notification** to confirm
+   Windows 10/11 notification delivery.
+4. Click **Evaluate now** on your listener card to test the rule immediately and
+   inspect the polarity score, evidence count, and alert history table.
+
+## Compute engine, GPU, and Python-to-C++20 configuration
+
+1. Open **Setup** (`#settings`) and inspect the **Compute Engine, GPU & C++20 Compiler** card.
+2. Adjust **Max CPU threads (OpenMP)**, **Max allowed memory (MB)**, and **GPU acceleration**
+   (`Auto`, specific DXGI GPU adapter, or `CPU Only`), and keep automatic Python-to-C++20
+   compilation enabled.
+3. Click **Save compute budget**, then click **Run GPU vs CPU Benchmark** to measure
+   1,000,000-path GBM simulation speed on your GPU versus multi-threaded CPU OpenMP.
 
 ### TLT: rate attribution, published text and a CAD reporting lens
 
@@ -124,9 +124,9 @@ not 4 percent. Inspect the complete sentence before interpreting it. Entity
 and date evidence remain **Unassigned** until you explicitly review them;
 selecting the candidate does not publish it.
 
-![Actual web dashboard: the original Federal Reserve passage says 0 to 1/4 percent. Source publication is unknown and this numeric span is selected for review.](images/study-tlt-news-source.jpg)
+![Federal Reserve passage showing 0 to 1/4 percent selected for review](images/study-tlt-news-source.jpg)
 
-![Actual web dashboard: reviewed range High 0.25 uses percent units while entity and date evidence remain Unassigned. The selected federal_funds_upper_bound review has not been published.](images/study-tlt-news.jpg)
+![Reviewed High 0.25 percent range with unassigned entity and date evidence](images/study-tlt-news.jpg)
 
 Record: source IDs/raw hashes ___; statement date/text ___; term rules ___;
 training rows ___; holdout rows ___; attribution coefficient ___; baseline and
@@ -144,13 +144,13 @@ news-augmented RMSE 0.00893872 versus market-control baseline 0.00892846.
 The extension is worse. Keep that negative result and the original term rules;
 do not choose replacement words after reading the holdout.
 
-![Actual web dashboard: the first-date TLT contribution waterfall displays the fitted intercept, 20-year-yield term and curve term.](images/study-tlt-contributions.jpg)
+![First-date TLT model contribution waterfall](images/study-tlt-contributions.jpg)
 
-![Actual web dashboard: the actual TLT candlestick view uses retained open, high, low and close fields. The plotted OHLC series is separate from the distribution-adjusted return target.](images/study-tlt-candles.jpg)
+![TLT candlestick chart from retained OHLC fields](images/study-tlt-candles.jpg)
 
-![Actual retained TLT attribution results: 247 held-out 2024 sessions, same-session yield/return association, frozen model agreement and holdout RMSE. This exported scientific figure is not a screenshot of the app.](images/study-tlt-attribution-results.png)
+![TLT attribution results across 247 held-out 2024 sessions](images/study-tlt-attribution-results.png)
 
-![Actual retained next-session news test: fixed statement features do not improve the 247-session holdout. Exported native predictions and error comparisons preserve the failed extension.](images/study-tlt-news-results.png)
+![Next-session Fed statement feature holdout error comparison](images/study-tlt-news-results.png)
 
 For the CAD arithmetic, `r_CAD = r_USD + r_FX + r_USD × r_FX`, using the
 Bank of Canada indicative daily-average CAD-per-USD series. It is not a
@@ -164,7 +164,7 @@ associate with a higher following-week Brent spot-price log return. The
 comparison asks whether shipping and rainfall improve the declared lagged-oil
 baseline on a frozen 2024 holdout, after fitting only 2023 outcomes.
 
-![Actual web dashboard: the complete 17-node shipping study and its retained result. The Templates menu shows the exact Bundled studies entry used to install it.](images/study-shipping-workflow.jpg)
+![17-node Panama shipping study workflow and holdout scatter](images/study-shipping-workflow.jpg)
 
 | Input or derived field | Construction and units |
 | --- | --- |
@@ -212,9 +212,9 @@ accuracy is 51.923% versus 50%, but the main error comparison is worse. This
 fixed study does not support the hypothesis or its claimed predictive
 improvement. It does not prove that every shipping feature or route is useless.
 
-![Actual web dashboard: the expanded shipping scatter contains the same 52 held-out targets and unchanged model predictions, with no excluded rows.](images/study-shipping-holdout.jpg)
+![Expanded 52-observation shipping holdout scatter](images/study-shipping-holdout.jpg)
 
-![Actual retained Panama study: weekly canal transits and one-cell ERA5 rainfall, followed by the 52-week Brent holdout and its worse augmented RMSE. This exported scientific figure uses unchanged native predictions, not a refitted or simulated series.](images/study-shipping-results.png)
+![Panama canal transits, ERA5 rainfall, and 52-week Brent holdout error comparison](images/study-shipping-results.png)
 
 ### Publication checks and standalone copies
 

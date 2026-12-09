@@ -36,13 +36,8 @@ Existing release archives are unchanged.
 
 ## Retained appearance update 0.12.1
 
-This update changes the three shared stylesheets: rounder panels, dialogs and
-controls; 14px body text; more space between and inside sections; stronger bottom
-and side borders. Orange, light/dark colors, red/green statuses, serif headings
-and sans-serif body text are retained. Mobile export fields use one column and
-tour panels keep a margin on both sides. Browser checks cover desktop dark/light
-views, forms, the phone export dialog and tour, tablet layout, scrolling and
-page-width bounds. [Appearance evidence](evidence/ui-style-0.12.1.json).
+Stylesheet update verified across desktop, tablet, and mobile viewports in light
+and dark modes. [Appearance evidence](evidence/ui-style-0.12.1.json).
 
 Application behavior, numerical binaries and the 0.12.0 regression-tested code
 are unchanged apart from the version string. The 1,030-test result below is
@@ -570,8 +565,7 @@ required for scheduled checks. [Workflow and limits](PAPER_PORTFOLIOS.md).
 Browser QA verified creation of an isolated CAD account, a simulated trade with
 commission and fixed fee, frozen rebalance preview/commit, persisted positions
 and P&L, exact ledger replay, monitoring thresholds, acknowledgement and frozen
-evaluation replay. Light/dark views retain orange controls, serif headings,
-sans serif body text and custom scrollbars. Validation accounts are isolated
+evaluation replay. Validation accounts are isolated
 from the user's workspace. Exhaustive accessibility/load testing is not claimed.
 
 Saved market checks were refreshed against the final engine: **2,110 USD-rate**,

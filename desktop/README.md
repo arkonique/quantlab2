@@ -1,10 +1,10 @@
 # Windows desktop
 
 `build/QuantLab2.exe` is a C++20 Win32 application embedding Microsoft WebView2.
-It opens the QuantLab2 dashboard in its own native window and starts an owned,
+It opens QuantLab2 in its own native window and starts an owned,
 hidden Python backend on an ephemeral loopback port. Closing the window stops
-that backend process tree. Independently started web and terminal sessions remain
-independent. The existing native numerical engine is unchanged.
+that backend process tree. Independently started terminal sessions remain
+independent.
 
 Build with `powershell -File scripts/build-desktop.ps1`. Visual C++ x64 Build Tools
 and Windows SDK are required. The build verifies the pinned official NuGet SDK
@@ -14,7 +14,6 @@ executable hash. `-Offline` uses only the verified cached package.
 
 The installed application also needs the [WebView2 Evergreen Runtime](https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/distribution).
 If it is absent, the desktop host offers Microsoft's official download page.
-The separate QuantLab2 Web launcher remains available.
 
 Native arguments:
 
@@ -34,9 +33,7 @@ loopback origin. User-opened HTTPS links use the default browser. Host objects,
 web messages, saved passwords, autofill and device permissions are disabled.
 The backend ignores inherited Python environment overrides and user-site
 packages, and runs with UTF-8 enabled while retaining the application directory.
-No API keys are passed on the process command line. There is no embedded-browser
-"open in browser" command that would reuse a consumed launch ticket; use the
-separate web launcher.
+No API keys are passed on the process command line.
 
 `--self-test` checks URL policy, argument quoting, application/Python paths,
 profile separation and runtime availability without opening a GUI. It does not

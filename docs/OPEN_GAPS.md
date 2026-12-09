@@ -4,9 +4,9 @@ For repairs to features already shipped, use the fixed
 [confirmed issue register](KNOWN_ISSUES.md).
 
 Current readiness and accepted limitations are summarized in the
-[maintained limitations manual](manuals/LIMITATIONS.md). All active E1–E6 repairs
-are closed or explicitly accepted; the older release sections below are historical
-records and do not supersede the current CAD/SARON or feed repair evidence.
+[maintained limitations manual](manuals/LIMITATIONS.md). Older release sections
+below are historical records and do not supersede the current CAD/SARON or feed
+repair evidence.
 
 Completion is governed by the fixed [delivery contract](DELIVERY_CONTRACT.md).
 The sections below retain release history, data blockers and capability limits;

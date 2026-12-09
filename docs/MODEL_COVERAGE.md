@@ -46,8 +46,8 @@ Machine-readable contracts are in `data/methods/` and `quantlab.native.definitio
 the original ten contracts are defined in the Python registry. Every exposed
 quantitative model executes the standalone C++ engine except `cvar_optimize` and
 `convex_calibrate`, which use native C++ HiGHS through a pinned SciPy adapter.
-Release 0.11 has 58 methods: 56 standalone C++ contracts and those two solver
-contracts. The 96 source catalog entries record individual adapter states. Python prepares data,
+The registry exposes 60 methods: 58 standalone C++ contracts and those two solver
+contracts. The 140 source catalog entries record individual adapter states. Python prepares data,
 dated conventions and contracts, resolves workflows, serves interfaces and
 persists evidence. User scripts run separately in bounded Docker containers.
 

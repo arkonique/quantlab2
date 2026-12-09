@@ -13,8 +13,7 @@ the user's subsequent decisions applied. It replaces changing counts of model
   [HISTORICAL_COVERAGE.md](HISTORICAL_COVERAGE.md).
 - iOS delivery is deferred. Live broker execution is optional later work and is
   outside this checklist.
-- Preserve the requested C++ numerical engine, terminal, dashboard, masked setup,
-  orange themes, sans-serif body text and serif headings.
+- Preserve the C++ numerical engine, terminal, desktop UI, and masked setup.
 - Existing tested models are the quantitative baseline. The phrase
   "institutional quality" governs correctness, reproducibility and operation of
   this baseline; it does not create an unlimited requirement for more models.

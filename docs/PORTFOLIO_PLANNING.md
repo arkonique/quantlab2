@@ -44,8 +44,7 @@ or a claim about realized investment performance.
 Changing inputs invalidates execution controls; a late response cannot overwrite
 a newer form/result selection. Recent plans display saved receipts rather than
 silently rerunning old forecasts. Full forecasts, stage detail and lineage remain
-collapsed. The orange theme, serif headings, sans-serif body and custom scrollbars
-remain in use.
+collapsed.
 
 ## Forecast units and constraints
 

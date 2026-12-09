@@ -15,9 +15,9 @@ from quantlab import __version__
 
 FIGURES = (
     ("## Add a function", "custom-nodes-import.png",
-     "Actual Windows desktop app: source preview and import/discovery controls for the selected user home's custom_nodes folder. Source inspection and execution are separate actions."),
+     "Custom node import and discovery controls for custom_nodes/."),
     ("## Run and inspect", "custom-nodes-workflow.jpg",
-     "Actual web dashboard: completed revision 1 uses five connected nodes and retained IMF PortWatch Panama observations. Python selects n_total=33 on 2024-12-28 and 30 on 2024-12-29; custom C++ change returns -0.09090909 (-9.09%) for the daily transit-count change. The view has unsaved layout changes with analysis inputs unchanged. These are vessel-transit counts, not prices or a forecast."),
+     "Completed workflow with five connected nodes and retained IMF PortWatch Panama data (daily transit-count change = -9.09%)."),
 )
 
 
@@ -67,7 +67,7 @@ def main(argv=None):
         manual.Paragraph("Custom Function Nodes", sheet["h1"]),
         manual.SectionRule(),
         manual.Spacer(1, 6),
-        manual.Paragraph("Companion guide: importing, automatically compiling Python to C++20, connecting, running and retaining your own Python and C++ functions.", sheet["small"]),
+        manual.Paragraph("Importing, compiling, connecting, running, and retaining Python and C++ functions.", sheet["small"]),
     ]
     story += manual.markdown_story(markdown, source, sheet, args.images)
     for flowable in story:
@@ -84,7 +84,7 @@ def main(argv=None):
         "Custom Nodes Guide",
         args.date,
         cover_image=cover_path,
-        subtitle="Python-to-C++20 Compilation, Typed Graph Sockets & Isolated Execution",
+        subtitle="Python & C++ Custom Functions, Graph Sockets & Isolated Execution",
         metadata_line=f"Version {__version__}  ·  {args.date}  ·  Companion Guide",
     )
     document.multiBuild(story)

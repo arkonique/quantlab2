@@ -38,10 +38,6 @@ Valuation, event and receipt tables support **Older**, **Newer** and **Latest**
 across retained history. Pages stay on one verified snapshot while new activity
 is recorded. [History API and terminal guide](PAPER_HISTORY.md).
 
-Body text and controls use sans serif; headings/branding use serif. The orange
-palette, light/dark/system appearance preference and custom scrollbars are
-included in this release.
-
 ## Prices, identity and time
 
 Manual quotes are labelled paper scenarios. Each declares `instrument_id`,

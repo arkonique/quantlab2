@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(QuantLab2 VERSION 1.1.1 LANGUAGES CXX)
+project(QuantLab2 VERSION 1.2.0 LANGUAGES CXX)
 add_executable(quantlab-core core/main.cpp)
 target_compile_features(quantlab-core PRIVATE cxx_std_20)
 if(MSVC)

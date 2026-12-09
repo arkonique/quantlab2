@@ -7,16 +7,14 @@ the release assets; earlier candidate checks do not certify later interface
 changes. This fixed checklist reconciles the
 [original plan](../quant_research_platform_plan_with_data_sources.md) and the
 fourteen cases in [DELIVERY_CONTRACT.md](DELIVERY_CONTRACT.md).
-The final glass-theme and categorized-library follow-up is recorded separately
+The categorized-library follow-up is recorded separately
 in [interface redesign validation](evidence/interface-redesign-validation.json),
-including actual search, favorites, quick insertion, keyboard dismissal and
+including search, favorites, quick insertion, keyboard dismissal and
 narrow-canvas visibility checks. Current automated counts and bound source files
 are recorded in [regression validation](evidence/regression-validation.json).
-The later [workflow interaction receipt](evidence/workflow-interaction-validation.json)
+The [workflow interaction receipt](evidence/workflow-interaction-validation.json)
 records loose-cable node creation, explicit port choices, minimap geometry,
-compact chart sizing and settled sidebar behavior against the current assets.
-It distinguishes the final 1168 × 893 layout checks from earlier 1280 × 720
-drag interactions; it does not claim a final 720-pixel-height retest.
+and chart sizing against the assets.
 
 ## Scope and evidence rules
 

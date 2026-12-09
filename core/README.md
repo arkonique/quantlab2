@@ -2,7 +2,7 @@
 
 ## Numerical registry
 
-The registry exposes 59 methods: 57 execute the standalone C++20 engine;
+The registry exposes 60 methods: 58 execute in the standalone C++20 engine;
 `cvar_optimize` and `convex_calibrate` execute native C++ HiGHS through the
 pinned NumPy/SciPy adapter. The data catalog records individual adapter states.
 Contracts under `data/methods/` and `quantlab/native.py` define accepted
@@ -17,28 +17,18 @@ Four standalone methods support the dated single-currency rate workflows:
 | `multicurve_bootstrap` | Discount and ordered projection/basis calibration from explicit deposit, zero and swap instruments |
 | `multicurve_quote_risk` | Separate market-quote PV01 through complete dependent-curve refits, preserving known fixings |
 
-Release 0.6 prepares USD, CAD, EUR, GBP, JPY, CHF, AUD and NZD coupons with
-explicit currency, local index/basis and bounded calendars. Native valuation is
-in the declared currency; no FX conversion is inferred. Actual supplied OIS,
-term and basis quotes are required to calibrate non-USD forward curves.
+Dated rates support USD, CAD, EUR, GBP, JPY, CHF, AUD, and NZD coupons with
+explicit currency, local index/basis, and bounded calendars. Native valuation is
+in the declared currency; no FX conversion is inferred. Supplied OIS, term, and
+basis quotes are required to calibrate non-USD forward curves.
 See [currency profiles and bounds](../docs/CURRENCY_RATES.md),
 [numerical contracts](../docs/MULTICURVE_RATES.md),
 [dated workflow and source binding](../docs/RATES_WORKFLOW.md),
 [rates evidence](../docs/RATES_VALIDATION.md), and the
 [example pipeline](../examples/multicurve_pipeline.json). The CLI, SDK,
-authenticated API and dashboard use these same contracts. Free Eris SOFR
-models and official NYFed observations have explicit receipt/source binding;
-own term-fixing imports retain declared semantics. The CAD-first dashboard adds
-supplied quote calibration, same-currency parent valuation and full-refit risk.
-Additional legal conventions,
-cross-currency instruments and XVA are separate boundaries.
+authenticated API, and desktop app share these contracts.
 
-The retained 0.5 release recorded 555 tests and 46,212 independent checks. Its actual
-SOFR evidence includes 2,110 checks and 35 exact experiment replays; independent
-term/basis comparisons use synthetic fixtures. Current expanded-currency checks
-are recorded in [validation](../docs/VALIDATION.md).
-
-## Research-depth extension (0.2)
+## Extended method contracts
 
 The original methods below remain supported. New method contracts and templates
 are discovered from `data/methods/*.json` and exposed by `python -m quantlab methods`
@@ -92,6 +82,4 @@ See [SSVI](../docs/SURFACES.md), [convex calls](../docs/CONVEX_SURFACES.md) and
 [independent/market evidence](../docs/SURFACE_VALIDATION.md). The shared contracts
 under `data/methods/` are the complete callable registry.
 
-The local references in `books/` guide method selection: Shreve *Stochastic Calculus for Finance I* (binomial no-arbitrage and risk-neutral valuation), Shreve II (GBM, Itô/Black-Scholes), Hull *Options, Futures, and Other Derivatives* (valuation/sensitivities), Chan *Algorithmic Trading* (signal timing and research validation), and Meucci *Risk and Asset Allocation* (covariance, portfolio and risk analysis). This is an original implementation, not a transcription of those books or a claim to have implemented every method in them.
-
-Automated tests validate published Black-Scholes values and put-call parity, finite-difference Greeks, deterministic limits, CRR convergence and early exercise, implied-volatility round trips, Monte Carlo reproducibility and uncertainty, exact fractional-tail ES, known diagonal-covariance allocation, rank-deficient/zero-risk portfolio cases, execution lag/cost accounting and future-prefix causality, OLS/rank correlation, event-study cross-sectional means/cumulative covariance, exact fold boundary accounting, independently calculated training selection scores, and invariance of first-fold model selection to changed test observations. These checks establish initial numerical behavior. They do not establish market-data completeness, profitable performance, production multi-tenant isolation, or independent model approval.
+Automated tests validate Black-Scholes values and put-call parity, finite-difference Greeks, deterministic limits, CRR convergence and early exercise, implied-volatility round trips, Monte Carlo reproducibility and uncertainty, exact fractional-tail ES, known diagonal-covariance allocation, rank-deficient/zero-risk portfolio cases, execution lag/cost accounting and future-prefix causality, OLS/rank correlation, event-study cross-sectional means/cumulative covariance, fold boundary accounting, training selection scores, and invariance of first-fold model selection to changed test observations.

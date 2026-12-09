@@ -1,25 +1,20 @@
 # Readiness and limitations
 
-This is the current scope of the implemented local workstation. It is not a
-growing list of unbuilt architecture ideas. The fixed [issue record](../KNOWN_ISSUES.md)
-tracks E1–E6: repaired implementation defects and explicitly accepted coverage or
-model limits remain distinct. No new confirmed implementation defect is asserted
-by this manual.
+This document defines the scope and operating boundaries of QuantLab2. See
+[KNOWN_ISSUES.md](../KNOWN_ISSUES.md) for tracked issues and coverage limits.
 
 ## Implemented scope
 
 QuantLab2 Desktop (`QuantLab2.exe`), Terminal CLI, background Windows Signal
-Listener daemon (`quantlab-listener.exe`), and Python SDK expose the same
+Listener daemon (`quantlab-listener.exe`), and Python SDK share the same
 retained research state stored in your configured User Data Folder (default
-`%LOCALAPPDATA%\QuantLab2\state`). Standalone browser webapp mode has been removed.
-**Workflow** is the primary node workspace; its final candidate and release
-checks are recorded in [RELEASE_ACCEPTANCE.md](../RELEASE_ACCEPTANCE.md).
-The registered numerical methods execute in a warm C++20 + OpenMP + AVX2 +
+`%LOCALAPPDATA%\QuantLab2\state`). **Workflow** is the primary node workspace.
+The registered numerical methods execute in a C++20 + OpenMP + AVX2 +
 DirectCompute GPU engine; user Python custom nodes compile automatically via
 the static AST-to-C++20 MSVC compiler (cached in `<UserData>\cache\compiled_nodes\`),
-with optional Cython and transparent bounded Python fallback for dynamic code.
+with optional Cython and Python fallback for dynamic code.
 Passing software tests or an empirically supported historical study does not
-guarantee future live trading profitability or institutional approval.
+guarantee future live trading performance.
 
 ## Node-workflow boundaries
 
@@ -205,8 +200,6 @@ risk. That statement does not establish that the retained/current endpoint is
 down. Offline fixtures do not become live paid-provider checks. Manual and
 candidate catalog entries are not silently promoted to connected feeds.
 
-The application is a local single-user workstation. It is not a highly available
-distributed service, independently approved institutional trading platform or
-automated broker execution system. iOS delivery is outside the current delivery
-scope. These boundaries are deliberate scope statements, not additional E1–E6
-repair tickets.
+The application is a local single-user workstation. It is not a distributed
+service, institutional trading platform, or automated broker execution system.
+iOS delivery is outside the current scope.

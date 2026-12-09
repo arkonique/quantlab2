@@ -1496,7 +1496,7 @@
           "route": "settings",
           "target": "#compute-settings-panel",
           "minutes": 1,
-          "body": "QuantLab2 runs as a native Windows Desktop workstation (QuantLab2.exe) with a companion Terminal CLI — standalone browser webapp mode has been removed. During installation you choose a User Data Folder (defaulting to %LOCALAPPDATA%\\QuantLab2\\state) that stores saves, cache, compiled C++20 node binaries, .env credentials, custom_nodes, workflows, listeners, and hardware config separately from the versioned application install."
+          "body": "QuantLab2 runs as a Windows Desktop application (QuantLab2.exe) with a Terminal CLI. During installation you choose a User Data Folder (defaulting to %LOCALAPPDATA%\\QuantLab2\\state) that stores saves, cache, compiled C++20 node binaries, .env credentials, custom_nodes, workflows, listeners, and hardware config separately from the versioned application install."
         },
         {
           "id": "compute-gpu-budget",
@@ -1504,7 +1504,7 @@
           "route": "settings",
           "target": "#compute-form",
           "minutes": 1.25,
-          "body": "99% of numerical computation runs in a warm persistent C++20 daemon compiled with /O2 /openmp /arch:AVX2 and DirectCompute (D3D11 HLSL) GPU shaders supporting AMD Radeon, NVIDIA, and Intel GPUs. Configure Max CPU Threads, Max Allowed Memory (MB), and GPU Acceleration here or during installation, and run the live 1M-path GPU vs CPU Benchmark to inspect hardware speedup."
+          "body": "Numerical computation runs in a persistent C++20 daemon compiled with /O2 /openmp /arch:AVX2 and DirectCompute (D3D11 HLSL) GPU shaders supporting AMD Radeon, NVIDIA, and Intel GPUs. Configure Max CPU Threads, Max Allowed Memory (MB), and GPU Acceleration here or during installation, and run the 1M-path GPU vs CPU Benchmark to compare throughput."
         },
         {
           "id": "python-to-cpp-compiler",
@@ -1559,5 +1559,5 @@
       "filename": "TUTORIAL_WORKBOOK.md"
     }
   ],
-  "estimate_note": "Reading and navigation estimate for the full installed tour. Practical setup, provider registration, downloads and calculations take additional time; nothing is executed automatically."
+  "estimate_note": "Reading and navigation estimate. Model runs, data downloads and provider sign-ins can take longer. Pause and resume at any point."
 }

@@ -37,7 +37,7 @@ No example places an order.
    `positive_terms` / `negative_terms` in `text_features`).
    To return to the draft you left, choose **••• → Restore previous draft**.
 
-   ![Actual web dashboard: Templates contains Bundled studies; the installed shipping graph and saved scatter remain visible.](../../docs/manuals/images/study-shipping-workflow.jpg)
+   ![Bundled studies menu and installed shipping workflow with holdout scatter](../../docs/manuals/images/study-shipping-workflow.jpg)
 3. If the study lists the research runtime as a requirement, open **Projects →
    Code → Build research runtime** using an existing Docker Linux engine. The
    graph's short supplied Python step only arranges native predictions and
@@ -131,15 +131,11 @@ series includes the retained distribution/adjustment convention; it is not a
 bare close-price change. The [validation receipt](../../docs/evidence/multisource-studies-validation.json)
 binds these results to the actual graph/native/runtime/source receipts.
 
-![Actual retained TLT attribution and 2024 holdout; contemporaneous explanation rather than next-session prediction](../../docs/manuals/images/study-tlt-attribution-results.png)
+![Retained TLT rate attribution and 2024 holdout](../../docs/manuals/images/study-tlt-attribution-results.png)
 
-![Actual retained TLT statement-feature test, preserving its failed incremental holdout result](../../docs/manuals/images/study-tlt-news-results.png)
+![Retained TLT statement-feature holdout comparison](../../docs/manuals/images/study-tlt-news-results.png)
 
-![Actual retained Panama shipping/weather observations and Brent holdout, preserving the worse augmented error](../../docs/manuals/images/study-shipping-results.png)
-
-These are exported scientific figures from the retained rows and native
-predictions, with no refit or fabricated series. They are separate from the
-application screenshots used for the operator instructions.
+![Retained Panama shipping, rainfall, and Brent holdout comparison](../../docs/manuals/images/study-shipping-results.png)
 
 ## Shipping input coverage and identities
 
@@ -189,9 +185,9 @@ Its 145 numeric candidates include **0 to 1/4 percent**: the reviewed high
 endpoint is **0.25 percent**. The demonstrated `federal_funds_upper_bound`
 selection remains unpublished with entity/date evidence unassigned.
 
-![Actual web dashboard: original Fed source passage and a fractional-percent candidate selected for review](../../docs/manuals/images/study-tlt-news-source.jpg)
+![Federal Reserve source passage and fractional-percent candidate selected for review](../../docs/manuals/images/study-tlt-news-source.jpg)
 
-![Actual web dashboard: High 0.25 with percent units, unassigned entity/date evidence and no published numeric feature](../../docs/manuals/images/study-tlt-news.jpg)
+![Reviewed High 0.25 percent range with unassigned entity and date evidence](../../docs/manuals/images/study-tlt-news.jpg)
 
 The [workbook](../../docs/manuals/TUTORIAL_WORKBOOK.md) explains the fields,
 plots and falsification checks; the [research manual](../../docs/manuals/RESEARCH_MANUAL.md)

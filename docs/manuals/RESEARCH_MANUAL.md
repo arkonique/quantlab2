@@ -89,7 +89,7 @@ forecast comparison graph and a purged nested Ridge CV companion. News Treasury
 Polarity installs 4,400 Guardian articles, FRED/TLT tables, the segregated-polarity
 study, the unsegregated keyword-count negative control, and a 200-article text-review workflow.
 
-![Actual web dashboard: the installed TLT attribution graph with its retained holdout scatter. This is a browser observation of the populated study.](images/study-tlt-workflow.jpg)
+![Installed TLT attribution workflow and retained holdout scatter](images/study-tlt-workflow.jpg)
 
 The supplied graph includes a small prewritten Python step that packages native
 predictions/contributions for the output table and plots. That step requires
@@ -117,9 +117,9 @@ review. For **0 to 1/4 percent**, the upper endpoint is **0.25 percent**, not
 explicitly reviewed. Neither a candidate match nor a checked row certifies its
 economic interpretation.
 
-![Actual web dashboard: the original Fed fractional-rate passage remains visible alongside its numeric candidate and unknown publication status.](images/study-tlt-news-source.jpg)
+![Federal Reserve fractional-rate passage with numeric candidate](images/study-tlt-news-source.jpg)
 
-![Actual web dashboard: the reviewed upper range is 0.25 percent, with entity/date evidence unassigned and no publication performed.](images/study-tlt-news.jpg)
+![Reviewed 0.25 percent upper range with unassigned entity and date evidence](images/study-tlt-news.jpg)
 
 The examples' **Match observation date** (`observation_join`) nodes perform exact observation-key matches.
 They do not perform an availability/as-of join. Their native model nodes use an
@@ -174,13 +174,13 @@ descriptive relationship and failed predictive extensions rather than tuning
 them into a favorable conclusion. Full identities and checks are in the
 [real-study validation receipt](../evidence/multisource-studies-validation.json).
 
-![Retained TLT rate attribution: negative same-session association and a frozen 247-session holdout. This scientific export uses actual native outputs; the zero-return skill is not centered R².](images/study-tlt-attribution-results.png)
+![Retained TLT rate attribution: 247-session holdout scatter and RMSE comparison](images/study-tlt-attribution-results.png)
 
-![Retained TLT statement-feature extension: predictions remain weak and the holdout error is worse than the market-control baseline. This is an actual-results scientific export, not simulated data or an app screenshot.](images/study-tlt-news-results.png)
+![Retained TLT statement-feature test: holdout error versus market-control baseline](images/study-tlt-news-results.png)
 
-![Retained shipping/weather study: actual source histories and frozen Brent holdout errors. The failed predictive extension is preserved.](images/study-shipping-results.png)
+![Retained shipping and weather study: canal transits, rainfall, and Brent holdout errors](images/study-shipping-results.png)
 
-![Actual web dashboard: the installed shipping graph and its 52-observation scatter, with the Bundled studies entry visible in Templates.](images/study-shipping-workflow.jpg)
+![Installed shipping workflow and 52-observation holdout scatter](images/study-shipping-workflow.jpg)
 
 ## Concrete product subjects for a real-data study
 

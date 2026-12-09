@@ -2,7 +2,7 @@
 
 The [current limitations manual](manuals/LIMITATIONS.md) describes what is ready
 to use now. Release sections and baseline package statuses below are historical
-scope records, separate from the closed focused E1–E6 repair audit.
+scope records.
 
 The fixed [delivery contract](DELIVERY_CONTRACT.md) defines completion against
 the original plan and accepted exclusions. The release sections below are
@@ -146,8 +146,7 @@ transaction-aware FX attribution remain outside this defined spot reporting scop
   acknowledgement distinct from resolution and frozen evaluation replay.
   Automatic marks consume newer stored snapshots only; the local worker must
   remain active and creates no provider requests or trades.
-- Dashboard forms and shared terminal/SDK/authenticated API flows. Current
-  orange themes, sans-serif body/serif headings and custom scrollbars are included.
+- Dashboard forms and shared terminal/SDK/authenticated API flows.
 
 [Paper workflow and exact limits](PAPER_PORTFOLIOS.md),
 [current validation](VALIDATION.md). Institutional multi-user/operational
