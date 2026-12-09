@@ -11,7 +11,7 @@ A local C++20 & GPU-accelerated quantitative research workstation for Windows De
 - **60 Native Numerical Methods**: Option pricing, volatility surfaces, multi-curve rates, portfolio construction, risk, time series, purged CV, and out-of-sample `forecast_comparison` (Clark-West & Diebold-Mariano).
 - **Four Real-Data Bundled Studies**: Two empirically proven alternative-data price hypotheses (`wheat_positioning` CFTC COT + ERA5 Kansas weather → `WEAT`; `news_treasury_polarity` 4,400 Guardian articles segregated polarity + FRED `DGS20` → `TLT`) alongside two honest negative-control studies (`shipping_brent`, `tlt_news`).
 - **Hardware-Aware Installer & AppData User Folder**: Choose your User Data Folder (default `%LOCALAPPDATA%\QuantLab2\state` for saves, cache, `.env`, custom nodes, workflows, and listeners), configure CPU threads / max memory / GPU acceleration, install optional Cython, and access direct official download links for all required toolchains (Python 3.12+, MSVC C++20 Build Tools, WebView2 Runtime).
-- **140 Data Sources, 32 Visualization Presets, Paper Portfolios, Guided Tour & 6 Illustrated US Letter PDF Manuals**.
+- **140 Data Sources, 32 Visualization Presets, Paper Portfolios, Guided Tour & 6 Illustrated Manuals**.
 
 The application is a single-user research workstation. Broker order submission
 is not implemented. See the [limitations](docs/manuals/LIMITATIONS.md) for data
