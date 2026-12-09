@@ -1,0 +1,69 @@
+{
+  "augmented_features": [
+    "lag_weat_return",
+    "managed_money_crowding_z"
+  ],
+  "baseline_features": [
+    "lag_weat_return"
+  ],
+  "directional_hypothesis": "The managed_money_crowding_z coefficient is negative: crowded speculative long positioning unwinds into lower subsequent 4-week WEAT returns (hedging-pressure / crowding risk premium).",
+  "evaluation": [
+    "Fit both baseline and crowding-augmented models on 2015-2023 training rows only; freeze coefficients before scoring 2024-2025 holdout.",
+    "Verify negative prespecified crowding coefficient and Newey-West HAC(4) significance on training rows.",
+    "Run native C++ forecast_comparison on identical 2024-2025 holdout errors for RMSE reduction, OOS R-squared, IC, directional accuracy, and Clark-West HAC(4) encompassing test.",
+    "Run companion native C++ nested_research purged walk-forward Ridge CV across 15 chronological outer folds (gap=4)."
+  ],
+  "first_feature_date": "2015-01-01",
+  "fit": {
+    "hac_lags": 4,
+    "intercept": true,
+    "method": "factor_model",
+    "small_sample": true
+  },
+  "forecast_comparison": {
+    "alpha": 0.05,
+    "hac_lags": 4
+  },
+  "frequency": "Weekly Friday publication anchors (CFTC Tuesday report + 3 calendar days), 4-week forward return horizon",
+  "holdout": "Weekly observations starting on or after 2024-01-01T00:00:00Z (2024-2025)",
+  "id": "wheat_positioning",
+  "limitations": [
+    "Retained snapshots preserve unknown historical availability clocks (available_at is null); strict historical point-in-time binding explicitly rejects them.",
+    "Overlapping 4-week weekly returns induce serial correlation in forecast errors; Bartlett HAC(4) inference and non-overlapping checks are both required.",
+    "WEAT ETF returns reflect futures roll yield and fund expenses; no transaction costs, slippage or execution guarantees are modeled.",
+    "Historical out-of-sample skill does not guarantee future profitability or causal identification."
+  ],
+  "name": "CBOT wheat positioning crowding and subsequent WEAT prices",
+  "nested_controls": {
+    "gap": 4,
+    "inner_splits": 3,
+    "outer_test_size": 26,
+    "outer_train_size": 200,
+    "ridge_alphas": [
+      0.1,
+      1.0,
+      10.0,
+      50.0,
+      200.0
+    ]
+  },
+  "question": "Does extreme Managed-Money speculative crowding in CFTC CBOT Wheat futures predict lower subsequent 4-week WEAT ETF log returns and beat a lagged-return baseline on a frozen chronological holdout?",
+  "raw_end": "2025-12-31",
+  "raw_start": "2014-01-01",
+  "schema": "quantlab2.multisource-study-plan.v1",
+  "scope": "Retrospective current-vintage chronological evaluation using real CFTC Disaggregated COT, Open-Meteo ERA5 Kansas weather and Tiingo WEAT ETF history.",
+  "sources": [
+    "CFTC Disaggregated Futures-Only Commitments of Traders (CBOT SRW Wheat)",
+    "Open-Meteo / ECMWF ERA5 central Kansas Plains daily weather (38.5N, 98.5W)",
+    "Tiingo daily adjusted prices for WEAT (Teucrium Wheat Fund ETF)"
+  ],
+  "target": "next_4w_weat_return",
+  "training": "4-week outcomes maturing on or before 2024-01-01T00:00:00Z (2015-2023)",
+  "transformations": [
+    "Compute weekly net Managed-Money share of Open Interest: managed_money_net_oi = (m_money_long - m_money_short) / open_interest_all.",
+    "Standardize causally against the strictly preceding 52 weekly CFTC reports: managed_money_crowding_z = (current - mean_52w) / std_52w.",
+    "Anchor each weekly decision date on Friday (Tuesday COT report date + 3 days, after CFTC 15:30 ET release); bind WEAT price to the last trading close on or before that Friday.",
+    "Compute trailing 28-day central Kansas water-balance anomaly (FAO ET0 minus precipitation, vs trailing 4-year same-calendar-window mean) as physical Plains climate context.",
+    "lag_weat_return = log(P_t / P_{t-1w}); next_4w_weat_return = log(P_{t+4w} / P_t). label_end is the exact forward trading date."
+  ]
+}

@@ -9,19 +9,22 @@ live access, complete historical coverage or a user's entitlement.
 
 ## Interface and state contracts
 
-All clients use `quantlab.service.Service`. Registered numerical contracts use
-the C++ engine; `cvar_optimize` and `convex_calibrate` use pinned native C++ HiGHS through
-the declared SciPy adapter. There is no handwritten numerical fallback. Python
-prepares inputs, binds sources and workflows, serves the UI, archives evidence
-and calls the native implementations.
+All clients use `quantlab.service.Service`. 99% of numerical computation runs in the
+warm persistent C++20 engine (`build/quantlab-core.exe`, compiled with `/O2 /openmp /arch:AVX2`
+and DirectCompute D3D11 HLSL GPU shaders for AMD Radeon, NVIDIA, and Intel GPUs);
+`cvar_optimize` and `convex_calibrate` use pinned native C++ HiGHS through
+the declared SciPy adapter. User Python custom nodes are automatically transpiled
+via Python AST to standalone C++20 and compiled with MSVC into cached native binaries
+under `<UserData>\cache\compiled_nodes\` (with optional Cython and transparent Python
+fallback). Python handles orchestration, source connectors, plotting, and archiving.
 
 | Interface | Entry | Authority and persistence |
 |---|---|---|
-| Native Windows | `build/QuantLab2.exe` | Own window, owned loopback backend and isolated WebView2 profile |
-| Browser | Web launcher / `serve --port 0 --open` | Authenticated local service; one-use bootstrap URL |
-| Terminal | Terminal launcher / `python -m quantlab` | Trusted local user; global `--home` precedes command |
+| Native Windows Desktop | `build/QuantLab2.exe` | Own window, owned loopback backend and isolated WebView2 profile (standalone browser webapp removed) |
+| Background Signal Listener | `build/quantlab-listener.exe` | Detached C++20 Windows System Tray daemon polling node-based listeners and firing Windows Toast alerts |
+| Terminal CLI | Terminal launcher / `python -m quantlab` | Trusted local user; global `--home` precedes command |
 | Local SDK | `LocalClient(home)` | Trusted local Python with current user's filesystem/credential authority |
-| HTTP SDK | `APIClient(base_url, token)` | Authenticated API; remote URLs require HTTPS |
+| HTTP SDK | `APIClient(base_url, token)` | Authenticated loopback API for Desktop and automated tests |
 | Bounded scripts | `script FILE --input JSON --timeout N` | Separate bounded Docker execution, not trusted-local isolation |
 
 ```python
@@ -41,7 +44,7 @@ retained receipts expose the exact current contracts and evidence.
 
 **Workflow** (`#workflow`) is the primary research canvas. In **Add nodes**, search
 sources, tools and models or filter **Sources**, **Data**, **Prepare**, **Text**,
-**Imagery**, **Visualize**, **Code** and **Models**. Click a palette item or drag
+**Imagery**, **Visualize**, **Models**, **Listeners**, **Code** and **Custom**. Click a palette item or drag
 it onto the canvas. The starting templates are **Company evidence**,
 **Factor comparison** and **Public records → map**; select actual saved inputs
 and review their controls before running them.

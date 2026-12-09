@@ -117,7 +117,7 @@ class SetupInterfaces(unittest.TestCase):
             network.assert_not_called()
         self.assertTrue(result["setup_complete"])
         self.assertEqual(result["config_import"], {"schema": "quantlab2.setup.v1", "source_count": 2,
-                                                  "env_references_resolved": 1})
+                                                  "env_references_resolved": 1, "files_saved": True})
         self.assertEqual(self.service.store.credentials("fred")["api_key"], KEY)
         self.assertEqual({row["source_id"] for row in self.service.connections()}, {"fred", "bank_of_canada"})
         fred = next(source for source in result["sources"] if source["id"] == "fred")

@@ -15,6 +15,13 @@ function fixture(){
  return {graph,saved,run:{receipt,workflow,graph:copy(saved)}};
 }
 
+test('a verified terminal custom-node result is selected in the Data dock',()=>{
+ const {graph,saved,run}=fixture();graph.nodes[1]={id:'plot',operation:'custom_node',request:{inputs:{value:0}}};saved.graph=copy(graph);run.graph=copy(saved);
+ run.workflow.steps[1].output={kind:'custom_node',script_id:'6'.repeat(32),outputs_hash:'f'.repeat(64)};
+ assert.deepEqual(preferredOutput(run),{nodeId:'plot',dock:'data'});
+ run.receipt.status='failed';assert.equal(preferredOutput(run),null);
+});
+
 test('panning, zooming and moving nodes preserve displayed output but remain unsaved changes',()=>{
  const {graph,saved,run}=fixture(),changed=copy(graph),original=finiteDocument(graph);
  changed.layout.viewport={x:200,y:-70,zoom:.8};changed.layout.nodes.source={x:20,y:30};

@@ -1,9 +1,49 @@
 # QuantLab2 user manual
 
-This manual describes the local desktop, browser, terminal and Python clients.
+This manual describes the native Windows Desktop workstation (`QuantLab2.exe`),
+Terminal CLI, background Windows Signal Listener daemon (`quantlab-listener.exe`),
+and Python SDK. Standalone browser webapp mode has been removed.
 **Workflow** is the primary research workspace. The [research manual](RESEARCH_MANUAL.md) teaches the research process;
 the [reference](REFERENCE_MANUAL.md) explains contracts and registers every model
 and source. Read [limitations](LIMITATIONS.md) before interpreting market results.
+
+## Installation, User Data Folder & Compute Budget
+
+During Windows installation (`Install-QuantLab2.ps1`), QuantLab2 asks for:
+
+1. **User Data Folder** (defaulting to `%LOCALAPPDATA%\QuantLab2\state`): stores your
+   `saves`, `cache` (including compiled C++20 custom-node binaries), `.env` file,
+   `custom_nodes`, `workflows`, `listeners`, `config`, `exports`, `blobs`, and `engines`
+   separately from the versioned application install. Upgrades preserve your user data untouched.
+2. **Compute Engine Budget**: configures **Max CPU Threads** (OpenMP), **Max Allowed Memory (MB)**,
+   and **GPU Acceleration** (DirectCompute D3D11 HLSL supporting AMD Radeon, NVIDIA, and Intel GPUs,
+   or CPU Only) in `<UserData>\config\compute.json`. You can adjust these at any time under **Setup → Compute Engine, GPU & C++20 Compiler** and run the live 1M-path GPU vs CPU Benchmark.
+3. **Required & Optional Toolchains**: the installer checks for **Python 3.12+**,
+   **MSVC C++20 Build Tools**, and **Microsoft Edge WebView2 Runtime**, providing direct official
+   download links for the latest versions whenever a prerequisite is missing, plus an optional
+   checkbox to install **Cython** into QuantLab2's private environment.
+
+## Liquid Glass Desktop Interface
+
+QuantLab2 Desktop uses a frosted **Liquid Glass Aurora** interface with an animated
+multi-orb gradient backdrop, subtle micro-grain surface texture, domain-colored navigation icons,
+and light/dark appearance themes. On desktop, the sidebar smoothly expands when hovered or
+keyboard-focused and collapses to icons when you leave it, while preserving slim custom scrollbars.
+
+## Node-Based Signal Listeners & Windows Notifications
+
+Open **Listeners** in the sidebar (or drag a **Signal listener (Polarity / Rule)** node onto the
+**Workflow** canvas) to convert live data sources or saved datasets into real-time Windows alerts:
+
+- Wire a Data Source, Saved Dataset, or **Text features** node into a **Signal listener** node.
+- Configure segregated **Positive lexicon terms** and **Negative lexicon terms** (scored in parallel
+  via C++20 OpenMP `text_polarity_batch`), directional thresholds (`positive_threshold`,
+  `negative_threshold`), minimum evidence count (`min_evidence`), polling interval, and cooldown.
+- Deploy listeners to the detached Windows background service (`build/quantlab-listener.exe`),
+  which runs quietly in the Windows System Tray, optionally starts at Windows sign-in, and fires
+  native **Windows 10/11 Toast Notifications** whenever directional evidence crosses your thresholds.
+
+![QuantLab2 Liquid Glass Signal Listeners dashboard with Windows background service controls and C++20 polarity alerts](images/listeners-dashboard.png)
 
 ## Start in Workflow
 
@@ -13,9 +53,18 @@ node to edit its structured controls in **Inspector**. Ordinary research uses
 these forms and connections; writing custom Python, SQL, C++ or workflow JSON is not required.
 Custom code remains an optional node for methods you want to implement yourself.
 
+Use **Import custom node** in the library header to import a Python or C++
+function file. You can also put it in your user folder's `custom_nodes`
+directory and choose **Rescan folder**. The resulting **Custom nodes** category
+has argument controls and input/output sockets inferred from the function.
+Importing does not run code; execution uses the offline research runtime.
+Saved graphs retain the exact source version. See the
+[custom-node guide](../CUSTOM_NODES.md) for examples, supported types,
+data inputs, replay and the illustrated companion PDF.
+
 The left library has expandable categories: **Data sources**, **Saved data**,
 **Data preparation**, **Text & documents**, **Imagery analysis**,
-**Visualizations**, **Analysis** and **Code**. Sources are grouped by topic,
+**Visualizations**, **Analysis**, **Signal listeners**, **Code** and **Custom nodes**. Sources are grouped by topic,
 including news, shipping, traffic, weather and market data; analysis is grouped
 by discipline. Search names or categories, use the result's category path, and
 star frequently used nodes to find them under **Favorites**.
@@ -48,7 +97,7 @@ For a first graph:
 
 1. Choose **Saved dataset**, then select an existing snapshot in its inspector.
    Alternatively add a source and edit its declared request fields, or use
-   **+ Import research file**. Provider credentials belong in **Connections / keys**.
+   **Import file**. Provider credentials belong in **Connections / keys**.
 2. Add **Select fields**, **Filter records**, **Returns / labels**, **Lagged rolling
    feature** or another preparation tool. Drag the first node's **Data** output
    to its dataset input. Choose fields from the connected snapshot.
@@ -68,11 +117,80 @@ For a first graph:
    Inspect the saved node statuses and warnings under **Runs** before interpreting
    a result. Failure stops dependent steps; opening a graph does not rerun it.
 
-The palette's **Start from a template** offers **Company evidence**, **Factor
+The palette's **Templates** menu offers **Company evidence**, **Factor
 comparison** and **Public records → map**. A template is a wiring aid with
 unfinished inputs or hypothetical method parameters, not a validated hypothesis
 or a download of every required dataset. Replace its inputs and inspect units,
 publication clocks and numerical assumptions before running.
+
+### Install a populated real-source study
+
+Open **Workflow → Templates → Bundled studies** at the bottom of the node
+library. On an empty canvas, choose **Open bundled study** instead. Select the TLT
+rates/news/currency study or Panama shipping/weather/Brent study and inspect its
+sources, fixed split and limitations. Choose **Install & open study** to create
+local source datasets and a saved populated graph. It preserves your current
+draft and makes no provider request. No API keys are needed for the included
+retained snapshots. This differs from the unfinished wiring templates above.
+
+TLT installs five datasets and three workflows. The initial **TLT · rate and
+price attribution** tests the contemporaneous relationship. Under **Saved
+graphs…**, select **TLT · incremental news prediction** for the separate future
+return test or **TLT · review original Fed statements** for its 24-document
+text preview. Each graph runs only when you choose **Run graph**. The shipping
+example installs three datasets and one 17-node workflow.
+The TLT attribution and news-prediction workflows each have 20 nodes, including
+a candlestick view of retained actual OHLC prices. Its distribution-adjusted
+return target is separate from the raw OHLC display.
+Use **••• → Restore previous draft** to return to the draft you left when
+opening the study.
+
+![Actual web dashboard: the populated 20-node TLT attribution workflow and its saved 247-observation holdout scatter. Layout changes leave the saved analysis output intact.](images/study-tlt-workflow.jpg)
+
+These study graphs contain a short supplied Python step to arrange native
+prediction/contribution outputs into a chartable table. Build the optional
+research image under **Projects → Code → Build research runtime** using an
+existing Docker Linux engine before running it. You do not have to write that
+step. Native C++ supplies the model fit, frozen-coefficient predictions and
+metrics; missing runtime remains an explicit failure.
+
+Return to the installed graph and choose **Run graph**. Inspect completed nodes
+under **Runs**, then the retained **Data / Chart** outputs and baseline/augmented
+holdout comparison. **Reproduce** replays its saved workflow. Installation,
+opening and replay do not silently collect newer data or change provider keys.
+Select a scatter, timeline, table or waterfall output node to inspect its saved
+view. The contribution waterfall is for the first holdout observation, fixed
+by date rather than selected for a favorable result.
+
+![Actual web dashboard: the first held-out TLT observation's three fitted model contributions. These terms describe the model prediction.](images/study-tlt-contributions.jpg)
+
+![Actual web dashboard: 742 retained TLT OHLC observations mapped to a candlestick chart in Inspector. Cash distributions belong to the separate return calculation.](images/study-tlt-candles.jpg)
+
+In **TLT · review original Fed statements**, run **Extract terms and numbers**
+to inspect the original text and numeric candidates. The passage **0 to 1/4
+percent** has an upper value of **0.25 percent**. Select **High · 0.25** and the
+reviewed **percent** unit for `federal_funds_upper_bound`; entity/date evidence
+remain **Unassigned** until reviewed. Checking a candidate is a review
+selection, not publication of a financial fact.
+
+![Actual web dashboard: the retained Fed statement and its 0 to 1/4 percent source span, with publication unknown.](images/study-tlt-news-source.jpg)
+
+![Actual web dashboard: High 0.25 is selected for the percent range. Entity/date evidence are Unassigned and the reviewed feature remains unpublished.](images/study-tlt-news.jpg)
+
+![Actual web dashboard: the 17-node Panama shipping/weather/Brent workflow, its 52-observation holdout scatter and the open Templates menu containing Bundled studies.](images/study-shipping-workflow.jpg)
+
+![Actual web dashboard: the expanded saved shipping holdout scatter displays all 52 observations with zero excluded. Its weak visual relationship is retained.](images/study-shipping-holdout.jpg)
+
+The study nodes labelled **Match observation date** (`observation_join`) align exact observation keys,
+not historical availability. The explicit retrospective model mode permits a
+descriptive fit while retaining unknown publication clocks. The separate strict
+clock check remains ineligible for a historical trading claim. Follow the
+[two-study workbook](TUTORIAL_WORKBOOK.md) before interpreting any coefficient,
+forecast error or currency contribution. The studies place no orders.
+The retained tests support the expected contemporaneous TLT/rate association;
+the fixed news and shipping predictive extensions did not improve their
+held-out error comparisons. See the workbook's measured results and the
+[validation receipt](../evidence/multisource-studies-validation.json).
 
 ### Run one node, reopen and export a graph
 
@@ -166,9 +284,39 @@ and `manual user --output NEW_FILE.md`.
 
 Run the Windows installer as your own user. It installs the native desktop,
 separate web launcher and terminal launcher, with an application Python
-environment. Personal state, credentials and WebView2 browser files are separate
-from application files. Use the installer summary to locate the actual state
-directory. An update should retain that state; keep a verified backup first.
+environment. **User content** has its own text field and **Browse...** button.
+Choose the folder for saved research, workflows, custom nodes, `.env`, API
+configuration and local state. The initial default is
+`%LOCALAPPDATA%\QuantLab2\state`; updates remember the selected folder. The
+installer shows it again in the completion summary. Keep a verified backup
+before updating.
+
+The selected folder contains:
+
+| Location | Contents |
+| --- | --- |
+| `registry.sqlite3`, `blobs/` | Saved projects, workflows, datasets, run receipts and encrypted connection records |
+| `saves/`, `workflows/`, `exports/` | Folders for your saved and exported files |
+| `custom_nodes/` | Imported custom-node source and metadata |
+| `config/imports/` | Private copies of explicitly imported API setup files and their environment values |
+| `.env` | Your local API environment file, when supplied; existing contents are never replaced by setup |
+| `engines/`, `research-runtime/` | Retained native engines and the research-runtime receipt for this home |
+
+Selecting an existing folder reuses its saved state. A new folder starts a
+separate home; setup does not move or delete the previous folder's contents.
+Application versions keep their own recorded home. To change a previously
+installed version's home, use a separate install location rather than replacing
+its launch settings. The desktop, web and terminal launchers use the same
+selection. Explicit terminal `--home` or launcher `-HomeDirectory` options can
+open another home for a separate session.
+
+For a file-based API setup import, `<home>/.env` takes precedence over the
+config's referenced environment file. If the chosen home has no `.env`, setup
+uses the explicitly referenced file; a source checkout can also fall back to its
+project `.env` when no reference is given. A dry run writes no setup copies.
+Browser imports accept an uploaded environment file rather than reading a
+config-supplied path on the computer. Do not publish or share the private
+`config/` folder or `.env`.
 
 The **IBKR Client Portal Gateway** installer option is optional and unchecked
 for a new installation. Select it to download Gateway and a private Java runtime,
@@ -328,7 +476,7 @@ time are different fields. An unknown original publication time must remain
 unknown. Historical `as_of` selections exclude unavailable rows rather than
 inventing a publication date or forward-filling a missing fixing.
 
-**+ Import research file** accepts generic CSV/JSON tables and retained Parquet,
+**Import file** accepts generic CSV/JSON tables and retained Parquet,
 PNG/JPEG/TIFF, UTF-8 text and PDF bytes, up to 64 MiB. Generic tables do not need
 market-only `close` or symbol columns. The fuller **Projects → Import file** form
 lets you select column types and explicit clock mappings. CSV stays text unless

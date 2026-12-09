@@ -1,0 +1,75 @@
+{
+  "schema": "quantlab2.tlt-study-plan.v1",
+  "id": "tlt_news",
+  "name": "TLT: Treasury-rate attribution and incremental Fed-statement features",
+  "strong_question": "Are contemporaneous changes in long Treasury yields negatively associated with TLT total returns?",
+  "uncertain_question": "Do literal published Fed-statement features improve next-session TLT return prediction beyond prior return and yield-curve controls?",
+  "observation_start": "2021-12-15",
+  "analysis_start": "2022-01-01",
+  "train_end": "2023-12-31",
+  "holdout_start": "2024-01-01",
+  "analysis_end": "2024-12-31",
+  "feature_rule_fixed_before_computation": true,
+  "statement_terms": [
+    "inflation",
+    "restrictive",
+    "increase",
+    "reduce",
+    "uncertainty"
+  ],
+  "yield_series": [
+    "DGS10",
+    "DGS20",
+    "DGS30"
+  ],
+  "price_fields": [
+    "close",
+    "adjClose",
+    "divCash",
+    "splitFactor"
+  ],
+  "fx_series": "FXUSDCAD",
+  "native_models": [
+    "factor_model",
+    "nested_research"
+  ],
+  "nested_controls": {
+    "outer_train_size": 252,
+    "outer_test_size": 63,
+    "inner_splits": 3,
+    "ridge_alphas": [
+      0.01,
+      0.1,
+      1.0
+    ],
+    "gap": 1
+  },
+  "publication_policy": "No inferred market/yield/FX publication timestamps. Original statement announced release timestamps and observed retrieval clocks are separate. Main numerical work is retrospective current-vintage association, not a historical executable trading test.",
+  "claims_excluded": [
+    "consensus surprise",
+    "historical holdings or duration",
+    "economic causality proof",
+    "tradable or transaction-cost-adjusted profit",
+    "historical news text-vintage archive"
+  ],
+  "transformations": [
+    "Intersect actual TLT sessions with finite10/20/30year Treasury observations; require preceding and following TLT sessions and rates on the preceding session. No forward-fill of prices,yields,FX or text.",
+    "TLT USD total return is adjClose[t]/adjClose[t-1]-1. Raw-close cash-distribution check is (close[t]*splitFactor[t]+divCash[t])/close[t-1]-1; provider adjustment rounding can create small differences.",
+    "Yield change is percentage points, not decimal yields; curve change is delta(30year-10year).",
+    "CAD illustration exactly decomposes (1+USD total return)*(1+CAD-per-USD change)-1 into USD,FX and cross terms, only when both exact TLT-session dates have BoC rates. Daily-averageFX is not a closing-trade execution mark.",
+    "Statement features count fixed literal terms and numeric mentions using the existing deterministic text_features extractor. No sentiment model,consensus surprise or invented news is supplied. Nonstatement days have zero events; missing text is never presented as a publication.",
+    "Each daily row uses a UTC calendar-date anchor at23:59:59; this is not a certified market closing or information-availability timestamp. The label uses the following actual TLT session.",
+    "Fixed2022\u201323train and2024holdout. A training label ending in2024 is excluded from the2022\u201323fit. Native HAC calculations use consecutive eligible session indices, not equally spaced wall-clock days.",
+    "Current-vintage source availability remainsnull. Native array estimation is explicitly retrospective; strict source-aware historical-asof binding must reject these unknown clocks."
+  ],
+  "limitations": [
+    "Current revised/adjusted prices and yields are not certified historical vintages. No original holdings,duration,consensus expectations or executable fill prices are claimed.",
+    "FOMC pages print announced release times; their currently retained text is not independently certified as the exact text version that was available then. Available_at remainsunknown.",
+    "A negative contemporaneous yield coefficient is an association and bond-mechanics check,not proof of causality or next-session predictability.",
+    "Fixed holdout prediction is a numerical retrospective benchmark. Chronological partitioning does not cure unknown historical release/vintage clocks. No live-alpha or profit claim.",
+    "FX uses indicative Bank of Canada daily averages. Canadian holidays yieldnull CAD results rather than forward-filled rates. Taxes,broker conversion spreads and funding are omitted.",
+    "Tiingo source content remains subject to the user account/data-use terms; possession of a key is not blanket redistribution permission. Federal Reserve original documents are separately attributed.",
+    "No BLS release or Guardian corpus is silently substituted: this fixed example uses actual Fed statements as its unstructured news source."
+  ],
+  "feature_rule_note": "The demonstration rules were written before this calculation, years after the historical observations. This is not prospective scientific preregistration."
+}

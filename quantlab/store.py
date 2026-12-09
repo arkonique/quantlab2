@@ -7,6 +7,7 @@ import uuid
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
+from .user_paths import ensure_user_layout, resolve_home
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -25,10 +26,7 @@ def digest(value):
 
 class Store:
     def __init__(self, home=None):
-        self.home = Path(home or os.environ.get("QUANTLAB_HOME", ROOT / ".quantlab")).resolve()
-        self.home.mkdir(parents=True, exist_ok=True)
-        (self.home / "blobs").mkdir(exist_ok=True)
-        (self.home / "engines").mkdir(exist_ok=True)
+        self.home = ensure_user_layout(resolve_home(home))
         with self.connect() as db:
             db.executescript("""
                 PRAGMA journal_mode=WAL;

@@ -2,7 +2,7 @@
 
 ## Numerical registry
 
-The registry exposes 58 methods: 56 execute the standalone C++20 engine;
+The registry exposes 59 methods: 57 execute the standalone C++20 engine;
 `cvar_optimize` and `convex_calibrate` execute native C++ HiGHS through the
 pinned NumPy/SciPy adapter. The data catalog records individual adapter states.
 Contracts under `data/methods/` and `quantlab/native.py` define accepted

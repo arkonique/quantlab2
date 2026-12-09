@@ -4,14 +4,14 @@
 .research-main { min-width: 0; }
 .research-main [role='tabpanel'] { display: grid; gap: 24px; }
 .research-main [role='tabpanel'][hidden] { display: none; }
-.research-tabs { display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 12px; border-bottom: 3px solid var(--rule); }
-.research-tabs [aria-selected='true'] { background: var(--primary); border-color: var(--secondary); color: var(--primary-text); font-weight: 600; }
+.research-tabs { display: flex; flex-wrap: wrap; gap: 10px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+.research-tabs [aria-selected='true'] { background: linear-gradient(135deg, var(--primary), var(--primary-2)); border-color: rgba(255,255,255,.3); color: var(--primary-text); font-weight: 650; box-shadow: var(--glow-primary); }
 .research-status { min-height: 24px; margin: 16px 0 22px; overflow-wrap: anywhere; color: var(--muted); }
 .research-status.error-box { color: var(--red); padding: 14px 18px; }
-.research-project-link { display: block; width: 100%; text-align: left; border: 0; border-left: 3px solid transparent; border-bottom: 2px solid var(--border); border-radius: var(--radius-control); background: transparent; color: var(--text); padding: 14px 10px; margin-bottom: 8px; overflow-wrap: anywhere; }
+.research-project-link { display: block; width: 100%; text-align: left; border: 1px solid transparent; border-left: 3px solid transparent; border-radius: var(--radius-control); background: transparent; color: var(--text); padding: 14px 12px; margin-bottom: 8px; overflow-wrap: anywhere; }
 .research-project-link strong,.research-project-link span { display: block; }
-.research-project-link.active { border-left-color: var(--accent); background: var(--accent-soft); }
-.research-project-link:hover { background: var(--hover); }
+.research-project-link.active { border-color: rgba(99,102,241,.35); border-left-color: var(--primary-2); background: linear-gradient(120deg, var(--accent-soft), rgba(34,211,238,.08)); box-shadow: var(--shadow-soft); }
+.research-project-link:hover { background: var(--hover); transform: translateX(2px); }
 .research-integrity-failed { color: var(--red); font-weight: 600; }
 .research-heading { flex-wrap: wrap; gap: 14px; }
 .research-heading .form-actions { margin: 0; }

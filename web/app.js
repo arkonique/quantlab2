@@ -8,7 +8,7 @@
   const state = {health: {}, catalog: [], connections: [], datasets: [], experiments: [], methods: [], setup: false, prices: [], activeSource: null, pricing: 'pricing', risk:'risk',sessionSetup:null,ibkrGateway:{enabled:false,managed:false}};
   // Keep source selection in memory when saving a connection refreshes the page.
   const catalogFilters={search:'',section:'',status:'ready',access:'free'};
-  const names = {workflow:'Workflow',overview:'Workspace', research:'Research projects', models:'Models', surface:'Volatility', rates:'Rates', catalog:'Data', explorer:'Data explorer', pricing:'Options', risk:'Portfolio risk', backtest:'Backtest', paper:'Paper portfolios',planning:'Portfolio planner',fx:'Currencies',monitoring:'Monitoring',experiments:'Runs', settings:'Setup',operations:'Operations',security:'Securities'};
+  const names = {workflow:'Workflow',overview:'Workspace', research:'Research projects', models:'Models', surface:'Volatility', rates:'Rates', catalog:'Data', explorer:'Data explorer', listeners:'Signal listeners', pricing:'Options', risk:'Portfolio risk', backtest:'Backtest', paper:'Paper portfolios',planning:'Portfolio planner',fx:'Currencies',monitoring:'Monitoring',experiments:'Runs', settings:'Setup',operations:'Operations',security:'Securities'};
   const methodNames = {pricing:'Black–Scholes',binomial:'Binomial tree',monte_carlo:'Monte Carlo',implied_vol:'Implied volatility',risk:'Historical risk',portfolio:'Portfolio construction',backtest:'Moving-average backtest',factor:'Factor regression',event_study:'Event study',walk_forward:'Walk-forward validation'};
   let toastTimer, sessionSetupRequested=false, sessionSetupBusy=false, sessionSetupFinished=Promise.resolve(), sessionConnectionsSignature='';
   let setupWizard=null, setupWizardRequested=false, setupWizardOpening=false;
@@ -241,7 +241,8 @@
         if(result.sources){wizard.inventory=result;wizard.selected=new Set(result.selected_source_ids||[]);wizard.localOnly=!!result.local_only;}
         throw Error(result.error||'Config was not fully saved. Review the selected connections and retry.');
       }
-      await completeSetupWizard('API config imported.');
+      await completeSetupWizard(result.config_import?.files_saved===false
+        ? result.config_import.files_warning : 'API config imported.');
     }catch(error){if(setupWizard){wizard.busy=false;renderSetupWizard();wizardError(error.message);}}
     finally{documentValue=null;envText=undefined;configInput.value='';envInput.value='';}
   }
@@ -475,10 +476,61 @@
     const keyRows=sourceGroups.map(([group,title])=>{const sources=keySources.filter(source=>sourceGroup(source)===group);return sources.length?`<tr><th colspan="4" scope="rowgroup">${group} · ${escape(title)}</th></tr>${sources.map(source=>`<tr><td><strong>${escape(sname(source))}</strong><div class="small-text muted">${escape(accessNames[sourceAccess(source)])}</div></td><td>${chip(source.free_tier===false?'BYO / paid':source.key_required?'Free key / identity':'Optional key / settings','neutral')}</td><td>${chip(sid(source)==='ibkr_gateway'&&!state.ibkrGateway?.enabled?'Off':connected(sid(source))?'Saved':'Not configured',connected(sid(source))?'':'neutral')}</td><td>${button(connected(sid(source))?'Update':'Set up',`data-connect="${escape(sid(source))}"`,'small ghost')}</td></tr>`).join('')}`:'';}).join('');
     const ibkr=state.ibkrGateway||{enabled:false,managed:false};
     $('#workspace').innerHTML=heading('Setup','',`<div class="form-actions">${button('Traffic feeds','id="settings-traffic"','ghost')}${button('Connection checks','id="settings-session-check"','ghost')}${button('Setup wizard','id="settings-wizard"','primary')}</div>`)+
+      `<section class="panel" id="compute-settings-panel"><div class="panel-heading"><h2>Compute Engine, GPU &amp; C++20 Compiler</h2><div class="form-actions">${chip('C++20 · OPENMP · DIRECTCOMPUTE','accent')}${button('Run GPU vs CPU Benchmark','id="compute-benchmark" type="button"','ghost small')}</div></div><div class="panel-body"><div id="compute-hardware-badges" class="hardware-badges"><span class="hw-pill">Detecting hardware…</span></div><form id="compute-form"><div class="form-grid">${field('compute-threads','Max CPU threads (OpenMP)',7,'number','min="1" max="256" step="1" required')}${field('compute-memory','Max allowed memory (MB)',8192,'number','min="256" max="1048576" step="256" required')}<div class="field"><label for="compute-gpu-mode">GPU acceleration (DirectCompute)</label><select id="compute-gpu-mode"><option value="auto">Auto (Prefer Discrete GPU)</option><option value="gpu">Force GPU</option><option value="cpu_only">CPU Only (OpenMP + AVX2)</option></select></div><div class="field"><label for="compute-gpu-device">Selected GPU adapter</label><select id="compute-gpu-device"><option value="-1">Auto</option></select></div><div class="field full"><label class="check-label"><input id="compute-compile-python" type="checkbox" checked><span>Automatically compile user Python custom nodes &amp; scripts to native C++20 (/O2 /openmp /arch:AVX2)</span></label><small id="compute-compiler-note">Checking MSVC C++20 and optional Cython availability…</small></div></div><div class="form-actions">${button('Save compute budget','type="submit"','primary')}<span id="compute-save-status" class="small-text muted"></span></div></form><div id="compute-benchmark-output" class="fetch-result"></div></div></section>`+
       `<section class="panel"><div class="panel-heading"><h2>IBKR</h2>${chip(ibkr.enabled?'Enabled':'Off','neutral')}</div><div class="panel-body"><label class="check-label"><input id="settings-ibkr-enabled" type="checkbox"${ibkr.enabled?' checked':''}><span>Use IBKR</span></label><p class="small-text muted">${ibkr.managed?'The installed Gateway starts with QuantLab2 when enabled. Complete IBKR login and MFA in its local page.':'To install the Gateway and private Java runtime, run the Windows installer and select IBKR.'}</p>${!ibkr.enabled?'<p class="small-text">IBKR startup and sign-in checks are off. Saved credentials are retained.</p>':''}</div></section>`+
       `<section id="traffic-settings" class="panel"></section>`+
       `<section class="panel"><div class="panel-heading"><h2>Provider keys and settings</h2><a href="#catalog">All sources</a></div><div class="table-wrap"><table><thead><tr><th>Provider</th><th>Access</th><th>Connection</th><th></th></tr></thead><tbody>${keyRows}</tbody></table></div></section>`+
       `<details><summary>Saved connections · ${state.connections.length}</summary><div class="panel-body">${state.connections.map(c=>`<div class="check-row"><strong>${escape(sname(sourceById(c.source_id)||c))}</strong><span class="muted">${when(c.updated_at||c.created_at)}</span></div>`).join('')||'No saved connections.'}</div></details><details><summary>Credential storage</summary><p>Keys stay in the local encrypted vault. Enter keys in the masked connection form. Each connection records your permitted storage and display use.</p></details>`;
+    (async()=>{
+      try{
+        const [comp,compiler]=await Promise.all([api('/api/compute'),api('/api/compiler').catch(()=>({}))]);
+        if(!$('#compute-hardware-badges'))return;
+        const hw=comp.hardware||{},cfg=comp.config||{},gpus=list(hw.gpus);
+        $('#compute-hardware-badges').innerHTML=
+          `<span class="hw-pill">CPU <strong>${escape(hw.cpu_name||'Native x64')}</strong> (${escape(hw.logical_cores||'?')} threads)</span>`+
+          `<span class="hw-pill">RAM <strong>${escape(Math.round((hw.total_ram_mb||0)/1024))} GB</strong></span>`+
+          (gpus.length?gpus.map(g=>`<span class="hw-pill">GPU <strong>${escape(g.name)}</strong> (${escape(g.dedicated_vram_mb)} MB VRAM)</span>`).join(''):'<span class="hw-pill">GPU <strong>None detected (CPU OpenMP)</strong></span>')+
+          `<span class="hw-pill">User Data <strong>${escape(comp.config_path||'AppData')}</strong></span>`;
+        $('#compute-threads').value=cfg.cpu_threads??7;
+        $('#compute-memory').value=cfg.max_memory_mb??8192;
+        $('#compute-gpu-mode').value=cfg.gpu_mode||'auto';
+        $('#compute-gpu-device').innerHTML='<option value="-1">Auto (Fastest Discrete GPU)</option>'+gpus.map(g=>`<option value="${escape(g.index)}">${escape(g.name)} (${escape(g.dedicated_vram_mb)} MB)</option>`).join('');
+        $('#compute-gpu-device').value=String(cfg.gpu_device_index??-1);
+        $('#compute-compile-python').checked=cfg.compile_user_python!==false;
+        $('#compute-compiler-note').textContent=`MSVC C++20: ${compiler.msvc_cpp20_available?'Ready':'Not detected'} · Optional Cython: ${compiler.cython_available?'Installed':'Not installed'} · Default tier: ${compiler.default_tier||'python_transpiled_cpp20'}`;
+      }catch(e){if($('#compute-hardware-badges'))$('#compute-hardware-badges').innerHTML=`<span class="hw-pill">${escape(e.message)}</span>`;}
+    })();
+    $('#compute-form')?.addEventListener('submit',async event=>{
+      event.preventDefault();
+      const btn=$('button[type="submit"]',event.currentTarget);btn.disabled=true;
+      try{
+        const gpuIdx=Number($('#compute-gpu-device').value);
+        const gpuLabel=$('#compute-gpu-device').selectedOptions[0]?.textContent||'Auto';
+        const saved=await api('/api/compute',{
+          cpu_threads:Number($('#compute-threads').value),
+          max_memory_mb:Number($('#compute-memory').value),
+          gpu_mode:$('#compute-gpu-mode').value,
+          gpu_device_index:gpuIdx,
+          gpu_device_name:gpuLabel,
+          compile_user_python:$('#compute-compile-python').checked,
+        });
+        $('#compute-save-status').textContent=`Saved (${saved.config.cpu_threads} threads, ${saved.config.max_memory_mb} MB, ${saved.config.gpu_mode}). Warm C++20 daemon updated.`;
+        toast('Compute engine budget updated.');
+      }catch(e){toast(e.message,true);}finally{if(btn.isConnected)btn.disabled=false;}
+    });
+    $('#compute-benchmark')?.addEventListener('click',async event=>{
+      const btn=event.currentTarget;btn.disabled=true;
+      $('#compute-benchmark-output').innerHTML='<p class="small-text muted">Running 1,000,000-path GBM benchmark on C++20 OpenMP vs DirectCompute GPU…</p>';
+      try{
+        const b=await api('/api/compute/benchmark',{paths:1000000});
+        $('#compute-benchmark-output').innerHTML=`<div class="result-grid">`+
+          `<div class="result-cell"><label>GPU DIRECTCOMPUTE</label><strong>${b.gpu_used?format(b.gpu_directcompute_ms)+' ms':'CPU Only'}</strong></div>`+
+          `<div class="result-cell"><label>CPU OPENMP (${escape(b.cpu_threads)}T)</label><strong>${format(b.cpu_openmp_ms)} ms</strong></div>`+
+          `<div class="result-cell"><label>GPU SPEEDUP</label><strong>${b.gpu_used?format(b.gpu_speedup_vs_cpu)+'×':'—'}</strong></div>`+
+          `<div class="result-cell"><label>ADAPTER</label><strong>${escape(b.gpu_adapter||'CPU AVX2')}</strong></div>`+
+          `</div>`;
+      }catch(e){$('#compute-benchmark-output').innerHTML=`<div class="error-box">${escape(e.message)}</div>`;}finally{if(btn.isConnected)btn.disabled=false;}
+    });
     $('#settings-ibkr-enabled').addEventListener('change',async event=>{const checkbox=event.currentTarget;checkbox.disabled=true;try{await api('/api/ibkr-gateway',{enabled:checkbox.checked});await refresh(true,false);await loadSessionSetup({probe:true,prompt:false});}catch(error){checkbox.checked=!checkbox.checked;toast(error.message,true);}finally{if(checkbox.isConnected)checkbox.disabled=false;}});
     window.QuantLabTrafficSetup?.mount($('#traffic-settings'),{catalog:state.catalog,onSaved:()=>refresh(false,false)});
     $('#settings-traffic').addEventListener('click',()=>$('#traffic-settings').scrollIntoView({behavior:'smooth',block:'start'}));
@@ -1046,10 +1098,114 @@
     $('#history-resolve-form').addEventListener('submit',async event=>{event.preventDefault();const submit=$('button[type=submit]',event.currentTarget);submit.disabled=true;try{const body={view_id:$('#history-resolve-view').value,events_id:$('#history-resolve-events').value};const symbols=$('#history-resolve-symbols').value.split(',').map(s=>s.trim()).filter(Boolean);if(symbols.length)body.symbols=symbols;const receipt=await api('/api/security-master/resolve',body);selected=receipt.id;offset=0;$('#history-report-section').value='rows';await refresh();await resolveChoices();await load();$('#history-resolve-status').textContent='Identity overlay saved. Inspect unresolved aliases and trading restrictions before use.';}catch(e){$('#history-resolve-status').textContent=e.message;}finally{submit.disabled=false;}});
     refresh().then(resolveChoices).catch(e=>toast(e.message,true));
   }
+  async function listeners(){
+    const mount=Symbol('listeners');state.listenersMount=mount;
+    let data={listeners:[],events:[],daemon:{},template:{}};let graphsList=[];
+    const active=()=>state.listenersMount===mount&&!!$('#listeners-grid');
+    $('#workspace').innerHTML=heading('Signal listeners','',`<div class="form-actions">${button('Test Windows Notification','id="lst-test-toast" type="button"','ghost')}${button('Check All Now','id="lst-tick-now" type="button"','ghost')}${button('Deploy News Polarity Template','id="lst-deploy-template" type="button"','primary')}</div>`)+
+      `<section class="panel"><div class="panel-heading"><h2>Windows Background Listener Process</h2><div id="lst-daemon-badge"></div></div><div class="panel-body"><div id="lst-daemon-meta" class="hardware-badges"></div><div class="form-actions">${button('Start Windows Service','id="lst-daemon-start" type="button"','primary')}${button('Stop Service','id="lst-daemon-stop" type="button"','ghost')}<label class="check-label" style="margin-left:auto"><input id="lst-autostart" type="checkbox"><span>Launch background listener on Windows sign-in</span></label></div></div></section>`+
+      `<section class="panel"><div class="panel-heading"><h2>Active Signal Listeners</h2><a href="#workflow">Build in Node Workflow Canvas →</a></div><div class="panel-body"><div id="listeners-grid" class="listener-grid"></div></div></section>`+
+      `<section class="panel"><div class="panel-heading"><h2>Create Node-Based Signal Listener</h2>${chip('C++20 OPENMP · WINDOWS TOAST','accent')}</div><form id="lst-create-form" class="panel-body"><div class="form-grid">`+
+      `${field('lst-name','Listener name','News Polarity Evidence Watch','text','required maxlength="160"')}`+
+      `${select('lst-mode','Signal mode',[['text_polarity','News / Text Polarity (C++20 OpenMP)'],['numeric_metric','Numeric Column Threshold']])}`+
+      `<div class="field"><label for="lst-graph">Node workflow graph (optional)</label><select id="lst-graph"><option value="">Use dataset or live source below</option></select></div>`+
+      `<div class="field"><label for="lst-dataset">Saved dataset (optional)</label><select id="lst-dataset"><option value="">None (use live source or graph)</option>${state.datasets.map(d=>`<option value="${escape(d.id)}">${escape(d.name||d.source_id||d.id)} · ${escape(d.record_count??d.count??'?')} rows</option>`).join('')}</select></div>`+
+      `${field('lst-pos-thresh','Positive signal threshold','0.22','number','step="any" required')}`+
+      `${field('lst-neg-thresh','Negative signal threshold','-0.22','number','step="any" required')}`+
+      `${field('lst-min-evidence','Minimum evidence count','3','number','min="1" max="10000" step="1" required')}`+
+      `${field('lst-poll','Poll interval (seconds)','300','number','min="15" max="86400" step="1" required')}`+
+      `${field('lst-cooldown','Alert cooldown (seconds)','900','number','min="0" max="604800" step="1" required')}`+
+      `${field('lst-metric-field','Metric field (for numeric mode)','net_polarity','text')}`+
+      `${area('lst-pos-terms','Positive lexicon terms (comma separated)','surge, rally, beat, upgrade, growth, expansion, rebound, robust, bullish, rate cut, disinflation, recovery')}`+
+      `${area('lst-neg-terms','Negative lexicon terms (comma separated)','slump, crash, miss, downgrade, recession, plunge, crisis, bearish, default, rate hike, stagflation, downturn')}`+
+      `<div class="field full"><label class="check-label"><input id="lst-notify" type="checkbox" checked><span>Send native Windows Toast Notification when directional evidence crosses thresholds</span></label></div>`+
+      `</div><div class="form-actions">${button('Save & Activate Listener','type="submit"','primary')}<span id="lst-form-status" class="small-text muted"></span></div></form></section>`+
+      `<section class="panel"><div class="panel-heading"><h2>Signal Trigger &amp; Alert History</h2>${button('Refresh','id="lst-refresh" type="button"','ghost small')}</div><div id="lst-events" class="panel-body"></div></section>`;
+
+    const render=()=>{
+      if(!active())return;
+      const d=data.daemon||{},items=list(data.listeners),events=list(data.events);
+      const countEl=$('#listeners-count');if(countEl)countEl.textContent=items.length?String(items.length):'';
+      $('#lst-daemon-badge').innerHTML=d.running?chip(`RUNNING · PID ${d.pid}`,''):chip('STOPPED','neutral');
+      $('#lst-daemon-meta').innerHTML=
+        `<span class="hw-pill">Process <strong>${escape(d.native_daemon_available?'quantlab-listener.exe (C++20 Tray)':'Python Background')}</strong></span>`+
+        `<span class="hw-pill">Active Listeners <strong>${items.filter(x=>x.enabled).length} / ${items.length}</strong></span>`+
+        `<span class="hw-pill">Notifications <strong>Windows 10/11 Toast + System Tray</strong></span>`;
+      $('#lst-daemon-start').disabled=!!d.running;
+      $('#lst-daemon-stop').disabled=!d.running;
+      $('#lst-autostart').checked=!!d.autostart;
+      $('#listeners-grid').innerHTML=items.length?items.map(item=>`
+        <article class="listener-card signal-${escape(item.last_signal||'neutral')}">
+          <div class="listener-head">
+            <div><h3>${escape(item.name)}</h3><div class="small-text muted">${escape(item.rule?.mode==='numeric_metric'?'Numeric rule':'C++20 Text Polarity')} · Poll ${escape(item.poll_interval_seconds)}s · Cooldown ${escape(item.cooldown_seconds)}s</div></div>
+            ${chip((item.last_signal||'neutral').toUpperCase(),item.last_signal==='positive'?'':item.last_signal==='negative'?'danger':'neutral')}
+          </div>
+          <div class="listener-summary">${escape(item.last_summary||'Ready to evaluate')}</div>
+          <div class="listener-meta">
+            <span>Pos ≥ ${escape(item.rule?.positive_threshold)}</span>
+            <span>Neg ≤ ${escape(item.rule?.negative_threshold)}</span>
+            <span>Evidence ≥ ${escape(item.rule?.min_evidence)}</span>
+            <span>Triggers: ${escape(item.trigger_count||0)}</span>
+          </div>
+          <div class="form-actions">
+            ${button('Evaluate now',`type="button" data-lst-eval="${escape(item.id)}"`,'primary small')}
+            ${button(item.enabled?'Pause':'Resume',`type="button" data-lst-toggle="${escape(item.id)}"`,'ghost small')}
+            ${button('Delete',`type="button" data-lst-del="${escape(item.id)}"`,'danger small')}
+          </div>
+        </article>`).join(''):`<div class="empty-state full"><span>No active signal listeners yet. Deploy the bundled News Polarity template or wire a Signal Listener node in Workflows.</span></div>`;
+      $('#lst-events').innerHTML=events.length?paperTable(['Time','Listener','Signal','Score','Evidence','Notification','Summary'],events.map(ev=>`<tr><td class="mono">${when(ev.timestamp)}</td><td><strong>${escape(ev.listener_name)}</strong></td><td>${chip((ev.signal||'neutral').toUpperCase(),ev.signal==='positive'?'':ev.signal==='negative'?'danger':'neutral')}</td><td class="mono">${format(ev.value)}</td><td class="mono">${escape(ev.evidence_count)}</td><td>${ev.notified?chip('Sent',''):ev.in_cooldown?chip('Cooldown','neutral'):chip('Log only','neutral')}</td><td class="small-text">${escape(ev.summary)}</td></tr>`)):empty('No listener evaluations recorded yet.');
+      $$('[data-lst-eval]').forEach(btn=>btn.addEventListener('click',async()=>{btn.disabled=true;try{const r=await api('/api/listeners/evaluate',{id:btn.dataset.lstEval,notify:true,force:true});await load();toast(r.event?.triggered?`Signal hit: ${r.event.signal.toUpperCase()}!`:'Evaluated (neutral / below threshold).');}catch(e){toast(e.message,true);}finally{if(btn.isConnected)btn.disabled=false;}}));
+      $$('[data-lst-toggle]').forEach(btn=>btn.addEventListener('click',async()=>{const item=items.find(x=>x.id===btn.dataset.lstToggle);if(!item)return;btn.disabled=true;try{await api('/api/listeners',{...item,enabled:!item.enabled});await load();}catch(e){toast(e.message,true);}finally{if(btn.isConnected)btn.disabled=false;}}));
+      $$('[data-lst-del]').forEach(btn=>btn.addEventListener('click',async()=>{btn.disabled=true;try{await api('/api/listeners/delete',{id:btn.dataset.lstDel});await load();toast('Listener deleted.');}catch(e){toast(e.message,true);}finally{if(btn.isConnected)btn.disabled=false;}}));
+    };
+    const load=async()=>{
+      const [ov,gr]=await Promise.all([api('/api/listeners'),api('/api/research/graphs').catch(()=>[])]);
+      if(!active())return;
+      data=ov;graphsList=list(gr,['graphs']);
+      const gsel=$('#lst-graph');
+      if(gsel&&gsel.options.length<=1){gsel.innerHTML='<option value="">Use dataset or live source below</option>'+graphsList.map(g=>`<option value="${escape(g.graph_id||g.id)}">${escape(g.name||g.graph_id)}</option>`).join('');}
+      render();
+    };
+    $('#lst-test-toast').addEventListener('click',async()=>{try{const r=await api('/api/listeners/test-notification',{});toast(r.sent?'Windows notification dispatched!':'Notification simulated (check Windows Focus Assist).');}catch(e){toast(e.message,true);}});
+    $('#lst-tick-now').addEventListener('click',async event=>{const b=event.currentTarget;b.disabled=true;try{const r=await api('/api/listeners/tick',{force:true,notify:true});await load();toast(`Checked ${r.checked} listeners · ${r.triggered} triggered.`);}catch(e){toast(e.message,true);}finally{if(b.isConnected)b.disabled=false;}});
+    $('#lst-deploy-template').addEventListener('click',async event=>{const b=event.currentTarget;b.disabled=true;try{const tpl=data.template||{};const ds=state.datasets.find(d=>/news|guardian|article/i.test((d.name||'')+(d.source_id||'')))||state.datasets[0];await api('/api/listeners',{...tpl,dataset_id:ds?ds.id:null});await load();toast('News Polarity Listener deployed!');}catch(e){toast(e.message,true);}finally{if(b.isConnected)b.disabled=false;}});
+    $('#lst-daemon-start').addEventListener('click',async()=>{try{await api('/api/listeners/daemon',{action:'start'});await load();toast('Windows background listener service started.');}catch(e){toast(e.message,true);}});
+    $('#lst-daemon-stop').addEventListener('click',async()=>{try{await api('/api/listeners/daemon',{action:'stop'});await load();toast('Background listener service stopped.');}catch(e){toast(e.message,true);}});
+    $('#lst-autostart').addEventListener('change',async event=>{try{await api('/api/listeners/daemon',{action:'autostart',enabled:event.currentTarget.checked});await load();toast(event.currentTarget.checked?'Enabled Windows sign-in autostart.':'Disabled autostart.');}catch(e){toast(e.message,true);}});
+    $('#lst-refresh').addEventListener('click',()=>load().catch(e=>toast(e.message,true)));
+    $('#lst-create-form').addEventListener('submit',async event=>{
+      event.preventDefault();const btn=$('button[type="submit"]',event.currentTarget);btn.disabled=true;
+      try{
+        const splitTerms=s=>s.split(',').map(x=>x.trim()).filter(Boolean);
+        await api('/api/listeners',{
+          name:$('#lst-name').value.trim(),
+          graph_id:$('#lst-graph').value||null,
+          dataset_id:$('#lst-dataset').value||null,
+          poll_interval_seconds:Number($('#lst-poll').value),
+          cooldown_seconds:Number($('#lst-cooldown').value),
+          notify_windows:$('#lst-notify').checked,
+          enabled:true,
+          rule:{
+            mode:$('#lst-mode').value,
+            metric_field:$('#lst-metric-field').value.trim()||'net_polarity',
+            positive_threshold:Number($('#lst-pos-thresh').value),
+            negative_threshold:Number($('#lst-neg-thresh').value),
+            min_evidence:Number($('#lst-min-evidence').value),
+            positive_terms:splitTerms($('#lst-pos-terms').value),
+            negative_terms:splitTerms($('#lst-neg-terms').value),
+            aggregation:'mean',
+          },
+        });
+        await load();
+        toast('Signal listener saved and activated.');
+      }catch(e){toast(e.message,true);}finally{if(btn.isConnected)btn.disabled=false;}
+    });
+    await load().catch(e=>toast(e.message,true));
+  }
   function research(){window.QuantLabResearch?.mount($('#workspace'),{datasets:state.datasets,experiments:state.experiments,methods:state.methods});}
   function explorer(){window.QuantLabExplorer?.mount($('#workspace'),{datasets:state.datasets});}
   function workflow(){window.QuantLabWorkflow?.mount($('#workspace'),{catalog:state.catalog,connections:state.connections,datasets:state.datasets,experiments:state.experiments,methods:state.methods});}
-  function route(){const view=location.hash.slice(1)||'workflow';const resolved=names[view]?view:'workflow';window.QuantLabWorkflow?.dispose();window.QuantLabExplorer?.dispose();window.QuantLabResearch?.dispose();window.QuantLabTrafficSetup?.dispose();document.body.classList.toggle('workflow-mode',resolved==='workflow');if(state.activeView!==resolved){window.scrollTo(0,0);$('#workspace').scrollTop=0;requestAnimationFrame(()=>window.scrollTo(0,0));state.activeView=resolved;}$('#breadcrumb').textContent=names[resolved];$$('nav a[data-view]').forEach(a=>{a.classList.toggle('active',a.dataset.view===resolved);if(a.dataset.view===resolved){const group=a.closest('details');if(group)group.open=true;}});({workflow,overview,research,models,surface,rates:ratesWorkbench,catalog,explorer,settings,pricing,risk,backtest,paper,planning,fx,monitoring,experiments,operations,security})[resolved]();window.QuantLabTour?.onNavigation();}
+  function route(){const view=location.hash.slice(1)||'workflow';const resolved=names[view]?view:'workflow';window.QuantLabWorkflow?.dispose();window.QuantLabExplorer?.dispose();window.QuantLabResearch?.dispose();window.QuantLabTrafficSetup?.dispose();document.body.classList.toggle('workflow-mode',resolved==='workflow');if(state.activeView!==resolved){window.scrollTo(0,0);$('#workspace').scrollTop=0;requestAnimationFrame(()=>window.scrollTo(0,0));state.activeView=resolved;}$('#breadcrumb').textContent=names[resolved];$$('nav a[data-view]').forEach(a=>{a.classList.toggle('active',a.dataset.view===resolved);if(a.dataset.view===resolved){const group=a.closest('details');if(group)group.open=true;}});({workflow,overview,research,models,surface,rates:ratesWorkbench,catalog,explorer,listeners,settings,pricing,risk,backtest,paper,planning,fx,monitoring,experiments,operations,security})[resolved]();window.QuantLabTour?.onNavigation();}
   $('nav a[data-view="models"]')?.insertAdjacentHTML('afterend','<a href="#surface" data-view="surface" title="Volatility" aria-label="Volatility"><svg class="nav-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ql-icon-surface"></use></svg><span class="nav-label">Volatility</span></a>');
   $('nav a[data-view="surface"]')?.insertAdjacentHTML('afterend','<a href="#rates" data-view="rates" title="Rates & conventions" aria-label="Rates & conventions"><svg class="nav-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ql-icon-rates"></use></svg><span class="nav-label">Rates & conventions</span></a>');
   $('#refresh').addEventListener('click',()=>refresh().catch(e=>toast(e.message,true)));

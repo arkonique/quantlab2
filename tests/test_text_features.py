@@ -153,6 +153,59 @@ class TextFeatureTests(unittest.TestCase):
         bounds=self.candidate(preview,'10 to 12 per cent');self.assertEqual((bounds['low'],bounds['high'],bounds['unit_hint']),(10.,12.,'percent'))
         self.assertTrue(self.candidate(preview,'5 bp')['basis_points'])
 
+    def test_fractional_fed_rate_ranges_preserve_exact_bounds_units_and_spans(self):
+        body='The range is 0 to 1/4 percent, then 1/4 to 1/2 percent and 3/4 to 1 percent.'
+        source=self.save([{'body':body,'available_at':None,'event_time':'2022-01-26T19:00:00Z'}])
+        preview=self.preview(dataset_ids=[source['id']],text_fields=['body'],company_aliases={},terms=[])
+        expected=[('0 to 1/4 percent',0.,.25),('1/4 to 1/2 percent',.25,.5),('3/4 to 1 percent',.75,1.)]
+        self.assertEqual(len(preview['candidates']),len(expected))
+        for candidate,(matched,low,high) in zip(preview['candidates'],expected):
+            self.assertEqual((candidate['matched_text'],candidate['low'],candidate['high'],candidate['unit_hint']),(matched,low,high,'percent'))
+            self.assertEqual(body[candidate['start']:candidate['end']],matched)
+            self.assertIsNone(candidate['value']);self.assertIsNone(candidate['available_at'])
+            self.assertEqual(candidate['event_time'],'2022-01-26T19:00:00Z')
+
+    def test_mixed_unicode_and_signed_fractions_keep_existing_decimal_and_money_grammar(self):
+        body='Rates 5-1/4 to 5-1/2 percent; 5 1/4 to 5 1/2 percent; ¼ to ½ percent; 5¼ to 5½ percent. Change −¾ percent. USD 1 1/2 million. Ratio 3e-2.'
+        source=self.save([{'body':body}])
+        preview=self.preview(dataset_ids=[source['id']],text_fields=['body'],company_aliases={},terms=[])
+        for matched in ('5-1/4 to 5-1/2 percent','5 1/4 to 5 1/2 percent','5¼ to 5½ percent'):
+            row=self.candidate(preview,matched);self.assertEqual((row['low'],row['high'],row['unit_hint']),(5.25,5.5,'percent'))
+        row=self.candidate(preview,'¼ to ½ percent');self.assertEqual((row['low'],row['high']),(.25,.5))
+        self.assertEqual(self.candidate(preview,'−¾ percent')['value'],-.75)
+        self.assertEqual(self.candidate(preview,'USD 1 1/2 million')['value'],1.5e6)
+        self.assertEqual(self.candidate(preview,'3e-2')['value'],.03)
+
+    def test_invalid_fraction_is_never_reported_as_its_denominator(self):
+        source=self.save([{'body':'Invalid 1/0 percent; 1//4 percent; 1 / / 4 percent; 1.2/4 percent. Valid 25 bps.'}])
+        preview=self.preview(dataset_ids=[source['id']],text_fields=['body'],company_aliases={},terms=[])
+        self.assertEqual([(row['matched_text'],row['value']) for row in preview['candidates']],[('25 bps',25.)])
+        self.assertTrue(any('1 numeric tokens' in warning for warning in preview['warnings']))
+
+    def test_fraction_range_publication_still_requires_reviewed_bound_and_preserves_unknown_clock(self):
+        source=self.save([{'body':'The target range is 1/4 to 1/2 percent.','available_at':None}])
+        preview=self.preview(dataset_ids=[source['id']],text_fields=['body'],company_aliases={},terms=[])
+        candidate=self.candidate(preview,'1/4 to 1/2 percent')
+        with self.assertRaisesRegex(ValueError,'range bound'):
+            self.service.text_features(self.number_review(preview,candidate,entity_id=None,unit='percent'))
+        metadata=self.service.text_features(self.number_review(preview,candidate,entity_id=None,unit='percent',value_choice='high'))
+        row=self.service.store.dataset(metadata['id'])['records'][0]
+        self.assertEqual(row['value'],.5);self.assertIsNone(row['available_at'])
+        self.assertEqual(row['evidence']['matched_text'],'1/4 to 1/2 percent')
+
+    def test_original_retained_fomc_statements_extract_quarter_rate_targets(self):
+        folder=Path(__file__).resolve().parents[1]/'examples/multisource/bonds'
+        for stamp,matched,bounds in [('20220126','0 to 1/4 percent',(0.,.25)),
+                                     ('20220316','1/4 to 1/2 percent',(.25,.5)),
+                                     ('20230726','5-1/4 to 5-1/2 percent',(5.25,5.5))]:
+            record=json.loads((folder/('fed_'+stamp+'.json')).read_bytes())['records'][0]
+            source=self.save([record])
+            preview=self.preview(dataset_ids=[source['id']],text_fields=['text'],company_aliases={},terms=[])
+            candidate=self.candidate(preview,matched)
+            self.assertEqual((candidate['low'],candidate['high']),bounds)
+            self.assertEqual(candidate['unit_hint'],'percent');self.assertIsNone(candidate['available_at'])
+            self.assertEqual(record['text'][candidate['start']:candidate['end']],matched)
+
     def test_metadata_lengths_and_unclosed_html_do_not_expand_or_execute(self):
         source=self.save([{'body':'<'*10000+' Microsoft revenue USD 3 million <script>run(9999)','url':'x'*2049}])
         with self.assertRaisesRegex(ValueError,'length bound'):self.preview(dataset_ids=[source['id']],text_fields=['body'])

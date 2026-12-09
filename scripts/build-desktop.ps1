@@ -1,7 +1,9 @@
-param([switch]$DebugBuild, [switch]$Offline)
+param([switch]$DebugBuild, [switch]$Offline, [string]$OutputDirectory)
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
 $buildDirectory = Join-Path $projectRoot 'build'
+$outputRoot = if ($OutputDirectory) { [System.IO.Path]::GetFullPath($OutputDirectory) } else { $buildDirectory }
+New-Item -ItemType Directory -Path $outputRoot -Force | Out-Null
 $pin = Get-Content -LiteralPath (Join-Path $projectRoot 'desktop\webview2-sdk.json') -Raw | ConvertFrom-Json
 $sdkCache = Join-Path $buildDirectory 'desktop-sdk'
 New-Item -ItemType Directory -Path $sdkCache -Force | Out-Null
@@ -31,10 +33,10 @@ $installation = & $vsWhere -latest -products '*' -requires Microsoft.VisualStudi
 if (-not $installation) { throw 'Visual C++ x64 Build Tools are not installed.' }
 $devCmd = Join-Path $installation 'Common7\Tools\VsDevCmd.bat'
 $sourceFile = Join-Path $projectRoot 'desktop\main.cpp'
-$binaryFile = Join-Path $buildDirectory 'QuantLab2.exe'
-$objectFile = Join-Path $buildDirectory 'desktop.obj'
+$binaryFile = Join-Path $outputRoot 'QuantLab2.exe'
+$objectFile = Join-Path $outputRoot 'desktop.obj'
 $resourceSource = Join-Path $projectRoot 'desktop\app.rc'
-$resourceFile = Join-Path $buildDirectory 'desktop.res'
+$resourceFile = Join-Path $outputRoot 'desktop.res'
 $resourceDirectory = Join-Path $projectRoot 'desktop'
 $manifestFile = Join-Path $projectRoot 'desktop\app.manifest'
 $includeDirectory = Join-Path $sdkRoot 'build\native\include'
@@ -45,5 +47,5 @@ $buildCommand = 'call "{0}" -no_logo -arch=x64 && rc.exe /nologo /I"{8}" /fo"{9}
 if ($LASTEXITCODE -ne 0) { throw 'Native Windows desktop build failed.' }
 Copy-Item -LiteralPath (Join-Path $sdkRoot 'LICENSE.txt') -Destination (Join-Path $projectRoot 'desktop\WEBVIEW2-LICENSE.txt') -Force
 Copy-Item -LiteralPath (Join-Path $sdkRoot 'NOTICE.txt') -Destination (Join-Path $projectRoot 'desktop\WEBVIEW2-NOTICE.txt') -Force
-[ordered]@{ sdk=$pin.package; version=$pin.version; sdk_sha256=$actualHash; source=$pin.url; executable_sha256=(Get-FileHash -LiteralPath $binaryFile -Algorithm SHA256).Hash.ToLowerInvariant(); built_at=[DateTime]::UtcNow.ToString('o'); architecture='x64'; subsystem='Windows'; runtime='WebView2 Evergreen'; loader='static' } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $buildDirectory 'desktop-build.json') -Encoding utf8
+[ordered]@{ sdk=$pin.package; version=$pin.version; sdk_sha256=$actualHash; source=$pin.url; executable_sha256=(Get-FileHash -LiteralPath $binaryFile -Algorithm SHA256).Hash.ToLowerInvariant(); built_at=[DateTime]::UtcNow.ToString('o'); architecture='x64'; subsystem='Windows'; runtime='WebView2 Evergreen'; loader='static' } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $outputRoot 'desktop-build.json') -Encoding utf8
 Write-Output 'QuantLab2 native Windows desktop built successfully.'

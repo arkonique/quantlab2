@@ -1,0 +1,1243 @@
+{
+  "schema": "quantlab2.multisource-studies-validation.v1",
+  "status": "passed",
+  "scope": "Two actual retained-data research studies and four completed graphs. Retrospective current-vintage numerical association/evaluation; not historically executable alpha, identified causality, or release acceptance.",
+  "studies": [
+    {
+      "id": "shipping_brent",
+      "name": "Panama shipping disruption and subsequent Brent prices",
+      "simulated": false,
+      "sealed_report_sha256": "6e1d55c55769fd91680aeec7dc60b65f5a92dcaed11fa011cad825b37f37802e",
+      "sealed_report_receipt_hash": "f05da951665093aafedd596d0b9a5c90382850d13f0f1c7ca3195ca1c2f37c54",
+      "bundle_sha256": "50312cb70e72267ea57383ae2b2b19ae7dfa3cc80f22db4e1769ceb4a2841dce",
+      "project_receipt_hash": "b4fd4be5bda0d00c5d222a3aa297c7bfd904dc76534b743bc54da73662359fdc",
+      "analysis_rows": 103,
+      "source_slices": 3,
+      "frozen_split": {
+        "train_end": "2023-12-31T23:59:59Z",
+        "holdout_start": "2024-01-01T00:00:00Z"
+      },
+      "units": {
+        "transit_calls": "AIS-derived transit calls per UTC week",
+        "shipping_shock": "negative log change in weekly transit calls",
+        "rainfall_mm": "ERA5 precipitation mm per UTC week at one grid cell",
+        "rainfall_100mm": "100 mm per UTC week",
+        "brent_usd_per_barrel": "USD per barrel",
+        "brent_return": "weekly spot log change",
+        "next_brent_return": "subsequent weekly spot log change"
+      },
+      "source_records_hash": "19f0be59bc01aa6f10c8711f6db15b287921083002ef93f94adecc5b223b3f9f",
+      "plan_sha256": "62eeb99338c4d73772df607f7b06ca8497e99b345da484f0e04bba3ed302fb68",
+      "builder_sha256": "6f509bdc418304b0475a27a767ed83b2b45b27a786fae0578e517420bba76e2b",
+      "sources": [
+        {
+          "key": "shipping",
+          "name": "IMF PortWatch · Panama Canal transits",
+          "source_id": "imf_portwatch",
+          "simulated": false,
+          "derived_rows": 103,
+          "original_normalized_records": 742,
+          "input_files_sha256": {
+            "shipping/panama-transits.json": "e791eceed0185d6e32c360dd51655e5d2948a2aeaea2bab1ca51f848918aa2b6"
+          },
+          "retained_raw_sha256": "77e3022b742da06d6997c3abef59450721d391534de3d91f5150c7edcb979fd6",
+          "request_endpoint_urls": [
+            "https://services9.arcgis.com/weJ1QsnbMYJlCHdG/arcgis/rest/services/Daily_Chokepoints_Data/FeatureServer/0/query"
+          ],
+          "source_availability": "unknown; observation dates/retrieval clocks are not substituted for historical release times"
+        },
+        {
+          "key": "weather",
+          "name": "Open-Meteo / ECMWF ERA5 · Gatun-area precipitation",
+          "source_id": "open_meteo",
+          "simulated": false,
+          "derived_rows": 103,
+          "original_normalized_records": 742,
+          "input_files_sha256": {
+            "shipping/gatun-weather.json": "2a049430aad845712945d4e8bfd7002ce4772e58627de2ad19ae13d63e1b289e"
+          },
+          "retained_raw_sha256": "1f6761e94915567921c470670cba9e53fb09342a478192b340f2cf56ea125328",
+          "request_endpoint_urls": [
+            "https://archive-api.open-meteo.com/v1/archive"
+          ],
+          "source_availability": "unknown; observation dates/retrieval clocks are not substituted for historical release times"
+        },
+        {
+          "key": "oil",
+          "name": "EIA / FRED · Europe Brent spot price",
+          "source_id": "fred",
+          "simulated": false,
+          "derived_rows": 103,
+          "original_normalized_records": 530,
+          "input_files_sha256": {
+            "shipping/brent-oil.json": "42073d01e194097feebc724038c4158bbaa9cbc46280ae0d514c29f767e06808"
+          },
+          "retained_raw_sha256": "38bd87bd001c7e944c1dbdf78753f05e106d824c6ebc62b9b83779904f07e337",
+          "request_endpoint_urls": [
+            "https://api.stlouisfed.org/fred/series/observations"
+          ],
+          "source_availability": "unknown; observation dates/retrieval clocks are not substituted for historical release times"
+        }
+      ],
+      "graphs": [
+        {
+          "name": "Panama shipping disruption and subsequent Brent prices",
+          "node_count": 17,
+          "graph_id": "cbc5c2e00f80435e9cb57a367e6d887a",
+          "graph_receipt_hash": "39096b5501b4ceb93ea2de41a1f5bd9ee509463652ac061b0138a085886ce8b1",
+          "run_id": "69cdad8569d645d4911355fd326b7454",
+          "run_receipt_hash": "1a0dd714b51741695ace3d5ff89d2eb7f984c35587f44e6cf081aa5df4aa8e6c",
+          "workflow_id": "248f70099f794e96a208a6c820cc7933",
+          "workflow_receipt_hash": "eefaf54ed5f0564bb65cde8b893cba02b670e978e258fd1a4f94493dede77e99",
+          "workflow_specification_hash": "7e79f1e10929d0ca836da83f19da2923fe5addf65a2d561d421e0bc54a4686b8",
+          "workflow_code_sha256": "ffe84c95f4442ed68c196a5880485e984f34b289644aa652bd74c76bf9f47b16",
+          "status": "completed",
+          "strict_historical_checks": [
+            {
+              "blocked": true,
+              "reason": "At least three mature, decision-available rows are required for exploratory factor fitting"
+            },
+            {
+              "blocked": true,
+              "reason": "At least three mature, decision-available rows are required for exploratory factor fitting"
+            }
+          ],
+          "cold_reopen_matches": true,
+          "replay_matches": true,
+          "replayed_operations": 17,
+          "operations": [
+            "dataset",
+            "dataset",
+            "dataset",
+            "prepare",
+            "prepare",
+            "prepare",
+            "prepare",
+            "model",
+            "model",
+            "model",
+            "model",
+            "script",
+            "publish",
+            "plot",
+            "plot",
+            "plot",
+            "plot"
+          ],
+          "frozen_model_metrics": {
+            "fit_augmented": {
+              "method": "factor_model",
+              "receipt_hash": "1803b386248e29f7b39046efc78783bae8c55eb396754dce89b0e4f7c01e0cae",
+              "observations": 51,
+              "feature_paths": [
+                [
+                  "oil",
+                  "brent_return"
+                ],
+                [
+                  "shipping_shock"
+                ],
+                [
+                  "weather",
+                  "rainfall_100mm"
+                ]
+              ],
+              "target_path": [
+                "oil",
+                "next_brent_return"
+              ],
+              "coefficients": [
+                -0.0015545946014354885,
+                -0.056148117436784,
+                -0.13627548966008596,
+                0.0059691036216308795
+              ],
+              "engine_sha256": "9170b6221ff3bb27815a9baafbb15675d5704ca21539751f75aa60465692ae3b",
+              "binding_code_sha256": {
+                "research_data.py": "9e4754767102831e3b58eccaf6cf2e7bbb3576f939ac55fe1e96f3610ea44a52",
+                "data_engineering.py": "461c6a870184f0ff1a6bb3caad83ba852b032296d4643b462822553b9f25b35e"
+              },
+              "r_squared": 0.02494831332508396,
+              "p_values_normal": [
+                0.8741914441472749,
+                0.7160733737574303,
+                0.14747410955419693,
+                0.6847812321593059
+              ]
+            },
+            "evaluate_augmented": {
+              "method": "linear_prediction",
+              "receipt_hash": "ca102095798e52e8fe6d38d0377073114bc50da0607fc73917793da9ebe0cdfc",
+              "observations": 52,
+              "feature_paths": [
+                [
+                  "oil",
+                  "brent_return"
+                ],
+                [
+                  "shipping_shock"
+                ],
+                [
+                  "weather",
+                  "rainfall_100mm"
+                ]
+              ],
+              "target_path": [
+                "oil",
+                "next_brent_return"
+              ],
+              "coefficients": [
+                -0.0015545946014354885,
+                -0.056148117436784,
+                -0.13627548966008596,
+                0.0059691036216308795
+              ],
+              "engine_sha256": "9170b6221ff3bb27815a9baafbb15675d5704ca21539751f75aa60465692ae3b",
+              "binding_code_sha256": {
+                "research_data.py": "9e4754767102831e3b58eccaf6cf2e7bbb3576f939ac55fe1e96f3610ea44a52",
+                "data_engineering.py": "461c6a870184f0ff1a6bb3caad83ba852b032296d4643b462822553b9f25b35e"
+              },
+              "mse": 0.0014851005008132872,
+              "rmse": 0.03853700171021725,
+              "baseline_mse": 0.0014310487521734068,
+              "r_squared_vs_baseline": -0.037770724832252744
+            },
+            "fit_baseline": {
+              "method": "factor_model",
+              "receipt_hash": "6348faadff07c48f8f79f8c815c3f550210129ba45a414753b541ee9f65633b0",
+              "observations": 51,
+              "feature_paths": [
+                [
+                  "oil",
+                  "brent_return"
+                ]
+              ],
+              "target_path": [
+                "oil",
+                "next_brent_return"
+              ],
+              "coefficients": [
+                0.0003170921625288941,
+                -0.013888646121347836
+              ],
+              "engine_sha256": "9170b6221ff3bb27815a9baafbb15675d5704ca21539751f75aa60465692ae3b",
+              "binding_code_sha256": {
+                "research_data.py": "9e4754767102831e3b58eccaf6cf2e7bbb3576f939ac55fe1e96f3610ea44a52",
+                "data_engineering.py": "461c6a870184f0ff1a6bb3caad83ba852b032296d4643b462822553b9f25b35e"
+              },
+              "r_squared": 0.0002024175345473056,
+              "p_values_normal": [
+                0.9568404137872524,
+                0.9245241840729508
+              ]
+            },
+            "evaluate_baseline": {
+              "method": "linear_prediction",
+              "receipt_hash": "937204df58496824c39a1a75ac098e4086aaca7685d0c4251fb5d8472e0716f5",
+              "observations": 52,
+              "feature_paths": [
+                [
+                  "oil",
+                  "brent_return"
+                ]
+              ],
+              "target_path": [
+                "oil",
+                "next_brent_return"
+              ],
+              "coefficients": [
+                0.0003170921625288941,
+                -0.013888646121347836
+              ],
+              "engine_sha256": "9170b6221ff3bb27815a9baafbb15675d5704ca21539751f75aa60465692ae3b",
+              "binding_code_sha256": {
+                "research_data.py": "9e4754767102831e3b58eccaf6cf2e7bbb3576f939ac55fe1e96f3610ea44a52",
+                "data_engineering.py": "461c6a870184f0ff1a6bb3caad83ba852b032296d4643b462822553b9f25b35e"
+              },
+              "mse": 0.0014240445129009229,
+              "rmse": 0.03773651431837502,
+              "baseline_mse": 0.0014310487521734068,
+              "r_squared_vs_baseline": 0.00489447984343383
+            }
+          },
+          "source_bindings": [
+            {
+              "kind": "dataset",
+              "dataset_id": "334adee419744444b6a3985c179eac73",
+              "source_id": "fred",
+              "raw_hash": "38bd87bd001c7e944c1dbdf78753f05e106d824c6ebc62b9b83779904f07e337",
+              "records_hash": "911b6d246de7b640eceb0beb7ce49415ccc8a765baa6edf08f262deb9f9e3024",
+              "metadata_hash": "00ac8e8ad26fad5be6f6d4fc412a3e0334a21d6bbe0e1e487228d363e0f91c56"
+            },
+            {
+              "kind": "dataset",
+              "dataset_id": "ef1fda7350c04666b3ab6e005cac32b2",
+              "source_id": "imf_portwatch",
+              "raw_hash": "77e3022b742da06d6997c3abef59450721d391534de3d91f5150c7edcb979fd6",
+              "records_hash": "4b2b38e7369a800baaffa872f3b81e3d59a1c4fb36cdecc3beabcec3a1ff3440",
+              "metadata_hash": "9486c59621d3b6f9630c89fd5989d17f77bbcd660e9c12dfe773e0cecd235e8a"
+            },
+            {
+              "kind": "dataset",
+              "dataset_id": "a2d7e62f745c44b4ba2acb9f26878935",
+              "source_id": "open_meteo",
+              "raw_hash": "1f6761e94915567921c470670cba9e53fb09342a478192b340f2cf56ea125328",
+              "records_hash": "2790967eb00180fc08cc86f6ec5f8b2b184eca1f1c3fdf67365aaeb38cfe0407",
+              "metadata_hash": "1673da9b4e978f7b086136c1e5d0d169552c0abef41238a3fc0ae5a9401d3b2f"
+            }
+          ],
+          "python_runs": [
+            {
+              "receipt_hash": "ee271ab8320fa30684623c8438fe4fe490bf252b73187a227db7b4508d8b231e",
+              "script_sha256": "fe2dc9d0e9d0087b5aabed4618d2bf1b8468ecd2ddf8724e5e0806e0aadcc335",
+              "input_sha256": "df5ebab9cecf2603cb2ec08fdc6d78ddce385c318f5da4870ad7ced574568777",
+              "image_id": "sha256:eb35e67c6d684ed103d5809f86baf13fd8fbe538dc00b722ed4021f539ac5a7c",
+              "recipe": {
+                "files": {
+                  "Dockerfile": "0243763f15fd20e5f796202eaac17b744673589403c6bc62877d1371869351e0",
+                  "image.json": "2a4ffe5d86ddab158c84cb09743859d21e7a2de8ce12faeac75c43394681bafe",
+                  "requirements-linux-amd64.lock": "d5dfe56d471f773889850ae9dba6e9c8dfd3fff710e1a02aae966c98b7220006",
+                  "requirements.direct": "fdbd171b9dad8c43db1f9139d9e58d66327d31bd9305edfe1e26765630fdd844",
+                  "sql_runner.py": "de1876000d7441243d529b2354d12fda7cc2d7453e63ca766ee5eb024507f940"
+                },
+                "sha256": "1015540fa69ad0a313b31bd961fc329c01e1e98933965462d21b4d304cbd56ef"
+              },
+              "runtime_sha256": "ca3581d84f94ddd1f962b440bfff08f6bb83f0c0992fb218d865672c14669bc3",
+              "runtime_receipt_hash": "684e14725ad5d7224ad379d431495eb48e10a2d807881e95c1def0c955417ad7",
+              "cleanup_complete": true
+            }
+          ]
+        }
+      ],
+      "limitations": [
+        "No historical publication timestamps are asserted for revised PortWatch, ERA5 or FRED observations.",
+        "Brent spot-price changes are not futures, ETF or executed trading returns; no tradability, costs or profit claim is made.",
+        "Panama is one route; declining transit counts can reflect restrictions, demand, rerouting or data revisions.",
+        "One ERA5 grid cell near Gatun Lake does not measure basin rainfall, reservoir levels or a rain gauge.",
+        "HAC inference and one two-year split do not establish causality or robust forecasting performance."
+      ],
+      "independent_provider_note": "Three source domains: IMF PortWatch AIS-derived canal transit counts, ECMWF ERA5 precipitation via Open-Meteo, and EIA Brent spot observations via FRED."
+    },
+    {
+      "id": "tlt_news",
+      "name": "TLT: Treasury-rate attribution and incremental Fed-statement features",
+      "simulated": false,
+      "sealed_report_sha256": "39299ef7763619560a014a99af81d13c4ede5ce696121f32e9b03ba3695a2ab6",
+      "sealed_report_receipt_hash": "519be59d519b9f97b37c3929a122ad85df9b3b584934014ae18ae9227fa46573",
+      "bundle_sha256": "2bc72fffd849f26b9050f4470760fca51b5838e62089c0aaf8bce8c73230669f",
+      "project_receipt_hash": "176f3bdfb80cbea3f108221a32b5667c82d16ba04cc88f606eff7b14605dc443",
+      "analysis_rows": 742,
+      "source_slices": 4,
+      "frozen_split": {
+        "train_end": "2023-12-31T23:59:59Z",
+        "holdout_start": "2024-01-01T00:00:00Z"
+      },
+      "units": {
+        "returns": "fraction per eligible trading session",
+        "Treasury yields and changes": "percentage points per annum",
+        "usdcad": "CAD per USD daily average",
+        "news features": "literal counts, not sentiment or consensus surprises"
+      },
+      "source_records_hash": "574cc8a57006c6af293982e54a9b3c22ba18985dda369a9d12c6b9d4d292f25e",
+      "plan_sha256": "330c5c929ece03d9e30202ad7b338725a1a948a9bedda76d22c70460fd9c2c1c",
+      "builder_sha256": "497d3c3d1696272aba9eddc94519a6023a6f661cc4e3c76020d775b1688541ce",
+      "sources": [
+        {
+          "key": "prices",
+          "name": "Tiingo · TLT prices, distributions and split factors",
+          "source_id": "tiingo",
+          "simulated": false,
+          "derived_rows": 742,
+          "original_normalized_records": 765,
+          "input_files_sha256": {
+            "bonds/tiingo_tlt.json": "6f9748e985e60dd9181f8009f571fb33d8ef794a863a8b586a03471339b84aaa"
+          },
+          "retained_raw_sha256": "e1da0c9ac8b4b686f1e78ebd7f1c8bdf99f3f0d9fb81724a23b91faea770677e",
+          "request_endpoint_urls": [
+            "https://api.tiingo.com/tiingo/daily/TLT/prices"
+          ],
+          "source_availability": "unknown; observation dates/retrieval clocks are not substituted for historical release times"
+        },
+        {
+          "key": "rates",
+          "name": "FRED / Federal Reserve · 10/20/30-year Treasury yields",
+          "source_id": "fred",
+          "simulated": false,
+          "derived_rows": 742,
+          "original_normalized_records": 2385,
+          "input_files_sha256": {
+            "bonds/fred_dgs10.json": "3ebfe2f429d52f49bb469be8f55ab7d8ac35b2d8b00fe4950100dadafc031ea8",
+            "bonds/fred_dgs20.json": "72b469e8ad786415afcf3f606f1aac6eae0c2ee590f6a26605ee567d5ad064c0",
+            "bonds/fred_dgs30.json": "3d6ff110ba8a7371e43008a453a0f4c5f02014995c6aa010a2c5f797be07595a"
+          },
+          "retained_raw_sha256": "ea1c8d99c4cfd8ddf2872452e68604b17b2d59e4633ad70c031dc3e789c2c43a",
+          "request_endpoint_urls": [
+            "https://api.stlouisfed.org/fred/series/observations"
+          ],
+          "source_availability": "unknown; observation dates/retrieval clocks are not substituted for historical release times"
+        },
+        {
+          "key": "fx",
+          "name": "Bank of Canada · CAD per USD daily averages",
+          "source_id": "bank_of_canada",
+          "simulated": false,
+          "derived_rows": 742,
+          "original_normalized_records": 757,
+          "input_files_sha256": {
+            "bonds/boc_usdcad.json": "63685c532e042ec512d8223e44f073abfb30236cdb0d5b6120a9e9521f01b1c2"
+          },
+          "retained_raw_sha256": "b410dbae156ecc4b0592b4691a8aab4c7fde506f529a9042026d90650fccc254",
+          "request_endpoint_urls": [
+            "https://www.bankofcanada.ca/valet/observations/FXUSDCAD/json"
+          ],
+          "source_availability": "unknown; observation dates/retrieval clocks are not substituted for historical release times"
+        },
+        {
+          "key": "news",
+          "name": "Federal Reserve · original FOMC statement text",
+          "source_id": "research_file",
+          "simulated": false,
+          "derived_rows": 742,
+          "original_normalized_records": 24,
+          "input_files_sha256": {
+            "bonds/fed_20220126.json": "e497a616f8b9c842a4a0ecddc574a699dc1ecd297028e1c377ba3bf2a859aa3b",
+            "bonds/fed_20220316.json": "ebdd1d1efa51fdb474cfe18f8f3fad14e2825c8e17c57fdfd6c4aaad1690bfbd",
+            "bonds/fed_20220504.json": "d43126a2a8caf553c11b7ef382e55f969dfc8d5c28a2b06f63a2c6f6fae04d94",
+            "bonds/fed_20220615.json": "85af34687ee52a3a287fcec02a779f15dffff0dc69376dfb20cdf828e0ceee0d",
+            "bonds/fed_20220727.json": "d62a29ab399a440a6868568bf37bc5ec080fb839e0a7f76c928304c30c21ba29",
+            "bonds/fed_20220921.json": "2ba49989b7c5d2bb40e8657c9cb91bb2ec6dda804d81b96dcef47de983962e7f",
+            "bonds/fed_20221102.json": "81c1d406af6a175c3efee1c3a60a10238a6abb9af9bb0c398be5eaebb3648849",
+            "bonds/fed_20221214.json": "b5458b6ebc51a9cdf5b7d97613270ba5a74e7ec54e7435956d4cbeee1d860d7c",
+            "bonds/fed_20230201.json": "d07f28d2adf509406829e2576423bb08067fbea3510403e4b2087368e3f2579c",
+            "bonds/fed_20230322.json": "6b4aa7d5a9b333693a882a2103b652ba1ade778ac763a3a5eef00f0388026152",
+            "bonds/fed_20230503.json": "734d29505b5ff756b805d298d25b8dbf74f7abccd0bce6f2e6f6bcbf3d159661",
+            "bonds/fed_20230614.json": "51565677c2ebd487dc2da6c23f4a241d04b24e479040c42d2cab900f96e19354",
+            "bonds/fed_20230726.json": "23be16c82774a0a7fb073d93bf95cc7a9b6d4954e30ca8e71566cc8413bebd89",
+            "bonds/fed_20230920.json": "ee0231230b75ca669d6c2025bb3425d7eccb933d6de00ac5b104effc7b1ab020",
+            "bonds/fed_20231101.json": "32de5e6cf0d270e5121824d20c52c65e36d0220dc7d5546d48dace269b81b372",
+            "bonds/fed_20231213.json": "ab5f19ef5ebc132128310404afdb6205f50db0d838c290e40914f7c0ff5f37e2",
+            "bonds/fed_20240131.json": "8023ba1359c70c61969969b9db8578816fe5da6a1bace78afae7f449f0d6dcb9",
+            "bonds/fed_20240320.json": "dea858c2f0b497c8844d3c11d6c51a3b14f9634c657d3195576ea9c78824cdf1",
+            "bonds/fed_20240501.json": "2a245b65d3261526ff3be477694705db5899584df08a2c7f4353084a9dc14b74",
+            "bonds/fed_20240612.json": "330b186b404aba049e467913e35cd5046e807c75b5ceff285e010f59afc9f13f",
+            "bonds/fed_20240731.json": "6af4f2d42c6ec6a7e260bebaaa9e4d719b444c4f17976af5f72df7c101e9d3b3",
+            "bonds/fed_20240918.json": "cf51b17c2ff6218ef5ed59c034d46ed3cefeb9e083a39ebe476c0a42dd3c5848",
+            "bonds/fed_20241107.json": "73fe013ddf06955398f1989209455e0dda06230f95d1bf476cb8fb13209c1903",
+            "bonds/fed_20241218.json": "563895981831ec163e0e46bb425e6021021377bde67e00c71545b894fdc6e585"
+          },
+          "retained_raw_sha256": "5fdba49207f90267c882748d9952d2d64cc860ea566c77f380e916904fdcc6d8",
+          "request_endpoint_urls": [
+            "https://www.federalreserve.gov/newsevents/pressreleases/monetary20220126a.htm",
+            "https://www.federalreserve.gov/newsevents/pressreleases/monetary20220316a.htm",
+            "https://www.federalreserve.gov/newsevents/pressreleases/monetary20220504a.htm",
+            "https://www.federalreserve.gov/newsevents/pressreleases/monetary20220615a.htm",
+            "https://www.federalreserve.gov/newsevents/pressreleases/monetary20220727a.htm",
+            "https://www.federalreserve.gov/newsevents/pressreleases/monetary20220921a.htm",
+            "https://www.federalreserve.gov/newsevents/pressreleases/monetary20221102a.htm",
+            "https://www.federalreserve.gov/newsevents/pressreleases/monetary20221214a.htm",
+            "https://www.federalreserve.gov/newsevents/pressreleases/monetary20230201a.htm",
+            "https://www.federalreserve.gov/newsevents/pressreleases/monetary20230322a.htm",
+            "https://www.federalreserve.gov/newsevents/pressreleases/monetary20230503a.htm",
+            "https://www.federalreserve.gov/newsevents/pressreleases/monetary20230614a.htm",
+            "https://www.federalreserve.gov/newsevents/pressreleases/monetary20230726a.htm",
+            "https://www.federalreserve.gov/newsevents/pressreleases/monetary20230920a.htm",
+            "https://www.federalreserve.gov/newsevents/pressreleases/monetary20231101a.htm",
+            "https://www.federalreserve.gov/newsevents/pressreleases/monetary20231213a.htm",
+            "https://www.federalreserve.gov/newsevents/pressreleases/monetary20240131a.htm",
+            "https://www.federalreserve.gov/newsevents/pressreleases/monetary20240320a.htm",
+            "https://www.federalreserve.gov/newsevents/pressreleases/monetary20240501a.htm",
+            "https://www.federalreserve.gov/newsevents/pressreleases/monetary20240612a.htm",
+            "https://www.federalreserve.gov/newsevents/pressreleases/monetary20240731a.htm",
+            "https://www.federalreserve.gov/newsevents/pressreleases/monetary20240918a.htm",
+            "https://www.federalreserve.gov/newsevents/pressreleases/monetary20241107a.htm",
+            "https://www.federalreserve.gov/newsevents/pressreleases/monetary20241218a.htm"
+          ],
+          "source_availability": "unknown; observation dates/retrieval clocks are not substituted for historical release times"
+        }
+      ],
+      "graphs": [
+        {
+          "name": "TLT · rate and price attribution",
+          "node_count": 20,
+          "graph_id": "0cf289a2195449e595f097cf2d300f8e",
+          "graph_receipt_hash": "a41cc8ab858d72e0e41bf2a7fb9414ca2d6469aa1863f6caac26718054d39633",
+          "run_id": "4b7903a108e540f8944952a1c3b158cb",
+          "run_receipt_hash": "4382fb14f508105ab3b868ad974dc3e9752cbe53643a94e8391c399b0a9053d9",
+          "workflow_id": "2568e8bff373490c9af9b3325b9cb468",
+          "workflow_receipt_hash": "fbd53b7b03271d07ac073ee2d86b487604e399286311b6ac3abd5e1f164a66a4",
+          "workflow_specification_hash": "e4d5565ee333649c075309250266ade87c2e076cb4fb2c98fe0e55fc6f625b93",
+          "workflow_code_sha256": "ffe84c95f4442ed68c196a5880485e984f34b289644aa652bd74c76bf9f47b16",
+          "status": "completed",
+          "strict_historical_checks": [
+            {
+              "blocked": true,
+              "reason": "At least three mature, decision-available rows are required for exploratory factor fitting"
+            },
+            {
+              "blocked": true,
+              "reason": "At least three mature, decision-available rows are required for exploratory factor fitting"
+            }
+          ],
+          "cold_reopen_matches": true,
+          "replay_matches": true,
+          "replayed_operations": 20,
+          "operations": [
+            "dataset",
+            "dataset",
+            "dataset",
+            "plot",
+            "dataset",
+            "prepare",
+            "prepare",
+            "prepare",
+            "prepare",
+            "prepare",
+            "model",
+            "model",
+            "model",
+            "model",
+            "script",
+            "publish",
+            "plot",
+            "plot",
+            "plot",
+            "plot"
+          ],
+          "frozen_model_metrics": {
+            "fit_augmented": {
+              "method": "factor_model",
+              "receipt_hash": "135700850dfc4941fdba09871144170985db915604aa746700e8f579d1c1af8b",
+              "observations": 494,
+              "feature_paths": [
+                [
+                  "rates",
+                  "change_20y_pp"
+                ],
+                [
+                  "rates",
+                  "change_curve_pp"
+                ]
+              ],
+              "target_path": [
+                "tlt_total_return"
+              ],
+              "coefficients": [
+                0.00015269518176482463,
+                -0.1767711488178307,
+                -0.03031720438894528
+              ],
+              "engine_sha256": "9170b6221ff3bb27815a9baafbb15675d5704ca21539751f75aa60465692ae3b",
+              "binding_code_sha256": {
+                "research_data.py": "9e4754767102831e3b58eccaf6cf2e7bbb3576f939ac55fe1e96f3610ea44a52",
+                "data_engineering.py": "461c6a870184f0ff1a6bb3caad83ba852b032296d4643b462822553b9f25b35e"
+              },
+              "r_squared": 0.9261123310728425,
+              "p_values_normal": [
+                0.31385818412161864,
+                0,
+                6.809979661180115e-08
+              ]
+            },
+            "evaluate_augmented": {
+              "method": "linear_prediction",
+              "receipt_hash": "47fc5cbd344ee3c50293904276c8cda42e0e679e5e846e0ee4a34733870e5c61",
+              "observations": 247,
+              "feature_paths": [
+                [
+                  "rates",
+                  "change_20y_pp"
+                ],
+                [
+                  "rates",
+                  "change_curve_pp"
+                ]
+              ],
+              "target_path": [
+                "tlt_total_return"
+              ],
+              "coefficients": [
+                0.00015269518176482463,
+                -0.1767711488178307,
+                -0.03031720438894528
+              ],
+              "engine_sha256": "9170b6221ff3bb27815a9baafbb15675d5704ca21539751f75aa60465692ae3b",
+              "binding_code_sha256": {
+                "research_data.py": "9e4754767102831e3b58eccaf6cf2e7bbb3576f939ac55fe1e96f3610ea44a52",
+                "data_engineering.py": "461c6a870184f0ff1a6bb3caad83ba852b032296d4643b462822553b9f25b35e"
+              },
+              "mse": 4.648076633160802e-06,
+              "rmse": 0.002155939849151827,
+              "baseline_mse": 7.953056287417204e-05,
+              "r_squared_vs_baseline": 0.9415560953527429
+            },
+            "fit_baseline": {
+              "method": "factor_model",
+              "receipt_hash": "c5d3dfc5fb1778ddfa3fa3657115ee81e20c112a1b2b89410b079eaa7640a8d6",
+              "observations": 494,
+              "feature_paths": [
+                [
+                  "rates",
+                  "change_20y_pp"
+                ]
+              ],
+              "target_path": [
+                "tlt_total_return"
+              ],
+              "coefficients": [
+                0.0001526021024580434,
+                -0.1731673059457073
+              ],
+              "engine_sha256": "9170b6221ff3bb27815a9baafbb15675d5704ca21539751f75aa60465692ae3b",
+              "binding_code_sha256": {
+                "research_data.py": "9e4754767102831e3b58eccaf6cf2e7bbb3576f939ac55fe1e96f3610ea44a52",
+                "data_engineering.py": "461c6a870184f0ff1a6bb3caad83ba852b032296d4643b462822553b9f25b35e"
+              },
+              "r_squared": 0.9210564216597071,
+              "p_values_normal": [
+                0.3284417426194458,
+                0
+              ]
+            },
+            "evaluate_baseline": {
+              "method": "linear_prediction",
+              "receipt_hash": "196e3ad7c8969de4cabd94851b2a09549d34f27d567b7050be98f3c1cc4f8e6e",
+              "observations": 247,
+              "feature_paths": [
+                [
+                  "rates",
+                  "change_20y_pp"
+                ]
+              ],
+              "target_path": [
+                "tlt_total_return"
+              ],
+              "coefficients": [
+                0.0001526021024580434,
+                -0.1731673059457073
+              ],
+              "engine_sha256": "9170b6221ff3bb27815a9baafbb15675d5704ca21539751f75aa60465692ae3b",
+              "binding_code_sha256": {
+                "research_data.py": "9e4754767102831e3b58eccaf6cf2e7bbb3576f939ac55fe1e96f3610ea44a52",
+                "data_engineering.py": "461c6a870184f0ff1a6bb3caad83ba852b032296d4643b462822553b9f25b35e"
+              },
+              "mse": 4.878610543081796e-06,
+              "rmse": 0.002208757692251868,
+              "baseline_mse": 7.953056287417204e-05,
+              "r_squared_vs_baseline": 0.9386574121096011
+            }
+          },
+          "source_bindings": [
+            {
+              "kind": "dataset",
+              "dataset_id": "78628721bf244a0395ed87fe3f248537",
+              "source_id": "bank_of_canada",
+              "raw_hash": "b410dbae156ecc4b0592b4691a8aab4c7fde506f529a9042026d90650fccc254",
+              "records_hash": "36f68129105311f2692deb5de1ca6c32cd6c8be1ac9e4166a7a048303184474f",
+              "metadata_hash": "527c73542afeab2077dd9deea860bdd9e32321077334b775cf7efed1c46fc215"
+            },
+            {
+              "kind": "dataset",
+              "dataset_id": "d0c78e2272964ee684bacf62bb6dafa5",
+              "source_id": "research_file",
+              "raw_hash": "5fdba49207f90267c882748d9952d2d64cc860ea566c77f380e916904fdcc6d8",
+              "records_hash": "67988d8c0ef720f0eeaf1a211cd3a111e117d50da75eb09fa44a235f17078c99",
+              "metadata_hash": "8d2df0604f79eb1d5afe8adc8a94004245f5d20cf7ce8b05b0e098949cd2fb56"
+            },
+            {
+              "kind": "dataset",
+              "dataset_id": "39d8070ea1d04f1ab949cdb578e7c593",
+              "source_id": "tiingo",
+              "raw_hash": "e1da0c9ac8b4b686f1e78ebd7f1c8bdf99f3f0d9fb81724a23b91faea770677e",
+              "records_hash": "fce28bf0f1032f76b7ff728d0e87ceaaf5b3c52ca4af6d4dea75417de3b1eda3",
+              "metadata_hash": "a12fea577c25f88a9d8bbb15e72b25f6b6b2e800b54f8b2bc8ee2a25b6945427"
+            },
+            {
+              "kind": "dataset",
+              "dataset_id": "5990b1068957447aafe95cee8b3244ad",
+              "source_id": "fred",
+              "raw_hash": "ea1c8d99c4cfd8ddf2872452e68604b17b2d59e4633ad70c031dc3e789c2c43a",
+              "records_hash": "f7b284c89f1f13dc66191b4dcd6c694682aa4777bb58993eb882e32e82d72dfd",
+              "metadata_hash": "f2462420d6ae860f44768a375b095952725f44b0c6f39585a1a7d46e37cb4e81"
+            }
+          ],
+          "python_runs": [
+            {
+              "receipt_hash": "79f540ab06875c7f44aefdf78299e93be45931e7fe6e63406d4f8aef15657ced",
+              "script_sha256": "fe2dc9d0e9d0087b5aabed4618d2bf1b8468ecd2ddf8724e5e0806e0aadcc335",
+              "input_sha256": "c512953e9ad73760c2d5145fc122cf91eebc6d5b4006a0b6b7f16a9fa45bee2a",
+              "image_id": "sha256:eb35e67c6d684ed103d5809f86baf13fd8fbe538dc00b722ed4021f539ac5a7c",
+              "recipe": {
+                "files": {
+                  "Dockerfile": "0243763f15fd20e5f796202eaac17b744673589403c6bc62877d1371869351e0",
+                  "image.json": "2a4ffe5d86ddab158c84cb09743859d21e7a2de8ce12faeac75c43394681bafe",
+                  "requirements-linux-amd64.lock": "d5dfe56d471f773889850ae9dba6e9c8dfd3fff710e1a02aae966c98b7220006",
+                  "requirements.direct": "fdbd171b9dad8c43db1f9139d9e58d66327d31bd9305edfe1e26765630fdd844",
+                  "sql_runner.py": "de1876000d7441243d529b2354d12fda7cc2d7453e63ca766ee5eb024507f940"
+                },
+                "sha256": "1015540fa69ad0a313b31bd961fc329c01e1e98933965462d21b4d304cbd56ef"
+              },
+              "runtime_sha256": "ca3581d84f94ddd1f962b440bfff08f6bb83f0c0992fb218d865672c14669bc3",
+              "runtime_receipt_hash": "d903b738c54172a6651d64629c736e187e30e5b7b4d502803d7f5f8f197b7428",
+              "cleanup_complete": true
+            }
+          ]
+        },
+        {
+          "name": "TLT · incremental news prediction",
+          "node_count": 20,
+          "graph_id": "5e7938f3e06a42f68d39a6fe4f650890",
+          "graph_receipt_hash": "c7db97ef1bad6deeea6406ce52fec412f2766a2842fe3d56006a260824a653a4",
+          "run_id": "88a9f26c29924db083070192ac1e66b6",
+          "run_receipt_hash": "e5e0852c42894b873db05e90e7b37c9f3483f590517f622177c1910d1742029b",
+          "workflow_id": "aafa1446d2e245e685845a4fbe6de79b",
+          "workflow_receipt_hash": "a018e7075233ac3bbb050c2b195faa67cd58dc9ba3c112b70c8131c64317184d",
+          "workflow_specification_hash": "63e68cf4366d42e6dd1de01251ed77f0cf29c018bad2bdddc1c7dabf8820d84e",
+          "workflow_code_sha256": "ffe84c95f4442ed68c196a5880485e984f34b289644aa652bd74c76bf9f47b16",
+          "status": "completed",
+          "strict_historical_checks": [
+            {
+              "blocked": true,
+              "reason": "At least three mature, decision-available rows are required for exploratory factor fitting"
+            },
+            {
+              "blocked": true,
+              "reason": "At least three mature, decision-available rows are required for exploratory factor fitting"
+            }
+          ],
+          "cold_reopen_matches": true,
+          "replay_matches": true,
+          "replayed_operations": 20,
+          "operations": [
+            "dataset",
+            "dataset",
+            "dataset",
+            "plot",
+            "dataset",
+            "prepare",
+            "prepare",
+            "prepare",
+            "prepare",
+            "prepare",
+            "model",
+            "model",
+            "model",
+            "model",
+            "script",
+            "publish",
+            "plot",
+            "plot",
+            "plot",
+            "plot"
+          ],
+          "frozen_model_metrics": {
+            "fit_augmented": {
+              "method": "factor_model",
+              "receipt_hash": "5fc48031a73a0f313a6b7a3bdcd99e9528ca493b9639d26fdfaaf0fac07d1ee7",
+              "observations": 494,
+              "feature_paths": [
+                [
+                  "rates",
+                  "change_20y_pp"
+                ],
+                [
+                  "rates",
+                  "change_curve_pp"
+                ],
+                [
+                  "lag_tlt_return"
+                ],
+                [
+                  "news",
+                  "statement_flag"
+                ],
+                [
+                  "news",
+                  "inflation_count"
+                ],
+                [
+                  "news",
+                  "restrictive_count"
+                ],
+                [
+                  "news",
+                  "uncertainty_count"
+                ]
+              ],
+              "target_path": [
+                "next_tlt_total_return"
+              ],
+              "coefficients": [
+                -0.0007663798257855096,
+                0.021131373074147378,
+                0.039612960476864835,
+                -0.07249175069580875,
+                -0.006640891156382272,
+                0.0007383159056176254,
+                6.305602629434017e-05,
+                0.004447441515309425
+              ],
+              "engine_sha256": "9170b6221ff3bb27815a9baafbb15675d5704ca21539751f75aa60465692ae3b",
+              "binding_code_sha256": {
+                "research_data.py": "9e4754767102831e3b58eccaf6cf2e7bbb3576f939ac55fe1e96f3610ea44a52",
+                "data_engineering.py": "461c6a870184f0ff1a6bb3caad83ba852b032296d4643b462822553b9f25b35e"
+              },
+              "r_squared": 0.02231671025245152,
+              "p_values_normal": [
+                0.1634401009215012,
+                0.013224061642309229,
+                0.06947047144843015,
+                0.11376363789937556,
+                0.8426069722241518,
+                0.8656535111399128,
+                0.9940635793034076,
+                0.3672718563271801
+              ]
+            },
+            "evaluate_augmented": {
+              "method": "linear_prediction",
+              "receipt_hash": "02798b26524d1981663c14b3390b9ff881abb65d6c94663128d0cfa5d8c919b9",
+              "observations": 247,
+              "feature_paths": [
+                [
+                  "rates",
+                  "change_20y_pp"
+                ],
+                [
+                  "rates",
+                  "change_curve_pp"
+                ],
+                [
+                  "lag_tlt_return"
+                ],
+                [
+                  "news",
+                  "statement_flag"
+                ],
+                [
+                  "news",
+                  "inflation_count"
+                ],
+                [
+                  "news",
+                  "restrictive_count"
+                ],
+                [
+                  "news",
+                  "uncertainty_count"
+                ]
+              ],
+              "target_path": [
+                "next_tlt_total_return"
+              ],
+              "coefficients": [
+                -0.0007663798257855096,
+                0.021131373074147378,
+                0.039612960476864835,
+                -0.07249175069580875,
+                -0.006640891156382272,
+                0.0007383159056176254,
+                6.305602629434017e-05,
+                0.004447441515309425
+              ],
+              "engine_sha256": "9170b6221ff3bb27815a9baafbb15675d5704ca21539751f75aa60465692ae3b",
+              "binding_code_sha256": {
+                "research_data.py": "9e4754767102831e3b58eccaf6cf2e7bbb3576f939ac55fe1e96f3610ea44a52",
+                "data_engineering.py": "461c6a870184f0ff1a6bb3caad83ba852b032296d4643b462822553b9f25b35e"
+              },
+              "mse": 7.99006937436236e-05,
+              "rmse": 0.008938718797659069,
+              "baseline_mse": 7.917360850531548e-05,
+              "r_squared_vs_baseline": -0.00918342932745464
+            },
+            "fit_baseline": {
+              "method": "factor_model",
+              "receipt_hash": "8624cce88d5a8ed970d6330e46899133c2500cb9234d404ac51942a29c951633",
+              "observations": 494,
+              "feature_paths": [
+                [
+                  "rates",
+                  "change_20y_pp"
+                ],
+                [
+                  "rates",
+                  "change_curve_pp"
+                ],
+                [
+                  "lag_tlt_return"
+                ]
+              ],
+              "target_path": [
+                "next_tlt_total_return"
+              ],
+              "coefficients": [
+                -0.0007782871359490914,
+                0.021089724254274536,
+                0.039951676605331575,
+                -0.07169174156758296
+              ],
+              "engine_sha256": "9170b6221ff3bb27815a9baafbb15675d5704ca21539751f75aa60465692ae3b",
+              "binding_code_sha256": {
+                "research_data.py": "9e4754767102831e3b58eccaf6cf2e7bbb3576f939ac55fe1e96f3610ea44a52",
+                "data_engineering.py": "461c6a870184f0ff1a6bb3caad83ba852b032296d4643b462822553b9f25b35e"
+              },
+              "r_squared": 0.021873806214612768,
+              "p_values_normal": [
+                0.1542782392933211,
+                0.013515895432349849,
+                0.0651428710951349,
+                0.11536617792822199
+              ]
+            },
+            "evaluate_baseline": {
+              "method": "linear_prediction",
+              "receipt_hash": "0d73e34d04d75fe7789ae977e2b14185023d7c8d4c1fda3f596a0be7e3c18027",
+              "observations": 247,
+              "feature_paths": [
+                [
+                  "rates",
+                  "change_20y_pp"
+                ],
+                [
+                  "rates",
+                  "change_curve_pp"
+                ],
+                [
+                  "lag_tlt_return"
+                ]
+              ],
+              "target_path": [
+                "next_tlt_total_return"
+              ],
+              "coefficients": [
+                -0.0007782871359490914,
+                0.021089724254274536,
+                0.039951676605331575,
+                -0.07169174156758296
+              ],
+              "engine_sha256": "9170b6221ff3bb27815a9baafbb15675d5704ca21539751f75aa60465692ae3b",
+              "binding_code_sha256": {
+                "research_data.py": "9e4754767102831e3b58eccaf6cf2e7bbb3576f939ac55fe1e96f3610ea44a52",
+                "data_engineering.py": "461c6a870184f0ff1a6bb3caad83ba852b032296d4643b462822553b9f25b35e"
+              },
+              "mse": 7.971746110991632e-05,
+              "rmse": 0.00892846353578914,
+              "baseline_mse": 7.917360850531548e-05,
+              "r_squared_vs_baseline": -0.006869114782918073
+            }
+          },
+          "source_bindings": [
+            {
+              "kind": "dataset",
+              "dataset_id": "78628721bf244a0395ed87fe3f248537",
+              "source_id": "bank_of_canada",
+              "raw_hash": "b410dbae156ecc4b0592b4691a8aab4c7fde506f529a9042026d90650fccc254",
+              "records_hash": "36f68129105311f2692deb5de1ca6c32cd6c8be1ac9e4166a7a048303184474f",
+              "metadata_hash": "527c73542afeab2077dd9deea860bdd9e32321077334b775cf7efed1c46fc215"
+            },
+            {
+              "kind": "dataset",
+              "dataset_id": "d0c78e2272964ee684bacf62bb6dafa5",
+              "source_id": "research_file",
+              "raw_hash": "5fdba49207f90267c882748d9952d2d64cc860ea566c77f380e916904fdcc6d8",
+              "records_hash": "67988d8c0ef720f0eeaf1a211cd3a111e117d50da75eb09fa44a235f17078c99",
+              "metadata_hash": "8d2df0604f79eb1d5afe8adc8a94004245f5d20cf7ce8b05b0e098949cd2fb56"
+            },
+            {
+              "kind": "dataset",
+              "dataset_id": "39d8070ea1d04f1ab949cdb578e7c593",
+              "source_id": "tiingo",
+              "raw_hash": "e1da0c9ac8b4b686f1e78ebd7f1c8bdf99f3f0d9fb81724a23b91faea770677e",
+              "records_hash": "fce28bf0f1032f76b7ff728d0e87ceaaf5b3c52ca4af6d4dea75417de3b1eda3",
+              "metadata_hash": "a12fea577c25f88a9d8bbb15e72b25f6b6b2e800b54f8b2bc8ee2a25b6945427"
+            },
+            {
+              "kind": "dataset",
+              "dataset_id": "5990b1068957447aafe95cee8b3244ad",
+              "source_id": "fred",
+              "raw_hash": "ea1c8d99c4cfd8ddf2872452e68604b17b2d59e4633ad70c031dc3e789c2c43a",
+              "records_hash": "f7b284c89f1f13dc66191b4dcd6c694682aa4777bb58993eb882e32e82d72dfd",
+              "metadata_hash": "f2462420d6ae860f44768a375b095952725f44b0c6f39585a1a7d46e37cb4e81"
+            }
+          ],
+          "python_runs": [
+            {
+              "receipt_hash": "8908deec3aa596d868aec1647686579afa46f48d0ab517fa70f8673cf3e991f3",
+              "script_sha256": "fe2dc9d0e9d0087b5aabed4618d2bf1b8468ecd2ddf8724e5e0806e0aadcc335",
+              "input_sha256": "e83789f68515f530d1552255d8e720ca76f412ac2a88b9cfb25872c1fe12ab55",
+              "image_id": "sha256:eb35e67c6d684ed103d5809f86baf13fd8fbe538dc00b722ed4021f539ac5a7c",
+              "recipe": {
+                "files": {
+                  "Dockerfile": "0243763f15fd20e5f796202eaac17b744673589403c6bc62877d1371869351e0",
+                  "image.json": "2a4ffe5d86ddab158c84cb09743859d21e7a2de8ce12faeac75c43394681bafe",
+                  "requirements-linux-amd64.lock": "d5dfe56d471f773889850ae9dba6e9c8dfd3fff710e1a02aae966c98b7220006",
+                  "requirements.direct": "fdbd171b9dad8c43db1f9139d9e58d66327d31bd9305edfe1e26765630fdd844",
+                  "sql_runner.py": "de1876000d7441243d529b2354d12fda7cc2d7453e63ca766ee5eb024507f940"
+                },
+                "sha256": "1015540fa69ad0a313b31bd961fc329c01e1e98933965462d21b4d304cbd56ef"
+              },
+              "runtime_sha256": "ca3581d84f94ddd1f962b440bfff08f6bb83f0c0992fb218d865672c14669bc3",
+              "runtime_receipt_hash": "93b5754656aa33dcdace635036c8a7a51e2b071f80afb13c6ff99094d45a1a02",
+              "cleanup_complete": true
+            }
+          ]
+        },
+        {
+          "name": "TLT · review original Fed statements",
+          "node_count": 2,
+          "graph_id": "2d49638fa62f4171a6a96f48b7589bca",
+          "graph_receipt_hash": "5ed45ce96192d15f6f5a0f7c81e711cd4f916775a9608e16ea477a5ade42d2d8",
+          "run_id": "16c5aa2ed02f4a79a7265d8c4828711f",
+          "run_receipt_hash": "e133c273d7a25c50b1b7ef732bce5d83e8288afea75a461aec5b60192898aef4",
+          "workflow_id": "de54db79b4ea4007937d491100143840",
+          "workflow_receipt_hash": "d71e5324ca46c9fe0d64b78047f778ffdcfc3856d7b61ac237543e870edaa3ba",
+          "workflow_specification_hash": "39d4fcae19f680744558396df14f55c149b521dd39726ea129f856f727fd2d93",
+          "workflow_code_sha256": "ffe84c95f4442ed68c196a5880485e984f34b289644aa652bd74c76bf9f47b16",
+          "status": "completed",
+          "strict_historical_checks": [],
+          "cold_reopen_matches": true,
+          "replay_matches": true,
+          "replayed_operations": 2,
+          "operations": [
+            "dataset",
+            "text_features"
+          ],
+          "frozen_model_metrics": {},
+          "source_bindings": [
+            {
+              "kind": "dataset",
+              "dataset_id": "e2d706836791479992136e18b79c4299",
+              "source_id": "research_file",
+              "raw_hash": "680777d3c0360047f809bda6be010e8521b0a7430637aede3988ec4f5f20c8d0",
+              "records_hash": "979e5de62eb186cca93f156e9c1f0af3c2c3e5826aa3186e4531a2158084bdff",
+              "metadata_hash": "db7019c835d78ced86c29c9a0f453f680d7594c8e6319ef9668afd5bd60f54dd"
+            }
+          ],
+          "python_runs": [],
+          "guided_text_preview": {
+            "preview_hash": "25b1b9d8dec7f54000c5d381d0c69a3475447d3c9e3b7a686f2669f84a4f1efa",
+            "document_count": 24,
+            "numeric_candidates": 145,
+            "code_sha256": "8c2408ee72bd1dec1adfb2f7caf0f946cea1cd650b28ac9395f322a37f30ea30",
+            "source_available_at_unchanged": true
+          }
+        }
+      ],
+      "limitations": [
+        "Current revised/adjusted prices and yields are not certified historical vintages. No original holdings,duration,consensus expectations or executable fill prices are claimed.",
+        "FOMC pages print announced release times; their currently retained text is not independently certified as the exact text version that was available then. Available_at remainsunknown.",
+        "A negative contemporaneous yield coefficient is an association and bond-mechanics check,not proof of causality or next-session predictability.",
+        "Fixed holdout prediction is a numerical retrospective benchmark. Chronological partitioning does not cure unknown historical release/vintage clocks. No live-alpha or profit claim.",
+        "FX uses indicative Bank of Canada daily averages. Canadian holidays yieldnull CAD results rather than forward-filled rates. Taxes,broker conversion spreads and funding are omitted.",
+        "Tiingo source content remains subject to the user account/data-use terms; possession of a key is not blanket redistribution permission. Federal Reserve original documents are separately attributed.",
+        "No BLS release or Guardian corpus is silently substituted: this fixed example uses actual Fed statements as its unstructured news source."
+      ],
+      "original_fed_documents": 24,
+      "numeric_text_candidates": 145,
+      "independent_provider_note": "Four source slices, three institutional domains: Tiingo prices; Federal Reserve yields and policy statements; Bank of Canada FX. FRED redistributes Federal Reserve yields, not an additional independent measurement."
+    }
+  ],
+  "figures": [
+    {
+      "path": "docs/manuals/images/study-tlt-attribution-results.png",
+      "sha256": "0fe5e2585ccf43327bb92fe18b86c5c9466dd140eab605c8dacf61bd4304a920",
+      "bytes": 393410,
+      "dimensions_pixels": [
+        2430,
+        1440
+      ],
+      "kind": "scientific results figure, not an application screenshot",
+      "data": "Actual sealed retained holdout observations and native predictions; no reshuffling/refitting.",
+      "visually_reviewed": true,
+      "visual_scope": "Individually opened rendered PNG; labels,units,source/retrospective caveats and full figure bounds checked. No observed clipping/overlap."
+    },
+    {
+      "path": "docs/manuals/images/study-tlt-news-results.png",
+      "sha256": "21390bef6f9e526241f4418c8316faf86ed6eaebfe59ce110cce03a4ad0a9ab3",
+      "bytes": 395635,
+      "dimensions_pixels": [
+        2430,
+        1440
+      ],
+      "kind": "scientific results figure, not an application screenshot",
+      "data": "Actual sealed retained holdout observations and native predictions; no reshuffling/refitting.",
+      "visually_reviewed": true,
+      "visual_scope": "Individually opened rendered PNG; labels,units,source/retrospective caveats and full figure bounds checked. No observed clipping/overlap."
+    },
+    {
+      "path": "docs/manuals/images/study-shipping-results.png",
+      "sha256": "ec272cb1ca5e4093c86dd8bd7852460e25607c5e233a6a10e867e421015c8d92",
+      "bytes": 338265,
+      "dimensions_pixels": [
+        2430,
+        1440
+      ],
+      "kind": "scientific results figure, not an application screenshot",
+      "data": "Actual sealed retained holdout observations and native predictions; no reshuffling/refitting.",
+      "visually_reviewed": true,
+      "visual_scope": "Individually opened rendered PNG; labels,units,source/retrospective caveats and full figure bounds checked. No observed clipping/overlap."
+    }
+  ],
+  "checks": {
+    "real_data_simulated_false": true,
+    "provider_requests_during_workflow_runs": 0,
+    "graph_runs_completed": 4,
+    "graph_node_counts": [
+      17,
+      20,
+      20,
+      2
+    ],
+    "source_free_replays_matched": true,
+    "cold_reopen_matched": true,
+    "strict_historical_publication_guards_blocked": true
+  },
+  "metric_definitions": {
+    "mse": "Mean squared error in fractional-return-squared units.",
+    "rmse": "Root mean squared error in fractional-return units; figures multiply by100 for percentage points.",
+    "r_squared_vs_baseline": "1-MSE(model)/MSE(zero-return baseline), not centered statistical R-squared.",
+    "fit_r_squared": "In-sample centered regression R-squared, not held-out predictability.",
+    "model_contributions": "Additive coefficient-times-feature terms; not identified causal effects."
+  },
+  "results": {
+    "tlt_attribution": {
+      "interpretation": "Negative long-yield association supported in the fixed sample. The2024held-out fit explains contemporaneous returns,not a forecast using tomorrow's rate changes.",
+      "heldout_zero_return_baseline_skill": 0.9415560953527429,
+      "is_centered_r_squared": false
+    },
+    "tlt_news": {
+      "incremental_holdout_improved": false,
+      "interpretation": "Adding these fixed literal statement features did not improve next-session holdout errors.",
+      "augmented_mse": 7.99006937436236e-05,
+      "baseline_mse": 7.971746110991632e-05,
+      "relative_mse_change": 0.0022985257076193477
+    },
+    "shipping": {
+      "incremental_holdout_improved": false,
+      "interpretation": "Adding canal transit shock and local reanalysis precipitation did not improve subsequent Brent-return holdout errors.",
+      "augmented_mse": 0.0014851005008132872,
+      "baseline_mse": 0.0014240445129009229,
+      "relative_mse_change": 0.04287505577194839
+    }
+  },
+  "platform_version": "0.12.5",
+  "implementation_sha256": {
+    "quantlab/bundled_studies.py": "f1357bda811e9033904cca6ae10ae1ad6a335c12679438ea8ab14cb847bf023e",
+    "quantlab/research_data.py": "9e4754767102831e3b58eccaf6cf2e7bbb3576f939ac55fe1e96f3610ea44a52",
+    "quantlab/research_workflows.py": "ffe84c95f4442ed68c196a5880485e984f34b289644aa652bd74c76bf9f47b16",
+    "quantlab/research_graphs.py": "5452e14d5d980df1c59a3f04b4545795b9aa256df987e7c3fef5defc32ba363e",
+    "quantlab/research_scripts.py": "a9b4d36172678757cf8552e5fe0a4393d1db87c696c622f76a035b4cb277df22",
+    "quantlab/text_features.py": "8c2408ee72bd1dec1adfb2f7caf0f946cea1cd650b28ac9395f322a37f30ea30",
+    "quantlab/cli.py": "f6aeb04625ab5c043916f41b2520a43d564ea9cccca77ac90e4ab9a7460669ae",
+    "quantlab/sdk.py": "a3d5a3bcb0483f96371456fa284b81d6222aaeeb8713e85abca8aa8c1bf618d4",
+    "quantlab/server.py": "8f3888a4255ad96e8bee8400932983142f7ae9d3d722a8cc6b371d581bfb1bf2",
+    "core/main.cpp": "6e8981553a2ca5201b031eac6247b6209b866f1a5f94f34194d84837b494eca9",
+    "core/statistical_models.hpp": "bcddb39ed42d58a0b6b3b273b019d560c66e607bdac16e450d60360fada8530e",
+    "tests/test_text_features.py": "0a4eef5ebe3b18238974a6f0aaf19de8f3c38dfab7ce0fee051ce7720b13a04b",
+    "tests/test_research_files.py": "40358776c1ffd0c7658524baf43d0e1ce0e63284010cb8755d5bf7e86b20c0f7"
+  },
+  "test_evidence": {
+    "baseline_full_before_fraction_fix": {
+      "scope": "Full Python regression before the fractional-rate correction; retained historical scope, not a claim the full suite was rerun afterward.",
+      "tests_run": 1913,
+      "skipped": 13,
+      "elapsed_seconds": 228.658,
+      "status": "passed",
+      "log_sha256": "9c32db4a03391093eb018ca4360f94ae5253fcbc35e0ce76f2c54b896b37e0d1"
+    },
+    "targeted_after_fraction_fix": [
+      {
+        "scope": "Text features, including original Fed quarter rates and authenticated API/publication guards.",
+        "tests_run": 20,
+        "skipped": 0,
+        "elapsed_seconds": 1.483,
+        "status": "passed",
+        "log_sha256": "027f3317e2d7373997702cc713aa9535b181c4dcbcab13c77e89beed50ee61c1"
+      },
+      {
+        "scope": "Real bond data, fixed native results, source clocks, NLP and cold retained publication.",
+        "tests_run": 15,
+        "skipped": 0,
+        "elapsed_seconds": 0.767,
+        "status": "passed",
+        "log_sha256": "4137fda2f92b8f15c7c2d9099d48405438cfec0a8d5df3963360cc2a98cd2f24"
+      },
+      {
+        "scope": "Text features, research retrospective bindings, bundled studies, research workflows, graphs and graph API; CLI included.",
+        "tests_run": 80,
+        "skipped": 2,
+        "elapsed_seconds": 26.644,
+        "status": "passed",
+        "log_sha256": "185fa38bc53fec47e0860e0b1819fdac301baffd570740d8b79332978db0020f"
+      },
+      {
+        "scope": "The early malformed-header upload rejection test repeated three times with headers only; no retries or production-handler changes.",
+        "tests_run": 3,
+        "skipped": 0,
+        "elapsed_seconds": 1.635,
+        "status": "passed",
+        "log_sha256": "93cf3681817678e47b04dd076cc5736d6846172306f6610fb6b815c7157813e5"
+      },
+      {
+        "scope": "Complete file-intake module after deterministic header-only rejection fixture correction; two explicitly gated real-runtime tests skipped in this invocation.",
+        "tests_run": 17,
+        "skipped": 2,
+        "elapsed_seconds": 2.463,
+        "status": "passed",
+        "log_sha256": "49a26d357448b41a113a7c3b97f1076b49c233d0b49debaeb10b180d0ec9ec2e"
+      }
+    ],
+    "counts_are_not_summed": "The targeted suites overlap. These are separate observed scopes, not additive totals.",
+    "full_after_fraction_fix": {
+      "scope": "Completed final full Python regression after fractional-rate and study refresh and deterministic upload-fixture correction; independent measured scope, not added to earlier totals.",
+      "tests_run": 1920,
+      "skipped": 13,
+      "elapsed_seconds": 227.334,
+      "status": "passed",
+      "log_sha256": "cffe28297f407f4dd99a93eb8bec6bc7f7964bcecedc133131e08b048d2c5ecd"
+    },
+    "resolved_prior_full_run_failure": {
+      "status": "resolved_test_fixture_transport_race",
+      "failed_full_log_sha256": "7558497f8c9b32504002de03d11bb1c63a99b21dac9d17bf7827a6f0227e9bbc",
+      "tests_run": 1920,
+      "errors": 2,
+      "skipped": 13,
+      "cause": "One malformed-header upload fixture sent an unread body during immediate rejection, producing a Windows socket reset; its subsequent assert-context access caused the second error.",
+      "correction": "Test sends headers with a declared body length but no body; requires an immediate400JSONerror, verifies import is never called and no dataset is saved. No retries, body-draining change or weakened validation.",
+      "production_handler_unchanged": true,
+      "verification": "Three deterministic repetitions, complete file-intake module and the subsequent full1920-test run passed; separate scopes are retained above."
+    },
+    "frontend": {
+      "status": "passed",
+      "tests_run": 72,
+      "passed": 72,
+      "skipped": 0,
+      "log_sha256": "17359cbaadfa996dd6ee5a0c78987000df1fa782a92dfff9f804880c2069c73c",
+      "scope": "Actual workflow frontend tests; no browser visual claim is inferred."
+    }
+  },
+  "illustration_rendering": {
+    "tool": "Matplotlib3.11.2 in existing pinned QuantLab2 research image",
+    "image_id": "sha256:eb35e67c6d684ed103d5809f86baf13fd8fbe538dc00b722ed4021f539ac5a7c",
+    "recipe_sha256": "1015540fa69ad0a313b31bd961fc329c01e1e98933965462d21b4d304cbd56ef",
+    "runtime_receipt_hash": "dd7f1e69072c36c89db24320e3d8cd57d5a4afdcd7e8c9bc23eb2384014e5698",
+    "runtime_receipt_file_sha256": "955302b37310aabc99f6727b4563ce6aa0a008d6f151aa1b6d57033515bbbdc1",
+    "render_code_sha256": "a7090e29fb69765f2c709be40f1fefb0a58372e4c0213e489c0c0e6ba7652fee",
+    "verified_holdout_plot_input_sha256": "e15ba53f21206e0760270558687ec6a24b14da1db7246968713fc09b4d1f6904",
+    "network": "none",
+    "host_fallback": false,
+    "new_model_fit_during_rendering": false,
+    "cleanup_complete": true
+  },
+  "checked_at": "2026-12-09T03:14:59.807805+00:00",
+  "privacy": {
+    "status": "passed",
+    "source_evidence_workflow_files_checked": 62,
+    "configured_unique_private_values_checked": 31,
+    "derived_contact_tokens_checked": 1,
+    "minimum_value_length": 8,
+    "matching_files": 0,
+    "private_values_logged": false,
+    "scope": "Exact configured private values/contact tokens in the new study source,data,workflow and evidence bytes. Screenshot/plot pixels have separate visual checks."
+  },
+  "receipt_hash": "d93042bb32b5ea1aff3d3aa357089b762b94c25e2e7f119e4fa6afacce1b88ff"
+}

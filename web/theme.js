@@ -14,7 +14,7 @@
     document.documentElement.dataset.theme = theme;
     document.documentElement.style.colorScheme = theme;
     const chrome = document.querySelector('meta[name="theme-color"]');
-    if (chrome) chrome.content = theme === 'dark' ? '#121110' : '#faf8f3';
+    if (chrome) chrome.content = theme === 'dark' ? '#070b18' : '#eef3fc';
     const control = document.getElementById('theme-select');
     if (control) control.value = preference;
   }

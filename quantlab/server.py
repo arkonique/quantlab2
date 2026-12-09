@@ -173,6 +173,8 @@ def make_server(port=8765, home=None):
                     return self.respond(200, service.ibkr_gateway())
                 if path == "/api/setup-wizard":
                     return self.respond(200, service.setup_wizard())
+                if path == "/api/compute":
+                    return self.respond(200, service.compute_config())
                 if path == "/api/traffic/setup":
                     if parsed.query:
                         raise ValueError("Traffic setup does not accept query controls")
@@ -209,6 +211,10 @@ def make_server(port=8765, home=None):
                     return self.respond(200, service.paper_account(path.rsplit("/",1)[1]))
                 if path == "/api/monitoring":
                     return self.respond(200, service.monitoring_status())
+                if path == "/api/listeners":
+                    return self.respond(200, service.listeners_overview())
+                if path == "/api/compiler":
+                    return self.respond(200, service.compiler_status())
                 if path == "/api/fx":
                     return self.respond(200, service.fx_status())
                 if path == "/api/planning":
@@ -266,6 +272,19 @@ def make_server(port=8765, home=None):
                     return self.respond(200, {"connections": service.connections(), "setup_complete": service.store.setting("setup_complete", False), "ibkr_gateway": service.ibkr_gateway()})
                 if path == "/api/datasets":
                     return self.respond(200, service.store.datasets())
+                if path == "/api/research/examples":
+                    if parsed.query:
+                        raise ValueError("Bundled studies do not accept query controls")
+                    return self.respond(200, service.bundled_studies())
+                if path == "/api/research/custom-nodes":
+                    if parsed.query:
+                        raise ValueError("Custom-node discovery does not accept query controls")
+                    return self.respond(200, service.custom_nodes())
+                if path.startswith("/api/research/custom-node-runs/"):
+                    identifier = path[len("/api/research/custom-node-runs/"):]
+                    if not identifier or "/" in identifier or parsed.query:
+                        raise ValueError("Select an exact saved custom-node run")
+                    return self.respond(200, service.custom_node_result(identifier))
                 if path == "/api/research/graphs/capabilities":
                     if parsed.query:
                         raise ValueError("Graph capabilities do not accept query controls")
@@ -402,6 +421,10 @@ def make_server(port=8765, home=None):
                         return self.respond(200, {"setup_complete": bool(body.get("complete"))})
                     if path == "/api/setup-wizard":
                         return self.respond(200, service.setup_wizard(body))
+                    if path == "/api/compute":
+                        return self.respond(200, service.compute_config(body))
+                    if path == "/api/compute/benchmark":
+                        return self.respond(200, service.compute_benchmark(body))
                     if path == "/api/learning/progress":
                         return self.respond(200, service.learning_progress(body))
                     if path == "/api/strategy-exports":
@@ -415,6 +438,19 @@ def make_server(port=8765, home=None):
                         return self.respond(200, import_document(service,body["config"],env_text=body.get("env_text")))
                     if path == "/api/data/fetch":
                         return self.respond(200, service.fetch(body))
+                    if path.startswith("/api/research/custom-nodes/"):
+                        if urllib.parse.urlsplit(self.path).query:
+                            raise ValueError("Custom-node actions accept JSON without query controls")
+                        if path == "/api/research/custom-nodes/import":
+                            return self.respond(200, service.import_custom_node(body))
+                        if path == "/api/research/custom-nodes/run":
+                            return self.respond(200, service.run_custom_node(body))
+                        raise ValueError("Select import or run for a custom node")
+                    if path.startswith("/api/research/examples/"):
+                        suffix = path[len("/api/research/examples/"):].split("/")
+                        if len(suffix) != 2 or suffix[1] != "install" or body or urllib.parse.urlsplit(self.path).query:
+                            raise ValueError("Install a named bundled study with an empty JSON body")
+                        return self.respond(200, service.install_bundled_study(suffix[0]))
                     if path.startswith("/api/research/graphs"):
                         if urllib.parse.urlsplit(self.path).query:
                             raise ValueError("Graph actions accept their JSON body without query controls")
@@ -548,6 +584,22 @@ def make_server(port=8765, home=None):
                         if set(body) != {"id"}:
                             raise ValueError("Workflow reproduction requires an exact id")
                         return self.respond(200, service.reproduce_pipeline(body["id"]))
+                    if path == "/api/research/custom-nodes/compile":
+                        return self.respond(200, service.compile_custom_node(body))
+                    if path == "/api/research/custom-nodes/run-compiled":
+                        return self.respond(200, service.execute_compiled_custom_node(body))
+                    if path == "/api/listeners":
+                        return self.respond(200, service.save_listener(body))
+                    if path == "/api/listeners/delete":
+                        return self.respond(200, service.delete_listener(body["id"]))
+                    if path == "/api/listeners/evaluate":
+                        return self.respond(200, service.evaluate_listener(body["id"], notify=bool(body.get("notify", True)), force=bool(body.get("force", True))))
+                    if path == "/api/listeners/tick":
+                        return self.respond(200, service.tick_listeners(notify=bool(body.get("notify", True)), force=bool(body.get("force", False))))
+                    if path == "/api/listeners/daemon":
+                        return self.respond(200, service.listener_daemon(body.get("action", "status"), body.get("enabled")))
+                    if path == "/api/listeners/test-notification":
+                        return self.respond(200, service.test_listener_notification(body))
                     return self.respond(404, {"error": "Unknown API endpoint"})
                 finally:
                     work_limit.release()
@@ -575,20 +627,19 @@ def make_server(port=8765, home=None):
 
 
 def serve(port=8765, home=None, open_browser=False):
+    if open_browser:
+        raise ValueError("Standalone browser webapp mode has been removed; launch QuantLab2 Desktop instead.")
     Service(home).start_ibkr_gateway()
     server, url = make_server(port, home)
     from .jobs import start_worker
     worker_stop = start_worker(Service(home))
     from .monitoring import start_worker as start_monitoring
     monitor_stop = start_monitoring(Service(home))
-    print("QuantLab2: authenticated local dashboard", flush=True)
+    print("QuantLab2: authenticated local desktop backend", flush=True)
     print("Open this one-use launch URL: " + url, flush=True)
-    print("Local service only. Press Ctrl+C to stop.", flush=True)
+    print("Internal desktop host service only. Press Ctrl+C to stop.", flush=True)
     from .cli import print_signin_requirements
     print_signin_requirements(Service(home))
-    if open_browser:
-        import webbrowser
-        webbrowser.open(url)
     try:
         server.serve_forever()
     except KeyboardInterrupt:

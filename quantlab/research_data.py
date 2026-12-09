@@ -25,7 +25,7 @@ MAX_BYTES = 32 * 1024 * 1024
 ASSERTION_CLOCK = "_research_assertion_available_at"
 CLOCKS = {"event_time", "available_at", "retrieved_at", "known_from", "event_time_precision", "event_time_label", ASSERTION_CLOCK}
 LABEL_FIELDS = {"symbol", "entity_id", "feature", "feature_name", "unit"}
-METHODS = {"factor", "factor_model", "nested_research", "purged_cv", "execution_backtest"}
+METHODS = {"factor", "factor_model", "linear_prediction", "nested_research", "purged_cv", "execution_backtest"}
 _CODE_PATHS = {"research_data.py": Path(__file__), "data_engineering.py": Path(data_engineering.__file__)}
 _CODE_HASHES = {name: hashlib.sha256(path.read_bytes()).hexdigest() for name, path in _CODE_PATHS.items()}
 _MISSING = object()
@@ -365,6 +365,38 @@ def _operate(rows, step, parents):
             item["_research_group_count"] = len(members)
             result.append(item)
         return result
+    if op == "observation_join":
+        _keys(step, {"op", "dataset_id", "keys", "prefix", "how"}, op)
+        keys = _paths(step.get("keys", ["event_time"]), "join keys", maximum=8)
+        prefix = _name(step.get("prefix", "observations"))
+        how = step.get("how", "inner")
+        if prefix in CLOCKS or how not in {"inner", "left"} or any(prefix in row for row in rows):
+            raise ValueError("Observation join needs a new namespace and inner or left matching")
+        right = parents[step["dataset_id"]]["records"]
+        index = {}
+        for row in right:
+            values = [_value(row, key, _MISSING) for key in keys]
+            if any(value is _MISSING or value is None or isinstance(value, (dict, list)) for value in values):
+                raise ValueError("Observation join keys must be present non-null scalar values")
+            identity = canonical(values)
+            if identity in index:
+                raise ValueError("Observation join has ambiguous duplicate right-hand keys")
+            index[identity] = row
+        result = []
+        for row in rows:
+            values = [_value(row, key, _MISSING) for key in keys]
+            if any(value is _MISSING or value is None or isinstance(value, (dict, list)) for value in values):
+                raise ValueError("Observation join keys must be present non-null scalar values")
+            match = index.get(canonical(values))
+            if match is None and how == "inner":
+                continue
+            item = deepcopy(row)
+            item[prefix] = deepcopy(match)
+            dependencies = [row, match or {}]
+            for field in ("available_at", "known_from", "retrieved_at"):
+                item[field] = _max_clock(dependencies, field)
+            result.append(item)
+        return result
     if op == "asof_join":
         _keys(step, {"op", "dataset_id", "entity_key"}, op)
         entity = _name(step.get("entity_key", "symbol"))
@@ -423,7 +455,7 @@ def prepare(store, body):
         get(store, identity["id"])
     parents = {identity["id"]: primary}; identities = [identity]
     for step in operations:
-        if isinstance(step, dict) and step.get("op") == "asof_join":
+        if isinstance(step, dict) and step.get("op") in {"asof_join", "observation_join"}:
             right, right_identity = _parent(store, step.get("dataset_id"))
             if right["dataset"]["source_id"] == SOURCE_ID:
                 get(store, right_identity["id"])
@@ -446,6 +478,8 @@ def prepare(store, body):
                "request": {"method": "LOCAL_TRANSFORM", "spec_hash": receipt["spec_hash"]},
                "warnings": [receipt["clock_policy"], "Preparation quality checks describe this frozen table; they do not establish source completeness or predictive validity."],
                "provenance": {"preparation_receipt_hash": receipt["receipt_hash"], "parent_datasets": identities, "code_hashes": code_hashes}}
+    if any(step.get("op") == "observation_join" for step in operations):
+        fetched["warnings"].append("RETROSPECTIVE observation-key join; matching economic dates does not establish decision-time availability. Use asof_join for information-time selection.")
     metadata = store.save_dataset(fetched, name=name.strip())
     return {"dataset": metadata, "records": records, "preparation": receipt}
 
@@ -507,10 +541,15 @@ def bind(store, method, params, selection):
     """Map saved rows to existing native arrays, preserving information eligibility."""
     if method not in METHODS or not isinstance(params, dict):
         raise ValueError("Dataset research binding supports factor, factor_model, nested_research, purged_cv and execution_backtest")
-    _keys(selection, {"dataset_id", "feature_fields", "target_field", "decision_time_field", "feature_available_field", "feature_available_fields",
+    _keys(selection, {"dataset_id", "feature_fields", "target_field", "decision_time_field", "feature_available_field", "feature_available_fields", "analysis_mode",
                       "target_available_field", "label_end_field", "as_of", "entity_field", "entity_value", "symbol_field", "symbols", "price_field", "volume_field",
                       "signal_available_field", "split_ratio_field", "dividend_field", "tradable_field", "quote_age_field"}, "Research selection")
     _code_check()
+    mode = selection.get("analysis_mode", "strict")
+    if not isinstance(mode, str) or mode not in {"strict", "retrospective"}:
+        raise ValueError("analysis_mode must be strict or retrospective")
+    if mode == "retrospective":
+        return _bind_retrospective(store, method, params, selection)
     snapshot, identity = _binding_source(store, selection)
     rows = snapshot["records"]
     entity_field = selection.get("entity_field")
@@ -600,6 +639,59 @@ def bind(store, method, params, selection):
     binding.update(decision_times=[data_engineering._iso(t) for t in times], selected_row_indices=selected, feature_available_indices=feature_indices,
                    label_end=label_indices, output_count=len(selected), excluded_count=n-len(selected), native_inputs_hash=digest(params))
     return params, binding
+
+
+def _bind_retrospective(store, method, params, selection):
+    """Study revised observations without asserting they were known at the time."""
+    if method not in {"factor", "factor_model", "linear_prediction", "nested_research"}:
+        raise ValueError("Retrospective analysis is limited to association and prediction evaluation")
+    if selection.get("as_of") is not None:
+        raise ValueError("Retrospective analysis cannot assert an as_of information cutoff")
+    if set(params) & {"x", "y", "features", "factors", "targets", "label_end", "feature_available_indices"}:
+        raise ValueError("Provide a saved dataset binding or explicit research arrays, not both")
+    snapshot, identity = _binding_source(store, selection)
+    rows = snapshot["records"]
+    if selection.get("entity_field") is not None:
+        if "entity_value" not in selection:
+            raise ValueError("An entity filter requires entity_value")
+        rows = [row for row in rows if keep_equal(_value(row, selection["entity_field"]), selection["entity_value"])]
+    time_field = selection.get("decision_time_field", "event_time")
+    rows = sorted(rows, key=lambda row: _time(_value(row, time_field)))
+    times = [_time(_value(row, time_field)) for row in rows]
+    if len(rows) < 3 or len(set(times)) != len(times):
+        raise ValueError("Retrospective analysis needs at least three unique observation times")
+    features = _paths(selection.get("feature_fields"), "feature_fields", maximum=32)
+    target = selection.get("target_field"); _path(target)
+    matrix = [[_number(_value(row, list(field)), "Feature") for field in features] for row in rows]
+    targets = [_number(_value(row, target), "Target") for row in rows]
+    output = deepcopy(params)
+    if method == "factor":
+        if len(features) != 1:
+            raise ValueError("factor requires exactly one feature")
+        output.update(x=[row[0] for row in matrix], y=targets)
+    elif method in {"factor_model", "linear_prediction"}:
+        if method == "factor_model":
+            lags = _integer(output.get("hac_lags", 0), "hac_lags", low=0, high=min(len(rows)-1, 1000))
+            if lags > 0 and len({b-a for a,b in zip(times,times[1:])}) != 1:
+                raise ValueError("Positive HAC lags require equally spaced observations; use hac_lags=0 for irregular sessions")
+        output.update(factors=matrix, y=targets)
+    else:
+        label_field = selection.get("label_end_field"); _path(label_field)
+        ends = [_time(_value(row, label_field)) for row in rows]
+        if any(end < start for start,end in zip(times, ends)):
+            raise ValueError("A label cannot end before its observation")
+        output.update(features=matrix, targets=targets,
+                      label_end=[max(i, bisect_left(times, end)) for i,end in enumerate(ends)],
+                      feature_available_indices=list(range(len(rows))))
+    binding = {"kind": "research_dataset", "method": method, "analysis_mode": "retrospective",
+        "historically_tradable": False, "dataset_id": identity["id"], "records_hash": identity["records_hash"],
+        "raw_hash": identity["raw_hash"], "metadata_hash": identity["metadata_hash"], "selection": deepcopy(selection),
+        "code_hashes": dict(_CODE_HASHES), "preparation_receipt_hash": snapshot.get("preparation", {}).get("receipt_hash"),
+        "input_count": len(rows), "output_count": len(rows), "excluded_count": 0,
+        "decision_times": [data_engineering._iso(value) for value in times],
+        "selected_row_indices": list(range(len(rows))), "native_inputs_hash": digest(output),
+        "warnings": ["RETROSPECTIVE revised-data analysis: observation order is not historical information availability. Unknown publication times remain unknown. These results do not establish an executable historical strategy."]}
+    return output, binding
 
 
 def _bind_execution(rows, decision_field, params, selection, binding):

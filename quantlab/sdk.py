@@ -164,6 +164,18 @@ class LocalClient:
     def research_scripts(self):
         return self.service.research_scripts()
 
+    def custom_nodes(self):
+        return self.service.custom_nodes()
+
+    def import_custom_node(self, filename, code, *, replace=False):
+        return self.service.import_custom_node({"filename": filename, "code": code, "replace": replace})
+
+    def run_custom_node(self, definition, inputs=None, **selection):
+        return self.service.run_custom_node({"definition": definition, "inputs": {} if inputs is None else inputs, **selection})
+
+    def custom_node_result(self, script_id):
+        return self.service.custom_node_result(script_id)
+
     def save_research_script(self, code, **selection):
         return self.service.save_research_script({"code": code, **selection})
 
@@ -424,6 +436,18 @@ class APIClient:
 
     def research_scripts(self):
         return self.request("/api/research/scripts")
+
+    def custom_nodes(self):
+        return self.request("/api/research/custom-nodes")
+
+    def import_custom_node(self, filename, code, *, replace=False):
+        return self.request("/api/research/custom-nodes/import", {"filename": filename, "code": code, "replace": replace})
+
+    def run_custom_node(self, definition, inputs=None, **selection):
+        return self.request("/api/research/custom-nodes/run", {"definition": definition, "inputs": {} if inputs is None else inputs, **selection}, timeout=420)
+
+    def custom_node_result(self, script_id):
+        return self.request("/api/research/custom-node-runs/" + urllib.parse.quote(script_id, safe=""))
 
     def save_research_script(self, code, **selection):
         return self.request("/api/research/scripts/save", {"code": code, **selection})

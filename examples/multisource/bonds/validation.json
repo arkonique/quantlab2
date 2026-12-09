@@ -1,0 +1,69 @@
+{
+  "schema": "quantlab2.real-bond-study-validation.v1",
+  "status": "passed",
+  "study_id": "tlt_news",
+  "scope": "Offline real retained-data transformations and native numerical validation; current-vintage retrospective association, no historical executable trading claim.",
+  "source_files": 29,
+  "independent_provider_domains": [
+    "Tiingo market prices",
+    "Federal Reserve rates and original policy statements",
+    "Bank of Canada FX"
+  ],
+  "daily_rows": 742,
+  "tlt_original_bars": 765,
+  "treasury_original_rows_per_series": 795,
+  "fx_original_rows": 757,
+  "original_fed_statements": 24,
+  "native_engine_sha256": "9170b6221ff3bb27815a9baafbb15675d5704ca21539751f75aa60465692ae3b",
+  "builder_sha256": "497d3c3d1696272aba9eddc94519a6023a6f661cc4e3c76020d775b1688541ce",
+  "input_manifest_sha256": "529b80a8e339bd66f348e99baf9e2446710254d53eef0452366ef49c3bc861a5",
+  "analysis_file_sha256": "ea8f8f333d61f7004d3c7dffa5d9fcd9c42943b578e153411530c6a65c4b07cf",
+  "analysis_receipt_hash": "61f1aa29d6472bd783dcc1d37916b9fde57779a55ac9c5570270c2969a0ff4d4",
+  "text_extractor_sha256": "8c2408ee72bd1dec1adfb2f7caf0f946cea1cd650b28ac9395f322a37f30ea30",
+  "tests": {
+    "count": 15,
+    "failures": 0,
+    "errors": 0,
+    "elapsed_seconds": 0.767,
+    "log_sha256": "4137fda2f92b8f15c7c2d9099d48405438cfec0a8d5df3963360cc2a98cd2f24",
+    "coverage": [
+      "Exact original provider/normalized value and input hash checks",
+      "Actual next-session prices and cash-distribution arithmetic",
+      "CAD exact decomposition and34unfilled FX holiday pairs",
+      "24original announced release clocks and exact numeric text spans",
+      "Strict default source-aware model rejection of unknown historical publication",
+      "Actual guided NLP preview,reviewed counts publication and cold reopen",
+      "Frozen label maturity boundary excludes cross-year target",
+      "Actual C++ factor fits,nested chronological purging and exact result reproduction",
+      "Holdout target changes leave training fit unchanged",
+      "Actual provider rawOHLC candle mapping and finite positive high/low envelopes",
+      "Corrected quarter-rate fractions produce145exact-source candidates across24originalFedstatements; all economic results unchanged"
+    ]
+  },
+  "privacy": {
+    "files_checked": 35,
+    "unique_private_values_checked": 31,
+    "matching_files": 0,
+    "private_values_logged": false
+  },
+  "publication_policy": "Every current-vintage market/rate/FX/document-text available_at remainsnull; provider-printed announced statement clock is separately retained.",
+  "retrospective_results": {
+    "training_rows": 494,
+    "holdout_rows": 247,
+    "contemporaneous_20y_coefficient_per_percentage_point": -0.17371361332984434,
+    "attribution_r_squared": 0.9296777200554117,
+    "fixed_holdout_mse": {
+      "baseline": 7.971746110991626e-05,
+      "news": 7.990069374362359e-05
+    },
+    "training_mean_holdout_mse": 7.928781353371994e-05,
+    "strong_direction_supported": true,
+    "incremental_news_holdout_improved": false,
+    "nested_mse": {
+      "baseline": 0.00010593639963739881,
+      "news": 0.00010898628953333215
+    }
+  },
+  "receipt_hash": "d9e223ec0bbcaab609b3eeb66bf36e7c4d4b5e625d846fb8f6ad1fdd3cf3de90",
+  "original_fed_numeric_candidates": 145
+}

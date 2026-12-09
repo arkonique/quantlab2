@@ -182,6 +182,17 @@ class Service:
         from .setup_wizard import inventory, update
         return inventory(self) if body is None else update(self, body)
 
+    def compute_config(self, body=None):
+        from .compute_config import detect_hardware, load_config, save_config
+        hardware = detect_hardware()
+        config = load_config(self.store.home) if body is None else save_config(self.store.home, body)
+        return {"hardware": hardware, "config": config, "user_data_dir": str(self.store.home)}
+
+    def compute_benchmark(self, body=None):
+        from . import native
+        paths = int((body or {}).get("paths", 1000000))
+        return native.run("gpu_benchmark", {"paths": max(10000, min(paths, 2000000))})
+
     def learning(self):
         from .learning import content
         return content(self)
@@ -315,6 +326,30 @@ class Service:
     def graph_capabilities(self):
         from .research_graphs import capabilities
         return capabilities()
+
+    def custom_nodes(self):
+        from .custom_nodes import catalog
+        return catalog(self)
+
+    def import_custom_node(self, body):
+        from .custom_nodes import import_source
+        return import_source(self, body)
+
+    def run_custom_node(self, body):
+        from .custom_nodes import execute
+        return execute(self, body)
+
+    def custom_node_result(self, script_id):
+        from .custom_nodes import get_result
+        return get_result(self.store, script_id)
+
+    def bundled_studies(self):
+        from .bundled_studies import inventory
+        return inventory()
+
+    def install_bundled_study(self, identifier):
+        from .bundled_studies import install
+        return install(self, identifier)
 
     def research_graphs(self, graph=None):
         from .research_graphs import create, list_graphs
@@ -1176,3 +1211,60 @@ class Service:
             from .research_workflows import get
             return get(self.store, identifier)
         return receipt
+
+    def compile_custom_node(self, body):
+        from . import custom_nodes
+        return custom_nodes.compile_node(self, body)
+
+    def execute_compiled_custom_node(self, body):
+        from . import custom_nodes
+        return custom_nodes.execute_compiled(self, body)
+
+    def compiler_status(self):
+        from . import python_to_cpp
+        return python_to_cpp.compiler_status()
+
+    def evaluate_signal_node(self, body):
+        from . import listeners
+        return listeners.evaluate_signal_node(self, body)
+
+    def listeners_overview(self):
+        from . import listeners
+        return listeners.overview(self.store.home)
+
+    def save_listener(self, body):
+        from . import listeners
+        return listeners.save_listener(self, body)
+
+    def delete_listener(self, listener_id):
+        from . import listeners
+        return listeners.delete_listener(self.store.home, listener_id)
+
+    def evaluate_listener(self, listener_id, *, notify=True, force=False):
+        from . import listeners
+        return listeners.evaluate_listener(self, listener_id, notify=notify, force=force)
+
+    def tick_listeners(self, *, notify=True, force=False):
+        from . import listeners
+        return listeners.tick_due_listeners(self, notify=notify, force=force)
+
+    def listener_daemon(self, action, enabled=None):
+        from . import listeners
+        if action == "start":
+            return listeners.start_daemon(self.store.home)
+        if action == "stop":
+            return listeners.stop_daemon(self.store.home)
+        if action == "autostart":
+            return listeners.set_autostart(self.store.home, bool(enabled))
+        if action == "status":
+            return listeners.daemon_status(self.store.home)
+        raise ValueError("Daemon action must be start, stop, status, or autostart")
+
+    def test_listener_notification(self, body=None):
+        from . import listeners
+        body = body if isinstance(body, dict) else {}
+        return listeners.send_windows_notification(
+            body.get("title", "QuantLab2 Signal Listener Test"),
+            body.get("message", "Windows background notifications are active for your node-based signal listeners."),
+            severity=body.get("severity", "info"),
+        )

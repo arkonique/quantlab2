@@ -12,7 +12,7 @@ const inventory=JSON.parse(result.stdout),all=buildLibrary(inventory.catalog,inv
 const ids=items=>items.map(item=>item.id).sort();
 
 test('node library retains every eligible provider and numerical method exactly once',()=>{
- assert.equal(inventory.catalog.length,140);assert.equal(inventory.methods.length,58);
+ assert.equal(inventory.catalog.length,140);assert.equal(inventory.methods.length,60);
  assert.deepEqual(ids(all.filter(item=>item.group==='Sources')),eligibleSources(inventory.catalog,true).map(source=>'source:'+source.id).sort());
  assert.deepEqual(ids(all.filter(item=>item.group==='Models')),inventory.methods.map(method=>'method:'+method.id).sort());
  assert.equal(new Set(ids(all)).size,all.length);

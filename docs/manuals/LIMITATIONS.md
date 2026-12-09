@@ -8,14 +8,18 @@ by this manual.
 
 ## Implemented scope
 
-The desktop, browser, terminal and SDK expose the same retained research state.
-**Workflow** is the primary node workspace; its final candidate/browser/release
+QuantLab2 Desktop (`QuantLab2.exe`), Terminal CLI, background Windows Signal
+Listener daemon (`quantlab-listener.exe`), and Python SDK expose the same
+retained research state stored in your configured User Data Folder (default
+`%LOCALAPPDATA%\QuantLab2\state`). Standalone browser webapp mode has been removed.
+**Workflow** is the primary node workspace; its final candidate and release
 checks are recorded in [RELEASE_ACCEPTANCE.md](../RELEASE_ACCEPTANCE.md).
-The registered numerical methods, source bindings, archive/replay,
-cash/share paper accounting, paged history, planning and local monitoring can be
-used within their documented contracts. Synthetic examples verify calculations
-and workflow behavior. Passing software tests does not establish a profitable
-strategy, complete source history or independent institutional approval.
+The registered numerical methods execute in a warm C++20 + OpenMP + AVX2 +
+DirectCompute GPU engine; user Python custom nodes compile automatically via
+the static AST-to-C++20 MSVC compiler (cached in `<UserData>\cache\compiled_nodes\`),
+with optional Cython and transparent bounded Python fallback for dynamic code.
+Passing software tests or an empirically supported historical study does not
+guarantee future live trading profitability or institutional approval.
 
 ## Node-workflow boundaries
 

@@ -100,9 +100,8 @@ def _collides(name, prior_names):
 
 
 def _home(runtime_home):
-    if runtime_home is None:
-        runtime_home = os.environ.get("QUANTLAB_HOME") or Path(__file__).resolve().parents[1] / ".quantlab"
-    return Path(runtime_home).resolve() / "research-runtime"
+    from .user_paths import resolve_home
+    return resolve_home(runtime_home) / "research-runtime"
 
 
 def _recipe():

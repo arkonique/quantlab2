@@ -248,6 +248,128 @@ inline Value factor_model(const Value& p) {
     return result;
 }
 
+inline Value linear_prediction(const Value& p) {
+    Matrix factors = matrix_input(p.at("factors"), "factors", 1, 32);
+    Vec y = vector(p.at("y"), "y", 1, 20000);
+    Vec coefficients = vector(p.at("coefficients"), "coefficients", 1, 33);
+    bool intercept = boolean(p, "intercept", true);
+    require(y.size() == factors.size(), "factors/y observation counts differ");
+    require(coefficients.size() == factors[0].size() + (intercept ? 1 : 0), "frozen coefficients do not match the feature order");
+    double baseline = number(p, "baseline_value", 0), squared = 0, absolute = 0, baseline_squared = 0, correct = 0;
+    Vec predictions, residuals; Matrix contributions;
+    for (size_t i = 0; i < y.size(); ++i) {
+        Vec terms;
+        if (intercept) terms.push_back(coefficients[0]);
+        double prediction = intercept ? coefficients[0] : 0;
+        for (size_t j = 0; j < factors[i].size(); ++j) {
+            double term = factors[i][j] * coefficients[j + (intercept ? 1 : 0)];
+            terms.push_back(term); prediction += term;
+        }
+        double residual = y[i] - prediction;
+        squared += residual * residual; absolute += std::abs(residual);
+        baseline_squared += (y[i] - baseline) * (y[i] - baseline);
+        if ((prediction > 0) == (y[i] > 0) && (prediction == 0) == (y[i] == 0)) correct += 1;
+        predictions.push_back(prediction); residuals.push_back(residual); contributions.push_back(terms);
+    }
+    Value result = Value::object();
+    result["predictions"] = predictions; result["residuals"] = residuals;
+    result["contributions"] = as_json(contributions); result["coefficients"] = coefficients;
+    result["observations"] = static_cast<double>(y.size()); result["mse"] = squared / y.size();
+    result["rmse"] = std::sqrt(squared / y.size()); result["mae"] = absolute / y.size();
+    result["baseline_mse"] = baseline_squared / y.size(); result["baseline_value"] = baseline;
+    result["r_squared_vs_baseline"] = baseline_squared > 0 ? Value(1 - squared / baseline_squared) : Value();
+    result["direction_accuracy"] = correct / y.size(); result["fitted_on_evaluation_rows"] = false;
+    result["scope"] = "Frozen supplied coefficients; no fitting or tuning on evaluation observations. Contributions are model terms, not identified causal effects.";
+    return result;
+}
+
+inline double hac_long_run_variance(const Vec& series, int lags) {
+    const size_t n = series.size();
+    double m = mean(series);
+    Vec centered(n);
+    for (size_t i = 0; i < n; ++i) centered[i] = series[i] - m;
+    double lrv = 0;
+    for (size_t i = 0; i < n; ++i) lrv += centered[i] * centered[i];
+    lrv /= static_cast<double>(n);
+    for (int lag = 1; lag <= lags && static_cast<size_t>(lag) < n; ++lag) {
+        double weight = 1.0 - static_cast<double>(lag) / (lags + 1.0);
+        double cov = 0;
+        for (size_t t = lag; t < n; ++t) cov += centered[t] * centered[t - lag];
+        cov /= static_cast<double>(n);
+        lrv += 2.0 * weight * cov;
+    }
+    return lrv;
+}
+
+inline Value forecast_comparison(const Value& p) {
+    Vec base_pred = vector(p.at("baseline_predictions"), "baseline_predictions", 3, 20000);
+    const size_t n = base_pred.size();
+    Vec base_res = vector(p.at("baseline_residuals"), "baseline_residuals", n, n);
+    Vec aug_pred = vector(p.at("augmented_predictions"), "augmented_predictions", n, n);
+    Vec aug_res = vector(p.at("augmented_residuals"), "augmented_residuals", n, n);
+    int lags = integer(p, "hac_lags", 0, 0, static_cast<int>(std::min<size_t>(n - 1, 1000)));
+    double alpha = number(p, "alpha", 0.05);
+    require(alpha > 0 && alpha < 1, "alpha must lie strictly between 0 and 1");
+    Vec y(n), cw(n), dm(n), dir_returns(n);
+    double base_sq = 0, aug_sq = 0, base_abs = 0, aug_abs = 0, base_dir = 0, aug_dir = 0;
+    for (size_t i = 0; i < n; ++i) {
+        double y_base = base_pred[i] + base_res[i];
+        double y_aug = aug_pred[i] + aug_res[i];
+        require(std::abs(y_base - y_aug) <= 1e-6 * (1.0 + std::max(std::abs(y_base), std::abs(y_aug))),
+                "baseline and augmented predictions must evaluate the exact same target observations");
+        y[i] = y_aug;
+        double e_b2 = base_res[i] * base_res[i];
+        double e_a2 = aug_res[i] * aug_res[i];
+        double diff_p = base_pred[i] - aug_pred[i];
+        base_sq += e_b2; aug_sq += e_a2;
+        base_abs += std::abs(base_res[i]); aug_abs += std::abs(aug_res[i]);
+        if ((base_pred[i] > 0) == (y[i] > 0) && (base_pred[i] == 0) == (y[i] == 0)) base_dir += 1.0;
+        if ((aug_pred[i] > 0) == (y[i] > 0) && (aug_pred[i] == 0) == (y[i] == 0)) aug_dir += 1.0;
+        dm[i] = e_b2 - e_a2;
+        cw[i] = e_b2 - e_a2 + diff_p * diff_p;
+        double sign = aug_pred[i] > 0 ? 1.0 : (aug_pred[i] < 0 ? -1.0 : 0.0);
+        dir_returns[i] = sign * y[i];
+    }
+    double base_mse = base_sq / n, aug_mse = aug_sq / n;
+    double base_rmse = std::sqrt(base_mse), aug_rmse = std::sqrt(aug_mse);
+    double cw_lrv = hac_long_run_variance(cw, lags), dm_lrv = hac_long_run_variance(dm, lags);
+    double cw_se = cw_lrv > 1e-30 ? std::sqrt(cw_lrv / n) : 0.0;
+    double dm_se = dm_lrv > 1e-30 ? std::sqrt(dm_lrv / n) : 0.0;
+    double cw_stat = cw_se > 0 ? mean(cw) / cw_se : std::numeric_limits<double>::quiet_NaN();
+    double dm_stat = dm_se > 0 ? mean(dm) / dm_se : std::numeric_limits<double>::quiet_NaN();
+    double cw_p1 = std::isfinite(cw_stat) ? 1.0 - cdf(cw_stat) : std::numeric_limits<double>::quiet_NaN();
+    double dm_p2 = std::isfinite(dm_stat) ? 2.0 * cdf(-std::abs(dm_stat)) : std::numeric_limits<double>::quiet_NaN();
+    double pearson = correlation(aug_pred, y);
+    double spearman = correlation(ranks(aug_pred), ranks(y));
+    double dir_sd = std::sqrt(variance(dir_returns));
+    bool supported = (aug_mse < base_mse) && std::isfinite(cw_p1) && (cw_p1 <= alpha) && std::isfinite(pearson) && (pearson > 0);
+    Value result = Value::object();
+    result["observations"] = static_cast<double>(n);
+    result["hac_lags"] = lags;
+    result["alpha"] = alpha;
+    result["baseline_mse"] = base_mse;
+    result["augmented_mse"] = aug_mse;
+    result["baseline_rmse"] = base_rmse;
+    result["augmented_rmse"] = aug_rmse;
+    result["rmse_improvement_pct"] = base_rmse > 0 ? Value(100.0 * (1.0 - aug_rmse / base_rmse)) : Value();
+    result["oos_r_squared_vs_baseline"] = base_mse > 0 ? Value(1.0 - aug_mse / base_mse) : Value();
+    result["baseline_mae"] = base_abs / n;
+    result["augmented_mae"] = aug_abs / n;
+    result["baseline_direction_accuracy"] = base_dir / n;
+    result["augmented_direction_accuracy"] = aug_dir / n;
+    result["augmented_pearson_ic"] = std::isfinite(pearson) ? Value(pearson) : Value();
+    result["augmented_spearman_ic"] = std::isfinite(spearman) ? Value(spearman) : Value();
+    result["clark_west_statistic"] = std::isfinite(cw_stat) ? Value(cw_stat) : Value();
+    result["clark_west_p_value_one_sided"] = std::isfinite(cw_p1) ? Value(cw_p1) : Value();
+    result["diebold_mariano_statistic"] = std::isfinite(dm_stat) ? Value(dm_stat) : Value();
+    result["diebold_mariano_p_value_two_sided"] = std::isfinite(dm_p2) ? Value(dm_p2) : Value();
+    result["directional_sharpe_per_obs"] = dir_sd > 0 ? Value(mean(dir_returns) / dir_sd) : Value();
+    result["edge_supported"] = supported;
+    result["inference_assumption"] = "Bartlett Newey-West HAC asymptotic normal inference for Clark-West (2007) nested MSPE-adjusted test (one-sided upper tail) and Diebold-Mariano (1995) squared-error differential (two-sided).";
+    result["scope"] = "Evaluates frozen out-of-sample forecast errors on identical targets; does not adjust for multiple hypothesis searches or transaction costs.";
+    return result;
+}
+
 struct GarchParameters { double omega, alpha, beta; };
 
 inline double garch_objective(const Vec& residuals, double initial, const GarchParameters& parameters,

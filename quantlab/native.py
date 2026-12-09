@@ -1,11 +1,13 @@
 """Thin transport to the C++20 numerical engine. No Python numerical fallback."""
 from __future__ import annotations
 
+import atexit
 import json
 import os
 import re
 from pathlib import Path
 import subprocess
+import threading
 
 ROOT = Path(__file__).resolve().parent.parent
 BASE_METHODS = ("pricing", "binomial", "monte_carlo", "implied_vol", "risk", "portfolio", "backtest", "factor", "event_study", "walk_forward")
@@ -23,6 +25,86 @@ ALLOWED_FIELDS = {
     "walk_forward": {"prices", "train_size", "test_size", "fast_windows", "slow_windows", "commission_bps", "slippage_bps", "initial_cash", "periods_per_year", "confidence"},
     "version": set(),
 }
+INTERNAL_METHODS = {
+    "hardware_info": set(),
+    "gpu_benchmark": {"paths"},
+    "text_polarity_batch": {"documents", "positive_terms", "negative_terms", "terms"},
+    "raster_ndvi": {"red", "nir", "valid_mask"},
+    "table_transform": {"values", "operation", "window", "lag"},
+    "evaluate_signal_rule": {"value", "positive_threshold", "negative_threshold", "evidence_count", "min_evidence"},
+}
+
+_DAEMON_LOCK = threading.Lock()
+_DAEMON_PROC = None
+_DAEMON_KEY = None
+
+
+def _close_daemon():
+    global _DAEMON_PROC, _DAEMON_KEY
+    proc = _DAEMON_PROC
+    _DAEMON_PROC = None
+    _DAEMON_KEY = None
+    if proc is not None:
+        try:
+            if proc.stdin:
+                proc.stdin.close()
+        except Exception:
+            pass
+        try:
+            proc.terminate()
+            proc.wait(timeout=2)
+        except Exception:
+            try:
+                proc.kill()
+            except Exception:
+                pass
+
+
+atexit.register(_close_daemon)
+
+
+def _engine_env():
+    try:
+        from .compute_config import engine_env
+        return engine_env()
+    except Exception:
+        return dict(os.environ)
+
+
+def _run_daemon(selected_engine: Path, payload: str, env: dict[str, str]) -> dict:
+    global _DAEMON_PROC, _DAEMON_KEY
+    key = (
+        str(selected_engine),
+        env.get("QUANTLAB_MAX_THREADS", ""),
+        env.get("QUANTLAB_MAX_MEMORY_MB", ""),
+        env.get("QUANTLAB_GPU_ENABLED", ""),
+        env.get("QUANTLAB_GPU_DEVICE", ""),
+    )
+    with _DAEMON_LOCK:
+        if _DAEMON_PROC is None or _DAEMON_PROC.poll() is not None or _DAEMON_KEY != key:
+            _close_daemon()
+            _DAEMON_PROC = subprocess.Popen(
+                [str(selected_engine), "--daemon"],
+                stdin=subprocess.PIPE,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.DEVNULL,
+                text=True,
+                encoding="utf-8",
+                cwd=ROOT,
+                env=env,
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+            )
+            _DAEMON_KEY = key
+        try:
+            _DAEMON_PROC.stdin.write(payload.replace("\n", " ") + "\n")
+            _DAEMON_PROC.stdin.flush()
+            line = _DAEMON_PROC.stdout.readline()
+            if not line:
+                raise RuntimeError("C++ engine daemon closed unexpectedly")
+            return json.loads(line)
+        except Exception:
+            _close_daemon()
+            raise
 
 
 def definitions():
@@ -85,11 +167,16 @@ def run(method: str, params: dict | None = None, *, engine_path: Path | None = N
         contracts = {method: contract}
     else:
         contracts = {item["id"]: item for item in definitions()}
-    if method not in contracts and method != "version":
+    if method not in contracts and method != "version" and method not in INTERNAL_METHODS:
         raise ValueError(f"Unknown numerical method: {method}")
     if params is not None and not isinstance(params, dict):
         raise ValueError("params must be an object")
-    allowed = set(contracts[method]["parameters"]) if method != "version" else set()
+    if method == "version":
+        allowed = set()
+    elif method in INTERNAL_METHODS:
+        allowed = INTERNAL_METHODS[method]
+    else:
+        allowed = set(contracts[method]["parameters"])
     unknown = set(params or {}) - allowed
     if unknown:
         raise ValueError("Unknown parameters for " + method + ": " + ", ".join(sorted(unknown)))
@@ -99,7 +186,7 @@ def run(method: str, params: dict | None = None, *, engine_path: Path | None = N
         raise ValueError("Parameters must be JSON serializable and finite") from exc
     if len(payload.encode("utf-8")) > 32 * 1024 * 1024:
         raise ValueError("Request exceeds 32 MiB")
-    if method != "version" and contracts[method].get("runtime") == "scipy-highs":
+    if method != "version" and method not in INTERNAL_METHODS and contracts[method].get("runtime") == "scipy-highs":
         if engine_path is None:
             from .solvers import run as solve
         else:
@@ -114,9 +201,21 @@ def run(method: str, params: dict | None = None, *, engine_path: Path | None = N
     selected_engine = Path(engine_path) if engine_path is not None else executable()
     if not selected_engine.is_file():
         raise RuntimeError("Build the C++ core first: powershell -File scripts/build-core.ps1")
+    env = _engine_env()
+    if engine_path is None:
+        try:
+            result = _run_daemon(selected_engine, payload, env)
+            if "error" in result:
+                raise ValueError(result["error"])
+            return result
+        except ValueError:
+            raise
+        except Exception:
+            pass
     try:
         process = subprocess.run([str(selected_engine)], input=payload, capture_output=True,
-                                 encoding="utf-8", timeout=90, cwd=ROOT)
+                                 encoding="utf-8", timeout=90, cwd=ROOT, env=env,
+                                 creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     except subprocess.TimeoutExpired as exc:
         raise ValueError("Numerical request exceeded 90 seconds") from exc
     try:

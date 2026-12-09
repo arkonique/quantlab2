@@ -81,4 +81,56 @@ class SetupConfigTests(unittest.TestCase):
         result=config.import_document(self.s,{'schema':config.SCHEMA,'sources':[],'local_only':True})
         self.assertTrue(result['setup_complete']);self.assertEqual(len(self.s.connections()),2)
 
+    def test_home_environment_precedes_adjacent_file_and_import_copies_stay_in_home(self):
+        path=self.root/'config.json';path.write_text(json.dumps(document()))
+        (self.root/'.env').write_text('FRED_API_KEY=adjacent-unused',encoding='utf-8')
+        chosen=self.s.store.home/'.env';chosen.write_text('FRED_API_KEY='+SECRET,encoding='utf-8')
+        before=chosen.read_bytes()
+        result=config.import_file(self.s,path)
+        self.assertEqual(self.s.store.credentials('fred')['api_key'],SECRET)
+        self.assertTrue(result['config_import']['files_saved'])
+        copies=list((self.s.store.home/'config/imports').glob('*/QuantLab2.api-config.json'))
+        self.assertEqual(len(copies),1)
+        self.assertEqual(json.loads(copies[0].read_text())['env_file'],'.env')
+        self.assertEqual((copies[0].parent/'.env').read_bytes(),before)
+        self.assertEqual(chosen.read_bytes(),before)
+        self.assertNotIn(SECRET,json.dumps(result))
+        from scripts.package_release import public_source_path
+        for retained in (copies[0],copies[0].parent/'.env'):
+            self.assertFalse(public_source_path(Path('examples')/retained.relative_to(self.s.store.home)))
+
+    def test_development_environment_fallback_only_when_chosen_home_file_is_absent(self):
+        app=self.root/'checkout';app.mkdir()
+        (app/'.env').write_text('FRED_API_KEY='+SECRET,encoding='utf-8')
+        doc=document();doc.pop('env_file');path=self.root/'config.json';path.write_text(json.dumps(doc))
+        with patch.object(config.user_paths,'ROOT',app):
+            result=config.import_file(self.s,path,dry_run=True)
+            self.assertTrue(result['valid'])
+            self.assertFalse((self.s.store.home/'config/imports').exists())
+            self.assertFalse((self.s.store.home/'.env').exists())
+            config.import_file(self.s,path)
+            self.assertEqual(self.s.store.credentials('fred')['api_key'],SECRET)
+            (self.s.store.home/'.env').write_text('FRED_API_KEY=chosen-home',encoding='utf-8')
+            config.import_file(self.s,path)
+            self.assertEqual(self.s.store.credentials('fred')['api_key'],'chosen-home')
+        self.assertEqual((app/'.env').read_text(),'FRED_API_KEY='+SECRET)
+
+    def test_private_copy_collision_is_preflighted_before_credentials_change(self):
+        variables={'FRED_API_KEY':SECRET}
+        plan=config._retention_plan(self.s.store.home,document(),None,variables)
+        target,_=plan[0];target.parent.mkdir(parents=True);target.write_text('keep existing file',encoding='utf-8')
+        with self.assertRaisesRegex(ValueError,'not replaced'):
+            config.import_document(self.s,document(),environment=variables)
+        self.assertEqual(self.s.connections(),[])
+        self.assertEqual(target.read_text(),'keep existing file')
+
+    def test_late_copy_io_failure_reports_saved_credentials_and_copy_warning(self):
+        with patch.object(config,'_private_new_file',side_effect=OSError('do not echo '+SECRET)):
+            result=config.import_document(self.s,document(),env_text='FRED_API_KEY='+SECRET)
+        self.assertTrue(result['setup_complete'])
+        self.assertFalse(result['config_import']['files_saved'])
+        self.assertIn('Connections were saved',result['config_import']['files_warning'])
+        self.assertEqual(self.s.store.credentials('fred')['api_key'],SECRET)
+        self.assertNotIn(SECRET,json.dumps(result))
+
 if __name__=='__main__':unittest.main()

@@ -1,5 +1,23 @@
 [
   {
+    "id": "linear_prediction",
+    "name": "Frozen linear prediction and price contributions",
+    "category": "Research validation",
+    "description": "Apply retained regression coefficients to held-out observations without fitting, with additive model contributions and forecast error diagnostics.",
+    "parameters": ["factors", "y", "coefficients", "intercept", "baseline_value"],
+    "sample_params": {"factors": [[1], [2], [3]], "y": [0.01, 0.02, 0.025], "coefficients": [0, 0.01], "intercept": true, "baseline_value": 0},
+    "assumptions": ["Feature order and units must match the fitted coefficients.", "The supplied coefficients must be frozen before evaluation; this method cannot establish their training provenance by itself.", "Additive contributions are model attributions, not identified causal effects. Retrospective data does not establish historical tradability."]
+  },
+  {
+    "id": "forecast_comparison",
+    "name": "Out-of-sample forecast edge comparison (Clark-West & Diebold-Mariano)",
+    "category": "Research validation",
+    "description": "Compare frozen baseline and augmented holdout forecasts on identical targets using OOS R-squared, IC, directional accuracy, and Bartlett HAC Clark-West and Diebold-Mariano tests.",
+    "parameters": ["baseline_predictions", "baseline_residuals", "augmented_predictions", "augmented_residuals", "hac_lags", "alpha"],
+    "sample_params": {"baseline_predictions": [0.0, 0.0, 0.0, 0.0, 0.0], "baseline_residuals": [0.02, -0.01, 0.03, -0.02, 0.015], "augmented_predictions": [0.012, -0.008, 0.018, -0.011, 0.009], "augmented_residuals": [0.008, -0.002, 0.012, -0.009, 0.006], "hac_lags": 1, "alpha": 0.05},
+    "assumptions": ["Both models must evaluate identical held-out target observations using frozen ex-ante coefficients.", "Set hac_lags to reflect multi-step overlapping forecast horizons (e.g., h for h-period overlapping returns).", "Tests predictive accuracy on supplied holdout errors; does not adjust for multiple hypothesis testing or trading costs."]
+  },
+  {
     "id": "factor_model",
     "name": "Multifactor regression with Newey-West inference",
     "category": "Statistics & econometrics",

@@ -11,8 +11,8 @@ if (Test-Path -LiteralPath $vsWhere) {
     $sourceFile = Join-Path $projectRoot 'core\main.cpp'
     $binaryFile = Join-Path $buildDirectory 'quantlab-core.exe'
     $objectFile = Join-Path $buildDirectory 'main.obj'
-    $optimization = if ($DebugBuild) { '/Od /Zi' } else { '/O2 /DNDEBUG' }
-    $buildCommand = 'call "{0}" -no_logo -arch=x64 && cl.exe /nologo /std:c++20 /EHsc /W4 /permissive- /MT {1} "{2}" /Fo"{3}" /Fe"{4}"' -f $devCmd,$optimization,$sourceFile,$objectFile,$binaryFile
+    $optimization = if ($DebugBuild) { '/Od /Zi' } else { '/O2 /DNDEBUG /openmp /arch:AVX2' }
+    $buildCommand = 'call "{0}" -no_logo -arch=x64 && cl.exe /nologo /std:c++20 /EHsc /W4 /permissive- /MT {1} "{2}" /Fo"{3}" /Fe"{4}" /link d3d11.lib dxgi.lib d3dcompiler.lib' -f $devCmd,$optimization,$sourceFile,$objectFile,$binaryFile
     & $env:ComSpec /d /s /c $buildCommand
     if ($LASTEXITCODE -ne 0) { throw 'C++ core build failed.' }
 } elseif (Get-Command cmake -ErrorAction SilentlyContinue) {

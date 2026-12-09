@@ -1,7 +1,8 @@
 """Data-only API setup import: strings or explicit environment references."""
 from __future__ import annotations
-import json,os,re
+import hashlib,json,os,re
 from pathlib import Path
+from . import user_paths
 
 SCHEMA='quantlab2.setup.v1'
 MAX_CONFIG_BYTES=512*1024
@@ -90,20 +91,86 @@ def import_document(service,document,*,env_text=None,environment=None,dry_run=Fa
         entitlement=_entitlement(body['entitlement']) if selected else None
         for connection in body['connections']:_connection_plan(service,catalog[connection['source_id']],connection,entitlement)
         return {'schema':SCHEMA,'valid':True,'dry_run':True,'source_ids':selected,'source_count':len(selected),'env_references_resolved':refs}
+    retained=_retention_plan(service.store.home,document,env_text,variables)
     result=service.setup_wizard(body)
-    return {**result,'config_import':{'schema':SCHEMA,'source_count':len(body['source_ids']),'env_references_resolved':refs}}
+    receipt={'schema':SCHEMA,'source_count':len(body['source_ids']),'env_references_resolved':refs,'files_saved':True}
+    try:
+        for path,data in retained:
+            path.parent.mkdir(parents=True,exist_ok=True)
+            _private_new_file(path,data)
+    except (OSError,ValueError):
+        receipt['files_saved']=False
+        receipt['files_warning']='Connections were saved, but private setup copies could not be written. Existing files were retained.'
+    return {**result,'config_import':receipt}
+
+def _private_new_file(path,data):
+    if path.is_symlink():raise ValueError('Private setup files cannot be links')
+    try:
+        descriptor=os.open(path,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600)
+    except FileExistsError:
+        if not path.is_file() or path.read_bytes()!=data:
+            raise ValueError('An existing private setup file differs; it was not replaced') from None
+        return
+    with os.fdopen(descriptor,'wb') as stream:stream.write(data)
+
+
+def _retention_plan(home,document,env_text,variables):
+    # Keep an editable, self-contained copy of explicitly imported settings.
+    retained=dict(document)
+    retained.pop('env_file',None)
+    references={value['env'] for source in document['sources']
+                for value in source.get('credentials',{}).values() if isinstance(value,dict)}
+    if env_text is None and references:
+        env_text=''.join(name+'="'+variables[name]+'"\n' for name in sorted(references))
+    environment=None if env_text is None else env_text.encode('utf-8')
+    if environment is not None:retained['env_file']='.env'
+    content=(json.dumps(retained,indent=2,ensure_ascii=False)+'\n').encode('utf-8')
+    identity=hashlib.sha256(content+b'\x00'+(environment or b'')).hexdigest()
+    folder=Path(home)/'config'/'imports'/identity
+    for parent in (Path(home)/'config',folder.parent,folder):
+        if parent.is_symlink() or (parent.exists() and not parent.is_dir()):
+            raise ValueError('The private setup folder is occupied by a file or link')
+    files=[(folder/'QuantLab2.api-config.json',content)]
+    if environment is not None:
+        files.append((folder/'.env',environment))
+        chosen=Path(home)/'.env'
+        if not chosen.exists() and not chosen.is_symlink():
+            files.append((chosen,environment))
+    for path,data in files:
+        if path.is_symlink() or (path.exists() and (not path.is_file() or path.stat().st_size!=len(data) or path.read_bytes()!=data)):
+            raise ValueError('An existing private setup file differs; it was not replaced')
+    return files
+
+
+def _read_env_file(path):
+    if path.is_symlink() or not path.is_file() or path.stat().st_size>MAX_ENV_BYTES:
+        raise ValueError('Choose an environment file of at most 128 KiB')
+    return path.read_text(encoding='utf-8-sig')
+
+
+def _has_environment_refs(document):
+    if not isinstance(document,dict) or not isinstance(document.get('sources'),list):return False
+    for source in document['sources']:
+        credentials=source.get('credentials',{}) if isinstance(source,dict) else {}
+        if isinstance(credentials,dict) and any(isinstance(value,dict) for value in credentials.values()):return True
+    return False
+
 
 def import_file(service,filename,*,dry_run=False):
     config=Path(filename).expanduser().resolve()
     if not config.is_file() or config.stat().st_size>MAX_CONFIG_BYTES:raise ValueError('Choose a JSON setup config of at most 512 KiB')
     document=parse_document(config.read_text(encoding='utf-8-sig'))
     env_text=None
-    if isinstance(document,dict) and document.get('env_file') is not None:
+    chosen=service.store.home/'.env'
+    if chosen.exists() or chosen.is_symlink():
+        env_text=_read_env_file(chosen)
+    elif isinstance(document,dict) and document.get('env_file') is not None:
         hint=document['env_file']
         if not isinstance(hint,str) or not hint or len(hint)>4096:raise ValueError('Invalid env_file filename')
         env_path=Path(hint).expanduser()
         if not env_path.is_absolute():env_path=config.parent/env_path
         env_path=env_path.resolve()
-        if not env_path.is_file() or env_path.stat().st_size>MAX_ENV_BYTES:raise ValueError('Choose an environment file of at most 128 KiB')
-        env_text=env_path.read_text(encoding='utf-8-sig')
+        env_text=_read_env_file(env_path)
+    elif _has_environment_refs(document) and (user_paths.ROOT/'.env').is_file():
+        env_text=_read_env_file(user_paths.ROOT/'.env')
     return import_document(service,document,env_text=env_text,environment=os.environ,dry_run=dry_run)

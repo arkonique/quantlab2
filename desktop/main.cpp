@@ -11,9 +11,11 @@
 #include <algorithm>
 #include <chrono>
 #include <filesystem>
+#include <fstream>
 #include <stdexcept>
 #include <string>
 #include <vector>
+#include "installed_settings.hpp"
 
 using Microsoft::WRL::ComPtr;
 using Microsoft::WRL::Callback;
@@ -92,6 +94,28 @@ fs::path FindPython(const fs::path& root, const std::wstring& configured) {
     for (const auto& relative : {L".venv\\Scripts\\python.exe", L"venv\\Scripts\\python.exe", L"runtime\\python.exe"}) {
         auto candidate = root / relative;
         if (fs::is_regular_file(candidate)) return candidate;
+    }
+    // Search PATH while skipping Microsoft Store WindowsApps redirect stubs.
+    wchar_t pathEnv[32768]{};
+    DWORD len = GetEnvironmentVariableW(L"PATH", pathEnv, 32768);
+    if (len > 0 && len < 32768) {
+        std::wstring all(pathEnv, len);
+        size_t pos = 0;
+        while (pos <= all.size()) {
+            size_t next = all.find(L';', pos);
+            std::wstring dir = all.substr(pos, next == std::wstring::npos ? std::wstring::npos : next - pos);
+            if (!dir.empty()) {
+                std::wstring lower = dir;
+                std::transform(lower.begin(), lower.end(), lower.begin(), [](wchar_t c) { return static_cast<wchar_t>(towlower(c)); });
+                if (lower.find(L"windowsapps") == std::wstring::npos) {
+                    fs::path cand = fs::path(dir) / L"python.exe";
+                    std::error_code ec;
+                    if (fs::is_regular_file(cand, ec)) return cand;
+                }
+            }
+            if (next == std::wstring::npos) break;
+            pos = next + 1;
+        }
     }
     std::wstring found(32768, L'\0');
     DWORD size = SearchPathW(nullptr, L"python.exe", nullptr, static_cast<DWORD>(found.size()), found.data(), nullptr);
@@ -186,7 +210,21 @@ Options ReadOptions() {
         throw std::runtime_error("QuantLab2 application files are unavailable");
     if (result.home.empty()) {
         wchar_t home[32768]{}; DWORD length = GetEnvironmentVariableW(L"QUANTLAB_HOME", home, 32768);
-        result.home = length && length < 32768 ? fs::path(home) : LocalAppData() / L"QuantLab2" / L"state";
+        if (length >= 32768) throw std::runtime_error("The selected user-folder path is too long");
+        if (length) result.home = fs::path(home);
+        else {
+            const auto settings = result.root / L"quantlab-installed.json";
+            if (fs::exists(settings)) {
+                const DWORD attributes = GetFileAttributesW(settings.c_str());
+                if (attributes == INVALID_FILE_ATTRIBUTES || (attributes & FILE_ATTRIBUTE_REPARSE_POINT)
+                        || !fs::is_regular_file(settings) || fs::file_size(settings) > 16384)
+                    throw std::runtime_error("Installed user-folder settings are unreadable or too large");
+                std::ifstream input(settings, std::ios::binary);
+                if (!input) throw std::runtime_error("Installed user-folder settings could not be opened");
+                std::string bytes((std::istreambuf_iterator<char>(input)), std::istreambuf_iterator<char>());
+                result.home = ParseInstalledHome(Utf8(bytes));
+            } else result.home = LocalAppData() / L"QuantLab2" / L"state";
+        }
     }
     result.home = fs::absolute(result.home);
     result.python = FindPython(result.root, python);
@@ -394,11 +432,25 @@ int SelfTest(const Options& options) {
     check(command.find(L"--home \"C:\\test state\\\\\" serve --port 0") != std::wstring::npos);
     for (int show : {SW_HIDE, SW_SHOWMINIMIZED, SW_MINIMIZE, SW_SHOWMINNOACTIVE, SW_FORCEMINIMIZE}) check(StartupShow(show) == SW_SHOWNORMAL);
     check(StartupShow(SW_SHOWMAXIMIZED) == SW_SHOWMAXIMIZED); check(StartupShow(SW_SHOWNORMAL) == SW_SHOWNORMAL);
+    check(ParseInstalledHome(LR"({"schema":"quantlab2.installed.v1","state_directory":"D:\\Research files\\QuantLab2"})") == fs::path(L"D:\\Research files\\QuantLab2"));
+    check(ParseInstalledHome(LR"({"state_directory":"D:/\u7814\u7a76","schema":"quantlab2.installed.v1"})") == fs::path(L"D:/研究"));
+    for (const auto* settings : {LR"({"schema":"quantlab2.installed.v1","state_directory":"relative"})",
+             LR"({"schema":"quantlab2.installed.v1","state_directory":"D:/x\u0000hidden"})",
+             LR"({"schema":"quantlab2.installed.v1","schema":"D:/x"})",
+             LR"({"schema":"wrong","state_directory":"D:/x"})",
+             LR"({"schema":"quantlab2.installed.v1","state_directory":"D:/\ud800"})"}) {
+        bool rejected = false; try { ParseInstalledHome(settings); } catch (const std::exception&) { rejected = true; }
+        check(rejected);
+    }
     check(fs::is_regular_file(options.python)); check(fs::is_regular_file(options.root / L"quantlab" / L"__main__.py"));
     check(options.profile != options.home && options.profile != options.root);
     LPWSTR runtime = nullptr; bool available = SUCCEEDED(GetAvailableCoreWebView2BrowserVersionString(nullptr, &runtime)) && runtime;
     CoTaskMemFree(runtime); check(available);
-    std::string report = "{\"checks\":" + std::to_string(checks) + ",\"passed\":" + (passed ? "true" : "false") + ",\"runtime_available\":" + (available ? "true" : "false") + "}\n";
+    const auto homeKey = StateKey(options.home);
+    std::string printableKey;
+    for (wchar_t digit : homeKey) printableKey += static_cast<char>(digit);
+    std::string report = "{\"checks\":" + std::to_string(checks) + ",\"passed\":" + (passed ? "true" : "false")
+        + ",\"runtime_available\":" + (available ? "true" : "false") + ",\"user_home_key\":\"" + printableKey + "\"}\n";
     DWORD written = 0; WriteFile(GetStdHandle(STD_OUTPUT_HANDLE), report.data(), static_cast<DWORD>(report.size()), &written, nullptr);
     return passed ? 0 : 1;
 }
@@ -414,7 +466,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
         if (app.options.selfTest) { result = SelfTest(app.options); CoUninitialize(); return result; }
         LPWSTR runtime = nullptr; HRESULT runtimeStatus = GetAvailableCoreWebView2BrowserVersionString(nullptr, &runtime); CoTaskMemFree(runtime);
         if (FAILED(runtimeStatus)) {
-            if (MessageBoxW(nullptr, L"QuantLab2 Desktop needs Microsoft Edge WebView2 Runtime. Open Microsoft's official download page?\n\nQuantLab2 Web remains available from the Start menu.", L"QuantLab2", MB_YESNO | MB_ICONINFORMATION) == IDYES)
+            if (MessageBoxW(nullptr, L"QuantLab2 Desktop needs Microsoft Edge WebView2 Runtime. Open Microsoft's official download page?\n\nQuantLab2 Terminal remains available from the Start menu.", L"QuantLab2", MB_YESNO | MB_ICONINFORMATION) == IDYES)
                 ShellExecuteW(nullptr, L"open", kRuntimeUrl, nullptr, nullptr, SW_SHOWNORMAL);
             CoUninitialize(); return 2;
         }
@@ -428,19 +480,26 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
         HMENU menu = CreateMenu(), file = CreatePopupMenu(); AppendMenuW(file, MF_STRING, 1, L"&Reload"); AppendMenuW(file, MF_SEPARATOR, 0, nullptr); AppendMenuW(file, MF_STRING, 2, L"E&xit"); AppendMenuW(menu, MF_POPUP, reinterpret_cast<UINT_PTR>(file), L"&File");
         app.window = CreateWindowExW(0, type.lpszClassName, L"QuantLab2", WS_OVERLAPPEDWINDOW, CW_USEDEFAULT, CW_USEDEFAULT, 1440, 940, nullptr, menu, instance, nullptr);
         if (!app.window) throw std::runtime_error("Desktop window unavailable");
-        COLORREF accent = RGB(249, 115, 22); DwmSetWindowAttribute(app.window, 35, &accent, sizeof(accent));
+        BOOL darkMode = TRUE; DwmSetWindowAttribute(app.window, 20, &darkMode, sizeof(darkMode));
+        DWORD cornerPref = 2; DwmSetWindowAttribute(app.window, 33, &cornerPref, sizeof(cornerPref));
+        COLORREF caption = RGB(11, 17, 33); DwmSetWindowAttribute(app.window, 35, &caption, sizeof(caption));
+        COLORREF border = RGB(99, 102, 241); DwmSetWindowAttribute(app.window, 34, &border, sizeof(border));
         ShowWindow(app.window, StartupShow(show));
         // STARTUPINFO may override the first ShowWindow call. Restore once at
         // initial launch only; later user minimize/restore remains untouched.
         if (!IsWindowVisible(app.window) || IsIconic(app.window)) ShowWindow(app.window, SW_RESTORE);
         UpdateWindow(app.window);
         try { app.StartBackend(); if (!app.closing) { SetTimer(app.window, kPollTimer, 250, nullptr); app.StartWebView(); } }
-        catch (...) { app.Stop(); app.Error(L"QuantLab2 could not start its local service. Check the selected Python installation and writable state folder, or run QuantLab2 Web for diagnostics."); }
+        catch (...) { app.Stop(); app.Error(L"QuantLab2 could not start its local service. Check the selected Python installation and writable user data folder, or run QuantLab2 Terminal for diagnostics."); }
         MSG message{};
         while (!app.closing && GetMessageW(&message, nullptr, 0, 0) > 0) { TranslateMessage(&message); DispatchMessageW(&message); }
         app.Stop(); current = nullptr; result = app.failed ? 1 : 0;
+    } catch (const std::exception& ex) {
+        std::wstring detail = Utf8(ex.what());
+        std::wstring msg = L"QuantLab2 Desktop could not open (" + detail + L"). Check the installation, Python runtime and application paths, or use QuantLab2 Terminal.";
+        MessageBoxW(nullptr, msg.c_str(), L"QuantLab2", MB_OK | MB_ICONERROR);
     } catch (...) {
-        MessageBoxW(nullptr, L"QuantLab2 Desktop could not open. Check the installation, Python runtime and application paths. Use QuantLab2 Web or repair the installation.", L"QuantLab2", MB_OK | MB_ICONERROR);
+        MessageBoxW(nullptr, L"QuantLab2 Desktop could not open. Check the installation, Python runtime and application paths. Use QuantLab2 Terminal or repair the installation.", L"QuantLab2", MB_OK | MB_ICONERROR);
     }
     CoUninitialize(); return result;
 }

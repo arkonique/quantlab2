@@ -6,7 +6,7 @@ from . import native
 
 SETTING='learning_progress'
 IDENTIFIER=re.compile(r'[a-z][a-z0-9_-]{0,99}\Z')
-ROUTES={'workflow','overview','research','explorer','catalog','security','models','surface','rates','pricing','risk','backtest','paper','planning','fx','monitoring','experiments','operations','settings'}
+ROUTES={'workflow','overview','research','explorer','listeners','catalog','security','models','surface','rates','pricing','risk','backtest','paper','planning','fx','monitoring','experiments','operations','settings'}
 REFERENCE_MARKER='<!-- GENERATED_REGISTRY_APPENDICES -->'
 REFERENCE_START='<!-- BEGIN_GENERATED_REGISTRY -->'
 REFERENCE_END='<!-- END_GENERATED_REGISTRY -->'

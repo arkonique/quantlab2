@@ -4,7 +4,7 @@
     <id>QuantLab2.Windows</id>
     <version>$PackageVersion$</version>
     <authors>QuantLab2 project</authors>
-    <description>Verified QuantLab2 Windows x64 application, including native C++ desktop and research engine, web interface and Python host. Application payload under tools/QuantLab2; not a .NET reference library. Setup is explicit and no NuGet install scripts execute.</description>
+    <description>Verified QuantLab2 Windows x64 application, including the C++20/OpenMP/DirectCompute numerical engine, native Windows Desktop host, background Signal Listener daemon, and Python host. Application payload under tools/QuantLab2; not a .NET reference library. Setup is explicit and no NuGet install scripts execute.</description>
     <projectUrl>https://github.com/arkonique/quantlab2</projectUrl>
     <repository type="git" url="https://github.com/arkonique/quantlab2" commit="$SourceCommit$" />
     <readme>README.md</readme>

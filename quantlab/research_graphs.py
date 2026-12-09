@@ -92,6 +92,20 @@ def _fetch_credentials(request):
 
 def _outputs(node):
     operation, request = node["operation"], node["request"]
+    if operation == "custom_node":
+        from .custom_nodes import validate_definition
+        definition = request.get("definition")
+        result = {"result": {"type": "json", "path": ["outputs"]},
+                  "script_id": {"type": "script_id", "path": ["script_id"]},
+                  "artifact_id": {"type": "artifact_id", "path": ["artifact_id"]}}
+        if definition is not None:
+            definition = validate_definition(definition)
+            result.update({"outputs." + item["name"]: {"type": "json", "path": ["outputs", item["name"]],
+                                                       "value_type": item["type"]}
+                           for item in definition["outputs"]})
+            result.update({"artifacts." + item["name"]: {"type": "artifact_id", "path": ["output_artifacts", item["name"], "id"]}
+                           for item in definition["outputs"]})
+        return result
     dataset_path = ([] if operation in {"dataset", "fetch", "publish"} or
                     operation == "text_features" and request.get("action", "preview") == "publish" else ["dataset"])
     if operation in {"dataset", "fetch", "prepare", "publish", "document", "text_features", "raster_features"}:
@@ -107,6 +121,8 @@ def _outputs(node):
                 "artifact_id:N": {"type": "artifact_id", "path": ["artifacts", "N", "id"], "index_range": [0, 99]}}
     if operation == "model":
         return {"experiment_id": {"type": "experiment_id", "path": ["id"]}, "result": {"type": "json", "path": ["result"]}}
+    if operation == "signal_listener":
+        return {"signal": {"type": "json", "path": ["signal"]}, "result": {"type": "json", "path": []}}
     return {"plot_id": {"type": "plot_id", "path": ["id"]}}
 
 
@@ -140,15 +156,21 @@ def _input(node, port):
     parts = _parts(port)
     operation, request = node["operation"], node["request"]
     kind = None
+    if operation == "custom_node" and len(parts) == 2 and parts[0] == "inputs":
+        from .custom_nodes import validate_definition
+        definition = validate_definition(request.get("definition"))
+        parameter = next((item for item in definition["parameters"] if item["name"] == parts[1]), None)
+        if parameter is not None:
+            kind = "dataset_id" if parameter["type"] == "dataset" else "json"
     if operation == "plot" and port == "plot_data":
         return {"type": "dataset", "paths": [["spec", field] for field in ("dataset_id", "records_hash", "raw_hash")]}
-    if operation in {"dataset", "prepare", "document", "model"} and port == "dataset_id":
+    if operation in {"dataset", "prepare", "document", "model", "signal_listener"} and port == "dataset_id":
         kind = "dataset_id"
     elif operation == "prepare" and len(parts) == 3 and parts[0] == "operations" and parts[1].isdigit() and parts[2] == "dataset_id":
         kind = "dataset_id"
-    elif operation in {"script", "text_features"} and len(parts) == 2 and parts[0] == "dataset_ids" and parts[1].isdigit():
+    elif operation in {"script", "custom_node", "text_features"} and len(parts) == 2 and parts[0] == "dataset_ids" and parts[1].isdigit():
         kind = "dataset_id"
-    elif operation == "script" and len(parts) == 3 and parts[0] == "asset_selections" and parts[1].isdigit() and parts[2] == "dataset_id":
+    elif operation in {"script", "custom_node"} and len(parts) == 3 and parts[0] == "asset_selections" and parts[1].isdigit() and parts[2] == "dataset_id":
         kind = "dataset_id"
     elif (operation == "script" and port == "parent_script_id") or (operation == "publish" and port == "script_id"):
         kind = "script_id"
@@ -329,7 +351,7 @@ def _issues(nodes, requests, order):
         node, request = nodes[identifier], requests[identifier]
         operation = node["operation"]
         required = {"dataset": ["dataset_id"], "fetch": ["source_id"], "prepare": ["dataset_id", "operations"],
-                    "script": ["code"], "publish": ["script_id", "artifact_id"], "document": ["dataset_id"],
+                    "script": ["code"], "custom_node": ["definition"], "publish": ["script_id", "artifact_id"], "document": ["dataset_id"],
                     "model": ["method"], "plot": ["spec"], "raster_features": ["params"]}.get(operation, [])
         if operation == "text_features":
             action = request.get("action")
@@ -409,6 +431,9 @@ def _issues(nodes, requests, order):
                 if operation == "script":
                     from .research_scripts import _request
                     _request(sample(request))
+                elif operation == "custom_node":
+                    from .custom_nodes import validate_request
+                    validate_request(request, allow_refs=True)
                 elif operation == "text_features" and request.get("action", "preview") == "preview":
                     from .text_features import _config
                     _config(sample(request))
@@ -460,6 +485,7 @@ def capabilities():
         "dataset": {"dataset_id": None}, "fetch": {"source_id": None, "params": {}},
         "prepare": {"dataset_id": None, "operations": []},
         "script": {"language": "python", "code": "", "inputs": {}, "dataset_ids": [], "asset_selections": [], "timeout_seconds": 30},
+        "custom_node": {"definition": None, "inputs": {}, "dataset_ids": [], "asset_selections": [], "timeout_seconds": 30},
         "publish": {"script_id": None, "artifact_id": None, "availability_policy": "unknown"},
         "document": {"dataset_id": None, "start_page": 1, "max_pages": 10},
         "text_features": {"action": "preview", "dataset_ids": [None], "text_fields": [], "company_aliases": {}, "terms": []},
@@ -467,11 +493,15 @@ def capabilities():
         "model": {"method": None, "params": {}},
         "plot": {"spec": {"schema": "quantlab2.plot.v1", "dataset_id": None, "records_hash": None, "collection": "records",
                           "collection_path": [], "type": "table", "mappings": {}, "options": {}}},
+        "signal_listener": {"dataset_id": None, "mode": "text_polarity", "text_fields": ["title", "headline", "summary", "body", "text"],
+                            "metric_field": "net_polarity", "aggregation": "mean", "positive_threshold": 0.25,
+                            "negative_threshold": -0.25, "min_evidence": 3, "notify_windows": True},
     }
     inputs = {
         "dataset": [("dataset_id", "dataset_id")], "fetch": [("params.FIELD", "json")],
         "prepare": [("dataset_id", "dataset_id"), ("operations.N.dataset_id", "dataset_id")],
         "script": [("dataset_ids.N", "dataset_id"), ("asset_selections.N.dataset_id", "dataset_id"), ("inputs.FIELD", "json"), ("parent_script_id", "script_id")],
+        "custom_node": [("inputs.FIELD", "json"), ("inputs.DATASET", "dataset_id"), ("dataset_ids.N", "dataset_id"), ("asset_selections.N.dataset_id", "dataset_id")],
         "publish": [("script_id", "script_id"), ("artifact_id", "artifact_id")], "document": [("dataset_id", "dataset_id")],
         "text_features": [("dataset_ids.N", "dataset_id")],
         "raster_features": [("params." + field, "dataset_id") for field in ("dataset_id", "red_dataset_id", "nir_dataset_id", "scl_dataset_id")],
@@ -480,6 +510,7 @@ def capabilities():
                   ("rate_selection.projection_dataset_ids.N", "dataset_id"), ("dated_trade.FIELD", "json"),
                   *[(field + ".FIELD", "json") for field in ("calibration_selection", "surface_selection", "rate_selection", "fx_selection", "planning_selection", "research_selection")]],
         "plot": [("plot_data", "dataset"), ("spec.dataset_id", "dataset_id"), ("spec.records_hash", "sha256"), ("spec.raw_hash", "sha256")],
+        "signal_listener": [("dataset_id", "dataset_id")],
     }
     for operation, fields in _FIELDS.items():
         node = {"operation": operation, "request": {"action": "preview"} if operation == "text_features" else {}}
@@ -492,11 +523,13 @@ def capabilities():
             "input_ports": {"dataset": ["dataset_id"], "fetch": ["params.FIELD"],
                 "prepare": ["dataset_id", "operations.N.dataset_id"],
                 "script": ["dataset_ids.N", "asset_selections.N.dataset_id", "inputs.FIELD", "parent_script_id"],
+                "custom_node": ["inputs.FIELD (declared parameters only)", "dataset_ids.N", "asset_selections.N.dataset_id"],
                 "publish": ["script_id", "artifact_id"], "document": ["dataset_id"],
                 "text_features": ["dataset_ids.N (preview only; publication fields are literal reviewed evidence)"],
                 "raster_features": ["params.dataset_id", "params.red_dataset_id", "params.nir_dataset_id", "params.scl_dataset_id"],
                 "model": ["dataset_id", "research_selection.dataset_id", "params.FIELD", "SELECTION.FIELD"],
-                "plot": ["plot_data", "spec.dataset_id", "spec.records_hash", "spec.raw_hash"]},
+                "plot": ["plot_data", "spec.dataset_id", "spec.records_hash", "spec.raw_hash"],
+                "signal_listener": ["dataset_id"]},
             "dataset_wire": "dataset feeds dataset-ID inputs by extracting id; plot_data binds id/records_hash/raw_hash atomically",
             "node_run_modes": ["ancestors", "saved_inputs"], "execution": "existing research_workflows runner and local Jobs queue"}
 

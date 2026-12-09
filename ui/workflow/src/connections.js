@@ -1,5 +1,6 @@
 import {addEdge,clone,compatible,createNode,enableDataBinding,finiteDocument,getAtPath,RESEARCH_METHODS,DATA_METHODS,setAtPath} from './model.js';
 import {inputPorts,outputPorts,nodePorts} from './ports.js';
+import {resultNeedsPath} from './custom-nodes.js';
 
 const inputPaths=port=>port==='plot_data'?['spec.dataset_id','spec.records_hash','spec.raw_hash']:[port];
 export function inputIsAvailable(graph,node,port){
@@ -39,7 +40,8 @@ export function connectedInsertion(graph,item,origin,portId,position,caps,advanc
  const from=forward?{node:current.nodeId,port:current.port}:{node:created.nodeId,port:selected.port};
  const to=forward?{node:created.nodeId,port:selected.port}:{node:current.nodeId,port:current.port};
  const fromType=forward?current.type:selected.type,toType=forward?selected.type:current.type;
- const needsPath=fromType==='json'&&resultPath===undefined;
+ const resultNode=forward?graph.nodes.find(node=>node.id===current.nodeId):{operation:candidate.operation};
+ const needsPath=fromType==='json'&&resultPath===undefined&&resultNeedsPath(resultNode,from.port);
  if(resultPath!==undefined)from.path=clone(resultPath);
  const connection={from,to};
  return {...created,graph:needsPath?created.graph:addEdge(created.graph,connection,{from:{type:fromType},to:{type:toType}}),connection,needsPath,port:selected};

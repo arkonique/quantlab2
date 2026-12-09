@@ -1,0 +1,127 @@
+{
+  "augmented_features": [
+    "lag_tlt_return",
+    "change_20y_pp",
+    "news_polarity_28d"
+  ],
+  "baseline_features": [
+    "lag_tlt_return",
+    "change_20y_pp"
+  ],
+  "control_question": "Does an unsegregated keyword-volume count (combining the exact same positive and negative terms without direction) fail to improve 2-week TLT holdout predictions?",
+  "directional_hypothesis": "The news_polarity_28d coefficient is positive: calmer growth/easing news polarity relative to macro/inflation/disruption stress associates with higher subsequent 2-week TLT returns.",
+  "evaluation": [
+    "Fit baseline (lag_tlt_return, change_20y_pp) and polarity-augmented models on 2015-2023 training weeks; freeze coefficients on 2024-2025 holdout.",
+    "Verify positive news_polarity_28d coefficient with Newey-West HAC(2) p < 0.05 on training rows.",
+    "Run native C++ forecast_comparison on identical 2024-2025 holdout targets for RMSE reduction, OOS R-squared, IC, directional accuracy, and Clark-West HAC(2) p < 0.05.",
+    "Run companion unsegregated keyword-count control workflow to show why directional segregation is required.",
+    "Expose retained Guardian articles in a companion text_features polarity review workflow."
+  ],
+  "first_feature_date": "2015-08-21",
+  "fit": {
+    "hac_lags": 2,
+    "intercept": true,
+    "method": "factor_model",
+    "small_sample": true
+  },
+  "forecast_comparison": {
+    "alpha": 0.05,
+    "hac_lags": 2
+  },
+  "frequency": "Weekly Friday decision anchors (2015-2025), 2-week forward TLT total-return horizon",
+  "holdout": "Weekly observations starting on or after 2024-01-01T00:00:00Z (2024-2025)",
+  "id": "news_treasury_polarity",
+  "limitations": [
+    "Retained snapshots preserve unknown historical availability clocks (available_at is null); strict historical point-in-time binding explicitly rejects them.",
+    "Guardian Content API search returns up to 400 relevance-ranked business articles per calendar year; this is a bounded press sample, not a complete historical wire archive.",
+    "Lexicon polarity is transparent and deterministic, not a calibrated sentiment probability or causal macroeconomic estimator.",
+    "TLT adjusted closes reflect retrospective dividend conventions; transaction costs, slippage and financing are excluded."
+  ],
+  "name": "Segregated macro-news polarity and subsequent TLT returns",
+  "negative_terms": [
+    "crisis",
+    "crash",
+    "plunge",
+    "plunges",
+    "slump",
+    "recession",
+    "default",
+    "bankruptcy",
+    "collapse",
+    "turmoil",
+    "panic",
+    "fear",
+    "fears",
+    "rout",
+    "selloff",
+    "sell-off",
+    "contagion",
+    "downturn",
+    "layoffs",
+    "war",
+    "strike",
+    "attack",
+    "sanctions",
+    "disruption",
+    "shortage",
+    "blockade"
+  ],
+  "nested_controls": {
+    "gap": 2,
+    "inner_splits": 3,
+    "outer_test_size": 26,
+    "outer_train_size": 200,
+    "ridge_alphas": [
+      0.1,
+      1.0,
+      10.0,
+      50.0,
+      200.0
+    ]
+  },
+  "positive_terms": [
+    "rally",
+    "rallies",
+    "rebound",
+    "rebounds",
+    "boom",
+    "expansion",
+    "growth",
+    "recovery",
+    "gains",
+    "record high",
+    "optimism",
+    "resilient",
+    "stabilise",
+    "stabilize",
+    "ceasefire",
+    "deal",
+    "agreement",
+    "surplus",
+    "easing"
+  ],
+  "question": "Does segregating The Guardian business-press text into positive growth/easing versus negative macro-stress polarity predict subsequent 2-week TLT bond returns beyond lagged returns and 20-year Treasury yield changes, while unsegregated keyword volume fails?",
+  "raw_end": "2025-12-31",
+  "raw_start": "2015-01-01",
+  "schema": "quantlab2.multisource-study-plan.v1",
+  "scope": "Retrospective current-vintage chronological evaluation using real Guardian business articles, FRED DGS20 Treasury yields, and Tiingo TLT total-return prices.",
+  "sources": [
+    "The Guardian Content API business/economics articles (4,400 dated articles, 2015-2025)",
+    "FRED / Federal Reserve 20-Year Treasury Constant Maturity yield (DGS20)",
+    "Tiingo daily adjusted prices for TLT (iShares 20+ Year Treasury Bond ETF)"
+  ],
+  "target": "next_2w_tlt_return",
+  "training": "2-week outcomes maturing on or before 2024-01-01T00:00:00Z (2015-2023)",
+  "transformations": [
+    "Extract deterministic non-overlapping positive_terms (growth/calm/easing) and negative_terms (stress/crisis/disruption) counts from each dated Guardian headline and trail text via quantlab.text_features.",
+    "Aggregate strictly trailing 28-day counts up to each Friday anchor: news_polarity_28d = (pos_28d - neg_28d) / (pos_28d + neg_28d + 1).",
+    "Compute unsegregated control rate on the exact same words: unsegregated_term_rate_28d = (pos_28d + neg_28d) / (articles_28d + 1).",
+    "Align FRED DGS20 1-week yield change (change_20y_pp) and Tiingo TLT 1-week lagged log return (lag_tlt_return) on or before each Friday close.",
+    "next_2w_tlt_return = log(TLT_{t+2w} / TLT_t), using Tiingo split/distribution-adjusted close."
+  ],
+  "unsegregated_features": [
+    "lag_tlt_return",
+    "change_20y_pp",
+    "unsegregated_term_rate_28d"
+  ]
+}

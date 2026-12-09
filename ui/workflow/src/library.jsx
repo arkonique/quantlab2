@@ -3,7 +3,7 @@ import {GROUPS,filterLibrary,libraryTree} from './library.js';
 
 function Star({filled}){return <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false" fill={filled?'currentColor':'none'} stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round"><path d="m12 3 2.8 5.7 6.3.9-4.5 4.4 1 6.2-5.6-3-5.6 3 1-6.2L3 9.6l6.2-.9Z"/></svg>;}
 
-export function NodeLibrary({items,query,setQuery,category,setCategory,includePaid,setIncludePaid,favorites,onFavorite,onAdd,quick=false,searchRef}){
+export function NodeLibrary({items,query,setQuery,category,setCategory,includePaid,setIncludePaid,favorites,onFavorite,onAdd,onCustomNodes,quick=false,searchRef}){
  const [favoriteOnly,setFavoriteOnly]=useState(false),[expanded,setExpanded]=useState(()=>new Set()),list=useRef(null);
  const results=useMemo(()=>filterLibrary(items,{query,category,favorites:favoriteOnly?favorites:null}),[items,query,category,favoriteOnly,favorites]);
  const tree=useMemo(()=>libraryTree(results),[results]),selected=new Set(favorites),scope=quick?'quick':'main';
@@ -24,7 +24,7 @@ export function NodeLibrary({items,query,setQuery,category,setCategory,includePa
  </div>;}
  return <>
   <header className="wf-library-header">
-   <div className="wf-library-heading">{!quick&&<h2>Node library</h2>}<span className="wf-library-count" role="status">{results.length} {results.length===1?'node':'nodes'}{searching?' found':''}{favoriteOnly?' · favorites':''}</span></div>
+   <div className="wf-library-heading">{!quick&&<h2>Node library</h2>}<span className="wf-library-count" role="status">{results.length} {results.length===1?'node':'nodes'}{searching?' found':''}{favoriteOnly?' · favorites':''}</span>{!quick&&onCustomNodes&&<button type="button" className="wf-custom-open" aria-label="Import custom node" title="Custom nodes · import or rescan" onClick={onCustomNodes}><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true" focusable="false"><path d="m8 6-5 6 5 6m8-12 5 6-5 6M12 8v8m-4-4h8"/></svg></button>}</div>
    <input ref={searchRef} aria-label={quick?'Search nodes to add':'Find sources, methods and tools'} type="search" value={query}
     onChange={event=>setQuery(event.target.value)} placeholder="Search nodes or categories" aria-controls={'wf-library-results-'+scope}
     onKeyDown={event=>{if(event.key==='ArrowDown'){event.preventDefault();focusFirst();}else if(event.key==='Enter'&&searching&&results.length){event.preventDefault();onAdd(results[0]);}}}/>

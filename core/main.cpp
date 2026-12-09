@@ -1,4 +1,26 @@
+#ifdef _WIN32
+#ifndef _CRT_SECURE_NO_WARNINGS
+#define _CRT_SECURE_NO_WARNINGS
+#endif
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#define boolean win32_rpc_boolean
+#include <windows.h>
+#include <d3d11.h>
+#include <dxgi.h>
+#include <d3dcompiler.h>
+#include <wrl/client.h>
+#undef boolean
+#undef small
+#undef near
+#undef far
+#endif
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <cstdint>
 #include <iomanip>
@@ -294,70 +316,105 @@ Value walk_forward(const Value& p) {
 #include "fx_models.hpp"
 #include "fx_ledger_models.hpp"
 #include "planning_models.hpp"
+#include "hardware_runtime.hpp"
+#include "engine_accelerators.hpp"
 
-int main() {
+static Value dispatch_request(const Value& request) {
+    require(request.kind==Value::Object,"request must be an object");
+    auto method=string(request,"method","");
+    auto p=request.has("params")?request.at("params"):Value::object();
+    require(p.kind==Value::Object,"params must be an object");
+    if(method=="pricing")return pricing(p);
+    else if(method=="implied_vol")return implied_vol(p);
+    else if(method=="binomial")return binomial(p);
+    else if(method=="monte_carlo")return monte_carlo(p);
+    else if(method=="risk")return risk(p);
+    else if(method=="portfolio")return portfolio(p);
+    else if(method=="backtest")return backtest(p);
+    else if(method=="factor")return factor(p);
+    else if(method=="event_study")return event_study(p);
+    else if(method=="walk_forward")return walk_forward(p);
+    else if(method=="rates_curve")return ql_rates::rates_curve(p);
+    else if(method=="bond")return ql_rates::bond(p);
+    else if(method=="swap")return ql_rates::swap(p);
+    else if(method=="option_models")return ql_rates::option_models(p);
+    else if(method=="sabr")return ql_rates::sabr(p);
+    else if(method=="factor_model")return ql_stats::factor_model(p);
+    else if(method=="linear_prediction")return ql_stats::linear_prediction(p);
+    else if(method=="forecast_comparison")return ql_stats::forecast_comparison(p);
+    else if(method=="covariance_model")return ql_stats::covariance_model(p);
+    else if(method=="garch")return ql_stats::garch(p);
+    else if(method=="risk_model")return ql_stats::risk_model(p);
+    else if(method=="portfolio_optimize")return ql_port::portfolio_optimize(p);
+    else if(method=="black_litterman")return ql_port::black_litterman(p);
+    else if(method=="hrp")return ql_port::hrp(p);
+    else if(method=="multi_asset_backtest")return ql_port::multi_asset_backtest(p);
+    else if(method=="performance")return ql_research::performance(p);
+    else if(method=="purged_cv")return ql_research::purged_cv(p);
+    else if(method=="multiple_testing")return ql_research::multiple_testing(p);
+    else if(method=="attribution")return ql_research::attribution(p);
+    else if(method=="execution_model")return ql_research::execution_model(p);
+    else if(method=="heston")return ql_advanced::heston(p);
+    else if(method=="finite_difference")return ql_advanced::finite_difference(p);
+    else if(method=="credit_survival")return ql_advanced::credit_survival(p);
+    else if(method=="kalman_filter")return ql_ts::kalman_filter(p);
+    else if(method=="stationarity")return ql_ts::stationarity(p);
+    else if(method=="ou_model")return ql_ts::ou_model(p);
+    else if(method=="risk_backtest")return ql_risk_validation::risk_backtest(p);
+    else if(method=="constrained_portfolio")return ql_constrained::constrained_portfolio(p);
+    else if(method=="nested_research")return ql_protocol::nested_research(p);
+    else if(method=="execution_backtest")return ql_protocol::execution_backtest(p);
+    else if(method=="portfolio_revalue")return ql_protocol::portfolio_revalue(p);
+    else if(method=="sabr_calibrate")return ql_calibration::sabr_calibrate(p);
+    else if(method=="heston_calibrate")return ql_calibration::heston_calibrate(p);
+    else if(method=="ssvi_surface")return ql_surface::ssvi_surface(p);
+    else if(method=="ssvi_calibrate")return ql_surface::ssvi_calibrate(p);
+    else if(method=="convex_surface")return ql_convex_surface::convex_surface(p);
+    else if(method=="overnight_coupon")return ql_overnight::overnight_coupon(p);
+    else if(method=="multicurve_swap")return ql_multicurve::multicurve_swap(p);
+    else if(method=="multicurve_bootstrap")return ql_multicurve::multicurve_bootstrap(p);
+    else if(method=="multicurve_quote_risk")return ql_multicurve::multicurve_quote_risk(p);
+    else if(method=="published_rates_curve")return ql_published_rates::published_rates_curve(p);
+    else if(method=="paper_portfolio")return ql_paper::paper_portfolio(p);
+    else if(method=="paper_rebalance")return ql_paper::paper_rebalance(p);
+    else if(method=="paper_monitor")return ql_monitor::paper_monitor(p);
+    else if(method=="currency_consolidation")return ql_fx::currency_consolidation(p);
+    else if(method=="fx_attribution")return ql_fx::fx_attribution(p);
+    else if(method=="fx_ledger_attribution")return ql_fx_ledger::fx_ledger_attribution(p);
+    else if(method=="multi_period_portfolio")return ql_plan::multi_period_portfolio(p);
+    else if(method=="hardware_info")return ql_hw::hardware_info(p);
+    else if(method=="gpu_benchmark")return ql_hw::gpu_benchmark(p);
+    else if(method=="text_polarity_batch")return ql_accel::text_polarity_batch(p);
+    else if(method=="raster_ndvi")return ql_accel::raster_ndvi(p);
+    else if(method=="table_transform")return ql_accel::table_transform(p);
+    else if(method=="evaluate_signal_rule")return ql_accel::evaluate_signal_rule(p);
+    else if(method=="version"){Value result=Value::object();result["version"]="1.1.1";result["engine"]="C++20 + OpenMP + DirectCompute";return result;}
+    else throw std::invalid_argument("unknown method: "+method);
+}
+
+int main(int argc, char** argv) {
+    (void)ql_hw::current_budget();
+    bool daemon = (argc >= 2 && std::string(argv[1]) == "--daemon");
+    if (daemon) {
+        std::string line;
+        while (std::getline(std::cin, line)) {
+            if (line.empty()) continue;
+            try {
+                require(line.size()<=32*1024*1024,"request exceeds 32 MiB");
+                auto request=json::Parser{line}.parse();
+                auto result=dispatch_request(request);
+                std::cout<<json::dump(result)<<'\n'<<std::flush;
+            } catch(const std::exception& e) {
+                Value err=Value::object();err["error"]=e.what();
+                std::cout<<json::dump(err)<<'\n'<<std::flush;
+            }
+        }
+        return 0;
+    }
     try {
         std::string input;input.reserve(4096);char block[8192];while(std::cin){std::cin.read(block,sizeof(block));input.append(block,static_cast<size_t>(std::cin.gcount()));require(input.size()<=32*1024*1024,"request exceeds 32 MiB");}
-        auto request=json::Parser{input}.parse();require(request.kind==Value::Object,"request must be an object");auto method=string(request,"method","");auto p=request.has("params")?request.at("params"):Value::object();require(p.kind==Value::Object,"params must be an object");
-        Value result;
-        if(method=="pricing")result=pricing(p);
-        else if(method=="implied_vol")result=implied_vol(p);
-        else if(method=="binomial")result=binomial(p);
-        else if(method=="monte_carlo")result=monte_carlo(p);
-        else if(method=="risk")result=risk(p);
-        else if(method=="portfolio")result=portfolio(p);
-        else if(method=="backtest")result=backtest(p);
-        else if(method=="factor")result=factor(p);
-        else if(method=="event_study")result=event_study(p);
-        else if(method=="walk_forward")result=walk_forward(p);
-        else if(method=="rates_curve")result=ql_rates::rates_curve(p);
-        else if(method=="bond")result=ql_rates::bond(p);
-        else if(method=="swap")result=ql_rates::swap(p);
-        else if(method=="option_models")result=ql_rates::option_models(p);
-        else if(method=="sabr")result=ql_rates::sabr(p);
-        else if(method=="factor_model")result=ql_stats::factor_model(p);
-        else if(method=="covariance_model")result=ql_stats::covariance_model(p);
-        else if(method=="garch")result=ql_stats::garch(p);
-        else if(method=="risk_model")result=ql_stats::risk_model(p);
-        else if(method=="portfolio_optimize")result=ql_port::portfolio_optimize(p);
-        else if(method=="black_litterman")result=ql_port::black_litterman(p);
-        else if(method=="hrp")result=ql_port::hrp(p);
-        else if(method=="multi_asset_backtest")result=ql_port::multi_asset_backtest(p);
-        else if(method=="performance")result=ql_research::performance(p);
-        else if(method=="purged_cv")result=ql_research::purged_cv(p);
-        else if(method=="multiple_testing")result=ql_research::multiple_testing(p);
-        else if(method=="attribution")result=ql_research::attribution(p);
-        else if(method=="execution_model")result=ql_research::execution_model(p);
-        else if(method=="heston")result=ql_advanced::heston(p);
-        else if(method=="finite_difference")result=ql_advanced::finite_difference(p);
-        else if(method=="credit_survival")result=ql_advanced::credit_survival(p);
-        else if(method=="kalman_filter")result=ql_ts::kalman_filter(p);
-        else if(method=="stationarity")result=ql_ts::stationarity(p);
-        else if(method=="ou_model")result=ql_ts::ou_model(p);
-        else if(method=="risk_backtest")result=ql_risk_validation::risk_backtest(p);
-        else if(method=="constrained_portfolio")result=ql_constrained::constrained_portfolio(p);
-        else if(method=="nested_research")result=ql_protocol::nested_research(p);
-        else if(method=="execution_backtest")result=ql_protocol::execution_backtest(p);
-        else if(method=="portfolio_revalue")result=ql_protocol::portfolio_revalue(p);
-        else if(method=="sabr_calibrate")result=ql_calibration::sabr_calibrate(p);
-        else if(method=="heston_calibrate")result=ql_calibration::heston_calibrate(p);
-        else if(method=="ssvi_surface")result=ql_surface::ssvi_surface(p);
-        else if(method=="ssvi_calibrate")result=ql_surface::ssvi_calibrate(p);
-        else if(method=="convex_surface")result=ql_convex_surface::convex_surface(p);
-        else if(method=="overnight_coupon")result=ql_overnight::overnight_coupon(p);
-        else if(method=="multicurve_swap")result=ql_multicurve::multicurve_swap(p);
-        else if(method=="multicurve_bootstrap")result=ql_multicurve::multicurve_bootstrap(p);
-        else if(method=="multicurve_quote_risk")result=ql_multicurve::multicurve_quote_risk(p);
-        else if(method=="published_rates_curve")result=ql_published_rates::published_rates_curve(p);
-        else if(method=="paper_portfolio")result=ql_paper::paper_portfolio(p);
-        else if(method=="paper_rebalance")result=ql_paper::paper_rebalance(p);
-        else if(method=="paper_monitor")result=ql_monitor::paper_monitor(p);
-        else if(method=="currency_consolidation")result=ql_fx::currency_consolidation(p);
-        else if(method=="fx_attribution")result=ql_fx::fx_attribution(p);
-        else if(method=="fx_ledger_attribution")result=ql_fx_ledger::fx_ledger_attribution(p);
-        else if(method=="multi_period_portfolio")result=ql_plan::multi_period_portfolio(p);
-        else if(method=="version"){result=Value::object();result["version"]="0.11.2";result["engine"]="C++20";}
-        else throw std::invalid_argument("unknown method: "+method);
+        auto request=json::Parser{input}.parse();
+        auto result=dispatch_request(request);
         std::cout<<json::dump(result)<<'\n';return 0;
     }catch(const std::exception& e){Value err=Value::object();err["error"]=e.what();std::cout<<json::dump(err)<<'\n';return 2;}
 }

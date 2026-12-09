@@ -27,6 +27,8 @@ import zipfile
 PREFIX = "QuantLab2/"
 MANIFEST = "MANIFEST.sha256.json"
 SETTINGS = "quantlab-installed.json"
+USER_PATHS = "quantlab-user-paths.json"
+USER_FOLDERS = ("saves", "cache", "workflows", "custom_nodes", "listeners", "config", "exports", "blobs", "engines")
 RUNTIME = "quantlab-installed.py"
 MAX_FILES = 20000
 MAX_FILE_BYTES = 512 * 1024 * 1024
@@ -87,6 +89,56 @@ def _safe_existing_path(path):
             raise InstallerError("Installation paths cannot contain symlinks or reparse points.")
         if item != path and not stat.S_ISDIR(info.st_mode):
             raise InstallerError("An installation path has a file in place of a directory.")
+
+
+def _saved_state(path, schema):
+    _safe_existing_path(path)
+    try:
+        if not path.is_file() or path.stat().st_size > 16384:
+            raise ValueError
+        document = json.loads(path.read_text(encoding="utf-8-sig"), object_pairs_hook=_unique_object)
+        value = document["state_directory"]
+        if (set(document) != {"schema", "state_directory"} or document.get("schema") != schema or not isinstance(value, str) or not value
+                or any(ord(c) < 32 for c in value) or not Path(value).is_absolute()):
+            raise ValueError
+        return _absolute(value)
+    except (OSError, ValueError, KeyError, TypeError):
+        raise InstallerError("Saved user-folder settings are invalid; restore those settings or choose another install folder.") from None
+
+
+def default_state_directory(install_root):
+    root = _absolute(install_root)
+    preference = root / USER_PATHS
+    if preference.exists():
+        return _saved_state(preference, "quantlab2.user-paths.v1")
+    apps = root / "app"
+    if apps.is_dir():
+        versions = [item for item in apps.iterdir() if item.is_dir() and VERSION.fullmatch(item.name)]
+        versions.sort(key=lambda item: tuple(int(n) for n in item.name.split("-")[0].split("+")[0].split(".")), reverse=True)
+        for version in versions:
+            settings = version / SETTINGS
+            if settings.exists():
+                return _saved_state(settings, "quantlab2.installed.v1")
+    local = Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData/Local"))
+    return _absolute(local / "QuantLab2/state")
+
+
+def _remember_state(install_root, state):
+    """Update only the installer's small preference, never an existing user home."""
+    target = install_root / USER_PATHS
+    _safe_existing_path(target)
+    data = (json.dumps({"schema": "quantlab2.user-paths.v1", "state_directory": str(state)}, indent=2) + "\n").encode()
+    if target.exists():
+        _saved_state(target, "quantlab2.user-paths.v1")
+        if target.read_bytes() == data:
+            return
+    with tempfile.NamedTemporaryFile(dir=install_root, prefix=".user-paths-", delete=False) as stream:
+        temporary = Path(stream.name)
+        stream.write(data)
+    try:
+        os.replace(temporary, target)
+    finally:
+        temporary.unlink(missing_ok=True)
 
 
 def _relative_name(name):
@@ -383,19 +435,19 @@ def install_solver(installed, python, skip):
         return False
 
 
-LAUNCH_CODE = '''"""Generated per-user QuantLab2 launcher; no credentials are stored here."""
+LAUNCH_CODE = '''"""Generated per-user QuantLab2 desktop/terminal launcher; no credentials are stored here."""
 import json, os, pathlib, runpy, subprocess, sys
 root = pathlib.Path(__file__).resolve().parent
 settings = json.loads((root / "quantlab-installed.json").read_text(encoding="utf-8"))
 state = settings["state_directory"]
 args = sys.argv[1:]
 native = root / "build" / "QuantLab2.exe"
-if not args and native.is_file():
+if not args:
+    if not native.is_file():
+        raise SystemExit("QuantLab2 Desktop binary (build/QuantLab2.exe) is missing; rebuild or repair this installation.")
     raise SystemExit(subprocess.call([str(native), "--home", state, "--python", sys.executable,
                                      "--app-root", str(root)], cwd=root))
-if args == ["--web"] or not args:
-    args = ["serve", "--port", "0", "--open"]
-elif args == ["--shell"]:
+if args == ["--shell"]:
     args = ["shell"]
 os.chdir(root)
 os.environ["QUANTLAB_HOME"] = state
@@ -409,48 +461,61 @@ def launcher_files(state):
     files = {SETTINGS: (json.dumps({"schema": "quantlab2.installed.v1",
                                    "state_directory": str(state)}, indent=2) + "\n").encode(),
              RUNTIME: LAUNCH_CODE.encode()}
-    for name, argument in (("QuantLab2.cmd", ""), ("QuantLab2-Web.cmd", "--web "),
-                           ("QuantLab2-Terminal.cmd", "--shell ")):
+    for name, argument in (("QuantLab2.cmd", ""), ("QuantLab2-Terminal.cmd", "--shell ")):
         files[name] = ("@echo off\r\nsetlocal DisableDelayedExpansion\r\n"
                        '"%~dp0.venv\\Scripts\\python.exe" -I "%~dp0quantlab-installed.py" '
                        + argument + "%*\r\n").encode()
     return files
 
 
-def create_shortcuts(installed, version):
-    if os.name != "nt":
+def create_shortcuts(installed, version, *, start_menu=True, desktop=True):
+    if os.name != "nt" or (not start_menu and not desktop):
         return False
-    appdata = os.environ.get("APPDATA")
-    if not appdata:
-        raise InstallerError("Windows did not provide a per-user Start Menu location.")
-    folder = _absolute(appdata) / "Microsoft/Windows/Start Menu/Programs/QuantLab2"
-    _safe_existing_path(folder)
-    folder.mkdir(parents=True, exist_ok=True)
     links = []
-    for suffix, launcher in (("", "QuantLab2.cmd"), (" Web", "QuantLab2-Web.cmd"),
-                             (" Terminal", "QuantLab2-Terminal.cmd")):
-        link = folder / f"QuantLab2 {version}{suffix}.lnk"
-        _safe_existing_path(link)
-        target, arguments = installed / launcher, ""
-        native = installed / "build/QuantLab2.exe"
-        if not suffix and native.is_file():
-            target = native
-            settings = json.loads((installed / SETTINGS).read_text(encoding="utf-8"))
-            arguments = subprocess.list2cmdline(["--home", settings["state_directory"],
-                                                 "--python", str(_venv_python(installed / ".venv")),
-                                                 "--app-root", str(installed)])
-        links.append({"link": str(link), "target": str(target), "arguments": arguments,
-                      "working": str(installed)})
+    native = installed / "build/QuantLab2.exe"
+    icon_loc = f"{native},0" if native.is_file() else ""
+    settings = json.loads((installed / SETTINGS).read_text(encoding="utf-8"))
+    native_args = subprocess.list2cmdline(["--home", settings["state_directory"],
+                                           "--python", str(_venv_python(installed / ".venv")),
+                                           "--app-root", str(installed)])
+    if start_menu:
+        appdata = os.environ.get("APPDATA")
+        if not appdata:
+            raise InstallerError("Windows did not provide a per-user Start Menu location.")
+        folder = _absolute(appdata) / "Microsoft/Windows/Start Menu/Programs/QuantLab2"
+        _safe_existing_path(folder)
+        folder.mkdir(parents=True, exist_ok=True)
+        for suffix, launcher in (("", "QuantLab2.cmd"), (" Terminal", "QuantLab2-Terminal.cmd")):
+            link = folder / f"QuantLab2 {version}{suffix}.lnk"
+            _safe_existing_path(link)
+            target, arguments = installed / launcher, ""
+            if not suffix and native.is_file():
+                target = native
+                arguments = native_args
+            links.append({"link": str(link), "target": str(target), "arguments": arguments,
+                          "working": str(installed), "icon": icon_loc if not suffix else ""})
+    if desktop:
+        desktop_dir = Path.home() / "Desktop"
+        if desktop_dir.is_dir():
+            dlink = desktop_dir / "QuantLab2.lnk"
+            _safe_existing_path(dlink)
+            target = native if native.is_file() else (installed / "QuantLab2.cmd")
+            arguments = native_args if native.is_file() else ""
+            links.append({"link": str(dlink), "target": str(target), "arguments": arguments,
+                          "working": str(installed), "icon": icon_loc, "overwrite": True})
+    if not links:
+        return False
     # Path data is stdin JSON, never interpolated into PowerShell code.
     script = ("$ErrorActionPreference='Stop';"
               "$items=ConvertFrom-Json ([Console]::In.ReadToEnd());"
               "$shell=New-Object -ComObject WScript.Shell;foreach($item in $items){"
               "$shortcut=$shell.CreateShortcut($item.link);"
-              "if((Test-Path -LiteralPath $item.link) -and "
+              "if((-not $item.overwrite) -and (Test-Path -LiteralPath $item.link) -and "
               "($shortcut.TargetPath -ne $item.target -or $shortcut.Arguments -ne $item.arguments))"
               "{throw 'Shortcut conflict'};"
               "$shortcut.TargetPath=$item.target;$shortcut.Arguments=$item.arguments;"
               "$shortcut.WorkingDirectory=$item.working;"
+              "if($item.icon){$shortcut.IconLocation=$item.icon};"
               "$shortcut.Save()}")
     result = subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", script],
                             input=json.dumps(links).encode(), stdout=subprocess.PIPE,
@@ -471,7 +536,7 @@ def install(args):
         raise InstallerError("Choose install, disabled or keep for IBKR setup.")
     archive_path = _absolute(args.archive)
     install_root = _absolute(args.install_root)
-    state = _absolute(args.state_directory)
+    state = _absolute(args.state_directory) if args.state_directory else default_state_directory(install_root)
     apps = install_root / "app"
     for path in (archive_path, install_root, apps, state):
         _safe_existing_path(path)
@@ -479,6 +544,14 @@ def install(args):
         raise InstallerError("The application and state locations must be directories.")
     if state.is_relative_to(apps) or install_root.is_relative_to(state):
         raise InstallerError("Application versions and persistent state must use separate directories.")
+    for folder in USER_FOLDERS:
+        path = state / folder
+        _safe_existing_path(path)
+        if path.exists() and not path.is_dir():
+            raise InstallerError("A user-content folder is occupied by an existing file.")
+    preference = install_root / USER_PATHS
+    if preference.exists():
+        _saved_state(preference, "quantlab2.user-paths.v1")
     if args.api_config:
         config = _absolute(args.api_config)
         _safe_existing_path(config)
@@ -509,8 +582,17 @@ def install(args):
             if not (installed / name).exists():
                 _new_file(installed / name, data)
     state.mkdir(parents=True, exist_ok=True)
+    for folder in USER_FOLDERS:
+        (state / folder).mkdir(exist_ok=True)
+    compute_saved = _configure_compute(state, args)
     python = ensure_environment(installed)
     solver = install_solver(installed, python, args.skip_solver)
+    cython_installed = False
+    if getattr(args, "install_cython", False):
+        _progress("Installing optional Cython compiler into the private QuantLab2 environment.")
+        _run([str(python), "-m", "pip", "install", "--disable-pip-version-check", "cython"],
+             installed, "Optional Cython installation did not finish; native AST-to-C++20 compiler remains active.", timeout=300)
+        cython_installed = True
     imported = False
     if args.api_config:
         _progress("Importing selected API configuration into the separate state directory.")
@@ -520,8 +602,11 @@ def install(args):
              timeout=120)
         imported = True
     ibkr = configure_ibkr(installed, python, state, ibkr_mode)
-    shortcuts = False if args.no_shortcuts else create_shortcuts(installed, release.version)
+    want_start_menu = (not args.no_shortcuts) and (not getattr(args, "no_start_menu", False))
+    want_desktop = (not args.no_shortcuts) and (not getattr(args, "no_desktop_shortcut", False))
+    shortcuts = False if (not want_start_menu and not want_desktop) else create_shortcuts(installed, release.version, start_menu=want_start_menu, desktop=want_desktop)
     desktop = (installed / "build/QuantLab2.exe").is_file()
+    _remember_state(install_root, state)
     if not args.no_launch:
         _progress("Opening QuantLab2.")
         subprocess.Popen([str(python), "-I", str(installed / RUNTIME)], cwd=installed,
@@ -530,11 +615,56 @@ def install(args):
                          creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     return {"ok": True, "installed_dir": str(installed), "state_directory": str(state),
             "launcher": str(installed / "QuantLab2.cmd"), "version": release.version,
-            "web_launcher": str(installed / "QuantLab2-Web.cmd"),
             "shell_launcher": str(installed / "QuantLab2-Terminal.cmd"),
-            "desktop_available": desktop, "solver_installed": solver,
+            "desktop_available": desktop, "solver_installed": solver, "cython_installed": cython_installed,
+            "compute_config": compute_saved,
             "config_imported": imported, "shortcuts_created": shortcuts, "ibkr": ibkr,
             "launched": not args.no_launch}
+
+
+def _configure_compute(state: Path, args) -> dict:
+    """Persist hardware/compute limits into <UserData>/config/compute.json."""
+    target = state / "config" / "compute.json"
+    _safe_existing_path(target)
+    existing = {}
+    if target.is_file():
+        try:
+            existing = json.loads(target.read_text(encoding="utf-8-sig"))
+        except Exception:
+            existing = {}
+    logical = max(1, os.cpu_count() or 4)
+    default_threads = max(1, logical - 1) if logical > 4 else logical
+    threads = args.cpu_threads if getattr(args, "cpu_threads", None) is not None else int(existing.get("cpu_threads", default_threads))
+    if not 1 <= threads <= max(logical, 256):
+        raise InstallerError(f"CPU threads must be between 1 and {max(logical, 256)}.")
+    mem_mb = args.max_memory_mb if getattr(args, "max_memory_mb", None) is not None else int(existing.get("max_memory_mb", 8192))
+    if not 256 <= mem_mb <= 1024 * 1024:
+        raise InstallerError("Max memory must be at least 256 MB.")
+    gpu_mode = getattr(args, "gpu_mode", None) or str(existing.get("gpu_mode", "auto"))
+    if gpu_mode not in {"auto", "gpu", "cpu_only"}:
+        raise InstallerError("GPU mode must be auto, gpu, or cpu_only.")
+    gpu_device = args.gpu_device if getattr(args, "gpu_device", None) is not None else int(existing.get("gpu_device_index", -1))
+    gpu_name = getattr(args, "gpu_name", None) or str(existing.get("gpu_device_name", "CPU Only" if gpu_mode == "cpu_only" else "Auto"))
+    document = {
+        "schema": "quantlab2.compute-config.v1",
+        "cpu_threads": int(threads),
+        "max_memory_mb": int(mem_mb),
+        "gpu_enabled": gpu_mode != "cpu_only",
+        "gpu_mode": gpu_mode,
+        "gpu_device_index": int(gpu_device),
+        "gpu_device_name": str(gpu_name)[:200],
+        "compile_user_python": bool(existing.get("compile_user_python", True)),
+    }
+    data = (json.dumps(document, indent=2) + "\n").encode("utf-8")
+    with tempfile.NamedTemporaryFile(dir=target.parent, prefix=".compute-", delete=False) as stream:
+        tmp = Path(stream.name)
+        stream.write(data)
+    try:
+        os.replace(tmp, target)
+    finally:
+        if tmp.exists():
+            tmp.unlink(missing_ok=True)
+    return document
 
 
 def parser():
@@ -542,13 +672,21 @@ def parser():
     result = argparse.ArgumentParser(description=__doc__)
     result.add_argument("--archive", required=True)
     result.add_argument("--install-root", default=str(local))
-    result.add_argument("--state-directory", default=str(local / "state"))
+    result.add_argument("--state-directory", help="All user content; defaults to the previous installation's folder, then LocalAppData/QuantLab2/state")
     result.add_argument("--api-config")
+    result.add_argument("--cpu-threads", type=int, help="Maximum CPU threads for C++20 engine OpenMP pools")
+    result.add_argument("--max-memory-mb", type=int, help="Maximum memory budget in MB for native computation")
+    result.add_argument("--gpu-mode", choices=("auto", "gpu", "cpu_only"), help="DirectCompute GPU acceleration mode")
+    result.add_argument("--gpu-device", type=int, help="DXGI GPU adapter index (-1 for Auto)")
+    result.add_argument("--gpu-name", help="Display name of selected GPU adapter")
     result.add_argument("--ibkr", choices=("install", "disabled", "keep"), default="keep",
                         help="Install managed IBKR Gateway, disable IBKR, or keep the existing choice")
     result.add_argument("--skip-solver", action="store_true", help="Offline QA: leave optional solver uninstalled")
+    result.add_argument("--install-cython", action="store_true", help="Install optional Cython C++ accelerator in private venv")
     result.add_argument("--no-launch", action="store_true")
     result.add_argument("--no-shortcuts", action="store_true")
+    result.add_argument("--no-start-menu", action="store_true", help="Do not create Start Menu shortcuts")
+    result.add_argument("--no-desktop-shortcut", action="store_true", help="Do not create a Desktop shortcut")
     return result
 
 

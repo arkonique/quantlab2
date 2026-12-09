@@ -40,6 +40,6 @@ export function preferredOutput(run){
  const last=predicate=>terminal.findLast(predicate);
  const plot=last(step=>graph.nodes.find(node=>node.id===step.step_id)?.operation==='plot'&&id(step.output?.plot_id));
  if(plot)return {nodeId:plot.step_id,dock:'chart',plotId:plot.output.plot_id};
- const data=last(step=>id(step.output?.dataset_id)||id(step.output?.experiment_id));
+ const data=last(step=>id(step.output?.dataset_id)||id(step.output?.experiment_id)||graph.nodes.find(node=>node.id===step.step_id)?.operation==='custom_node'&&step.output?.kind==='custom_node'&&id(step.output?.script_id));
  return data?{nodeId:data.step_id,dock:'data'}:null;
 }

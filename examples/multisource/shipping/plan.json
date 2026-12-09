@@ -1,0 +1,33 @@
+{
+  "schema": "quantlab2.multisource-study-plan.v1",
+  "id": "shipping_brent",
+  "name": "Panama shipping disruption and subsequent Brent prices",
+  "written_before_model_execution": true,
+  "model_results_inspected_before_plan": false,
+  "question": "Does a fall in weekly Panama Canal transits associate with a higher next-week Brent spot-price log return, and improve a frozen chronological holdout over a lagged-oil-return baseline?",
+  "directional_hypothesis": "The shipping_shock coefficient is positive. A positive shock denotes fewer transits than in the preceding week.",
+  "scope": "Retrospective descriptive association and calendar holdout using real revised histories. Historical point-in-time tradability is not established.",
+  "sources": ["IMF PortWatch Panama Canal n_total", "Open-Meteo ECMWF ERA5 precipitation near Gatun Lake", "EIA Brent daily spot prices distributed by FRED"],
+  "frequency": "Nonoverlapping Monday-to-Sunday UTC weeks",
+  "raw_start": "2022-12-19",
+  "raw_end": "2024-12-29",
+  "first_feature_week": "2023-01-02",
+  "training": "Outcome weeks ending at or before 2024-01-01T00:00:00Z",
+  "holdout": "Outcome weeks starting at or after 2024-01-01T00:00:00Z",
+  "baseline_features": ["brent_return"],
+  "augmented_features": ["brent_return", "shipping_shock", "rainfall_100mm"],
+  "target": "next_brent_return",
+  "transformations": [
+    "Require all seven shipping and precipitation daily observations for each complete UTC week.",
+    "Sum reported daily transits and precipitation. Do not fill missing daily records or values.",
+    "Use the last strictly positive reported Brent observation within each week, requiring at least three reported daily prices; do not fill holiday gaps.",
+    "brent_return = log(current_week_last_brent / previous_week_last_brent).",
+    "shipping_shock = -log(current_week_transit_sum / previous_week_transit_sum).",
+    "rainfall_100mm = current_week_precipitation_sum_mm / 100.",
+    "next_brent_return = log(next_week_last_brent / current_week_last_brent).",
+    "Use only complete adjacent weeks. event_time is the outcome-week start and label_end is its exclusive end, both calendar anchors rather than asserted publication or execution times."
+  ],
+  "fit": {"method": "factor_model", "intercept": true, "hac_lags": 4, "small_sample": true},
+  "evaluation": ["Freeze both sets of 2023 coefficients; do not refit on 2024.", "Compare holdout mean squared and mean absolute errors against the same observed targets.", "Inspect the prespecified shipping coefficient sign and HAC uncertainty; do not select alternative lags or features after scoring.", "Demonstrate that unknown historical publication clocks make the strict point-in-time binding ineligible."],
+  "limitations": ["No historical publication timestamps are asserted for revised PortWatch, ERA5 or FRED observations.", "Brent spot-price changes are not futures, ETF or executed trading returns; no tradability, costs or profit claim is made.", "Panama is one route; declining transit counts can reflect restrictions, demand, rerouting or data revisions.", "One ERA5 grid cell near Gatun Lake does not measure basin rainfall, reservoir levels or a rain gauge.", "HAC inference and one two-year split do not establish causality or robust forecasting performance."]
+}

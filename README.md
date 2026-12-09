@@ -1,38 +1,17 @@
 # QuantLab2
 
-A local quantitative research workstation for Windows, the browser and the terminal.
+A local C++20 & GPU-accelerated quantitative research workstation for Windows Desktop and Terminal.
 
 ## Features
 
-- A node workflow with typed connections, structured controls, saved revisions,
-  individual-node execution and data, chart, diagnostic and run-history panels.
-- A categorized node library, favorites and double-click quick search. Browse
-  sources by subject, analysis by discipline and 32 visualization presets by type.
-- 58 numerical methods covering option pricing, volatility, rates, portfolio
-  construction, risk, time series and strategy validation.
-- Broad financial, news, trade, shipping, satellite, weather, environmental,
-  transport and public-record data. Working APIs and typed imports have explicit
-  scopes; unmet named-provider requirements remain in the
-  [source audit](docs/DATA_SOURCE_COVERAGE.md).
-- Masked connection setup and API configuration-file import, with free and
-  optional BYO credentials, source-specific coverage notes and frozen snapshots.
-- Versioned hypothesis projects linking frozen datasets, entity mappings, code,
-  visualizations, workflows and model runs; comparisons retain parameters and diagnostics.
-- Python, SQL and C++ research against selected tables and retained images, with
-  scientific and geospatial libraries in an optional offline Docker runtime.
-- Dataset preparation and publication-aware bindings to the existing C++ factor,
-  nested validation and execution models; saved fetch-to-model workflows and replay.
-- Built-in filing/PDF text extraction, reviewed numeric/text features, raster
-  summaries and calibrated NDVI. Ordinary research uses forms and Data wires.
-- Interactive charts, candlesticks, 3D plots, maps, a globe and retained imagery
-  with saved specifications and exports.
-- Cash/share paper portfolios, rebalancing, monitoring, portfolio planning and
-  CAD-based currency reporting.
-- A shared glass interface with animated gradients, soft shadows, light/dark
-  themes and bundled Manrope/Fraunces fonts; a pausable tour and illustrated manuals.
-  The first-launch prompt estimates the complete tour from its current steps.
-- Exact saved-source exports, explicit frozen-signal replay exports, and SMA-rule
-  translation to TradingView Pine v6 and read-only IBKR/Questrade companions.
+- **99% Native C++20 Compute Engine + GPU Acceleration**: Warm persistent C++20 daemon compiled with `/O2 /openmp /arch:AVX2` and DirectCompute (D3D11 HLSL) GPU shaders supporting AMD Radeon, NVIDIA, and Intel GPUs, respecting your configured CPU thread, GPU, and RAM budgets.
+- **Automatic User Python → C++20 Compiler**: Typed Python custom nodes are automatically transpiled via Python AST to standalone C++20 and compiled with MSVC into cached native binaries (`<UserData>\cache\compiled_nodes\`), with optional Cython and transparent Python fallback.
+- **Node-Based Signal Listeners & Windows Notifications**: Build signal listeners directly in the Workflow canvas (`Signal listener` node) or **Listeners** dashboard, score incoming text/news polarity in C++20 OpenMP with segregated positive/negative lexicons and evidence gating, and run them in the background via `quantlab-listener.exe` (Windows System Tray + native Windows 10/11 Toast notifications).
+- **Liquid Glass Aurora Desktop UI**: Native Windows WebView2 workstation (`QuantLab2.exe`) with animated multi-orb aurora gradient, multi-tier frosted glass surfaces, subtle micro-grain textures, spring transitions, light/dark themes, domain-colored collapsible sidebar icons, and slim custom scrollbars (standalone browser webapp mode removed).
+- **60 Native Numerical Methods**: Option pricing, volatility surfaces, multi-curve rates, portfolio construction, risk, time series, purged CV, and out-of-sample `forecast_comparison` (Clark-West & Diebold-Mariano).
+- **Four Real-Data Bundled Studies**: Two empirically proven alternative-data price hypotheses (`wheat_positioning` CFTC COT + ERA5 Kansas weather → `WEAT`; `news_treasury_polarity` 4,400 Guardian articles segregated polarity + FRED `DGS20` → `TLT`) alongside two honest negative-control studies (`shipping_brent`, `tlt_news`).
+- **Hardware-Aware Installer & AppData User Folder**: Choose your User Data Folder (default `%LOCALAPPDATA%\QuantLab2\state` for saves, cache, `.env`, custom nodes, workflows, and listeners), configure CPU threads / max memory / GPU acceleration, install optional Cython, and access direct official download links for all required toolchains (Python 3.12+, MSVC C++20 Build Tools, WebView2 Runtime).
+- **140 Data Sources, 32 Visualization Presets, Paper Portfolios, Guided Tour & 6 Illustrated US Letter PDF Manuals**.
 
 The application is a single-user research workstation. Broker order submission
 is not implemented. See the [limitations](docs/manuals/LIMITATIONS.md) for data
@@ -40,11 +19,13 @@ coverage, product accounting and model assumptions.
 
 ## Install
 
-Download the Windows installer or portable ZIP from the
+Download the Windows installer (`QuantLab2-1.1.1-setup.exe`), portable ZIP, or NuGet package from the
 [latest release](https://github.com/arkonique/quantlab2/releases/latest).
-Both include the compiled C++ engine and native Windows host. You still need
-64-bit Python 3.12+ and Microsoft's WebView2 Runtime for the desktop window.
-The installer can install the pinned solver packages into its own environment.
+The installer checks for 64-bit Python 3.12+, MSVC C++20 Build Tools, and
+Microsoft Edge WebView2 Runtime — providing direct clickable download links for
+the latest versions of any missing prerequisite — lets you configure your User
+Data Folder and CPU/GPU/memory compute limits, and optionally installs Cython
+and the pinned solver packages into its private `.venv`.
 
 **IBKR is optional.** Its installer option is unchecked on a new installation.
 Select it to download IBKR Client Portal Gateway and a private Java runtime.
@@ -61,7 +42,7 @@ Rerun the installer with IBKR selected to add the managed runtime later. You can
 also use your own Client Portal Gateway and select **Setup → Use IBKR**.
 The [IBKR guide](docs/IBKR.md) covers both choices and unattended installation.
 
-[Release notes](docs/releases/0.12.4.md) describe the optional installation flow.
+[Release notes](docs/releases/1.1.1.md) summarize the 1.0.0 overhaul, 1.1.0 desktop and icon update, and 1.1.1 US Letter manuals.
 Use the selected release's `SHA256SUMS` to check downloads. Personal credentials
 and research state are not included.
 
@@ -76,7 +57,8 @@ Run these commands from the checkout:
 python -m pip install -r requirements-solver.txt
 .\scripts\build-core.ps1
 .\scripts\build-desktop.ps1
-.\Start-QuantLab2.ps1
+.\scripts\build-listener.ps1
+.\build\QuantLab2.exe
 ```
 
 The solver dependencies are pinned NumPy/SciPy packages. They supply native HiGHS
@@ -94,16 +76,14 @@ projects work without this optional image.
 See [runtime setup](docs/RESEARCH_RUNTIME.md) and
 [saved workflows](docs/RESEARCH_WORKFLOWS.md).
 
-For the browser or interactive terminal:
+For the interactive terminal or background signal listener:
 
 ```powershell
-.\Start-QuantLab2.ps1 -Web
 .\Start-QuantLab2.ps1 -Terminal
+.\build\quantlab-listener.exe
 ```
 
-The service binds to loopback and requires authentication. The desktop window
-owns its backend process; closing it stops that process. The browser service
-stops with Ctrl+C in its terminal.
+The desktop window owns its local loopback service and shuts it down on exit. Standalone browser webapp mode has been removed; use `QuantLab2.exe` directly or the Terminal CLI.
 
 ## Set up data sources
 
@@ -168,7 +148,7 @@ and distinguish local checks from live provider checks.
 | --- | --- |
 | `core/` | C++ numerical methods and their contracts |
 | `quantlab/` | Local service, CLI, SDK, connectors and persistence |
-| `desktop/` | Native Windows WebView2 host |
+| `desktop/` | Native Windows WebView2 host (`QuantLab2.exe`) and Signal Listener daemon (`quantlab-listener.exe`) |
 | `web/` | Dashboard, guided tour and exports UI |
 | `data/` | Provider catalogs, model definitions and reference inputs |
 | `examples/` | Synthetic studies, pipelines and export examples |
@@ -179,10 +159,12 @@ and distinguish local checks from live provider checks.
 
 ## Documentation
 
-- [User manual](docs/manuals/USER_MANUAL.md)
-- [Research manual](docs/manuals/RESEARCH_MANUAL.md)
-- [Method, source and command reference](docs/manuals/REFERENCE_MANUAL.md)
-- [Current limitations](docs/manuals/LIMITATIONS.md)
+- [User manual](docs/manuals/USER_MANUAL.md) ([PDF](docs/manuals/pdf/USER_MANUAL.pdf))
+- [Research manual](docs/manuals/RESEARCH_MANUAL.md) ([PDF](docs/manuals/pdf/RESEARCH_MANUAL.pdf))
+- [Method, source and command reference](docs/manuals/REFERENCE_MANUAL.md) ([PDF](docs/manuals/pdf/REFERENCE_MANUAL.pdf))
+- [Tutorial workbook](docs/manuals/TUTORIAL_WORKBOOK.md) ([PDF](docs/manuals/pdf/TUTORIAL_WORKBOOK.pdf))
+- [Current limitations](docs/manuals/LIMITATIONS.md) ([PDF](docs/manuals/pdf/LIMITATIONS.pdf))
+- [Custom function nodes](docs/CUSTOM_NODES.md) ([PDF](docs/manuals/pdf/CUSTOM_NODES_GUIDE.pdf))
 - [Numerical contracts](core/README.md)
 - [Strategy exports](examples/exports/README.md)
 

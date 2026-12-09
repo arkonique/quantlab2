@@ -1,14 +1,15 @@
 {
   "schema": "quantlab2.manual-pdf-validation.v1",
   "status": "passed",
-  "version": "0.12.4",
+  "version": "0.12.5",
   "build_date": "2026-12-08",
+  "reviewed_at": "2026-12-09T03:22:48.184339+00:00",
   "coverage": {
-    "methods": 58,
+    "methods": 59,
     "sources": 140,
     "commands": 110,
-    "steps": 433,
-    "chapters": 14
+    "steps": 434,
+    "chapters": 15
   },
   "estimated_minutes": {
     "min": 210,
@@ -17,59 +18,56 @@
   "files": [
     {
       "filename": "USER_MANUAL.pdf",
-      "pages": 27,
-      "bytes": 5515842,
-      "sha256": "d707ed771501b5f180ef0872476d5118c23d06f34585ee03fcb9784e96f41892",
-      "extracted_characters": 46870,
-      "source_markdown_sha256": "56e1426a925de1c616060bd3e983a5bb2b53751320e481a6a600cc25fa48a4b4"
+      "pages": 35,
+      "bytes": 5780332,
+      "sha256": "9fe014bbcd37bbbb6df26cbb18a3c8bb04f80ad942864a5da923ac2b5a3b2fcc",
+      "extracted_characters": 52128,
+      "source_markdown_sha256": "0a5f27595172a52d7a0fecefeb5bac85f2e29bbb62c6a374124e1aedaf38d26c"
     },
     {
       "filename": "RESEARCH_MANUAL.pdf",
-      "pages": 18,
-      "bytes": 2517160,
-      "sha256": "68eab6ecef76bcebe2ce2f436c39ae1baa3d82d023c8df16abb26f997e831fff",
-      "extracted_characters": 37194,
-      "source_markdown_sha256": "3ab6d85ece3b1e9d0342a48baeb14a45cf573b8861e96e285a43ee66ad213f18"
+      "pages": 28,
+      "bytes": 3523199,
+      "sha256": "71b7f340a33a7cf090e0dc94117f8ffe8b6a00baf64f0b8e92b65bcc03cadb60",
+      "extracted_characters": 45907,
+      "source_markdown_sha256": "611d42c9a42d2eacdfb6c880f4e1389f784bc840e3687b78d23a30012b4202b5"
     },
     {
       "filename": "REFERENCE_MANUAL.pdf",
       "pages": 281,
-      "bytes": 1647678,
-      "sha256": "9ed3285c1b5017ce9b382abd1ec03ee4c5712dc2761cf1b939cc86132094b233",
-      "extracted_characters": 447306,
-      "source_markdown_sha256": "21fb679f1445ca537410e290bc4791c8fee10d3f5f82c5d24ff4bda7c0f00b5a"
+      "bytes": 1072320,
+      "sha256": "92cc07a789e8a33e4ed6f7264cee7da97a9ed7fb42c8d44d5dafaed30ff7f2c2",
+      "extracted_characters": 448734,
+      "source_markdown_sha256": "a1b26b26d91d98fc27d00385d7d489fbaad481abec38daa7ca00b591a5ede4c3"
     },
     {
       "filename": "LIMITATIONS.pdf",
       "pages": 8,
-      "bytes": 830107,
-      "sha256": "6424556d0db3f75fd788b2ad69ac3b7a8bdfbb63f4044dc598263a6cf5eb38e2",
-      "extracted_characters": 15384,
+      "bytes": 254202,
+      "sha256": "36cfa800393996beba07f25f3d0ca7395b0aba0af3486ef56bf394a586bf012a",
+      "extracted_characters": 15514,
       "source_markdown_sha256": "a451b14ecd9a725093f814e2db6155ab7dcdc96d3aa99407be47635bd347e47e"
     },
     {
       "filename": "TUTORIAL_WORKBOOK.pdf",
-      "pages": 20,
-      "bytes": 1190791,
-      "sha256": "4debcb2d572b31caa02b5bd2b3501ac1809377a608a12131795f7d3a76f2639d",
-      "extracted_characters": 39981,
-      "source_markdown_sha256": "1d1d6795ef599ed2931339645253d300e0afd6cdba49102621ad0da7106fbacb"
+      "pages": 33,
+      "bytes": 2628163,
+      "sha256": "3ca8675b0e12aed1d2d605294ebb34ce00f890052f45c3f8e136012ded873981",
+      "extracted_characters": 55687,
+      "source_markdown_sha256": "31f3eb5e8bbb76c895eef78029ed1ebd1c29015ee1c6ffcca59755dc6dc00a47"
     }
   ],
   "structural_review": {
     "status": "passed",
-    "report_sha256": "986024b6a2b56aabe37ed7ab9ad642dd7d5a36cec42789ab6a68b86fc58a4a36",
-    "pages_checked": 354,
-    "bookmarks_checked": 410,
-    "image_placements_checked": 21,
-    "minimum_text_font_points": 8.0,
+    "report_sha256": "b349c223b977c8a200b8101add45b5c4daa2d3c9af4be97e462a7a73c9e8ef6c",
+    "pages_checked": 385,
+    "bookmarks_checked": 419,
+    "image_placements_checked": 45,
+    "minimum_text_font_points": 7.999999999999943,
     "checks": [
-      "Strict PDF parse and page boxes",
-      "Exact file/page/byte/effective-source hashes and current dynamic coverage",
-      "Every page nonblank; text/image margin and font checks",
-      "No replacement glyphs",
-      "Source-heading bookmarks resolve",
-      "Embedded screenshots match exact source PNG pixels or JPEG streams"
+      "Every page strict-parsed, nonblank, current landscape page boxes, printable margins, font bounds and replacement glyphs checked.",
+      "Current source headings/bookmarks, exact embedded source-image streams or RGB pixels and effective Markdown hashes verified.",
+      "Current 0.12.5/date/registry counts and dynamic tour coverage verified."
     ]
   },
   "visual_review": {
@@ -82,55 +80,69 @@
         2,
         3,
         4,
-        5,
         6,
         7,
         8,
+        9,
         10,
+        11,
+        12,
         13,
-        14,
+        15,
         16,
-        19,
-        20,
+        18,
         21,
-        23,
-        25,
-        27
+        24,
+        27,
+        28,
+        29,
+        31,
+        35
       ],
       "RESEARCH_MANUAL.pdf": [
         1,
         2,
         3,
         4,
-        5,
         6,
         7,
+        8,
+        9,
+        10,
         11,
+        12,
+        13,
         14,
-        18
+        15,
+        16,
+        17,
+        24,
+        28
       ],
       "REFERENCE_MANUAL.pdf": [
         1,
         2,
         3,
-        4,
-        10,
+        8,
         12,
-        16,
         19,
-        87,
-        112,
+        72,
+        73,
+        88,
+        89,
+        113,
         119,
-        155,
+        156,
+        174,
         179,
         185,
+        204,
         281
       ],
       "LIMITATIONS.pdf": [
         1,
         2,
         3,
-        4,
         8
       ],
       "TUTORIAL_WORKBOOK.pdf": [
@@ -138,97 +150,183 @@
         2,
         3,
         4,
+        5,
+        6,
         7,
+        8,
+        9,
+        10,
         11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
         18,
-        20
+        19,
+        20,
+        24,
+        25,
+        28,
+        31,
+        33
       ]
     },
-    "reviewed_page_count": 56,
-    "workflow_photo_pages": {
-      "USER_MANUAL": {
-        "workflow-overview.png": [
-          4
-        ],
-        "workflow-text-review.png": [
-          7
-        ],
-        "workflow-raster-join.png": [
-          8
-        ]
-      },
-      "RESEARCH_MANUAL": {
-        "workflow-overview.png": [
-          4
-        ],
-        "workflow-native-mapping.png": [
-          6
-        ],
-        "workflow-failure.png": [
-          7
-        ]
-      },
-      "REFERENCE_MANUAL": {
-        "workflow-overview.png": [
-          3
-        ]
-      },
-      "LIMITATIONS": {
-        "workflow-overview.png": [
-          3
-        ]
-      },
-      "TUTORIAL_WORKBOOK": {
-        "workflow-overview.png": [
-          4
-        ]
-      }
+    "reviewed_page_count": 87,
+    "enlarged_page_count": 63,
+    "critical_pages": {
+      "USER_MANUAL": [
+        1,
+        2,
+        3,
+        4,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        24
+      ],
+      "RESEARCH_MANUAL": [
+        1,
+        2,
+        3,
+        4,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17
+      ],
+      "REFERENCE_MANUAL": [
+        1,
+        2,
+        3,
+        8,
+        72,
+        88,
+        89,
+        204
+      ],
+      "LIMITATIONS": [
+        1,
+        2,
+        3
+      ],
+      "TUTORIAL_WORKBOOK": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        25,
+        28
+      ]
     },
-    "findings": [
-      "All five covers, contents and sampled final pages retain consistent serif headings, sans-serif body, orange rules and the explicit 2026-12-08 footer date.",
-      "All 14 embedded refreshed screenshot assets were reviewed on their rendered PDF pages and at enlarged size. The actual native glass-style UI, compact navigation rail, node library and minimap remain legible; source screenshot contents were not redrawn.",
-      "Screenshot section headings stay with their images; the saved earthquake globe, runtime input selection and source-quality details remain visible in the refreshed captures. Project and optional-code images are present under the current manual headings.",
-      "Reviewed text, real retained Sentinel-2 inputs and intentional causal failure retain distinct captions and simulation/publication limitations.",
-      "Sampled navigation, product-study and combined-study tables wrap within margins; method/source/command/tour reference entries and the bounded Vancouver chart show no observed clipping or overlap.",
-      "No remaining PDF visual formatting defect was observed in the 56 selected pages. All 354 pages passed structural checks; full visual page-by-page inspection is not claimed."
-    ],
-    "issues": [],
-    "all_embedded_refreshed_screenshot_pages": {
+    "source_image_pages": {
       "USER_MANUAL": {
-        "workflow-overview.png": [
-          4
-        ],
-        "workflow-text-review.png": [
+        "study-tlt-workflow.jpg": [
+          4,
           7
         ],
-        "workflow-raster-join.png": [
+        "study-tlt-contributions.jpg": [
           8
         ],
-        "setup-ibkr-off.jpg": [
+        "study-tlt-candles.jpg": [
+          9
+        ],
+        "study-tlt-news-source.jpg": [
           10
         ],
-        "workspace-current.png": [
+        "study-tlt-news.jpg": [
+          11
+        ],
+        "study-shipping-workflow.jpg": [
+          12
+        ],
+        "study-shipping-holdout.jpg": [
           13
         ],
-        "explorer-globe.png": [
+        "workflow-text-review.jpg": [
+          15
+        ],
+        "workflow-text-review.png": [
+          15
+        ],
+        "workflow-raster-join.jpg": [
           16
         ],
-        "research-project.png": [
-          19
+        "workflow-raster-join.png": [
+          16
         ],
-        "research-code.png": [
-          20
+        "setup-ibkr-off.jpg": [
+          18
         ],
-        "research-code-inputs.png": [
+        "workspace-current.jpg": [
           21
         ],
+        "workspace-current.png": [
+          21
+        ],
+        "explorer-globe.png": [
+          24
+        ],
+        "explorer-globe.jpg": [
+          24
+        ],
+        "research-project.jpg": [
+          27
+        ],
+        "research-project.png": [
+          27
+        ],
+        "research-code.png": [
+          28
+        ],
+        "research-code.jpg": [
+          28
+        ],
+        "research-code-inputs.jpg": [
+          29
+        ],
+        "research-code-inputs.png": [
+          29
+        ],
         "models.jpg": [
-          23
+          31
         ]
       },
       "RESEARCH_MANUAL": {
-        "workflow-overview.png": [
-          4
+        "study-tlt-workflow.jpg": [
+          4,
+          9
+        ],
+        "workflow-native-mapping.jpg": [
+          6
         ],
         "workflow-native-mapping.png": [
           6
@@ -236,12 +334,33 @@
         "workflow-failure.png": [
           7
         ],
-        "options-result.jpg": [
+        "workflow-failure.jpg": [
+          7
+        ],
+        "study-tlt-news-source.jpg": [
+          11
+        ],
+        "study-tlt-news.jpg": [
+          12
+        ],
+        "study-tlt-attribution-results.png": [
           14
+        ],
+        "study-tlt-news-results.png": [
+          15
+        ],
+        "study-shipping-results.png": [
+          16
+        ],
+        "study-shipping-workflow.jpg": [
+          17
+        ],
+        "options-result.jpg": [
+          24
         ]
       },
       "REFERENCE_MANUAL": {
-        "workflow-overview.png": [
+        "study-tlt-workflow.jpg": [
           3
         ],
         "models.jpg": [
@@ -252,31 +371,380 @@
         ]
       },
       "LIMITATIONS": {
-        "workflow-overview.png": [
+        "study-tlt-workflow.jpg": [
           3
         ]
       },
       "TUTORIAL_WORKBOOK": {
-        "workflow-overview.png": [
-          4
+        "study-tlt-workflow.jpg": [
+          4,
+          6
         ],
-        "options-result.jpg": [
+        "study-tlt-news-source.jpg": [
+          8
+        ],
+        "study-tlt-news.jpg": [
+          9
+        ],
+        "study-tlt-contributions.jpg": [
+          10
+        ],
+        "study-tlt-candles.jpg": [
           11
         ],
+        "study-tlt-attribution-results.png": [
+          12
+        ],
+        "study-tlt-news-results.png": [
+          13
+        ],
+        "study-shipping-workflow.jpg": [
+          14
+        ],
+        "study-shipping-holdout.jpg": [
+          16
+        ],
+        "study-shipping-results.png": [
+          17
+        ],
+        "options-result.jpg": [
+          24
+        ],
         "shipping-source.jpg": [
-          18
+          31
         ]
       }
     },
-    "source_only_review": {
-      "filename": "workspace.jpg",
-      "sha256": "d84996d6be4a609604bc671b90a86f3b3cf76325ba6d2dbe0ffb4f743003f591",
-      "viewed": true,
-      "scope": "Distinct empty-workspace capture of the same general workspace topic, reviewed as a source-only legacy asset. The populated workspace-current.png capture is separately embedded and reviewed in the PDF.",
-      "pixel_identical_to_embedded_workspace_current": false
-    },
+    "reviewers": [
+      {
+        "reviewer": "/root/key_wizard_ui",
+        "method": "Contact sheets for four manuals and listed 1800-pixel enlarged pages.",
+        "enlarged_pages": [
+          {
+            "pdf": "USER_MANUAL.pdf",
+            "page": 1
+          },
+          {
+            "pdf": "USER_MANUAL.pdf",
+            "page": 2
+          },
+          {
+            "pdf": "USER_MANUAL.pdf",
+            "page": 3
+          },
+          {
+            "pdf": "USER_MANUAL.pdf",
+            "page": 4
+          },
+          {
+            "pdf": "USER_MANUAL.pdf",
+            "page": 6
+          },
+          {
+            "pdf": "USER_MANUAL.pdf",
+            "page": 7
+          },
+          {
+            "pdf": "USER_MANUAL.pdf",
+            "page": 8
+          },
+          {
+            "pdf": "USER_MANUAL.pdf",
+            "page": 9
+          },
+          {
+            "pdf": "USER_MANUAL.pdf",
+            "page": 10
+          },
+          {
+            "pdf": "USER_MANUAL.pdf",
+            "page": 11
+          },
+          {
+            "pdf": "USER_MANUAL.pdf",
+            "page": 12
+          },
+          {
+            "pdf": "USER_MANUAL.pdf",
+            "page": 13
+          },
+          {
+            "pdf": "USER_MANUAL.pdf",
+            "page": 24
+          },
+          {
+            "pdf": "RESEARCH_MANUAL.pdf",
+            "page": 1
+          },
+          {
+            "pdf": "RESEARCH_MANUAL.pdf",
+            "page": 2
+          },
+          {
+            "pdf": "RESEARCH_MANUAL.pdf",
+            "page": 3
+          },
+          {
+            "pdf": "RESEARCH_MANUAL.pdf",
+            "page": 4
+          },
+          {
+            "pdf": "RESEARCH_MANUAL.pdf",
+            "page": 8
+          },
+          {
+            "pdf": "RESEARCH_MANUAL.pdf",
+            "page": 9
+          },
+          {
+            "pdf": "RESEARCH_MANUAL.pdf",
+            "page": 10
+          },
+          {
+            "pdf": "RESEARCH_MANUAL.pdf",
+            "page": 11
+          },
+          {
+            "pdf": "RESEARCH_MANUAL.pdf",
+            "page": 12
+          },
+          {
+            "pdf": "RESEARCH_MANUAL.pdf",
+            "page": 13
+          },
+          {
+            "pdf": "RESEARCH_MANUAL.pdf",
+            "page": 14
+          },
+          {
+            "pdf": "RESEARCH_MANUAL.pdf",
+            "page": 15
+          },
+          {
+            "pdf": "RESEARCH_MANUAL.pdf",
+            "page": 16
+          },
+          {
+            "pdf": "RESEARCH_MANUAL.pdf",
+            "page": 17
+          },
+          {
+            "pdf": "REFERENCE_MANUAL.pdf",
+            "page": 8
+          },
+          {
+            "pdf": "REFERENCE_MANUAL.pdf",
+            "page": 88
+          },
+          {
+            "pdf": "REFERENCE_MANUAL.pdf",
+            "page": 89
+          }
+        ]
+      },
+      {
+        "reviewer": "/root",
+        "method": "Independent direct 1800-pixel page inspection.",
+        "enlarged_pages": [
+          {
+            "pdf": "REFERENCE_MANUAL.pdf",
+            "page": 72
+          },
+          {
+            "pdf": "RESEARCH_MANUAL.pdf",
+            "page": 14
+          },
+          {
+            "pdf": "USER_MANUAL.pdf",
+            "page": 11
+          },
+          {
+            "pdf": "REFERENCE_MANUAL.pdf",
+            "page": 1
+          },
+          {
+            "pdf": "REFERENCE_MANUAL.pdf",
+            "page": 2
+          },
+          {
+            "pdf": "REFERENCE_MANUAL.pdf",
+            "page": 3
+          },
+          {
+            "pdf": "REFERENCE_MANUAL.pdf",
+            "page": 204
+          },
+          {
+            "pdf": "LIMITATIONS.pdf",
+            "page": 1
+          },
+          {
+            "pdf": "LIMITATIONS.pdf",
+            "page": 2
+          },
+          {
+            "pdf": "LIMITATIONS.pdf",
+            "page": 3
+          }
+        ]
+      },
+      {
+        "reviewer": "node_library",
+        "method": "All 25 selected 1800-pixel pages received individual full-page visual inspection before the last runtime-command correction. Exact PNG hash comparison establishes 21 are unchanged; the 4 changed pages were individually re-viewed after the correction. Contact sheets were not substituted for individual page inspection.",
+        "enlarged_pages": [
+          {
+            "pdf": "TUTORIAL_WORKBOOK.pdf",
+            "page": 1
+          },
+          {
+            "pdf": "TUTORIAL_WORKBOOK.pdf",
+            "page": 2
+          },
+          {
+            "pdf": "TUTORIAL_WORKBOOK.pdf",
+            "page": 3
+          },
+          {
+            "pdf": "TUTORIAL_WORKBOOK.pdf",
+            "page": 4
+          },
+          {
+            "pdf": "TUTORIAL_WORKBOOK.pdf",
+            "page": 5
+          },
+          {
+            "pdf": "TUTORIAL_WORKBOOK.pdf",
+            "page": 6
+          },
+          {
+            "pdf": "TUTORIAL_WORKBOOK.pdf",
+            "page": 7
+          },
+          {
+            "pdf": "TUTORIAL_WORKBOOK.pdf",
+            "page": 8
+          },
+          {
+            "pdf": "TUTORIAL_WORKBOOK.pdf",
+            "page": 9
+          },
+          {
+            "pdf": "TUTORIAL_WORKBOOK.pdf",
+            "page": 10
+          },
+          {
+            "pdf": "TUTORIAL_WORKBOOK.pdf",
+            "page": 11
+          },
+          {
+            "pdf": "TUTORIAL_WORKBOOK.pdf",
+            "page": 12
+          },
+          {
+            "pdf": "TUTORIAL_WORKBOOK.pdf",
+            "page": 13
+          },
+          {
+            "pdf": "TUTORIAL_WORKBOOK.pdf",
+            "page": 14
+          },
+          {
+            "pdf": "TUTORIAL_WORKBOOK.pdf",
+            "page": 15
+          },
+          {
+            "pdf": "TUTORIAL_WORKBOOK.pdf",
+            "page": 16
+          },
+          {
+            "pdf": "TUTORIAL_WORKBOOK.pdf",
+            "page": 17
+          },
+          {
+            "pdf": "TUTORIAL_WORKBOOK.pdf",
+            "page": 18
+          },
+          {
+            "pdf": "TUTORIAL_WORKBOOK.pdf",
+            "page": 19
+          },
+          {
+            "pdf": "TUTORIAL_WORKBOOK.pdf",
+            "page": 20
+          },
+          {
+            "pdf": "TUTORIAL_WORKBOOK.pdf",
+            "page": 24
+          },
+          {
+            "pdf": "TUTORIAL_WORKBOOK.pdf",
+            "page": 25
+          },
+          {
+            "pdf": "TUTORIAL_WORKBOOK.pdf",
+            "page": 28
+          },
+          {
+            "pdf": "TUTORIAL_WORKBOOK.pdf",
+            "page": 31
+          },
+          {
+            "pdf": "TUTORIAL_WORKBOOK.pdf",
+            "page": 33
+          }
+        ]
+      }
+    ],
+    "findings": [
+      "All new User and Research study screenshots and result figures were directly viewed on current 1800-pixel rendered pages.",
+      "The TLT source quote and selected High 0.25 percent remain unpublished, with entity and date evidence Unassigned.",
+      "Actual dashboard captures and scientific result figures have distinct captions; retrospective clock limits and retained failed predictive extensions are visible.",
+      "The native linear-prediction contract, source registry table, source setup appendices and old reference samples fit their page margins.",
+      "All selected embedded screenshot topics in the four reviewed manuals are visible; no observed text or image clipping.",
+      "New frozen linear-prediction entry, actual TLT attribution figure and quarter-percent source-review screen are legible and correctly labelled.",
+      "Reference and Limitations covers, contents and selected reference page are legible, within margins and current 0.12.5 / 2026-12-08.",
+      {
+        "status": "resolved",
+        "check": "Contents now fit on pages 2 and 3; the former orphan Global Fishing Watch entry has no standalone page."
+      },
+      {
+        "status": "resolved",
+        "check": "Page 18 shows explicit PowerShell continuations and whole quoted paths; each run is preceded by research-runtime --build using the same home."
+      },
+      {
+        "status": "passed",
+        "check": "Complete shipping formula table and repeated header were directly inspected on page 15; no split-row clipping."
+      },
+      {
+        "status": "passed",
+        "check": "Real-data scientific figures, actual web-dashboard captions and negative prediction outcomes remain legible and correctly distinguished from synthetic exercises."
+      },
+      {
+        "status": "passed",
+        "check": "Quarter-rate review source and High 0.25 percent selection preserve unknown publication, Unassigned entity/date evidence and unpublished review status."
+      },
+      {
+        "status": "passed",
+        "check": "Changed pages 2, 18, 19 and 20 have readable typography and code, coherent continuation and safe page boundaries."
+      }
+    ],
+    "resolved_findings": [
+      {
+        "finding": "A final Workbook contents entry occupied an almost-empty third contents page.",
+        "resolution": "Workbook-only heading gaps reduced from 7 to 5 points; heading fonts and leading preserved. Final contents occupy two pages."
+      },
+      {
+        "finding": "Two Workbook terminal examples wrapped inside a quoted filename or before a flag without shell continuation.",
+        "resolution": "Explicit short PowerShell continuation lines preserve complete quoted filenames; rebuilt final command pages visually reviewed."
+      },
+      {
+        "finding": "Fresh per-home terminal study examples require an explicit research-runtime build before running the supplied script node.",
+        "resolution": "Added short per-home research-runtime --build commands before each study --run command; final instructions visually checked."
+      }
+    ],
+    "issues": [],
     "all_pages_visually_inspected": false,
-    "scope": "56 selected rendered pages reviewed, including contact sheets and enlarged critical screenshot/table/reference pages; all 354 pages checked structurally. The 281-page reference was sampled visually, not inspected page by page."
+    "scope": "All new multisource study and linear-prediction pages plus every embedded screenshot topic reviewed on current rendered pages; older reference pages sampled. All pages checked structurally, not all pages inspected visually."
   },
   "actual_app_screenshot_sha256": {
     "workspace.jpg": "d84996d6be4a609604bc671b90a86f3b3cf76325ba6d2dbe0ffb4f743003f591",
@@ -293,21 +761,50 @@
     "workflow-native-mapping.png": "da6f766cb88bc51f591e0eae993daca808228619c1bd9b513811ee668f451ad3",
     "workflow-text-review.png": "8df414ce491926d4e33360092f21c08449ba4727bbf15e881035e2bb7a5cb5c8",
     "workflow-raster-join.png": "d0e13a9539d4766a4587710c4ddb3fb2b578020533e7d5843f76ec81cb6b6573",
-    "workflow-failure.png": "3c824fe40f936e19a0a011d8af94e7deb54df266c1913e0385e061a632b97f43"
+    "workflow-failure.png": "3c824fe40f936e19a0a011d8af94e7deb54df266c1913e0385e061a632b97f43",
+    "study-tlt-workflow.jpg": "a07417d602e3dee1c798d8919c37c4aadd706e8505a40b21966b57d7f79868b5",
+    "study-tlt-news.jpg": "63beaffa77fbbe387d15fa850a482ada01149266533b5dade4423fc85329ca55",
+    "study-shipping-workflow.jpg": "5d0f042876209eaa3f2b9df712675781248b57dbc49fe60e20685d210b23570c",
+    "study-shipping-holdout.jpg": "b62c7de3c3794cbcad505533f550c879b685a9980d8f90d47301928936d53f1e"
   },
-  "local_validation_receipt_hash": "88787077a93610c1d12620fc2ea44b7178879c43b8690362c791bcf09b24d16d",
-  "photo_validation": {
-    "status": "passed",
-    "receipt_hash": "a799a90f707c126cc49b96cff5fb7d155e43d62b49f9eefe1a74477cd92a5d57",
-    "manifest_sha256": "136daf3a15d3e141056e74d30fc078d603f164fc23e40b2230b2908c82f6ef6f",
-    "required_source_images_hash_verified": 15,
-    "embedded_refreshed_source_images_reviewed": 14,
-    "legacy_workspace_scope": "workspace.jpg is a distinct capture of the same workspace topic, reviewed separately as a source-only asset; workspace-current.png is reviewed on its embedded PDF page. They are not pixel-identical."
+  "embedded_source_image_sha256": {
+    "explorer-globe.jpg": "9040ded8d53528656637bf0fb0cbca2e3a5b03537cff6ad72ce9eabf01e158e6",
+    "explorer-globe.png": "fda35dbf85bb9d7ede4bc3840673da8ed580d936f012e7b0c18b2add1b0857c9",
+    "models.jpg": "36b977d636dee2bd2b609166571f6ccadd0b6bcb4db0cc6465b09a6e04de767c",
+    "options-result.jpg": "603ebd5eae712415abd8cfe684d523149a241a08386747f2d287950b0de7baf5",
+    "research-code-inputs.jpg": "f1f80ed1e412b3024e3a5752a4106db5c06692efb2f7f08575c119cc94d6c371",
+    "research-code-inputs.png": "a801f2873869297edc162a6d6f0a1a17271fc2f6ae09739083bd26cbfb853471",
+    "research-code.jpg": "956274c7ba86a5015cf3e7d8f07a9cce8c0e2cd2cfbfccbf7345e9763de83c8b",
+    "research-code.png": "25b826ccd74b1af1c23f107138b489d69c66d1f62ce820d9eb7999e815e5cc83",
+    "research-project.jpg": "b0eb181b4d03502a4d18e38c13bba7b7818d7814d7df9985f9c8aaadfc32ebbd",
+    "research-project.png": "5b337724db63fdb331101c5167b7345cb5ec3e796a71dca9733ae753fce976b8",
+    "setup-ibkr-off.jpg": "2daaf36636621129f41db2a5b2bfa7b6c1f94f8db30e3d29920458a56b805927",
+    "shipping-source.jpg": "2991d955462038031a5b259017d64a36198e7e788d80ecc468d30ad7d3d2208e",
+    "study-shipping-holdout.jpg": "b62c7de3c3794cbcad505533f550c879b685a9980d8f90d47301928936d53f1e",
+    "study-shipping-results.png": "ec272cb1ca5e4093c86dd8bd7852460e25607c5e233a6a10e867e421015c8d92",
+    "study-shipping-workflow.jpg": "5d0f042876209eaa3f2b9df712675781248b57dbc49fe60e20685d210b23570c",
+    "study-tlt-attribution-results.png": "0fe5e2585ccf43327bb92fe18b86c5c9466dd140eab605c8dacf61bd4304a920",
+    "study-tlt-candles.jpg": "18ea123d02f48c161cfe0cf7b1ee2c3804819c3239975f1316496afa05da3aff",
+    "study-tlt-contributions.jpg": "8de6af5c357558274c089d6901956fc11a3f84e7016fdc2bb5dc978b032f9376",
+    "study-tlt-news-results.png": "21390bef6f9e526241f4418c8316faf86ed6eaebfe59ce110cce03a4ad0a9ab3",
+    "study-tlt-news-source.jpg": "9211ff18e7047f77327bdb6b5fc22a0666132760f105c57c6fdf183877629f8c",
+    "study-tlt-news.jpg": "63beaffa77fbbe387d15fa850a482ada01149266533b5dade4423fc85329ca55",
+    "study-tlt-workflow.jpg": "a07417d602e3dee1c798d8919c37c4aadd706e8505a40b21966b57d7f79868b5",
+    "workflow-failure.jpg": "a9b2515ed2ab3c993838ae25dafd37e5fb7ec1c603528bed7a49f97753cb3f7d",
+    "workflow-failure.png": "3c824fe40f936e19a0a011d8af94e7deb54df266c1913e0385e061a632b97f43",
+    "workflow-native-mapping.jpg": "337773649abdd9faa6fd9eba00a44f19121875337158d7eb48aa02d9704de529",
+    "workflow-native-mapping.png": "da6f766cb88bc51f591e0eae993daca808228619c1bd9b513811ee668f451ad3",
+    "workflow-raster-join.jpg": "6c54349c573576109f17c47ce5d005a426531f4cdbfe4d54ef2e05076bab172c",
+    "workflow-raster-join.png": "d0e13a9539d4766a4587710c4ddb3fb2b578020533e7d5843f76ec81cb6b6573",
+    "workflow-text-review.jpg": "d2da8ef917245990f341ceb5b06048bbc71d3723778b2e45b535d72e4961ddba",
+    "workflow-text-review.png": "8df414ce491926d4e33360092f21c08449ba4727bbf15e881035e2bb7a5cb5c8",
+    "workspace-current.jpg": "634be7fc714f3aac4531b1662f18d4d3ea55aa105680810c2f88b2d01153b2b0",
+    "workspace-current.png": "898bf0d9d33423dc61fbec19e3b7fbf08a3eb69f60924c4268027bd9e712172f"
   },
   "extracted_text_privacy": {
     "status": "passed",
-    "receipt_hash": "ef3a60790d4ff13fd985524742f55e0bc45ae0758a86b73e3b9c7de0b4b00303",
-    "pages_checked": 354,
+    "receipt_hash": "1663692a7032fcb819e0be5ac09603b6450cfde8066a52d5ddc845e753e65d9d",
+    "pages_checked": 385,
     "configured_eligible_fields": 32,
     "unique_private_values_checked": 32,
     "contact_tokens_checked": 1,
@@ -316,9 +813,44 @@
     "method": "Extract every PDF page using pypdf; match exact and whitespace-removed values. No extracted text or private values retained in this report.",
     "scope": "Extracted PDF text only. Screenshot pixels have separate visual evidence; no OCR or broader privacy claim."
   },
-  "documentation_generator_sha256": "b1e2abfbe4e9803b24c561e710fe3b1afc0908078db29c18097f0dbb4be17bae",
-  "source_images_are_actual_app_captures": true,
+  "documentation_generator_sha256": "eadc2c026cc989f40fe5c291862a7a96d3e6d243d66da617ad345bada579b547",
+  "generation_manifest_sha256": "90c3292d01a751d79f03711b39ffc0c1f09292ba76b6b246c8a81dcebe952d4f",
+  "app_screenshots_are_actual_captures": true,
+  "source_image_kinds": {
+    "explorer-globe.jpg": "actual_application_capture",
+    "explorer-globe.png": "actual_application_capture",
+    "models.jpg": "actual_application_capture",
+    "options-result.jpg": "actual_application_capture",
+    "research-code-inputs.jpg": "actual_application_capture",
+    "research-code-inputs.png": "actual_application_capture",
+    "research-code.jpg": "actual_application_capture",
+    "research-code.png": "actual_application_capture",
+    "research-project.jpg": "actual_application_capture",
+    "research-project.png": "actual_application_capture",
+    "setup-ibkr-off.jpg": "actual_application_capture",
+    "shipping-source.jpg": "actual_application_capture",
+    "study-shipping-holdout.jpg": "actual_application_capture",
+    "study-shipping-results.png": "scientific_result_figure",
+    "study-shipping-workflow.jpg": "actual_application_capture",
+    "study-tlt-attribution-results.png": "scientific_result_figure",
+    "study-tlt-candles.jpg": "actual_application_capture",
+    "study-tlt-contributions.jpg": "actual_application_capture",
+    "study-tlt-news-results.png": "scientific_result_figure",
+    "study-tlt-news-source.jpg": "actual_application_capture",
+    "study-tlt-news.jpg": "actual_application_capture",
+    "study-tlt-workflow.jpg": "actual_application_capture",
+    "workflow-failure.jpg": "actual_application_capture",
+    "workflow-failure.png": "actual_application_capture",
+    "workflow-native-mapping.jpg": "actual_application_capture",
+    "workflow-native-mapping.png": "actual_application_capture",
+    "workflow-raster-join.jpg": "actual_application_capture",
+    "workflow-raster-join.png": "actual_application_capture",
+    "workflow-text-review.jpg": "actual_application_capture",
+    "workflow-text-review.png": "actual_application_capture",
+    "workspace-current.jpg": "actual_application_capture",
+    "workspace-current.png": "actual_application_capture"
+  },
   "all_pages_visually_inspected": false,
-  "scope": "Manual PDF validation only; no overall release acceptance claim.",
-  "receipt_hash": "6cd16d45d1bb4dd5fe50d9147e7a7949ea9fc0a9b128178a0521de0ca84575e4"
+  "scope": "Manual PDF validation only; no overall release acceptance or predictive profitability claim.",
+  "receipt_hash": "e102f610f41a52bb803e3ccd2919fde40ca321a0b4d2e0c5f8b657072ebce024"
 }

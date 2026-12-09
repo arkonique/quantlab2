@@ -1,0 +1,344 @@
+"""Exercise real retained-study installation without providers or Docker."""
+import contextlib
+from copy import deepcopy
+from http.client import HTTPConnection
+import importlib.util
+import io
+import json
+import math
+from pathlib import Path
+import shutil
+import tempfile
+import threading
+import unittest
+from unittest.mock import patch
+
+from quantlab import bundled_studies, native
+from quantlab.server import api_token, make_server
+from quantlab.service import Service
+from quantlab.store import digest
+
+
+def offline():
+    return patch("quantlab.connectors._request", side_effect=AssertionError("Retained examples must not fetch providers"))
+
+
+class BundledStudyTests(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory(prefix="quantlab-real-study-")
+        self.addCleanup(temporary.cleanup)
+        self.home = Path(temporary.name)
+        self.service = Service(self.home)
+
+    def install(self):
+        with offline(), patch("quantlab.research_runtime.run_script", side_effect=AssertionError("Installation must not run Docker")):
+            return self.service.install_bundled_study("shipping_brent")
+
+    def test_real_shipping_install_populates_a_ready_graph_without_fetching_or_running(self):
+        installed = self.install()
+        saved = installed["graph"]
+        graph = saved["graph"]
+        self.assertEqual(len(installed["datasets"]), 3)
+        self.assertEqual(len(graph["nodes"]), 17)
+        self.assertNotIn("fetch", {node["operation"] for node in graph["nodes"]})
+        self.assertTrue(self.service.validate_graph(graph)["ready"])
+        for dataset in installed["datasets"]:
+            self.assertFalse(dataset["simulated"])
+            records = self.service.store.dataset(dataset["id"])["records"]
+            self.assertEqual(len(records), 103)
+            self.assertTrue(all(row["available_at"] is None for row in records))
+            self.assertTrue(all(row["known_from"][:10] > row["label_end"][:10] for row in records))
+        scripts = [node for node in graph["nodes"] if node["operation"] == "script"]
+        self.assertEqual(len(scripts), 1)
+        self.assertEqual(scripts[0]["request"]["language"], "python")
+        self.assertLessEqual(len(scripts[0]["request"]["code"].splitlines()), 20)
+        self.assertEqual(sum(node["request"].get("method") == "linear_prediction" for node in graph["nodes"]), 2)
+        self.assertEqual({node["request"]["spec"]["type"] for node in graph["nodes"] if node["operation"] == "plot"},
+                         {"scatter", "line", "table", "waterfall"})
+        self.assertEqual(self.service.store.experiments(), [])
+        self.assertEqual(self.service.graph_runs(saved["receipt"]["graph_id"]), [])
+
+    def test_graph_export_import_uses_same_retained_local_inputs_and_new_graph_identity(self):
+        saved = self.install()["graph"]
+        exported = self.service.export_graph(saved["receipt"]["graph_id"], 1)
+        with offline():
+            imported = self.service.import_graph(exported)
+        self.assertNotEqual(imported["receipt"]["graph_id"], saved["receipt"]["graph_id"])
+        self.assertEqual(imported["graph"]["nodes"], saved["graph"]["nodes"])
+        self.assertEqual(imported["graph"]["edges"], saved["graph"]["edges"])
+        self.assertIsNone(imported["graph"]["project_id"])
+        self.assertTrue(self.service.validate_graph(imported["graph"])["ready"])
+        self.assertEqual(len(self.service.store.datasets()), 3)
+
+    def test_changed_retained_source_fails_before_datasets_projects_or_graphs_are_created(self):
+        with tempfile.TemporaryDirectory(prefix="quantlab-corrupt-study-") as temporary:
+            directory = Path(temporary)
+            shutil.copyfile(bundled_studies.DIRECTORY / "shipping_study.py", directory / "shipping_study.py")
+            shutil.copytree(bundled_studies.DIRECTORY / "shipping", directory / "shipping")
+            shutil.copytree(bundled_studies.DIRECTORY / "workflows", directory / "workflows")
+            source = directory / "shipping" / "panama-transits.json"
+            original = json.loads(source.read_text())
+            original["records"][0]["n_total"] += 1
+            source.write_text(json.dumps(original))
+            with patch.object(bundled_studies, "DIRECTORY", directory), offline(), self.assertRaisesRegex(ValueError, "Retained study input has changed"):
+                self.service.install_bundled_study("shipping_brent")
+        self.assertEqual(self.service.store.datasets(), [])
+        self.assertEqual(self.service.projects(), [])
+        self.assertEqual(self.service.research_graphs(), [])
+
+    def test_changed_bundle_payload_and_rehashed_controls_reject_before_installation(self):
+        original = bundled_studies.bundle("shipping_brent")
+        with tempfile.TemporaryDirectory(prefix="quantlab-study-file-") as temporary:
+            for rehash in (False, True):
+                with self.subTest(rehash=rehash):
+                    document = deepcopy(original)
+                    fit = next(node for node in document["graph"]["nodes"] if node["id"] == "fit_augmented")
+                    fit["request"]["params"]["hac_lags"] = 5
+                    if rehash:
+                        document["content_sha256"] = digest({key: value for key, value in document.items() if key != "content_sha256"})
+                    path = Path(temporary) / ("rehashed.study.json" if rehash else "changed.study.json")
+                    path.write_text(json.dumps(document))
+                    expected = "retained inputs and controls" if rehash else "content hash does not match"
+                    with patch.object(bundled_studies, "bundle", side_effect=lambda identifier: bundled_studies.read_bundle(path)), offline(), self.assertRaisesRegex(ValueError, expected):
+                        self.service.install_bundled_study("shipping_brent")
+                    self.assertEqual(self.service.store.datasets(), [])
+                    self.assertEqual(self.service.projects(), [])
+                    self.assertEqual(self.service.research_graphs(), [])
+
+    def test_cli_accepts_supplied_workflow_file_without_running_and_rejects_bad_file_before_state(self):
+        script = bundled_studies.DIRECTORY / "run_studies.py"
+        spec = importlib.util.spec_from_file_location("quantlab_bundled_cli_test", script)
+        runner = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(runner)
+        workflow = bundled_studies.DIRECTORY / "workflows" / "shipping_brent.study.json"
+        self.assertEqual(bundled_studies.read_bundle(workflow), bundled_studies.bundle("shipping_brent"))
+        with tempfile.TemporaryDirectory(prefix="quantlab-workflow-cli-") as temporary:
+            home = Path(temporary) / "state"
+            output = io.StringIO()
+            with offline(), patch("quantlab.research_runtime.run_script", side_effect=AssertionError("Install-only CLI must not execute Docker")), contextlib.redirect_stdout(output):
+                self.assertEqual(runner.main(["--home", str(home), "--workflow", str(workflow)]), 0)
+            installed = json.loads(output.getvalue())
+            self.assertEqual(installed["example_id"], "shipping_brent")
+            self.assertEqual(len(installed["datasets"]), 3)
+            self.assertNotIn("run", installed)
+            invalid = Path(temporary) / "invalid.study.json"
+            invalid.write_text(json.dumps({"schema": bundled_studies.SCHEMA, "id": "shipping_brent", "content_sha256": "0" * 64}))
+            untouched = Path(temporary) / "untouched"
+            with self.assertRaisesRegex(ValueError, "content hash does not match"):
+                runner.main(["--home", str(untouched), "--workflow", str(invalid)])
+            self.assertFalse(untouched.exists())
+
+    @unittest.skipUnless(native.available(), "Build the existing C++ engine first")
+    def test_retrospective_native_fit_preserves_unknown_clocks_and_strict_binding_rejects(self):
+        saved = self.install()["graph"]
+        with offline(), patch("quantlab.research_runtime.run_script", side_effect=AssertionError("An ancestor-only native fit must not run Docker")):
+            run = self.service.graph_run({"graph_id": saved["receipt"]["graph_id"], "revision": 1,
+                                          "expected_receipt_hash": saved["receipt"]["receipt_hash"], "node_id": "fit_augmented"})
+        self.assertEqual(run["status"], "completed")
+        workflow = self.service.workflow(run["workflow_id"])
+        self.assertNotIn("script", {step.get("operation") for step in workflow["steps"]})
+        fit = next(step for step in workflow["steps"] if step["step_id"] == "fit_augmented")
+        experiment = self.service.store.experiment(fit["output"]["experiment_id"])
+        self.assertEqual(experiment["data_binding"]["analysis_mode"], "retrospective")
+        self.assertFalse(experiment["data_binding"]["historically_tradable"])
+        self.assertEqual(experiment["data_binding"]["output_count"], 51)
+        self.assertTrue(all(math.isfinite(value) for value in experiment["result"]["coefficients"]))
+        records = self.service.store.dataset(experiment["dataset_id"])["records"]
+        self.assertTrue(all(row["available_at"] is None for row in records))
+        strict = deepcopy(experiment["data_binding"]["selection"])
+        strict.pop("analysis_mode")
+        strict.update(as_of="2025-01-01T00:00:00Z", feature_available_field="available_at", target_available_field="available_at")
+        with self.assertRaisesRegex(ValueError, "At least three mature, decision-available rows"):
+            self.service.run({"method": "factor_model", "params": {"intercept": True, "hac_lags": 4, "small_sample": True},
+                              "research_selection": strict, "hypothesis": "Strict publication exclusion of real revised history"})
+        self.assertTrue(self.service.reproduce(experiment["id"])["matches"])
+
+    def test_bond_builder_when_available_contains_real_source_domains(self):
+        if not (bundled_studies.DIRECTORY / "bond_study.py").exists():
+            self.skipTest("The separate retained bond-study builder is not yet present")
+        with offline():
+            study = bundled_studies._study("tlt_news")
+            installed = self.service.install_bundled_study("tlt_news")
+        self.assertGreaterEqual(len(study["sources"]), 3)
+        self.assertTrue(all(not source["snapshot"].get("simulated") for source in study["sources"]))
+        self.assertTrue(self.service.validate_graph(installed["graph"]["graph"])["ready"])
+        self.assertEqual(len(installed["datasets"]), 5)
+        self.assertEqual(len(self.service.research_graphs()), 3)
+        self.assertEqual(len(installed["graph"]["graph"]["nodes"]), 20)
+        saved = installed["graph"]
+        with offline(), patch("quantlab.research_runtime.run_script", side_effect=AssertionError("Splitting source observations must not run Docker")):
+            run = self.service.graph_run({"graph_id": saved["receipt"]["graph_id"], "revision": 1,
+                                          "expected_receipt_hash": saved["receipt"]["receipt_hash"], "node_id": "training"})
+        self.assertEqual(run["status"], "completed")
+        steps = self.service.workflow(run["workflow_id"])["steps"]
+        training = next(step for step in steps if step["step_id"] == "training")
+        rows = self.service.store.dataset(training["output"]["dataset_id"])["records"]
+        self.assertEqual(len(rows), 494)
+        self.assertTrue(all(row["label_end"] <= study["split"]["holdout_start"] for row in rows))
+
+    @unittest.skipUnless(native.available(), "Build the existing C++ engine first")
+    def test_wheat_positioning_study_proves_holdout_edge_and_nested_cv_without_network(self):
+        with offline(), patch("quantlab.research_runtime.run_script", side_effect=AssertionError("Native evaluation must not run Docker")):
+            installed = self.service.install_bundled_study("wheat_positioning")
+            self.assertEqual(len(installed["datasets"]), 3)
+            self.assertEqual(len(installed["graphs"]), 2)
+            primary, nested_graph = installed["graphs"]
+            self.assertEqual(len(primary["graph"]["nodes"]), 18)
+            self.assertTrue(self.service.validate_graph(primary["graph"])["ready"])
+            self.assertTrue(self.service.validate_graph(nested_graph["graph"])["ready"])
+            run = self.service.graph_run({"graph_id": primary["receipt"]["graph_id"], "revision": 1,
+                                          "expected_receipt_hash": primary["receipt"]["receipt_hash"],
+                                          "node_id": "compare_forecasts"})
+            self.assertEqual(run["status"], "completed")
+            wf = self.service.workflow(run["workflow_id"])
+            fit_step = next(step for step in wf["steps"] if step["step_id"] == "fit_augmented")
+            fit = self.service.store.experiment(fit_step["output"]["experiment_id"])
+            self.assertEqual(fit["data_binding"]["analysis_mode"], "retrospective")
+            self.assertLess(fit["result"]["coefficients"][2], 0)
+            self.assertLess(fit["result"]["p_values_normal"][2], 0.01)
+            cmp_step = next(step for step in wf["steps"] if step["step_id"] == "compare_forecasts")
+            comparison = self.service.store.experiment(cmp_step["output"]["experiment_id"])["result"]
+            self.assertTrue(comparison["edge_supported"])
+            self.assertLess(comparison["augmented_rmse"], comparison["baseline_rmse"])
+            self.assertGreater(comparison["oos_r_squared_vs_baseline"], 0.10)
+            self.assertLess(comparison["clark_west_p_value_one_sided"], 0.05)
+            self.assertTrue(self.service.reproduce_pipeline(wf["id"])["matches"])
+            nested_run = self.service.graph_run({"graph_id": nested_graph["receipt"]["graph_id"], "revision": 1,
+                                                 "expected_receipt_hash": nested_graph["receipt"]["receipt_hash"]})
+            self.assertEqual(nested_run["status"], "completed")
+            nwf = self.service.workflow(nested_run["workflow_id"])
+            nb = self.service.store.experiment(next(s for s in nwf["steps"] if s["step_id"] == "nested_baseline")["output"]["experiment_id"])["result"]
+            na = self.service.store.experiment(next(s for s in nwf["steps"] if s["step_id"] == "nested_augmented")["output"]["experiment_id"])["result"]
+            self.assertLess(na["out_of_sample_mse"], nb["out_of_sample_mse"])
+            self.assertTrue(self.service.reproduce_pipeline(nwf["id"])["matches"])
+            strict = deepcopy(fit["data_binding"]["selection"])
+            strict.pop("analysis_mode")
+            strict.update(as_of="2026-01-01T00:00:00Z", feature_available_field="available_at", target_available_field="available_at")
+            with self.assertRaisesRegex(ValueError, "At least three mature, decision-available rows"):
+                self.service.run({"method": "factor_model", "params": {"intercept": True, "hac_lags": 4, "small_sample": True},
+                                  "research_selection": strict, "hypothesis": "Strict publication rejection"})
+
+    @unittest.skipUnless(native.available(), "Build the existing C++ engine first")
+    def test_news_treasury_polarity_proves_segregated_edge_and_fails_unsegregated_control(self):
+        with offline(), patch("quantlab.research_runtime.run_script", side_effect=AssertionError("Native evaluation must not run Docker")):
+            installed = self.service.install_bundled_study("news_treasury_polarity")
+            self.assertEqual(len(installed["datasets"]), 4)
+            self.assertEqual(len(installed["graphs"]), 3)
+            primary, control, review = installed["graphs"]
+            for saved in (primary, control, review):
+                self.assertTrue(self.service.validate_graph(saved["graph"])["ready"])
+            run_pos = self.service.graph_run({"graph_id": primary["receipt"]["graph_id"], "revision": 1,
+                                              "expected_receipt_hash": primary["receipt"]["receipt_hash"],
+                                              "node_id": "compare_forecasts"})
+            self.assertEqual(run_pos["status"], "completed")
+            wf_pos = self.service.workflow(run_pos["workflow_id"])
+            fit_pos = self.service.store.experiment(next(s for s in wf_pos["steps"] if s["step_id"] == "fit_augmented")["output"]["experiment_id"])["result"]
+            self.assertGreater(fit_pos["coefficients"][3], 0)
+            self.assertLess(fit_pos["p_values_normal"][3], 0.05)
+            cmp_pos = self.service.store.experiment(next(s for s in wf_pos["steps"] if s["step_id"] == "compare_forecasts")["output"]["experiment_id"])["result"]
+            self.assertTrue(cmp_pos["edge_supported"])
+            self.assertLess(cmp_pos["augmented_rmse"], cmp_pos["baseline_rmse"])
+            self.assertLess(cmp_pos["clark_west_p_value_one_sided"], 0.05)
+            self.assertTrue(self.service.reproduce_pipeline(wf_pos["id"])["matches"])
+            run_ctl = self.service.graph_run({"graph_id": control["receipt"]["graph_id"], "revision": 1,
+                                              "expected_receipt_hash": control["receipt"]["receipt_hash"],
+                                              "node_id": "compare_forecasts"})
+            self.assertEqual(run_ctl["status"], "completed")
+            wf_ctl = self.service.workflow(run_ctl["workflow_id"])
+            cmp_ctl = self.service.store.experiment(next(s for s in wf_ctl["steps"] if s["step_id"] == "compare_forecasts")["output"]["experiment_id"])["result"]
+            self.assertFalse(cmp_ctl["edge_supported"])
+            self.assertGreater(cmp_ctl["augmented_rmse"], cmp_ctl["baseline_rmse"])
+            run_rev = self.service.graph_run({"graph_id": review["receipt"]["graph_id"], "revision": 1,
+                                              "expected_receipt_hash": review["receipt"]["receipt_hash"]})
+            self.assertEqual(run_rev["status"], "completed")
+            wf_rev = self.service.workflow(run_rev["workflow_id"])
+            extract_step = next(s for s in wf_rev["steps"] if s["step_id"] == "extract")
+            records = self.service.store.dataset(extract_step["output"]["dataset_id"])["records"]
+            self.assertEqual(len(records), 200)
+            self.assertGreater(sum(r["positive_hits"] for r in records), 0)
+            self.assertGreater(sum(r["negative_hits"] for r in records), 0)
+            self.assertTrue(self.service.reproduce_pipeline(wf_rev["id"])["matches"])
+
+
+class BundledStudyAPITests(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory(prefix="quantlab-study-http-")
+        self.addCleanup(temporary.cleanup)
+        self.home = Path(temporary.name)
+        self.service = Service(self.home)
+        self.server, _ = make_server(0, self.home)
+        self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
+        self.thread.start()
+        self.addCleanup(self.close)
+        self.token = api_token(self.service.store)
+
+    def close(self):
+        self.server.shutdown()
+        self.server.server_close()
+        self.thread.join()
+
+    def request(self, method, path, *, body=None, headers=None, send=True):
+        payload = json.dumps({} if body is None else body).encode() if method == "POST" else None
+        with contextlib.closing(HTTPConnection("127.0.0.1", self.server.server_port, timeout=15)) as connection:
+            connection.putrequest(method, path)
+            values = {"Connection": "close", **(headers or {})}
+            if payload is not None:
+                values.update({"Content-Type": "application/json", "Content-Length": str(len(payload))})
+            for key, value in values.items():
+                connection.putheader(key, value)
+            # Early auth/origin rejection must not read an unauthorized body.
+            connection.endheaders(payload if send else None)
+            with connection.getresponse() as response:
+                return response.status, json.loads(response.read())
+
+    def test_authenticated_inventory_and_install_do_not_fetch_or_run(self):
+        authorization = {"Authorization": "Bearer " + self.token}
+        with offline(), patch("quantlab.research_runtime.run_script", side_effect=AssertionError("Install must not run Docker")):
+            status, listing = self.request("GET", "/api/research/examples", headers=authorization)
+            self.assertEqual(status, 200)
+            entry = next(item for item in listing["examples"] if item["id"] == "shipping_brent")
+            self.assertEqual(entry["install_mode"], "bundled_retained")
+            self.assertEqual(len(entry["sources"]), 3)
+            status, installed = self.request("POST", "/api/research/examples/shipping_brent/install", headers=authorization)
+        self.assertEqual(status, 200)
+        self.assertEqual(installed["example_id"], "shipping_brent")
+        self.assertEqual(len(installed["datasets"]), 3)
+        self.assertTrue(self.service.validate_graph(installed["graph"]["graph"])["ready"])
+        self.assertEqual(self.service.store.experiments(), [])
+
+    def test_auth_origin_query_body_and_unknown_identity_reject_without_writes(self):
+        authorization = {"Authorization": "Bearer " + self.token}
+        path = "/api/research/examples/shipping_brent/install"
+        cases = [
+            ("GET", "/api/research/examples", {}, None, True, 401),
+            ("POST", path, {}, None, False, 403),
+            ("POST", path, {"X-QuantLab-Client": "dashboard"}, None, False, 401),
+            ("POST", path, {**authorization, "Origin": "https://untrusted.example"}, None, False, 403),
+            ("GET", "/api/research/examples?ignored=1", authorization, None, True, 400),
+            ("POST", path + "?ignored=1", authorization, None, True, 400),
+            ("POST", path, authorization, {"run": True}, True, 400),
+            ("POST", "/api/research/examples/unknown/install", authorization, None, True, 404),
+            ("POST", path + "/extra", authorization, None, True, 400),
+        ]
+        with offline():
+            for method, url, headers, body, send, expected in cases:
+                with self.subTest(method=method, path=url, expected=expected):
+                    status, result = self.request(method, url, headers=headers, body=body, send=send)
+                    self.assertEqual(status, expected)
+                    self.assertIn("error", result)
+        self.assertEqual(self.service.store.datasets(), [])
+        self.assertEqual(self.service.projects(), [])
+        self.assertEqual(self.service.research_graphs(), [])
+
+    def test_source_integrity_errors_are_visible_and_leave_no_partial_install(self):
+        with patch.object(bundled_studies, "_study", side_effect=ValueError("Retained study input has changed")):
+            status, response = self.request("POST", "/api/research/examples/shipping_brent/install", headers={"Authorization": "Bearer " + self.token})
+        self.assertEqual(status, 400)
+        self.assertIn("Retained study input has changed", response["error"])
+        self.assertEqual(self.service.store.datasets(), [])
+        self.assertEqual(self.service.projects(), [])
+        self.assertEqual(self.service.research_graphs(), [])
+
+
+if __name__ == "__main__":
+    unittest.main()

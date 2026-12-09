@@ -2,22 +2,23 @@
 
 Use **Workflow** to turn a question into a falsifiable, retained experiment.
 The normal path uses nodes, structured forms and field selectors. Custom code
-is optional. The separate terminal examples use synthetic data so they work without keys, paid feeds
-or brokerage sessions. Their numerical replay is testable; their investment
-hypotheses remain untested on market data. The [user manual](USER_MANUAL.md)
+is optional. **Templates → Bundled studies** installs populated research graphs with retained
+real multi-source observations. The separate six-product and activity runners
+remain explicitly synthetic. Both kinds preserve their inputs and numerical
+replay; a matching calculation does not establish a trading edge. The [user manual](USER_MANUAL.md)
 covers controls and [reference](REFERENCE_MANUAL.md) covers every contract.
 
 ## Build the study as a graph
 
 Start a new graph or use **Company evidence**, **Factor comparison** or
-**Public records → map** under **Start from a template**. Write the question,
+**Public records → map** under **Templates**. Write the question,
 baseline, costs and rejection rule in the **Project** tab before running. Add
 or select the exact source snapshots; a default method parameter set is a
 hypothetical example, not evidence from the selected instrument.
 
 | Research task | Normal node/form path | Required evidence |
 | --- | --- | --- |
-| Acquire inputs | Source node or **Saved dataset**; **+ Import research file** for a local file | Entitlement, request, raw/normalized hashes, source clocks and units |
+| Acquire inputs | Source node or **Saved dataset**; **Import file** for a local file | Entitlement, request, raw/normalized hashes, source clocks and units |
 | Select and align | **Select fields**, **Filter records**, **Rename fields**, **Group / aggregate** | Explicit field names, grouping and exclusions; no silent fill |
 | Make features/labels | **Lagged rolling feature**, **Returns / labels**, **Join by available time** | Own availability, decision time and future label maturity |
 | Read documents/news | **Extract document text → Text features / review** | Exact document/page/span, selected text fields, unit/entity/date review |
@@ -57,6 +58,129 @@ A graph has at most 20 nodes. Keep document/imagery preparation and final
 analysis as separate retained graphs when that makes the study clearer.
 Choose their saved output datasets explicitly; a newer download does not
 silently replace an older input. See [graph behavior](../RESEARCH_GRAPHS.md).
+
+## Four retained real-source studies
+
+Choose **Workflow → Templates → Bundled studies** at the bottom of the node
+library, read the source and clock notes, then
+**Install & open study**. Installation copies the bundled retained observations
+and a populated saved workflow into this workspace. It neither fetches a
+provider nor executes the graph. No API key is required for these frozen inputs.
+Choose **Run graph** separately after inspecting the controls.
+An empty canvas also provides **Open bundled study**.
+
+QuantLab2 ships **four** real-data multi-source studies — **two empirically supported edges**
+and **two honest negative-control studies**:
+
+| Study | Alternative data & target | Primary out-of-sample evidence (C++20 `forecast_comparison`) | Result |
+| --- | --- | --- | --- |
+| **Wheat · Managed-money crowding & Kansas weather** (`wheat_positioning`) | CFTC Disaggregated COT CBOT SRW Wheat + Open-Meteo ERA5 Kansas weather → Tiingo `WEAT` ETF (465 train 2015–2023 / 101 holdout 2024–2025) | `managed_money_crowding_z` HAC(4) `beta = -0.01441` (`t = -3.211, p = 0.00132`); holdout RMSE `0.056905 -> 0.052865 (-7.10%)`, OOS R² `+0.1370`, Dir `60.4% -> 65.4%`, IC `+0.3345`, Clark-West `p = 0.0308` | **Supported (`edge_supported = true`)** |
+| **News · Segregated Guardian polarity vs TLT** (`news_treasury_polarity`) | 4,400 Guardian business articles (segregated positive vs negative macro lexicons) + FRED `DGS20` → Tiingo `TLT` ETF (435 train / 96 holdout) | `news_polarity_28d` HAC(2) `beta = +0.00974` (`t = +2.175, p = 0.02962`); holdout RMSE `0.024261 -> 0.023761 (-2.06%)`, OOS R² `+0.0408`, Dir `56.3% -> 59.4%`, IC `+0.2416`, Clark-West `p = 0.0443`; unsegregated count control fails (`OOS R² = -0.0077`) | **Supported (`edge_supported = true`)** |
+| **TLT · Rate attribution & Fed statements** (`tlt_news`) | Tiingo `TLT` + FRED `DGS10/20/30` + Fed statements + BoC USD/CAD | Strong contemporaneous rate attribution; unsegregated statement counts do not improve next-session holdout forecasts | Negative control (prediction) |
+| **Shipping · Maritime activity vs Brent** (`shipping_brent`) | IMF PortWatch Suez/Malacca/Hormuz + FRED `DCOILBRENTEU` + Open-Meteo | Honest null test demonstrating rejection of non-predictive alternative-data features | Negative control |
+
+The TLT installation creates five datasets and three saved graphs: **TLT · rate
+and price attribution**, **TLT · incremental news prediction** and **TLT · review
+original Fed statements**. The first two are separate 20-node studies; the
+third is a two-node source-text/feature preview. Choose companion graphs under
+**Saved graphs…**. Shipping installs three datasets and one 17-node study.
+Wheat installs its real-data COT/weather/WEAT snapshots plus both the primary
+forecast comparison graph and a purged nested Ridge CV companion. News Treasury
+Polarity installs 4,400 Guardian articles, FRED/TLT tables, the segregated-polarity
+study, the unsegregated keyword-count negative control, and a 200-article text-review workflow.
+
+![Actual web dashboard: the installed TLT attribution graph with its retained holdout scatter. This is a browser observation of the populated study.](images/study-tlt-workflow.jpg)
+
+The supplied graph includes a small prewritten Python step that packages native
+predictions/contributions for the output table and plots. That step requires
+the optional research runtime: **Projects → Code → Build research runtime**,
+using an existing Docker Linux engine. It does not fit a Python replacement for
+the native model. C++ performs estimation, frozen-coefficient prediction and
+error metrics. If the image is missing, execution fails visibly rather than
+running the code on the host. No custom code needs to be written by the user.
+
+| Study | Retained evidence | Test |
+| --- | --- | --- |
+| **TLT: rates, statements and currency** | Tiingo TLT prices/distributions, FRED 10/20/30-year Treasury yields, published Federal Reserve statements, Bank of Canada USD/CAD | Distinguish the expected negative contemporaneous rate/price association from the uncertain incremental value of fixed statement-term features for a future return. Fit on 2022–2023; leave 2024 for the frozen holdout. |
+| **Panama shipping and Brent** | IMF PortWatch daily Panama Canal transits, one Open-Meteo/ERA5 precipitation grid cell near Gatun Lake, EIA Brent spot prices through FRED | Compare a lagged-Brent-return baseline with the same baseline plus falling-transit shock and rainfall. Train on 2023 outcomes and score unchanged coefficients on 2024. |
+
+The plans are written before inspecting model results. Inspect the same held-out
+targets for both variants; report any failure to improve, contrary coefficient
+sign or unstable relationship rather than changing the feature set afterward.
+Literal statement-term counts are text features, not an inferred consensus
+surprise, calibrated financial sentiment or a causal monetary-policy shock.
+
+The separate 24-statement text preview retains 145 numeric candidates for
+review. For **0 to 1/4 percent**, the upper endpoint is **0.25 percent**, not
+4 percent. A `federal_funds_upper_bound` review with **High · 0.25** and unit
+**percent** remains unpublished; entity/date evidence are **Unassigned** until
+explicitly reviewed. Neither a candidate match nor a checked row certifies its
+economic interpretation.
+
+![Actual web dashboard: the original Fed fractional-rate passage remains visible alongside its numeric candidate and unknown publication status.](images/study-tlt-news-source.jpg)
+
+![Actual web dashboard: the reviewed upper range is 0.25 percent, with entity/date evidence unassigned and no publication performed.](images/study-tlt-news.jpg)
+
+The examples' **Match observation date** (`observation_join`) nodes perform exact observation-key matches.
+They do not perform an availability/as-of join. Their native model nodes use an
+explicit retrospective mode because revised price/yield, shipping and weather
+histories lack verified original publication times. Unknown clocks remain
+unknown. The strict historical-binding check separately demonstrates why those
+values cannot be treated as a point-in-time trading information set.
+
+For shipping, `event_time` is the outcome-week start and `label_end` its
+exclusive end. Those are calendar anchors, not asserted publication or execution
+times. A positive `shipping_shock` means fewer current-week transits than in the
+prior week. The target is the following week's Brent spot log change. A weather
+grid cell is not basin rainfall, and port transit counts are not observed cargo
+or an issuer's revenue.
+
+Use **Runs** to inspect native coefficients, holdout errors and node receipts;
+use **Chart** to inspect retained prediction/attribution tables and mappings.
+The four output views are scatter, timeline, table and a contribution waterfall
+for the first held-out observation. That date is fixed independently of the
+result; contributions are terms of the fitted model, not causal attribution.
+Reproduce the saved workflow without a fresh provider fetch. The
+[workbook](TUTORIAL_WORKBOOK.md) gives the complete operator sequence and the
+[bundled-study directory](../../examples/multisource/README.md) supplies the
+standalone bundles and terminal equivalent. The earlier terminal product
+exercises below retain their synthetic-data scope.
+
+### What the retained tests found
+
+The actual graph runs completed, reproduced and reopened against their frozen
+inputs without provider requests. The native fits and predictions report:
+
+| Test | Result | Conclusion within this sample |
+| --- | --- | --- |
+| TLT same-session rate attribution | 494 training observations; training R² 0.926112. The 20-year-yield coefficient is −0.176771 per percentage point. On 247 held-out observations, RMSE is 0.00215594 versus 0.00220876 for the one-rate baseline. | Supports the expected negative contemporaneous association. It is not a future-return forecast. |
+| TLT additional statement features | On the same 247 held-out future returns, augmented RMSE is 0.00893872 versus market-control baseline 0.00892846. | The fixed news extension did not improve prediction. |
+| Panama shipping and Brent | On 52 held-out weekly outcomes, augmented RMSE is 0.03853700 versus lagged-oil baseline 0.03773651. Shipping coefficient −0.136275 opposes the prespecified positive direction. | Neither directional support nor held-out error improvement was established. |
+| CBOT wheat crowding (`wheat_positioning`) | 465 training / 101 held-out 4-week WEAT returns: `managed_money_crowding_z` coefficient −0.01441 (HAC(4) t = −3.211, p = 0.00132). Holdout RMSE is 0.052865 versus lagged-return baseline 0.056905 (−7.10%, OOS R² +0.1370, IC +0.3345, Clark-West HAC(4) p = 0.03077). Purged nested Ridge CV also lowers OOS MSE (0.005319 vs 0.005349). | Supports the prespecified negative crowding-unwind hypothesis on frozen holdout and purged walk-forward CV. |
+| Segregated macro-news polarity (`news_treasury_polarity`) | 435 training / 96 held-out 2-week TLT returns: `news_polarity_28d` coefficient +0.00974 (HAC(2) t = +2.175, p = 0.02962). Holdout RMSE is 0.023761 versus rate-and-return baseline 0.024261 (−2.06%, OOS R² +0.0408, IC +0.2416, Clark-West HAC(2) p = 0.04425). The companion unsegregated keyword-count control fails (RMSE 0.024354, OOS R² −0.0077). | Supports directional news polarity beyond lagged returns and 20-year yield changes, while showing why unsegregated counts fail. |
+
+RMSE is expressed in decimal-return units. In the TLT attribution fit, a
+10-basis-point increase in the 20-year yield contributes about −1.768 percentage
+points of modeled return with the other curve control held fixed. This is a
+sample linear coefficient, not an estimated historical holdings duration or a
+causal policy effect. TLT's return convention includes distributions/adjustment;
+it is not simply the change in unadjusted closing price.
+
+The attribution holdout's 0.941556 skill is measured against a zero-return
+prediction. It must not be labelled ordinary mean-centered R². Shipping's
+51.923% directional accuracy versus 50% for the baseline does not override its
+worse prespecified error comparison. These examples retain a supported
+descriptive relationship and failed predictive extensions rather than tuning
+them into a favorable conclusion. Full identities and checks are in the
+[real-study validation receipt](../evidence/multisource-studies-validation.json).
+
+![Retained TLT rate attribution: negative same-session association and a frozen 247-session holdout. This scientific export uses actual native outputs; the zero-return skill is not centered R².](images/study-tlt-attribution-results.png)
+
+![Retained TLT statement-feature extension: predictions remain weak and the holdout error is worse than the market-control baseline. This is an actual-results scientific export, not simulated data or an app screenshot.](images/study-tlt-news-results.png)
+
+![Retained shipping/weather study: actual source histories and frozen Brent holdout errors. The failed predictive extension is preserved.](images/study-shipping-results.png)
+
+![Actual web dashboard: the installed shipping graph and its 52-observation scatter, with the Bundled studies entry visible in Templates.](images/study-shipping-workflow.jpg)
 
 ## Concrete product subjects for a real-data study
 

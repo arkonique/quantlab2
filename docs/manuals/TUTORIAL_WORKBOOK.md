@@ -3,15 +3,280 @@
 Use an isolated tutorial workspace and keep the original input files.
 **Workflow** is the primary interface: choose nodes, connect Data and edit the
 structured inspector. These exercises need no custom Python, SQL or C++.
-Optional terminal runners provide a repeatable synthetic comparison. A numerical
-result or matching replay does not establish an investment edge.
+The **four bundled studies** below use retained real-source observations —
+including **two empirically supported edges** (`wheat_positioning` and
+`news_treasury_polarity`) and two negative-control studies (`tlt_news` and
+`shipping_brent`). Optional six-product and activity runners separately provide
+synthetic comparisons.
+
+## Four real-source studies: install, test and inspect
+
+1. Open **Workflow → Templates → Bundled studies** at the bottom of the node
+   library, or **Open bundled study** on an empty canvas. Select one of the four
+   real-data studies:
+   - **Wheat · Managed-money crowding & Kansas weather vs WEAT** (structured
+     alternative-data edge: CFTC COT + Open-Meteo ERA5 + Tiingo `WEAT`, holdout
+     OOS R² `+13.70%`, Clark-West `p = 0.0308`, `edge_supported = true`).
+   - **News · Segregated Guardian polarity vs TLT** (unstructured alternative-data
+     edge: 4,400 Guardian articles with segregated positive/negative lexicons +
+     FRED `DGS20` + Tiingo `TLT`, holdout OOS R² `+4.08%`, Clark-West `p = 0.0443`,
+     `edge_supported = true`, contrasted with a companion unsegregated keyword-count
+     control that fails).
+   - **TLT · Rate attribution & Fed statements** (contemporaneous rate attribution
+     + negative-control next-session statement count).
+   - **Shipping · Maritime activity vs Brent** (negative-control maritime study).
+   Read each study's retained sources, date coverage, question, and clock notes before installing it.
+
+## Tutorial: Node-Based News Polarity Listener & Windows Notifications
+
+1. Open **Listeners** in the sidebar (or drag a **Signal listener (Polarity / Rule)**
+   node onto the **Workflow** canvas and wire a News/Dataset source into its `dataset_id` port).
+2. Click **Deploy News Polarity Template** to create a ready-to-run listener with
+   segregated positive and negative macro/earnings lexicons (`positive_threshold = +0.22`,
+   `negative_threshold = -0.22`, `min_evidence = 3`) evaluated in C++20 OpenMP.
+3. Click **Start Windows Service** to launch the detached `quantlab-listener.exe`
+   system-tray background process, and click **Test Windows Notification** to confirm
+   Windows 10/11 Toast alert delivery.
+4. Click **Evaluate now** on your listener card to test the rule immediately and
+   inspect the polarity score, evidence count, and alert history table.
+
+## Tutorial: Configure C++20 OpenMP, DirectCompute GPU & Python-to-C++20 Compilation
+
+1. Open **Setup** (`#settings`) and inspect the **Compute Engine, GPU & C++20 Compiler** card.
+2. Adjust **Max CPU threads (OpenMP)**, **Max allowed memory (MB)**, and **GPU acceleration**
+   (`Auto`, specific DXGI GPU adapter, or `CPU Only`), and ensure automatic Python-to-C++20
+   compilation is enabled.
+3. Click **Save compute budget**, then click **Run GPU vs CPU Benchmark** to measure live
+   1,000,000-path GBM simulation speed on your GPU versus multi-threaded CPU OpenMP.
+2. Choose **Install & open study**. The app creates local datasets and a populated
+   saved graph. Your previous draft is preserved. There is no provider fetch,
+   key prompt or automatic graph execution.
+   TLT installs five datasets and three graphs. Use **Saved graphs…** to switch
+   between **TLT · rate and price attribution**, **TLT · incremental news
+   prediction** and **TLT · review original Fed statements**. Shipping installs
+   three datasets and a single 17-node graph.
+   **••• → Restore previous draft** returns to the work you left.
+3. For the included output-formatting Python node, build the optional image in
+   **Projects → Code → Build research runtime** using an existing Docker Linux
+   engine. The supplied code only packages native prediction/contribution output
+   for publication and plotting; no code authoring is required. The app does
+   not substitute host execution if this runtime is missing.
+4. Return to the graph. Select each source, **Match observation date**, native model,
+   frozen prediction and output node. Read the fields and controls. **Match
+   observation date** is an exact match on the declared observation key, without
+   filling missing dates or asserting historical availability.
+5. Choose **Run graph**. Under **Runs**, inspect completion or the exact failure
+   for every node. Native C++ fits the declared models and scores unchanged
+   coefficients. Read train/holdout row counts and compare the same targets.
+6. Inspect the output **Data** table and **Chart**. Reopen its saved run, verify
+   source hashes, then **Reproduce** the retained workflow. Opening or replaying
+   the study does not fetch fresher sources.
+7. Preserve this original run. To investigate a new lag, term set or date split,
+   save a separate revision and record it as another trial; do not rewrite the
+   original test after seeing the holdout.
+
+![Actual web dashboard: the populated TLT workflow and saved holdout scatter after execution. Select a node to inspect its controls and output.](images/study-tlt-workflow.jpg)
+
+### TLT: rate attribution, published text and a CAD reporting lens
+
+The stronger economic question is whether changes in long Treasury yields
+associate negatively with contemporaneous TLT returns. The separate uncertain
+question is whether fixed literal Federal Reserve statement features improve
+next-session return prediction beyond the declared price/rate controls.
+
+| Branch | Retained source and role | Inspect |
+| --- | --- | --- |
+| ETF | Tiingo TLT prices, adjusted prices, distributions and split fields | Distinguish price and distribution-adjusted return conventions; retain the input series definition. |
+| Rates | FRED DGS10, DGS20 and DGS30 Treasury yields | Changes in yield units, alignment and unknown original publication clocks. |
+| Published text | Federal Reserve policy statements | Original release evidence, literal count rules and retained source text; a term count is not consensus surprise or causal sentiment. |
+| Currency | Bank of Canada USD/CAD | Quote direction and the separate conversion/attribution of a USD investment into CAD. |
+
+The fixed plan trains on 2022–2023 and reserves 2024. Inspect the native fit's
+coefficient signs and uncertainty, then the frozen holdout's baseline and
+extended prediction errors. Attribution and prediction answer different
+questions. Neither an expected negative rate coefficient nor a small forecast
+error demonstrates a profitable future rule.
+
+Use the initial **TLT · rate and price attribution** graph for the stronger
+contemporaneous question. Its return target belongs to the same observation as
+the rate change, so that fit must not be described as a forecast. Choose **TLT ·
+incremental news prediction** separately for the uncertain next-session target.
+Its training labels must mature before the 2024 holdout; the cross-year boundary
+row is excluded rather than trained on a future holdout return.
+
+On the text branch, inspect the fixed terms `inflation`, `restrictive`,
+`increase`, `reduce` and `uncertainty` against the retained statement. Repeated
+mentions do not have a calibrated economic magnitude. On the currency branch,
+keep the USD result separate from the CAD conversion rather than calling an FX
+move security-selection skill.
+
+Open **TLT · review original Fed statements**. Select its 24-document source,
+then **Extract terms and numbers** and **Run graph**. Inspect the actual source
+text, document date, counted terms and number spans. This preview does not
+automatically publish a reviewed financial quantity or treat the counts as a
+trained sentiment model.
+
+The retained extraction produces 145 numeric candidates across the 24
+statements. For the source passage **0 to 1/4 percent**, select the candidate,
+name the reviewed feature `federal_funds_upper_bound`, choose unit **percent**
+and range value **High · 0.25**. One quarter of one percent is **0.25 percent**,
+not 4 percent. Inspect the complete sentence before interpreting it. Entity
+and date evidence remain **Unassigned** until you explicitly review them;
+selecting the candidate does not publish it.
+
+![Actual web dashboard: the original Federal Reserve passage says 0 to 1/4 percent. Source publication is unknown and this numeric span is selected for review.](images/study-tlt-news-source.jpg)
+
+![Actual web dashboard: reviewed range High 0.25 uses percent units while entity and date evidence remain Unassigned. The selected federal_funds_upper_bound review has not been published.](images/study-tlt-news.jpg)
+
+Record: source IDs/raw hashes ___; statement date/text ___; term rules ___;
+training rows ___; holdout rows ___; attribution coefficient ___; baseline and
+extended holdout errors ___; CAD conversion convention ___; replay ___ .
+
+**Retained result.** The contemporaneous native graph trains on 494 observations
+and evaluates 247 in 2024. Its training R² is 0.926112; the 20-year-yield
+coefficient is −0.176771 per percentage point. The holdout RMSE is 0.00215594,
+compared with 0.00220876 for the one-rate baseline. This supports the expected
+same-session association in this sample. Its 0.941556 zero-return-baseline skill
+is not ordinary mean-centered R², and the fit does not demonstrate a forecast.
+
+The separate next-session news graph scores the same 247 held-out targets:
+news-augmented RMSE 0.00893872 versus market-control baseline 0.00892846.
+The extension is worse. Keep that negative result and the original term rules;
+do not choose replacement words after reading the holdout.
+
+![Actual web dashboard: the first-date TLT contribution waterfall displays the fitted intercept, 20-year-yield term and curve term.](images/study-tlt-contributions.jpg)
+
+![Actual web dashboard: the actual TLT candlestick view uses retained open, high, low and close fields. The plotted OHLC series is separate from the distribution-adjusted return target.](images/study-tlt-candles.jpg)
+
+![Actual retained TLT attribution results: 247 held-out 2024 sessions, same-session yield/return association, frozen model agreement and holdout RMSE. This exported scientific figure is not a screenshot of the app.](images/study-tlt-attribution-results.png)
+
+![Actual retained next-session news test: fixed statement features do not improve the 247-session holdout. Exported native predictions and error comparisons preserve the failed extension.](images/study-tlt-news-results.png)
+
+For the CAD arithmetic, `r_CAD = r_USD + r_FX + r_USD × r_FX`, using the
+Bank of Canada indicative daily-average CAD-per-USD series. It is not a
+simultaneous executable closing FX rate. The 34 observations lacking an exact
+date-matched FX pair remain missing rather than forward-filled.
+
+### Panama Canal: shipping and weather against subsequent Brent prices
+
+The uncertain directional hypothesis is that fewer Panama Canal transits
+associate with a higher following-week Brent spot-price log return. The
+comparison asks whether shipping and rainfall improve the declared lagged-oil
+baseline on a frozen 2024 holdout, after fitting only 2023 outcomes.
+
+![Actual web dashboard: the complete 17-node shipping study and its retained result. The Templates menu shows the exact Bundled studies entry used to install it.](images/study-shipping-workflow.jpg)
+
+| Input or derived field | Construction and units |
+| --- | --- |
+| `transit_calls` | Sum seven reported daily IMF PortWatch `n_total` observations for Panama Canal `chokepoint2`; AIS-derived calls per UTC week. |
+| `shipping_shock` | Negative log of current/prior weekly transit calls. A positive value denotes a decline in calls. |
+| `rainfall_mm` / `rainfall_100mm` | Sum seven daily ERA5 precipitation values at the retained grid cell near Gatun Lake; model feature is that sum divided by 100. This is not a rain gauge or basin-average rainfall. |
+| `brent_usd_per_barrel` | Last positive reported EIA/FRED Brent daily price within the week; require at least three reported prices. Holidays are not filled. |
+| `brent_return` | Log of current/prior weekly Brent endpoint prices; baseline feature. |
+| `next_brent_return` | Log of following/current weekly endpoints; future target, not a contemporaneous feature. |
+
+There are 103 consecutive weekly study rows: 51 training and 52 holdout. Each
+shipping/weather week requires all seven observations; missing days reject
+rather than silently fill or discard weeks. The predeclared augmented fit uses
+`brent_return`, `shipping_shock` and `rainfall_100mm`, an intercept and four HAC
+lags. No alternative feature or lag is selected after inspecting the scores.
+
+Select the joined source table and inspect a row's feature-week boundary,
+`event_time` and `label_end`. `event_time` is the following/outcome-week start;
+`label_end` is its exclusive end. The training outcomes end no later than the
+first holdout start. These are calendar anchors, not invented information or
+execution timestamps. Compare the baseline/augmented holdout MSE and MAE on the
+same 52 targets, and read the fitted shipping coefficient sign. A contrary sign
+or no holdout improvement is an admissible result.
+
+Plot the saved holdout observations and both frozen predictions against time,
+and inspect a predicted-versus-observed scatter on the same sample. The source
+plot can show canal calls and rainfall separately; their different units should
+not be mistaken for directly comparable magnitudes. Brent spot changes are not
+the return of a futures contract, ETF or executed portfolio.
+
+The supplied plot nodes provide a prediction scatter, prediction timeline,
+complete holdout table and contribution waterfall. The table retains actual,
+baseline and augmented predictions and the named model terms. The waterfall
+uses the first holdout observation, fixed before inspecting performance;
+its terms explain the fitted linear prediction, not an economic causal effect.
+
+Record: raw file hashes ___; exact weekly rules ___; train/holdout boundaries
+___; shipping coefficient and HAC uncertainty ___; baseline MSE/MAE ___;
+augmented MSE/MAE ___; exclusions ___; replay ___ .
+
+**Retained result.** On the 52 held-out weekly outcomes, the augmented RMSE is
+0.03853700 versus lagged-oil baseline 0.03773651. The fitted shipping coefficient
+is −0.136275, contrary to the predeclared positive direction. Directional
+accuracy is 51.923% versus 50%, but the main error comparison is worse. This
+fixed study does not support the hypothesis or its claimed predictive
+improvement. It does not prove that every shipping feature or route is useless.
+
+![Actual web dashboard: the expanded shipping scatter contains the same 52 held-out targets and unchanged model predictions, with no excluded rows.](images/study-shipping-holdout.jpg)
+
+![Actual retained Panama study: weekly canal transits and one-cell ERA5 rainfall, followed by the 52-week Brent holdout and its worse augmented RMSE. This exported scientific figure uses unchanged native predictions, not a refitted or simulated series.](images/study-shipping-results.png)
+
+### Publication checks and standalone copies
+
+Both studies retain original capture times and unknown publication rather than
+backdating current revised histories. Their explicit retrospective model mode
+supports descriptive analysis; the strict historical-binding check must still
+exclude or reject those observations. Even published statement release evidence
+does not establish an immutable text-vintage archive for all other inputs.
+
+The four saved workflows completed, reproduced and reopened with matching
+retained results. Model-input strict historical checks remained blocked, and
+the actual graph runs made no provider requests. See the
+[validation receipt](../evidence/multisource-studies-validation.json) for source,
+graph, native calculation and runtime bindings. Passing these software checks
+does not turn the failed predictive extensions into accepted hypotheses.
+
+The standalone bundles are
+[`tlt_news.study.json`](../../examples/multisource/workflows/tlt_news.study.json),
+[`shipping_brent.study.json`](../../examples/multisource/workflows/shipping_brent.study.json),
+[`wheat_positioning.study.json`](../../examples/multisource/workflows/wheat_positioning.study.json)
+and [`news_treasury_polarity.study.json`](../../examples/multisource/workflows/news_treasury_polarity.study.json).
+The equivalent terminal command is:
+
+```powershell
+python -m quantlab `
+  --home "build/real-study-state" `
+  research-runtime --build
+
+python examples/multisource/run_studies.py `
+  --home "build/real-study-state" `
+  --study shipping_brent `
+  --run `
+  --output "build/real-shipping-report.json"
+
+python -m quantlab `
+  --home "build/real-file-study" `
+  research-runtime --build
+
+python examples/multisource/run_studies.py `
+  --home "build/real-file-study" `
+  --workflow "examples/multisource/workflows/tlt_news.study.json" `
+  --run `
+  --output "build/real-tlt-report.json"
+```
+
+Omit `--run` to install without executing. Use either `--study` or `--workflow`,
+not both; keep a separate home/report for each study. The build commands require an existing,
+running Docker Linux engine and save a runtime receipt in the exact `--home`
+used by the next run; a receipt in another workspace is not sufficient. File loading checks
+the embedded checksum and exact version's retained inputs/controls before
+creating state. With `--run`, the command executes all installed companion
+graphs, checks actual replay, strict eligibility and cold reopening, then saves
+the native metrics and project-linked evidence in its report. See the
+[example instructions](../../examples/multisource/README.md). The synthetic
+exercises later in this workbook retain their original scope.
 
 ## First canvas: retained data to a visible result
 
 1. Open **Workflow → New** and enter a graph name beginning **SIMULATED** when
    using invented inputs. In **Project**, write the question and rejection rule.
-2. Add **Saved dataset** and select a retained table, or **+ Import research
-   file**. Keep publication unknown unless the source supplies evidence. A
+2. Add **Saved dataset** and select a retained table, or **Import file**.
+   Keep publication unknown unless the source supplies evidence. A
    source node can fetch fresh data later, but opening the graph does not fetch.
 3. Add **Select fields**. Drag the dataset's **Data** socket to its dataset
    input. Choose actual columns in the inspector. **Check** identifies missing

@@ -67,7 +67,7 @@ def configure(service, source_id, session_auth=None):
 
 def parser():
     p = argparse.ArgumentParser(prog="quantlab", description="QuantLab2 C++ research workbench")
-    p.add_argument("--home", help="Local state directory (default .quantlab)")
+    p.add_argument("--home", help="User-content folder (default: QUANTLAB_HOME, installed selection, or checkout .quantlab)")
     subs = p.add_subparsers(dest="command", required=True)
     subs.add_parser("doctor", help="Check engine and local platform")
     subs.add_parser("catalog", help="List all source integrations and setup fields")
@@ -203,6 +203,10 @@ def parser():
         research.add_argument("--asset", action="append", default=[], help="Selected retained file/image dataset ID, optionally followed by :filename")
         research.add_argument("--timeout", type=int, default=30)
     subs.add_parser("research-scripts", help="List saved code and runs without full logs")
+    subs.add_parser("custom-nodes", help="Discover Python and C++ functions without executing their files")
+    subs.add_parser("custom-node-import", help="Import a .py or .cpp file into the selected user folder").add_argument("file")
+    subs.add_parser("custom-node-run", help="Execute a pinned custom-function JSON request in the isolated runtime").add_argument("file")
+    subs.add_parser("custom-node-result", help="Inspect retained outputs without executing code").add_argument("id")
     source_export = subs.add_parser("research-export", help="Export exact retained source and its frozen input manifest")
     source_export.add_argument("id")
     source_export.add_argument("--output", help="New source filename; omit to inspect the complete export as JSON")
@@ -235,6 +239,11 @@ def parser():
     queue.add_argument("--file",required=True,help="JSON with action, payload, optional run_at and max_attempts")
     worker = subs.add_parser("worker",help="Run durable jobs without opening the dashboard")
     worker.add_argument("--once",action="store_true",help="Execute at most one due job")
+    ltick = subs.add_parser("listener-tick", help="Evaluate all due signal listeners and fire Windows notifications")
+    ltick.add_argument("--force", action="store_true", help="Evaluate all enabled listeners immediately")
+    ltick.add_argument("--no-notify", action="store_true", help="Suppress Windows toast notifications")
+    ldaemon = subs.add_parser("listener-daemon", help="Run the background signal listener polling loop")
+    ldaemon.add_argument("--interval", type=float, default=15.0, help="Seconds between poll checks")
     cancel = subs.add_parser("cancel-job")
     cancel.add_argument("id")
     setup = subs.add_parser("setup", help="Configure provider keys interactively or import an API setup file")
@@ -340,9 +349,8 @@ def parser():
     rep = subs.add_parser("reproduce")
     rep.add_argument("id")
     subs.add_parser("demo", help="Create explicitly simulated tutorial prices")
-    server = subs.add_parser("serve", help="Start local dashboard and authenticated REST service")
+    server = subs.add_parser("serve", help="Start internal loopback backend for the QuantLab2 Desktop shell")
     server.add_argument("--port", type=int, default=8765)
-    server.add_argument("--open", action="store_true", help="Open the authenticated dashboard in your default browser")
     subs.add_parser("token", help="Show API bearer token for an authorized client; keep private")
     subs.add_parser("shell", help="Interactive QuantLab research terminal")
     backup = subs.add_parser("backup", help="Consistent SQLite backup plus immutable snapshots")
@@ -474,6 +482,20 @@ def execute(args):
         output(service.save_research_script(body) if command == "research-save" else service.run_research_script(body))
     elif command == "research-scripts":
         output(service.research_scripts())
+    elif command == "custom-nodes":
+        output(service.custom_nodes())
+    elif command == "custom-node-import":
+        source = Path(args.file)
+        if source.stat().st_size > 256 * 1024:
+            raise ValueError("Custom-node source exceeds 256 KiB")
+        output(service.import_custom_node({"filename": source.name, "code": source.read_text(encoding="utf-8-sig")}))
+    elif command == "custom-node-run":
+        source = Path(args.file)
+        if source.stat().st_size > 2 * 1024 * 1024:
+            raise ValueError("Custom-node request exceeds 2 MiB")
+        output(service.run_custom_node(json.loads(source.read_text(encoding="utf-8-sig"))))
+    elif command == "custom-node-result":
+        output(service.custom_node_result(args.id))
     elif command == "research-script":
         output(service.research_script(args.id))
     elif command == "research-export":
@@ -711,7 +733,12 @@ def execute(args):
         print(api_token(service.store))
     elif command == "serve":
         from .server import serve
-        serve(args.port, args.home, args.open)
+        serve(args.port, args.home)
+    elif command == "listener-tick":
+        output(service.tick_listeners(notify=not args.no_notify, force=bool(args.force)))
+    elif command == "listener-daemon":
+        from . import listeners
+        listeners.run_daemon_loop(service.store.home, interval=args.interval)
     elif command == "backup":
         from .backup import create
         output(create(service.store,args.destination))

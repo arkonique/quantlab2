@@ -129,6 +129,59 @@ class InstallerTests(unittest.TestCase):
             self.install_offline()
         self.assertFalse((self.root / "another-state").exists())
 
+    def test_upgrade_without_state_argument_remembers_custom_home_and_existing_files(self):
+        self.install_offline()
+        (self.state / ".env").write_text("SYNTHETIC_KEY=retained", encoding="utf-8")
+        (self.state / "workflows/my-workflow.json").write_text('{"keep":true}', encoding="utf-8")
+        self.args.state_directory = None
+        make_archive(self.archive, release_files("1.2.4"))
+        result = self.install_offline()
+        self.assertEqual(Path(result["state_directory"]), self.state)
+        self.assertEqual((self.state / ".env").read_text(), "SYNTHETIC_KEY=retained")
+        self.assertEqual((self.state / "workflows/my-workflow.json").read_text(), '{"keep":true}')
+        self.assertEqual(json.loads((self.install_root / installer.USER_PATHS).read_text()),
+                         {"schema": "quantlab2.user-paths.v1", "state_directory": str(self.state)})
+        self.assertTrue(all((self.state / name).is_dir() for name in installer.USER_FOLDERS))
+
+    def test_legacy_upgrade_discovers_latest_manifest_without_moving_old_home(self):
+        for version in ("1.2.9", "1.2.10"):
+            folder = self.install_root / "app" / version
+            folder.mkdir(parents=True)
+            (folder / installer.SETTINGS).write_text(json.dumps({"schema": "quantlab2.installed.v1",
+                 "state_directory": str(self.root / ("home-" + version))}), encoding="utf-8")
+        self.assertEqual(installer.default_state_directory(self.install_root), self.root / "home-1.2.10")
+        self.assertFalse((self.root / "home-1.2.10").exists())
+
+    def test_explicit_new_home_for_new_version_preserves_old_home_and_updates_only_preference(self):
+        self.install_offline()
+        marker = self.state / "my-study.txt"
+        marker.write_text("old study", encoding="utf-8")
+        previous = (self.install_root / "app/1.2.3" / installer.SETTINGS).read_bytes()
+        new_home = self.root / "new separate home"
+        self.args.state_directory = str(new_home)
+        make_archive(self.archive, release_files("1.2.4"))
+        self.install_offline()
+        self.assertEqual(marker.read_text(), "old study")
+        self.assertFalse((new_home / marker.name).exists())
+        self.assertEqual((self.install_root / "app/1.2.3" / installer.SETTINGS).read_bytes(), previous)
+        self.assertEqual(installer.default_state_directory(self.install_root), new_home)
+
+    def test_invalid_saved_preference_or_user_folder_collision_stops_before_extraction(self):
+        self.install_root.mkdir()
+        preference = self.install_root / installer.USER_PATHS
+        preference.write_text('{"schema":"quantlab2.user-paths.v1","state_directory":"relative"}', encoding="utf-8")
+        with self.assertRaisesRegex(installer.InstallerError, "Saved user-folder"):
+            self.install_offline()
+        self.assertFalse(self.state.exists())
+        self.assertFalse((self.install_root / "app").exists())
+        preference.unlink()
+        self.state.mkdir()
+        (self.state / "custom_nodes").write_text("retain", encoding="utf-8")
+        with self.assertRaisesRegex(installer.InstallerError, "occupied"):
+            self.install_offline()
+        self.assertFalse((self.install_root / "app").exists())
+        self.assertEqual((self.state / "custom_nodes").read_text(), "retain")
+
     def test_unsafe_archive_paths_and_windows_aliases_are_rejected_before_writes(self):
         bad = ("../escape", "/absolute", "C:/absolute", "a\\b", "a//b", "a/./b",
                "a/../b", "file:stream", "CON.txt", "a/NUL", "trailing.", "space ", "bad\x01")
@@ -206,14 +259,14 @@ class InstallerTests(unittest.TestCase):
             self.install_offline()
         self.assertFalse(self.install_root.exists())
 
-    def test_installed_launchers_share_state_and_keep_web_shell_and_native_separate(self):
+    def test_installed_launchers_share_state_and_keep_shell_and_native_separate(self):
         make_archive(self.archive, release_files(native=True))
         result = self.install_offline()
         self.assertTrue(result["desktop_available"])
+        self.assertFalse((Path(result["installed_dir"]) / "QuantLab2-Web.cmd").exists())
         runtime = (Path(result["installed_dir"]) / installer.RUNTIME).read_text()
         runtime_path = Path(result["installed_dir"]) / installer.RUNTIME
-        for flag, expected in (("--web", ["serve", "--port", "0", "--open"]),
-                               ("--shell", ["shell"])):
+        for flag, expected in (("--shell", ["shell"]),):
             with patch.object(sys, "argv", [str(runtime_path), flag]), \
                  patch.object(sys, "path", list(sys.path)), patch.dict(os.environ), \
                  patch.object(os, "chdir"), patch.object(runpy, "run_module") as module:
@@ -232,6 +285,22 @@ class InstallerTests(unittest.TestCase):
                                        "--app-root"])
         self.assertTrue(Path(command[6]).samefile(Path(result["installed_dir"])))
         self.assertIn('.venv\\Scripts\\python.exe', Path(result["launcher"]).read_text())
+
+    def test_compute_budget_persisted_in_user_state_during_install(self):
+        self.args.cpu_threads = 4
+        self.args.max_memory_mb = 4096
+        self.args.gpu_mode = "cpu_only"
+        self.args.gpu_device = -1
+        result = self.install_offline()
+        compute_file = self.state / "config" / "compute.json"
+        self.assertTrue(compute_file.is_file())
+        saved = json.loads(compute_file.read_text(encoding="utf-8"))
+        self.assertEqual(saved["cpu_threads"], 4)
+        self.assertEqual(saved["max_memory_mb"], 4096)
+        self.assertEqual(saved["gpu_mode"], "cpu_only")
+        self.assertEqual(result["compute_config"]["cpu_threads"], 4)
+        self.assertTrue((self.state / "cache").is_dir())
+        self.assertTrue((self.state / "listeners").is_dir())
 
     def test_existing_venv_cannot_include_global_site_packages(self):
         installed = self.root / "application"
@@ -516,6 +585,31 @@ class InstallerTests(unittest.TestCase):
             result = installer.install(self.args)
         self.assertEqual(order, ["environment","solver","config","ibkr"])
         self.assertEqual(result["ibkr"]["status"], "installed")
+
+    @unittest.skipUnless(os.name == "nt" and shutil.which("powershell.exe"), "Windows PowerShell is required")
+    def test_powershell_storage_default_matches_saved_preference_and_legacy_upgrade(self):
+        folder=self.install_root/'app/1.2.10';folder.mkdir(parents=True)
+        settings={'schema':'quantlab2.installed.v1','state_directory':str(self.state)}
+        (folder/installer.SETTINGS).write_text(json.dumps(settings),encoding='utf-8')
+        preference={'schema':'quantlab2.user-paths.v1','state_directory':str(self.root/'new home')}
+        script=r'''$ErrorActionPreference='Stop'
+$request=ConvertFrom-Json ([Console]::In.ReadToEnd())
+$ast=[System.Management.Automation.Language.Parser]::ParseFile($request.script,[ref]$null,[ref]$null)
+$function=$ast.FindAll({param($node) $node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq 'Get-InstallerStateDirectory'},$true)[0]
+. ([scriptblock]::Create($function.Extent.Text))
+@{selected=(Get-InstallerStateDirectory $request.root)}|ConvertTo-Json -Compress
+'''
+        def selected():
+            result=subprocess.run([shutil.which('powershell.exe'),'-NoProfile','-Command',script],
+                input=json.dumps({'script':str(Path(__file__).resolve().parents[1]/'Install-QuantLab2.ps1'),
+                                  'root':str(self.install_root)}),capture_output=True,text=True,encoding='utf-8',timeout=30)
+            self.assertEqual(result.returncode,0,result.stderr)
+            return Path(json.loads(result.stdout)['selected'])
+        self.assertEqual(selected().resolve(),installer.default_state_directory(self.install_root).resolve())
+        (self.install_root/installer.USER_PATHS).write_text(json.dumps(preference),encoding='utf-8')
+        self.assertEqual(selected().resolve(),installer.default_state_directory(self.install_root).resolve())
+        self.assertEqual(selected().resolve(),(self.root/'new home').resolve())
+        self.assertFalse(self.state.exists())
 
     @unittest.skipUnless(os.name == "nt" and shutil.which("powershell.exe"), "Windows PowerShell is required")
     def test_powershell_ibkr_preference_probe_handles_spaces_and_never_decrypts_keys(self):

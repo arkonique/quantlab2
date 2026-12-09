@@ -1,0 +1,12 @@
+.wf-app .wf-studies{width:min(760px,94vw)}
+.wf-study-preview>header{border:0;margin:0 0 13px;padding:0;align-items:baseline;flex-wrap:wrap}
+.wf-study-preview h3{margin:0}.wf-study-preview h4{font:700 14px var(--sans);margin:20px 0 9px}
+.wf-study-scope{font-size:11px;padding:5px 8px;border:1px solid var(--border);border-radius:7px;background:var(--panel);color:var(--muted)}
+.wf-study-question{font-weight:650}.wf-study-preview p,.wf-study-preview li{font-size:13px;line-height:1.65}
+.wf-study-preview ul{padding-left:20px;margin:8px 0}.wf-study-preview li+li{margin-top:7px}
+.wf-study-preview .wf-study-sources{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:10px}
+.wf-study-sources li{padding:12px;border:1px solid var(--border);border-left:3px solid var(--cyan);border-radius:11px;background:var(--panel)}
+.wf-study-sources li+li{margin:0}.wf-study-sources strong,.wf-study-sources span,.wf-study-sources small{display:block}
+.wf-study-sources small{font-size:11.5px;color:var(--muted);margin-top:5px}.wf-study-sources .wf-study-clock{border-top:1px solid var(--border);padding-top:6px}
+.wf-study-preview>footer{flex-wrap:wrap}.wf-study-preview>footer p{flex:1 1 280px;margin:0}
+@media(max-width:600px){.wf-study-preview>footer>button{width:100%}}

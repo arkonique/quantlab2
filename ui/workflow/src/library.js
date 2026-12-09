@@ -1,9 +1,10 @@
 import {BUILTINS,clone,defaultsForMethod,defaultsForSource,eligibleSources} from './model.js';
+import {customLibraryNodes} from './custom-nodes.js';
 
 export const GROUPS=[
  ['Sources','Data sources'],['Data','Saved data'],['Prepare','Data preparation'],
  ['Text','Text & documents'],['Imagery','Imagery analysis'],['Visualize','Visualizations'],
- ['Models','Analysis'],['Code','Code']
+ ['Models','Analysis'],['Listeners','Signal listeners'],['Code','Code'],['Custom','Custom nodes']
 ];
 const labels=Object.fromEntries(GROUPS);
 const sources={
@@ -61,8 +62,8 @@ export const PLOT_PRESETS=[
  ['image','Image asset','Images & rasters'],['raster','GeoTIFF raster / pixels','Images & rasters']
 ];
 const builtinTopics={dataset:'Saved datasets',select:'Fields & filters',filter:'Fields & filters',rename:'Fields & filters',
- returns:'Returns & labels',rolling:'Rolling features',aggregate:'Grouping & aggregation',asof:'Time-aware joins',labels:'Entity & feature labels',
- document:'Document extraction',text:'Numeric & text features',ndvi:'Vegetation & quality masks',band:'Spectral summaries',script:'Python, SQL & C++'};
+ returns:'Returns & labels',rolling:'Rolling features',aggregate:'Grouping & aggregation',asof:'Time-aware joins',observation_join:'Retrospective observation joins',labels:'Entity & feature labels',
+ document:'Document extraction',text:'Numeric & text features',ndvi:'Vegetation & quality masks',band:'Spectral summaries',signal_listener:'Windows background alerts',script:'Python, SQL & C++'};
 const methodAliases=category=>{
  const value=category.toLowerCase();
  return [value.includes('derivative')?'options futures pricing volatility':'',value.includes('rate')?'bonds fixed income yield discount swaps OIS':'',
@@ -70,7 +71,7 @@ const methodAliases=category=>{
   value.includes('statistic')?'statistics econometrics regression factors':'',value.includes('execution')?'trades slippage liquidity costs':'',
   value.includes('risk')?'VaR stress volatility':''].join(' ');
 };
-export function buildLibrary(catalog,methods,includePaid=false){
+export function buildLibrary(catalog,methods,includePaid=false,customNodes=[]){
  const data=eligibleSources(catalog,includePaid).map(source=>({id:'source:'+source.id,name:source.name,group:'Sources',
   path:[labels.Sources,sourceTopic(source)],operation:'fetch',request:defaultsForSource(source),source,
   aliases:[source.category,source.coverage,...(Array.isArray(source.tags)?source.tags:[])].filter(Boolean).join(' ')}));
@@ -83,7 +84,7 @@ export function buildLibrary(catalog,methods,includePaid=false){
  const analysis=methods.map(method=>({id:'method:'+method.id,name:method.name,group:'Models',
   path:[labels.Models,method.category||'Other analysis'],operation:'model',request:defaultsForMethod(method),method,
   aliases:methodAliases(method.category||'')+' '+(method.description||'')}));
- return [...data,...tools,...plots,...analysis];
+ return [...data,...tools,...plots,...analysis,...customLibraryNodes(customNodes)];
 }
 const normalized=value=>String(value??'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[_/\-]+/g,' ');
 export function filterLibrary(items,{query='',category='all',favorites=null}={}){

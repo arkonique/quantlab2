@@ -21,7 +21,11 @@ MAX_CANDIDATES = 10000
 _CODE_HASH = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
 _CURRENCY = r"(?:US\$|C\$|A\$|NZ\$|HK\$|USD|CAD|EUR|GBP|JPY|CNY|AUD|NZD|CHF|HKD|\$|€|£|¥)"
 _MAGNITUDE = r"(?:trillion|billion|million|thousand|tn|bn|mn|mm|[kmbt])(?!\w)"
-_NUMBER = r"[+\-−]?(?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|\.\d+)(?:[eE][+\-]?\d{1,3})?"
+_FRACTION = r"\d+\s*[/⁄]\s*\d+"
+_VULGAR = {"¼": (1, 4), "½": (1, 2), "¾": (3, 4)}
+_NUMBER = (r"[+\-−]?(?:\d+(?:[ \t]+|[-−])" + _FRACTION +
+           r"|\d*\s*[¼½¾]|" + _FRACTION +
+           r"|(?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|\.\d+)(?:[eE][+\-]?\d{1,3})?)")
 _UNIT = r"(?:%|percent\b|per\s+cent\b|bps?\b|basis\s+points?\b)"
 
 
@@ -33,7 +37,7 @@ def _atom(prefix):
             r"(?P<" + prefix + "currency_end>" + _CURRENCY + r")?")
 
 
-_NUMBERS = re.compile(r"(?<![\w.])" + _atom("a") + r"(?:\s*(?P<separator>to\b|[–—-])\s*" + _atom("b") + r")?(?!\w|\.\d)", re.I)
+_NUMBERS = re.compile(r"(?<![\w./⁄])" + _atom("a") + r"(?:\s*(?P<separator>to\b|[–—-])\s*" + _atom("b") + r")?(?!\w|\.\d)", re.I)
 _WORDS = re.compile(r"[^\W\d_]+(?:['’\-][^\W\d_]+)*", re.UNICODE)
 _MASK = re.compile(r"https?://[^\s<>]+|www\.[^\s<>]+|<[^<>]*>|&(?:#[0-9]+|#x[0-9a-f]+|[a-z][a-z0-9]+);", re.I)
 _BLOCK = re.compile(r"<!--|<(?P<block>script|style)\b[^<>]*>", re.I)
@@ -61,9 +65,9 @@ def _text(value, label, maximum=200, empty=False):
 
 
 def _config(body):
-    allowed = {"action", "dataset_ids", "text_fields", "identifier_field", "url_field", "event_time_field", "available_at_field", "company_aliases", "terms"}
+    allowed = {"action", "dataset_ids", "text_fields", "identifier_field", "url_field", "event_time_field", "available_at_field", "company_aliases", "terms", "positive_terms", "negative_terms"}
     if not isinstance(body, dict) or set(body) - allowed:
-        raise ValueError("Text preview accepts saved datasets, explicit text/time fields, company aliases and terms")
+        raise ValueError("Text preview accepts saved datasets, explicit text/time fields, company aliases, terms and optional directional lexicons")
     identifiers = body.get("dataset_ids")
     if not isinstance(identifiers, list) or not 1 <= len(identifiers) <= 10 or len(set(map(str, identifiers))) != len(identifiers):
         raise ValueError("Select 1 to 10 distinct saved datasets")
@@ -92,6 +96,12 @@ def _config(body):
     if not isinstance(terms, list) or len(terms) > 32 or any(not isinstance(term, str) for term in terms) or len({term.casefold() for term in terms}) != len(terms):
         raise ValueError("Provide at most 32 distinct phrases to count")
     config["terms"] = [_text(term, "Counted term", 128) for term in terms]
+    for lexicon_key, label in (("positive_terms", "Positive lexicon term"), ("negative_terms", "Negative lexicon term")):
+        if lexicon_key in body and body[lexicon_key] is not None:
+            phrases = body[lexicon_key]
+            if not isinstance(phrases, list) or len(phrases) > 64 or any(not isinstance(p, str) for p in phrases) or len({p.casefold() for p in phrases}) != len(phrases):
+                raise ValueError(f"Provide at most 64 distinct phrases for {lexicon_key}")
+            config[lexicon_key] = [_text(p, label, 128) for p in phrases]
     if len(canonical(config)) > 32 * 1024:
         raise ValueError("Text feature configuration exceeds 32 KiB")
     return config
@@ -130,6 +140,13 @@ def _definitions(config):
         ("negation_count", "Negation-word hints"), ("forecast_count", "Forecast/modal-word hints")]]
     result += [{"key": "term_" + str(index) + "_count", "label": "Term: " + term, "unit": "count"} for index, term in enumerate(config["terms"])]
     result += [{"key": "company_" + str(index) + "_count", "label": "Company aliases: " + entity, "unit": "count"} for index, entity in enumerate(config["company_aliases"])]
+    if config.get("positive_terms") or config.get("negative_terms"):
+        result += [
+            {"key": "positive_hits", "label": "Positive-lexicon hits", "unit": "count"},
+            {"key": "negative_hits", "label": "Negative-lexicon hits", "unit": "count"},
+            {"key": "polarity_spread", "label": "Positive minus negative hits", "unit": "count"},
+            {"key": "net_polarity", "label": "Net directional polarity", "unit": "ratio"},
+        ]
     return result
 
 
@@ -190,7 +207,23 @@ def _numeric(value, magnitude):
     if len(value) > 100:
         raise ValueError("Numeric token is too long")
     try:
-        number = Decimal(value.replace(",", "").replace("−", "-")) * Decimal(_FACTORS.get((magnitude or "").lower(), 1))
+        token = value.replace(",", "").replace("−", "-").strip()
+        sign = -1 if token.startswith("-") else 1
+        token = token.lstrip("+-")
+        if token[-1:] in _VULGAR:
+            numerator, denominator = _VULGAR[token[-1]]
+            whole = token[:-1].strip()
+            if whole and not whole.isdecimal():
+                raise ValueError("Invalid mixed fraction")
+            number = Decimal(whole or "0") + Decimal(numerator) / Decimal(denominator)
+        elif "/" in token or "⁄" in token:
+            fraction = re.fullmatch(r"(?:(\d+)(?:[ \t]+|-))?(\d+)\s*[/⁄]\s*(\d+)", token)
+            if fraction is None or Decimal(fraction[3]) == 0:
+                raise ValueError("Invalid fraction")
+            number = Decimal(fraction[1] or "0") + Decimal(fraction[2]) / Decimal(fraction[3])
+        else:
+            number = Decimal(token)
+        number *= sign * Decimal(_FACTORS.get((magnitude or "").lower(), 1))
         result = float(number)
     except (InvalidOperation, ValueError, OverflowError) as error:
         raise ValueError("Numeric token is outside finite bounds") from error
@@ -201,6 +234,16 @@ def _numeric(value, magnitude):
 
 def _number_matches(analysis):
     for match in _NUMBERS.finditer(analysis):
+        # Never turn an unparsed fraction/ratio tail into its denominator.
+        start = min(match.start(name) for name in ("anumber", "bnumber") if match.group(name) is not None)
+        end = max(match.end(name) for name in ("anumber", "bnumber") if match.group(name) is not None)
+        before, after = start - 1, end
+        while before >= 0 and analysis[before].isspace():
+            before -= 1
+        while after < len(analysis) and analysis[after].isspace():
+            after += 1
+        if before >= 0 and analysis[before] in "/⁄" or after < len(analysis) and analysis[after] in "/⁄":
+            continue
         if match.group("bnumber") is None:
             yield match
             continue
@@ -251,6 +294,20 @@ def _extract(document, config):
         features["term_" + str(index) + "_count"] = len(hits)
         features["term_hits"] += len(hits)
         terms += [{"term": phrase, "text": text[match.start():match.end()], "start": match.start(), "end": match.end()} for match in hits[:5]]
+    if config.get("positive_terms") or config.get("negative_terms"):
+        for polarity, key in (("positive", "positive_terms"), ("negative", "negative_terms")):
+            phrases = config.get(key, [])
+            hits = sorted((match for phrase in phrases for match in _hits(masked, phrase)),
+                          key=lambda match: (match.start(), -len(match.group())))
+            selected = []
+            for match in hits:
+                if not selected or match.start() >= selected[-1].end():
+                    selected.append(match)
+            features[polarity + "_hits"] = len(selected)
+            terms += [{"term": match.group().casefold(), "polarity": polarity, "text": text[match.start():match.end()], "start": match.start(), "end": match.end()} for match in selected[:10]]
+        pos_hits, neg_hits = features["positive_hits"], features["negative_hits"]
+        features["polarity_spread"] = pos_hits - neg_hits
+        features["net_polarity"] = (pos_hits - neg_hits) / (pos_hits + neg_hits + 1.0)
     dates = [{"id": digest({"document_id": document["id"], "start": match.start(), "end": match.end(), "text": match.group()})[:32],
               "kind": match.lastgroup, "text": text[match.start():match.end()], "start": match.start(), "end": match.end()} for match in _DATES.finditer(masked)]
     hint_mask = list(masked)

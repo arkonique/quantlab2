@@ -1,0 +1,375 @@
+{
+  "schema": "quantlab2.custom-nodes-feature-validation.v1",
+  "status": "passed",
+  "scope": "Custom-node import, graph execution and selected user-file home; not a whole-platform release certification",
+  "implementation_sha256": {
+    "quantlab/custom_nodes.py": "0577d31e1a760122c154ef7847c925874ddfe8761eca92bbdd23cb81a4dfc36b",
+    "quantlab/user_paths.py": "5612643802fca86a91fc71c955f85201c89c27cff3c473184e109a389ea7cd6f",
+    "quantlab/research_graphs.py": "fa788767d7f78b4aab8d275a6d5c6e41b4a7d1d8a70a5988e643a34f940261ff",
+    "quantlab/research_workflows.py": "545ba0f128f02e26684eb393a0d6de8cda41ebce1beb59c89a9d2892cbce71c6",
+    "quantlab/research_runtime.py": "b0ca06e30dd55b17301eb20f54db621e5d05531485d3c3e51f5c7151ba9e85ed",
+    "quantlab/service.py": "a633ca1221a7fe9b9b2a43553523f55a7454a82e9f4dca1cbf5f92ba7dc28582",
+    "quantlab/server.py": "2caa9da0ad3d34f1dda5b8e500fbfa6610ada852bc953555abb82a5efd010fe9",
+    "quantlab/store.py": "f8335b5d653f4a34afc426c878fe2382d97f53ded98958ed8faa34a20b453afe",
+    "quantlab/setup_config.py": "2ed956fa8e2e8ca8f03c393eed01d6d37c2e33974d3ca9453b8cef985ce6d1d4",
+    "quantlab/sdk.py": "61a3415177ff4544ad5118e80bf58bff6f698451960b69293c052a62596e1922",
+    "quantlab/cli.py": "4318cea01f68ce73387b7893ae7e02efb835e3ca7f4d997b81b5e6b00fc874bc",
+    "desktop/main.cpp": "08268ca8ef0cb419a8c53a9a1150cedd1469e92dafb410908ce34ccaf2ce155b",
+    "desktop/installed_settings.hpp": "9b882cb7d230b420ceee0cebdf6cf78d4b0362a8a4fdc5915fb6103b52bd4061",
+    "Install-QuantLab2.ps1": "4988caaeb67551041549e7c79ab498271ddbf5645e276c5ae97a8e71562cc958",
+    "Start-QuantLab2.ps1": "f71e6f18e5785bd8707c8da59aa3ad0e781f298a9061e3306254a42986707213",
+    "scripts/install_user.py": "d3e51e97b352a0cdf727f236c26600701485221bcfaeb49bba5ce5f63823c04c",
+    "scripts/build-desktop.ps1": "78d60d974dd35d942a83cd90b5c5acf076c121d6fe94191abcf0049dfece7816",
+    "quantlab/manual_pdfs.py": "e1be24e58e956994e74a1da68ceae0a58bb564291c05d3ea1438a8a80eeaaacf",
+    "web/app.js": "1df8cecbfe39941f82c7d4a9cdd731aebb93b0c11eb0a885bbc46600405cfa88",
+    "web/workflow.js": "2100e1d21e7bd1e3365f893c087da4747fab5826daac1c38f431a4d0727f9eee",
+    "web/workflow.css": "803599b4abcc0d6dd69a897304bb80df505fa8d607be093532d742739b8c3855",
+    "web/vendor/workflow/manifest.json": "128ff777285466205a6583e8198c394a314cd1620cfcf191077df98bcff500b9"
+  },
+  "tests": {
+    "python": {
+      "run": 1960,
+      "passed": 1943,
+      "skipped": 17,
+      "failures": 0,
+      "errors": 0,
+      "log_sha256": "fd0836bd3a29777479e241a9ecbfa88bd872c4a4f41cf6be990fc930d3994f9e"
+    },
+    "frontend": {
+      "passed": 94,
+      "skipped": 0,
+      "failures": 0,
+      "log_sha256": "c83e7195db32948cbdc0f877d13694378c1a1393dc030a78abb14b7faa5dfe79"
+    },
+    "desktop": {
+      "checks": 42,
+      "passed": true,
+      "installer_manifest_home_used": true,
+      "executable_sha256": "3365efd9d1037bbe2ef41b70a5de9d37f788ddaf39073b9f0829c4cc3ed43f58"
+    }
+  },
+  "actual_real_data_execution": {
+    "receipt_hash": "57e5d9ece5608a5341544fa34a2278cdd02044784111c7c68e1e8a3f35a3aa40",
+    "source_sha256": "e791eceed0185d6e32c360dd51655e5d2948a2aeaea2bab1ca51f848918aa2b6",
+    "observations": 742,
+    "source": "IMF PortWatch Panama transits",
+    "python_outputs": {
+      "current": 30.0,
+      "previous": 33.0
+    },
+    "cpp_outputs": {
+      "result": -0.09090909090909094
+    },
+    "cold_reopen": true,
+    "actual_reproduction_matches": true,
+    "source_edit_preserved_graph": true,
+    "saved_inputs_cpp_only": "completed",
+    "provider_requests": 0
+  },
+  "named_output_publication": {
+    "schema": "quantlab2.custom-named-artifact-validation.v1",
+    "status": "passed",
+    "scope": "Actual isolated-runtime graph using the second named custom output artifact; not release certification",
+    "source": {
+      "source_id": "imf_portwatch",
+      "file": "examples/multisource/shipping/panama-transits.json",
+      "file_sha256": "e791eceed0185d6e32c360dd51655e5d2948a2aeaea2bab1ca51f848918aa2b6",
+      "records": 742,
+      "records_hash": "fef3c47569ea9d58bb81755569350dc17da3b12acc63aa35b26f9a12a376e6a3",
+      "raw_hash": "67745229b59bf99a16a10f8753553a0aac6fc2608fb775e378beb1f58aafe8d0",
+      "simulated": false
+    },
+    "graph_id": "815e27582e844fc0a0ed4f1aeeeafbad",
+    "graph_hash": "5c722a4b26f53fc5eed09ded2d6527e6b824dacf14c6c59431d02105dc7eac42",
+    "graph_run_id": "fa3c417b2eb640dd967bc1da1490c70b",
+    "graph_run_receipt_hash": "c347227159454a520b604714294513c68ffc08bbbe73cc78bd80c35c6a562659",
+    "workflow_id": "1a1c8e855a6b41c8b71434caedf0197c",
+    "workflow_receipt_hash": "42eaba2ec7b652b1cd4e013a0e5e81c4364c806fa79bd7ffa38e081e00c48784",
+    "script_id": "db8e73b8ccdd4168b7e65b86f11c0b30",
+    "definition_sha256": "ed1a440e2af98d72a346ec30cd01310ff807c8e663b57fa4b41ebcd260a6b565",
+    "outputs_hash": "287ed0196dcd9ea550364277c35276f7f60868cc19fd67cb51dcd517fcc26e1c",
+    "count": 742,
+    "named_port": "artifacts.rows",
+    "selected_artifact_id": "abe58d39d4db412bb93e44043f694eb2",
+    "selected_artifact_sha256": "da761e9990ca26bdde45f56f7b0174f9572fafd44135aac75df0d5c69b4bc9da",
+    "default_count_artifact_id": "6efdbef4f5254539be0828f791975644",
+    "named_second_output_selected": true,
+    "published_rows": 2,
+    "original_two_rows_hash": "66fbdc88472bddcb6e40309e57088c854167328933f3803a65e2752422f98943",
+    "published_records_hash": "8abc7753d2599858c3f7a5346c64e4816e00ae91093586c1b1c494fb4f2b97b1",
+    "publication_dataset_id": "7609b1363e254efb9020266f9cfbff54",
+    "plot_id": "e47bc650be2f44d4b9f912bded9825d8",
+    "plot_receipt_hash": "bc2f9d46ca02f1c29263c10b7c32e0a79ee195043afcd1b10564683e4aec93e4",
+    "original_measurements_and_event_clocks_preserved": true,
+    "publication_metadata_reassigned": [
+      "known_from",
+      "retrieved_at",
+      "source_id"
+    ],
+    "publication_availability": "unknown",
+    "cold_reopen": true,
+    "actual_reproduction": {
+      "id": "1a1c8e855a6b41c8b71434caedf0197c",
+      "matches": true,
+      "original_status": "completed",
+      "workflow_receipt_hash": "42eaba2ec7b652b1cd4e013a0e5e81c4364c806fa79bd7ffa38e081e00c48784",
+      "specification_hash": "297b5ac90f3c961dcd53e0235a5075ba563268a8786dd7b97af62932e3596096",
+      "steps": [
+        {
+          "step_id": "source",
+          "operation": "dataset",
+          "matches": true,
+          "identity_verified": true,
+          "reproduction": {
+            "matches": true,
+            "comparison": "Frozen source/publication snapshot and producer identity; no fetch or publisher rerun"
+          }
+        },
+        {
+          "step_id": "select",
+          "operation": "custom_node",
+          "matches": true,
+          "identity_verified": true,
+          "reproduction": {
+            "id": "db8e73b8ccdd4168b7e65b86f11c0b30",
+            "rerun_id": "c29fb1c5dc124d5eb3efaf5e5e6f0dbe",
+            "matches": true,
+            "outputs_match": true,
+            "metrics_match": true,
+            "logs_match": true,
+            "rerun_status": "succeeded",
+            "receipt": {
+              "schema": "quantlab2.research-run.v1",
+              "language": "python",
+              "timeout_seconds": 30,
+              "policy": {
+                "network": "none",
+                "user": "65534:65534",
+                "read_only_root": true,
+                "input_mount": "read_only",
+                "host_fallback": false,
+                "drop_capabilities": "ALL",
+                "no_new_privileges": true,
+                "pids_limit": 128,
+                "memory_bytes": 2147483648,
+                "cpus": 2,
+                "max_timeout_seconds": 300,
+                "max_input_bytes": 536870912,
+                "max_asset_bytes": 268435456,
+                "max_output_bytes": 67108864,
+                "max_file_bytes": 33554432,
+                "max_files": 128,
+                "stdout_stderr_combined_bytes": 1048576,
+                "container_logging": "none",
+                "output_collection": "paused_producer_readonly_tmpfs_volume_collector_checked_tar"
+              },
+              "status": "succeeded",
+              "stdout": "",
+              "stderr": "",
+              "exit_code": 0,
+              "artifacts": [
+                {
+                  "id": "0f0330e1adf5472da5068a7eba22dd59",
+                  "name": "custom-result.json",
+                  "media_type": "application/json",
+                  "bytes": 1428,
+                  "sha256": "bbb8e8f527c5ab6a9ef1731f28de4e2f8aa86ddf1e97d6fb545b0d20288a57c9",
+                  "kind": "file",
+                  "blob_hash": "0ec883e34aa0a9283d905fddecca1a3211775df2c2183f200b991439519efa8c"
+                },
+                {
+                  "id": "90aca9a4e0cd4ea0931c6cb0ebf18e95",
+                  "name": "node-output-count.json",
+                  "media_type": "application/json",
+                  "bytes": 28,
+                  "sha256": "26b129c91d8f74c9c52e668c2cafd4810949b6d241a81625bfdfe905e5a5d974",
+                  "kind": "file",
+                  "blob_hash": "82adabe21cc6e053f9fd8b07d74e1dbc74041b36f4c4f039c89729238467dac3"
+                },
+                {
+                  "id": "d9fe23cb5b704007af87610c0270593a",
+                  "name": "node-output-rows.json",
+                  "media_type": "application/json",
+                  "bytes": 1282,
+                  "sha256": "da761e9990ca26bdde45f56f7b0174f9572fafd44135aac75df0d5c69b4bc9da",
+                  "kind": "file",
+                  "blob_hash": "c4e58bed7f777b18e5a40f33dda6d2b13b4d7d50c15917ddbf34022872528b82"
+                }
+              ],
+              "metrics": {},
+              "cleanup_complete": true,
+              "runtime_sha256": "b0ca06e30dd55b17301eb20f54db621e5d05531485d3c3e51f5c7151ba9e85ed",
+              "image_id": "sha256:eb35e67c6d684ed103d5809f86baf13fd8fbe538dc00b722ed4021f539ac5a7c",
+              "recipe": {
+                "files": {
+                  "Dockerfile": "0243763f15fd20e5f796202eaac17b744673589403c6bc62877d1371869351e0",
+                  "image.json": "2a4ffe5d86ddab158c84cb09743859d21e7a2de8ce12faeac75c43394681bafe",
+                  "requirements-linux-amd64.lock": "d5dfe56d471f773889850ae9dba6e9c8dfd3fff710e1a02aae966c98b7220006",
+                  "requirements.direct": "fdbd171b9dad8c43db1f9139d9e58d66327d31bd9305edfe1e26765630fdd844",
+                  "sql_runner.py": "de1876000d7441243d529b2354d12fda7cc2d7453e63ca766ee5eb024507f940"
+                },
+                "sha256": "1015540fa69ad0a313b31bd961fc329c01e1e98933965462d21b4d304cbd56ef"
+              },
+              "input_manifest": {
+                "schema": "quantlab2.research-input.v1",
+                "parameters_path": "/data/input.json",
+                "datasets": [
+                  {
+                    "id": "0bbfce88e407451f86a3111e9822aa34",
+                    "sql_table": "dataset_1",
+                    "records_path": "/data/datasets/0bbfce88e407451f86a3111e9822aa34/records.json",
+                    "records_hash": "fef3c47569ea9d58bb81755569350dc17da3b12acc63aa35b26f9a12a376e6a3",
+                    "raw_path": "/data/datasets/0bbfce88e407451f86a3111e9822aa34/raw.json",
+                    "raw_hash": "67745229b59bf99a16a10f8753553a0aac6fc2608fb775e378beb1f58aafe8d0"
+                  }
+                ],
+                "assets": []
+              },
+              "input_hashes": {
+                "input.json": "9189f5bfbc78b4a653cf9c2eba11e6abb3b4e4c89cdd9bcb272961e80495a5c1",
+                "script.py": "fa7c0fd9319a246c13d7d5cfc98784884daf1e4388040702bd23b8d28b383dfd",
+                "sql_runner.py": "de1876000d7441243d529b2354d12fda7cc2d7453e63ca766ee5eb024507f940",
+                "datasets/0bbfce88e407451f86a3111e9822aa34/records.json": "fef3c47569ea9d58bb81755569350dc17da3b12acc63aa35b26f9a12a376e6a3",
+                "datasets/0bbfce88e407451f86a3111e9822aa34/raw.json": "67745229b59bf99a16a10f8753553a0aac6fc2608fb775e378beb1f58aafe8d0",
+                "manifest.json": "0afef37190a390c946105705b100e4fd777dacd92b2266053bb4006313426cf8"
+              },
+              "code_sha256": "fa7c0fd9319a246c13d7d5cfc98784884daf1e4388040702bd23b8d28b383dfd",
+              "elapsed_seconds": 1.527906,
+              "kind": "research_script",
+              "name": "select_rows",
+              "script_sha256": "fa7c0fd9319a246c13d7d5cfc98784884daf1e4388040702bd23b8d28b383dfd",
+              "input_sha256": "9189f5bfbc78b4a653cf9c2eba11e6abb3b4e4c89cdd9bcb272961e80495a5c1",
+              "datasets": [
+                {
+                  "id": "0bbfce88e407451f86a3111e9822aa34",
+                  "source_id": "imf_portwatch",
+                  "name": "Retained real IMF PortWatch observations",
+                  "raw_hash": "67745229b59bf99a16a10f8753553a0aac6fc2608fb775e378beb1f58aafe8d0",
+                  "records_hash": "fef3c47569ea9d58bb81755569350dc17da3b12acc63aa35b26f9a12a376e6a3",
+                  "simulated": false,
+                  "metadata_hash": "0bc1a3012a01bdc4d1b8c12af38a0e697ae54c025bac078bc5d4035e2f4c42eb"
+                }
+              ],
+              "parent_script_id": "db8e73b8ccdd4168b7e65b86f11c0b30",
+              "source_blob_hash": "133551df244eb0cbc097aeeea4d55f9e8fd68822b5ff8df15211c47773a9211b",
+              "runtime_receipt_hash": "d56a620b647ee9f8181e0c8cf292180547220d3e69f324ffc6204494ad546c98",
+              "runtime_receipt_blob_hash": "6f6528773df6085e4864b1a31c45d3a967b1225d6eb2e8e7116dffaa9ecdc51e",
+              "parent_receipt_hash": "bd1c0cd203ab5b6a9d96bc007a400f590d7eebebac87e38dc0d1b1a6e71bf8ba",
+              "id": "c29fb1c5dc124d5eb3efaf5e5e6f0dbe",
+              "created_at": "2026-12-09T04:56:31.237785+00:00",
+              "receipt_hash": "a0c7cb1ee7c9546abe7495c948de9491bfd913623a676b78342a0cf1fc623781"
+            },
+            "custom_outputs_match": true
+          }
+        },
+        {
+          "step_id": "publish",
+          "operation": "publish",
+          "matches": true,
+          "identity_verified": true,
+          "reproduction": {
+            "matches": true,
+            "comparison": "Frozen source/publication snapshot and producer identity; no fetch or publisher rerun"
+          }
+        },
+        {
+          "step_id": "table",
+          "operation": "plot",
+          "matches": true,
+          "identity_verified": true,
+          "reproduction": {
+            "matches": true,
+            "comparison": "Frozen source/publication snapshot and producer identity; no fetch or publisher rerun"
+          }
+        }
+      ],
+      "provider_requests": 0,
+      "publisher_reruns": 0
+    },
+    "provider_requests": 0,
+    "host_fallback": false,
+    "receipt_hash": "e0cbc01cdf4ab58a02316137d98dc37f1a2b5e29fbbb420bbf49d4612d250ea3"
+  },
+  "ui_checks": {
+    "native_py_file_chooser_preview_import": true,
+    "native_cpp_file_chooser_preview_import": true,
+    "import_run_count_before": 5,
+    "import_run_count_after": 5,
+    "folder_drop_rescan": true,
+    "retained_cpp_output_displayed": true,
+    "save_and_run_revision_2": {
+      "job_id": "b7a47e5489e147139e42218fb9d799fe",
+      "job_result_hash": "94b45748f8c900a7306219cc00ca867943bcedfa7f7525b786659c1373a8a7f8",
+      "graph_run_id": "ffb8e33a893a4c6799785d54cf4a2b37",
+      "graph_revision": 2,
+      "workflow_id": "c778b319a9f34a9d88d214f4b59cd280",
+      "status": "completed",
+      "steps": [
+        {
+          "step_id": "data",
+          "operation": "dataset",
+          "status": "completed",
+          "dataset_id": "2a03a74ff4d249ce91c159932e7e84e9"
+        },
+        {
+          "step_id": "latest",
+          "operation": "custom_node",
+          "status": "completed",
+          "script_id": "1827f4ff18f741cb9f69c1c12b6561f2"
+        },
+        {
+          "step_id": "change",
+          "operation": "custom_node",
+          "status": "completed",
+          "script_id": "31acc5b167c7432fa26ee5cd48fcce4d"
+        },
+        {
+          "step_id": "publish",
+          "operation": "publish",
+          "status": "completed",
+          "dataset_id": "6cc995135cc946afb28294ed8a41607c",
+          "script_id": "31acc5b167c7432fa26ee5cd48fcce4d"
+        },
+        {
+          "step_id": "view",
+          "operation": "plot",
+          "status": "completed",
+          "plot_id": "e37027c1608149baa5f1157dc9795545"
+        }
+      ],
+      "receipt_hash": "285530f1bad20135b1781416e301d7a63a05667d27655e101daf0132c5cac997"
+    },
+    "screenshots": {
+      "custom-nodes-import.png": "ebb67400a280cf53865f6b0d1ee1ba052349b1de2d5295bc61431a78f9187e1f",
+      "custom-nodes-workflow.jpg": "70422cdf5eb899f66e9cb0fa0386a04cab190e84462e1b89b1465e62aa81819c"
+    }
+  },
+  "guide": {
+    "path": "docs/manuals/pdf/CUSTOM_NODES_GUIDE.pdf",
+    "sha256": "e07a603799d0b21aefc21c713a88a46be8c91b3c87fdbcb11d17483bf8ef71d5",
+    "pages": 5,
+    "bytes": 345652,
+    "extracted_characters": 8586,
+    "all_five_pages_visually_reviewed": true,
+    "source_screenshots_verified": true,
+    "existing_five_manual_bytes_preserved": true
+  },
+  "privacy": {
+    "changed_distributable_files_scanned": 139,
+    "private_values_checked": 31,
+    "matches": 0
+  },
+  "execution_boundary": {
+    "custom_code_requires_explicitly_built_isolated_runtime": true,
+    "network": "none",
+    "host_fallback": false,
+    "built_in_numerical_methods": 59,
+    "standalone_cpp_methods": 57,
+    "native_highs_adapter_methods": 2
+  },
+  "publication": {
+    "new_github_release_published": false,
+    "personal_installation_modified": false
+  },
+  "receipt_hash": "825c164a06b4a3af35e4683cdc8a7c729c8de4881a709adc159a4d3958e92a5b"
+}

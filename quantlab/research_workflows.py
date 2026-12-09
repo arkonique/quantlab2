@@ -17,12 +17,16 @@ _FIELDS = {
     "fetch": {"source_id", "params", "name"},
     "prepare": {"dataset_id", "name", "operations"},
     "script": {"name", "language", "code", "inputs", "dataset_ids", "asset_selections", "timeout_seconds", "parent_script_id"},
+    "custom_node": {"definition", "inputs", "dataset_ids", "asset_selections", "timeout_seconds", "name"},
     "publish": {"script_id", "artifact_id", "name", "availability_policy", "column_types"},
     "document": {"dataset_id", "start_page", "max_pages"},
     "text_features": {"action", "dataset_ids", "text_fields", "identifier_field", "url_field", "event_time_field", "available_at_field",
-                      "company_aliases", "terms", "preview_id", "preview_hash", "name", "numbers", "documents"},
+                      "company_aliases", "terms", "positive_terms", "negative_terms", "preview_id", "preview_hash", "name", "numbers", "documents"},
     "raster_features": {"params"},
     "plot": {"spec", "name"},
+    "signal_listener": {"dataset_id", "records", "documents", "rule", "mode", "text_fields", "positive_terms", "negative_terms",
+                        "metric_field", "aggregation", "positive_threshold", "negative_threshold", "min_evidence",
+                        "positive_label", "negative_label", "notify_windows", "name"},
     "model": {"method", "params", "dataset_id", "symbols", "as_of", "hypothesis", "value_field", "calibration_expiry", "calibration_selection",
               "surface_selection", "surface_fit_id", "dated_trade", "rate_selection", "rate_curve_fit_id", "fixing_dataset_ids", "fx_selection", "planning_selection", "research_selection"},
 }
@@ -119,10 +123,24 @@ def _dataset(store, identifier):
 
 
 def _identity(store, operation, result):
+    if operation == "custom_node":
+        from .custom_nodes import get_result
+        retained = get_result(store, result["script_id"])
+        fields = ("definition_sha256", "source_sha256", "signature_sha256", "outputs", "status")
+        if any(result.get(key) != retained.get(key) for key in fields):
+            raise RuntimeError("Custom-node outputs differ from their retained execution")
+        script = _original_result(store, "script", {"script_id": result["script_id"]})
+        return {"kind": "custom_node", "script_id": result["script_id"],
+                **{key: retained[key] for key in fields if key != "outputs"},
+                "outputs_hash": digest(retained["outputs"]), "execution": _identity(store, "script", script)}
     if operation == "plot":
         from .plots import get
         plot = get(store, result["id"])
         return {"kind": "plot", "plot_id": plot["id"], "receipt_hash": plot["receipt_hash"]}
+    if operation == "signal_listener":
+        return {"kind": "signal_listener", "signal": result["signal"], "triggered": bool(result["triggered"]),
+                "value": result["value"], "evidence_count": int(result["evidence_count"]),
+                "summary": result["summary"], "dataset_id": result.get("dataset_id")}
     if operation == "document":
         from .document_data import get_extraction
         extracted = get_extraction(store, result["dataset"]["id"])
@@ -204,9 +222,11 @@ def run(service, specification):
     request_bytes = 0
     methods = {"dataset": lambda body: service.store.dataset(body["dataset_id"])["dataset"],
                "fetch": service.fetch, "prepare": service.prepare, "script": service.run_research_script,
+               "custom_node": service.run_custom_node,
                "publish": service.publish_research_artifact, "model": service.run,
                "document": service.extract_document, "text_features": service.text_features,
-               "raster_features": lambda body: service.raster_features(body["params"]), "plot": service.plots}
+               "raster_features": lambda body: service.raster_features(body["params"]), "plot": service.plots,
+               "signal_listener": service.evaluate_signal_node}
     for step in specification["steps"]:
         operation = step.get("operation", "model")
         evidence = {"step_id": step["id"], "operation": operation, "status": "failed"}
@@ -226,7 +246,7 @@ def run(service, specification):
             for key in ("dataset_id", "script_id", "experiment_id", "plot_id"):
                 if key in identity:
                     evidence[key] = identity[key]
-            if operation == "script" and result.get("status") != "succeeded":
+            if operation in {"script", "custom_node"} and result.get("status") != "succeeded":
                 raise RuntimeError("Research script did not succeed; downstream steps were not run")
             if operation == "model":
                 rejected = _rejected(result.get("result"))
@@ -250,9 +270,14 @@ def run(service, specification):
 
 
 def _original_result(store, operation, identity):
+    if operation == "custom_node":
+        from .custom_nodes import get_result
+        return get_result(store, identity["script_id"])
     if operation == "plot":
         from .plots import get
         return get(store, identity["plot_id"])
+    if operation == "signal_listener":
+        return deepcopy(identity)
     if operation == "document":
         from .document_data import get_extraction
         result = get_extraction(store, identity["dataset_id"])
@@ -362,8 +387,13 @@ def reproduce(service, identifier):
             fields = ("config", "parents", "documents", "candidates", "feature_definitions", "code_sha256")
             replay = {"matches": all(original[key] == actual[key] for key in fields), "preview_id": produced["preview_id"],
                       "comparison": "Actual deterministic extraction over the same frozen text and configuration"}
-        elif operation == "script":
+        elif operation in {"script", "custom_node"}:
             replay = service.reproduce_research_script(identity["script_id"])
+            if operation == "custom_node" and replay.get("matches") is True:
+                from .custom_nodes import get_result
+                actual = get_result(service.store, replay["rerun_id"])
+                replay["custom_outputs_match"] = digest(actual["outputs"]) == identity["outputs_hash"]
+                replay["matches"] = replay["custom_outputs_match"]
         elif operation == "model":
             replay = service.reproduce(identity["experiment_id"])
         else:

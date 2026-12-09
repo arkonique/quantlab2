@@ -200,6 +200,37 @@ class StatisticalTests(unittest.TestCase):
             with self.subTest(method=method), self.assertRaises(ValueError):
                 run(method, params)
 
+    def test_forecast_comparison_detects_edge_and_rejects_mismatched_targets(self):
+        y = [0.02, -0.01, 0.03, -0.02, 0.015, -0.025, 0.022, -0.018]
+        base_pred = [0.0] * len(y)
+        base_res = [yi - pi for yi, pi in zip(y, base_pred)]
+        aug_pred = [0.6 * yi for yi in y]
+        aug_res = [yi - pi for yi, pi in zip(y, aug_pred)]
+        res = run("forecast_comparison", {
+            "baseline_predictions": base_pred, "baseline_residuals": base_res,
+            "augmented_predictions": aug_pred, "augmented_residuals": aug_res,
+            "hac_lags": 1, "alpha": 0.05,
+        })
+        self.assertTrue(res["edge_supported"])
+        self.assertGreater(res["oos_r_squared_vs_baseline"], 0.8)
+        self.assertLess(res["clark_west_p_value_one_sided"], 0.01)
+        self.assertAlmostEqual(res["augmented_pearson_ic"], 1.0, places=6)
+        worse_pred = [-0.5 * yi for yi in y]
+        worse_res = [yi - pi for yi, pi in zip(y, worse_pred)]
+        bad = run("forecast_comparison", {
+            "baseline_predictions": base_pred, "baseline_residuals": base_res,
+            "augmented_predictions": worse_pred, "augmented_residuals": worse_res,
+            "hac_lags": 1, "alpha": 0.05,
+        })
+        self.assertFalse(bad["edge_supported"])
+        self.assertLess(bad["oos_r_squared_vs_baseline"], 0)
+        with self.assertRaisesRegex(ValueError, "same target observations"):
+            run("forecast_comparison", {
+                "baseline_predictions": base_pred, "baseline_residuals": base_res,
+                "augmented_predictions": aug_pred, "augmented_residuals": [r + 0.5 for r in aug_res],
+                "hac_lags": 0, "alpha": 0.05,
+            })
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,6 +1,7 @@
 import base64
 import contextlib
 import hashlib
+from http.client import HTTPConnection
 import http.client
 import io
 import json
@@ -150,13 +151,27 @@ class FileIntakeAPITests(unittest.TestCase):
         return request.urlopen(request.Request(self.base+'/api/research/files',data=data,headers=defaults),timeout=10)
 
     def test_auth_origin_and_csrf_rejected_before_import(self):
-        for headers,status in [({},401),({'Cookie':'quantlab_session='+self.token,'Origin':'https://evil.example'},403),
-                               ({'Authorization':'Bearer '+self.token,'Sec-Fetch-Site':'cross-site'},403)]:
-            with self.subTest(headers=list(headers)),self.assertRaises(error.HTTPError) as caught:self.post(**headers)
-            self.assertEqual(caught.exception.code,status);caught.exception.close()
-        req=request.Request(self.base+'/api/research/files',data=b'x',headers={'Cookie':'quantlab_session='+self.token,'Content-Type':'application/octet-stream','X-QuantLab-Filename':'x.txt'})
-        with self.assertRaises(error.HTTPError) as caught:request.urlopen(req,timeout=10)
-        self.assertEqual(caught.exception.code,403);caught.exception.close()
+        cases = [({},401), ({'Cookie':'quantlab_session='+self.token,'Origin':'https://evil.example'},403),
+                 ({'Authorization':'Bearer '+self.token,'Sec-Fetch-Site':'cross-site'},403),
+                 ({'Cookie':'quantlab_session='+self.token,'X-QuantLab-Client':None},403)]
+        with patch('quantlab.service.Service.import_research_file') as imported:
+            for headers,status in cases:
+                with self.subTest(headers=list(headers)):
+                    connection=HTTPConnection('127.0.0.1',self.server.server_port,timeout=3)
+                    try:
+                        connection.putrequest('POST','/api/research/files')
+                        defaults={'Content-Type':'application/octet-stream','Content-Length':'5',
+                                  'X-QuantLab-Filename':'notes.txt','X-QuantLab-Client':'dashboard','Connection':'close'}
+                        for name,value in (defaults|headers).items():
+                            if value is not None:connection.putheader(name,value)
+                        # Rejection must arrive before an unauthorized body is
+                        # sent; unread payload bytes can reset Windows sockets.
+                        connection.endheaders()
+                        with connection.getresponse() as response:
+                            self.assertEqual(response.status,status)
+                            self.assertIn('error',json.loads(response.read()))
+                    finally:connection.close()
+            imported.assert_not_called()
         self.assertEqual(self.service.store.datasets(),[])
 
     def test_sdk_binary_upload_download_json_is_exact_not_reserialized(self):
@@ -170,11 +185,25 @@ class FileIntakeAPITests(unittest.TestCase):
         self.assertEqual(caught.exception.code,401);caught.exception.close()
 
     def test_headers_paths_options_and_size_reject_without_writes(self):
-        for headers in ({'X-QuantLab-Filename':'..%2Fsecret.txt'}, {'X-QuantLab-File-Options':'%%%bad'},
-                        {'Content-Type':'application/json'},{'Content-Length':str(files.MAX_BYTES+1)},
-                        {'Transfer-Encoding':'chunked'}):
-            with self.subTest(headers=headers),self.assertRaises(error.HTTPError) as caught:self.post(Authorization='Bearer '+self.token,**headers)
-            self.assertEqual(caught.exception.code,400);caught.exception.close()
+        with patch.object(Service,'import_research_file',side_effect=AssertionError('Invalid headers must reject before import')) as imported:
+            for headers in ({'X-QuantLab-Filename':'..%2Fsecret.txt'}, {'X-QuantLab-File-Options':'%%%bad'},
+                            {'Content-Type':'application/json'},{'Content-Length':str(files.MAX_BYTES+1)},
+                            {'Transfer-Encoding':'chunked'}):
+                with self.subTest(headers=headers):
+                    with contextlib.closing(http.client.HTTPConnection('127.0.0.1',self.server.server_port,timeout=10)) as connection:
+                        connection.putrequest('POST','/api/research/files')
+                        defaults={'Authorization':'Bearer '+self.token,'Content-Type':'application/octet-stream',
+                                  'Content-Length':'5','X-QuantLab-Filename':'notes.txt',
+                                  'X-QuantLab-Client':'dashboard','Connection':'close'}
+                        for name,value in (defaults|headers).items():connection.putheader(name,value)
+                        # Header errors must respond before reading a declared
+                        # body. Sending unread bytes during the early close can
+                        # reset Windows sockets before the client sees the 400.
+                        connection.endheaders()
+                        with connection.getresponse() as response:
+                            self.assertEqual(response.status,400)
+                            self.assertIn('error',json.loads(response.read()))
+            imported.assert_not_called()
         self.assertEqual(self.service.store.datasets(),[])
 
     def test_binary_route_exceeds_normal_json_limit_and_download_hash_verifies(self):
