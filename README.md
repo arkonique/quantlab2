@@ -22,7 +22,7 @@ coverage, product accounting and model assumptions.
 Download the Windows installer (`QuantLab2-1.1.1-setup.exe`), portable ZIP, or NuGet package from the
 [latest release](https://github.com/arkonique/quantlab2/releases/latest).
 The installer checks for 64-bit Python 3.12+, MSVC C++20 Build Tools, and
-Microsoft Edge WebView2 Runtime — providing direct clickable download links for
+Microsoft Edge WebView2 Runtime — providing direct download links for
 the latest versions of any missing prerequisite — lets you configure your User
 Data Folder and CPU/GPU/memory compute limits, and optionally installs Cython
 and the pinned solver packages into its private `.venv`.
