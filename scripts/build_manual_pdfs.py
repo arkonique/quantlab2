@@ -411,14 +411,11 @@ class ManualDocument(BaseDocTemplate):
         canvas.line(MARGIN_X, 118, PAGE_W - MARGIN_X, 118)
         canvas.setFillColor(colors.white)
         canvas.setFont("Body-Bold", 9.5)
-        canvas.drawString(MARGIN_X, 94, plain(self.metadata_line or f"Version {__version__}  ·  {self.build_date}  ·  US Letter Edition"))
+        canvas.drawString(MARGIN_X, 94, plain(self.metadata_line or f"Version {__version__}  ·  {self.build_date}"))
         canvas.setFillColor(colors.HexColor("#94A3B8"))
         canvas.setFont("Body", 8.5)
         canvas.drawString(MARGIN_X, 74, "C++20 OpenMP + DirectCompute GPU Engine  ·  Windows Desktop & Signal Listeners")
         canvas.drawString(MARGIN_X, 58, "Isolated local research state  ·  Simulated examples and retained public data are labelled explicitly.")
-        canvas.setFillColor(CYAN_LIGHT)
-        canvas.setFont("Mono", 8.5)
-        canvas.drawRightString(PAGE_W - MARGIN_X, 94, "8.5 x 11 IN  ·  US LETTER")
         canvas.restoreState()
 
     def page_frame(self, canvas, doc):
@@ -446,7 +443,7 @@ class ManualDocument(BaseDocTemplate):
         canvas.line(MARGIN_X, 38, PAGE_W - MARGIN_X, 38)
         canvas.setFillColor(MUTED)
         canvas.setFont("Body", 8)
-        canvas.drawString(MARGIN_X, 24, f"QuantLab2 v{__version__}  ·  {self.build_date}  ·  US Letter")
+        canvas.drawString(MARGIN_X, 24, f"QuantLab2 v{__version__}  ·  {self.build_date}")
 
         # Indigo pill badge for page number
         pnum = str(doc.page)

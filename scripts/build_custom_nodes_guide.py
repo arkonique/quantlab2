@@ -85,7 +85,7 @@ def main(argv=None):
         args.date,
         cover_image=cover_path,
         subtitle="Python-to-C++20 Compilation, Typed Graph Sockets & Isolated Execution",
-        metadata_line=f"Version {__version__}  ·  {args.date}  ·  Companion Guide  ·  US Letter",
+        metadata_line=f"Version {__version__}  ·  {args.date}  ·  Companion Guide",
     )
     document.multiBuild(story)
     reader = manual.PdfReader(args.output)
