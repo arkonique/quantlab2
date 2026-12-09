@@ -62,12 +62,12 @@ PDF_NAMES = {
 }
 
 COVER_MAP = {
-    "USER_MANUAL": ("cover-user-manual.jpg", "Windows Desktop Workstation, Signal Listeners & Hardware Compute"),
-    "RESEARCH_MANUAL": ("cover-research-manual.jpg", "Hypothesis Design, Multi-Source Data & Out-of-Sample Validation"),
-    "REFERENCE_MANUAL": ("cover-reference-manual.jpg", "Numerical Method Contracts, Data Sources & CLI Reference"),
-    "LIMITATIONS": ("cover-limitations.jpg", "System Scope, Data Coverage, Statistical & Risk Boundaries"),
-    "TUTORIAL_WORKBOOK": ("cover-tutorial-workbook.jpg", "Workflow Exercises, Bundled Studies & Signal Alerts"),
-    "CUSTOM_NODES_GUIDE": ("cover-custom-nodes.jpg", "Python & C++ Custom Functions, Graph Sockets & Isolated Execution"),
+    "USER_MANUAL": "cover-user-manual.jpg",
+    "RESEARCH_MANUAL": "cover-research-manual.jpg",
+    "REFERENCE_MANUAL": "cover-reference-manual.jpg",
+    "LIMITATIONS": "cover-limitations.jpg",
+    "TUTORIAL_WORKBOOK": "cover-tutorial-workbook.jpg",
+    "CUSTOM_NODES_GUIDE": "cover-custom-nodes.jpg",
 }
 
 
@@ -370,7 +370,7 @@ class ManualDocument(BaseDocTemplate):
         # Top header bar
         canvas.setFillColor(CYAN_LIGHT)
         canvas.setFont("Body-Bold", 9.5)
-        canvas.drawString(MARGIN_X, PAGE_H - 58, "QUANTLAB2  ·  QUANTITATIVE RESEARCH WORKSTATION")
+        canvas.drawString(MARGIN_X, PAGE_H - 58, "QUANTITATIVE RESEARCH WORKSTATION")
         canvas.setFillColor(colors.HexColor("#94A3B8"))
         canvas.setFont("Mono", 9)
         canvas.drawRightString(PAGE_W - MARGIN_X, PAGE_H - 58, f"VERSION {__version__}")
@@ -380,42 +380,35 @@ class ManualDocument(BaseDocTemplate):
         canvas.setLineWidth(0.7)
         canvas.line(MARGIN_X, PAGE_H - 72, PAGE_W - MARGIN_X, PAGE_H - 72)
 
-        # Large crisp cover title & subtitle
-        title_lines = textwrap.wrap(plain(self.label), width=22)
-        y = PAGE_H - 130
+        # Cover title ("QuantLab2") and manual name as subtitle
+        y = PAGE_H - 134
         canvas.setFillColor(colors.white)
-        canvas.setFont("Display-Bold", 38)
-        for line in title_lines:
-            canvas.drawString(MARGIN_X, y, line)
-            y -= 44
+        canvas.setFont("Display-Bold", 44)
+        canvas.drawString(MARGIN_X, y, "QuantLab2")
 
         # Accent bar below title
         canvas.setFillColor(CYAN)
-        canvas.roundRect(MARGIN_X, y + 18, 72, 4, 2, fill=1, stroke=0)
+        canvas.roundRect(MARGIN_X, y - 22, 72, 4, 2, fill=1, stroke=0)
         canvas.setFillColor(INDIGO)
-        canvas.roundRect(MARGIN_X + 76, y + 18, 36, 4, 2, fill=1, stroke=0)
+        canvas.roundRect(MARGIN_X + 76, y - 22, 36, 4, 2, fill=1, stroke=0)
 
-        # Subtitle
-        if self.subtitle:
-            sub_lines = textwrap.wrap(plain(self.subtitle), width=62)
-            sy = y - 10
-            canvas.setFillColor(colors.HexColor("#E2E8F0"))
-            canvas.setFont("Body", 12.2)
-            for sline in sub_lines:
-                canvas.drawString(MARGIN_X, sy, sline)
-                sy -= 18
+        # Subtitle (manual title)
+        sub_text = plain(self.subtitle or self.label)
+        sub_lines = textwrap.wrap(sub_text, width=36)
+        sy = y - 54
+        canvas.setFillColor(colors.HexColor("#E2E8F0"))
+        canvas.setFont("Body-Bold", 20)
+        for sline in sub_lines:
+            canvas.drawString(MARGIN_X, sy, sline)
+            sy -= 26
 
-        # Bottom footer metadata panel
+        # Bottom footer metadata
         canvas.setStrokeColor(colors.HexColor("#334155"))
         canvas.setLineWidth(0.75)
-        canvas.line(MARGIN_X, 118, PAGE_W - MARGIN_X, 118)
+        canvas.line(MARGIN_X, 92, PAGE_W - MARGIN_X, 92)
         canvas.setFillColor(colors.white)
         canvas.setFont("Body-Bold", 9.5)
-        canvas.drawString(MARGIN_X, 94, plain(self.metadata_line or f"Version {__version__}  ·  {self.build_date}"))
-        canvas.setFillColor(colors.HexColor("#94A3B8"))
-        canvas.setFont("Body", 8.5)
-        canvas.drawString(MARGIN_X, 74, "C++20 OpenMP + DirectCompute GPU Engine  ·  Windows Desktop & CLI")
-        canvas.drawString(MARGIN_X, 58, "Local single-user research state  ·  Simulated and public data labelled explicitly")
+        canvas.drawString(MARGIN_X, 68, plain(self.metadata_line or f"Version {__version__}  ·  {self.build_date}"))
         canvas.restoreState()
 
     def page_frame(self, canvas, doc):
@@ -641,9 +634,9 @@ def refresh_counts(markdown, coverage, estimate):
 
 
 def build(path, title, markdown, source, sheet, args, coverage, extra=None):
-    cover_file, subtitle = COVER_MAP.get(path.stem, ("cover-user-manual.jpg", "Quantitative Research Workstation"))
+    cover_file = COVER_MAP.get(path.stem, "cover-user-manual.jpg")
     cover_path = args.images / "covers" / cover_file
-    meta_line = f"Version {__version__}  ·  {args.date}  ·  {coverage['methods']} C++20 Methods  ·  {coverage['sources']} Data Sources"
+    meta_line = f"Version {__version__}  ·  {args.date}"
 
     # Page 1 is cover drawn by cover_frame; switch immediately to manual template on Page 2
     story = [
@@ -665,7 +658,7 @@ def build(path, title, markdown, source, sheet, args, coverage, extra=None):
     if extra:
         story += extra
 
-    document = ManualDocument(path, title, args.date, cover_image=cover_path, subtitle=subtitle, metadata_line=meta_line)
+    document = ManualDocument(path, title, args.date, cover_image=cover_path, subtitle=title, metadata_line=meta_line)
     document.multiBuild(story)
     reader = PdfReader(path)
     extracted = "\n".join(page.extract_text() or "" for page in reader.pages)

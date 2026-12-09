@@ -84,8 +84,8 @@ def main(argv=None):
         "Custom Nodes Guide",
         args.date,
         cover_image=cover_path,
-        subtitle="Python & C++ Custom Functions, Graph Sockets & Isolated Execution",
-        metadata_line=f"Version {__version__}  ·  {args.date}  ·  Companion Guide",
+        subtitle="Custom Nodes Guide",
+        metadata_line=f"Version {__version__}  ·  {args.date}",
     )
     document.multiBuild(story)
     reader = manual.PdfReader(args.output)
