@@ -88,10 +88,10 @@ python -m quantlab --home "build/lab-state" manual case-studies --output CASE_ST
 python -m quantlab --home "build/lab-state" backup --output "build/lab-backup.zip"
 ```
 
-## Lab 8. Running and reproducing the six bundled case studies
+## Lab 8. Running and reproducing the seven bundled case studies
 
 1. Open **Projects** and scroll to **Bundled end-to-end studies** at the top of the page.
-2. Pick any of the six bundled real-data studies (`shipping_brent`, `tlt_news`, `wheat_positioning`, `news_treasury_polarity`, `ta_beginner_crossover_disproved`, `ta_multi_indicator_stock_edge`) and click **Install & Open Project**.
+2. Pick any of the seven bundled real-data studies (`shipping_brent`, `tlt_news`, `wheat_positioning`, `news_treasury_polarity`, `ta_beginner_crossover_disproved`, `ta_multi_indicator_stock_edge`, `oil_volatility_multisource`) and click **Install & Open Project**.
 3. Under **Linked Research graphs**, click **Open on Canvas** on the native C++20 companion graph and click **Run graph** to execute against the retained snapshots on `quantlab-core.exe` (no Docker or external API calls required during replay).
 4. To execute the econometric holdout, Clark-West, and purged nested Ridge CV graphs (including the optional Python output-formatting node), build the local research runtime once via **Projects → Code → Build research runtime**, then run the graph and click **Reproduce** to verify exact hash-matched replay.
 5. Follow the full science-notebook writeup and build-from-scratch canvas tutorial for every study in **[case studies](CASE_STUDIES.md)** (`CASE_STUDIES.pdf`).

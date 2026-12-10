@@ -1,0 +1,83 @@
+{
+  "augmented_features": [
+    "lrv1",
+    "lrv5",
+    "lrv21",
+    "lovx",
+    "lpk5",
+    "baa10y",
+    "abs_crude_anom",
+    "abs_cush_anom"
+  ],
+  "baseline_features": [
+    "lrv1",
+    "lrv5",
+    "lrv21"
+  ],
+  "directional_hypothesis": "Forward 21-trading-day log realized crude volatility increases with options-implied volatility (lovx > 0), 5-day intraday Parkinson range volatility (lpk5 > 0), corporate credit stress (baa10y > 0), and Cushing delivery-hub inventory imbalance magnitude (abs_cush_anom > 0), while broad national commercial stock anomalies outside Cushing (abs_crude_anom < 0) act as a conditional system-wide buffer.",
+  "evaluation": [
+    "Fit Corsi HAR-RV baseline and 8-predictor multi-source OLS model with Newey-West HAC(4) standard errors on 2015-2021 training rows (label_end <= 2022-01-01) and freeze coefficients before scoring the 2022-2026 holdout.",
+    "Verify out-of-sample standalone R-squared vs holdout sample mean, relative R-squared vs HAR-RV, Pearson/Spearman IC, and one-sided Clark-West HAC(4) encompassing test.",
+    "Run companion referee ablation against HAR-RV + OVX (proving physical EIA stocks, BAA10Y credit stress, and Parkinson range add significant OOS skill on top of options-implied volatility across all 5 split years 2020-2024).",
+    "Run companion strictly non-overlapping monthly test (step=4 weeks, zero forecast-horizon overlap, HAC(1)) and companion purged nested walk-forward Ridge CV (13 chronological outer folds, gap=5)."
+  ],
+  "first_feature_date": "2015-01-02",
+  "fit": {
+    "hac_lags": 4,
+    "intercept": true,
+    "method": "factor_model",
+    "small_sample": true
+  },
+  "forecast_comparison": {
+    "alpha": 0.05,
+    "hac_lags": 4
+  },
+  "frequency": "Weekly Friday decision anchors (2015-01-02 to 2026-02-20, N=582, strict 7-day spacing); forward 21-trading-day realized volatility horizon",
+  "holdout": "Weekly observations starting on or after 2022-01-01T00:00:00Z (2022-2026, 216 rows)",
+  "id": "oil_volatility_multisource",
+  "limitations": [
+    "Retained snapshots preserve unknown historical vendor revision clocks (available_at is null); strict historical point-in-time binding explicitly rejects them.",
+    "Overlapping 21-trading-day horizons sampled weekly induce serial correlation in residuals; Newey-West HAC(4) inference and the strictly non-overlapping 4-week companion graph are both required.",
+    "Volatility forecasting is evaluated on USO ETF returns (which track front-month WTI futures plus roll/expense drag); volatility-managed portfolio illustrations omit transaction costs and financing spreads.",
+    "Out-of-sample volatility predictability across 2020-2026 does not guarantee constant factor loadings during unprecedented physical storage disruptions such as April 2020 negative WTI settlement."
+  ],
+  "name": "Crude Oil Realized Volatility, Physical Inventories, and Credit Stress",
+  "nested_controls": {
+    "gap": 5,
+    "inner_splits": 3,
+    "outer_test_size": 26,
+    "outer_train_size": 240,
+    "ridge_alphas": [
+      0.1,
+      1.0,
+      5.0,
+      20.0,
+      100.0
+    ]
+  },
+  "ovx_baseline_features": [
+    "lrv1",
+    "lrv5",
+    "lrv21",
+    "lovx"
+  ],
+  "question": "Does combining physical crude oil inventory anomalies (EIA U.S. Commercial & Cushing hub stocks), options-implied crude volatility (FRED OVX), corporate credit stress (FRED BAA10Y), and intraday Parkinson range volatility (Tiingo USO OHLCV) beat both Corsi (2009) HAR-RV and HAR-RV+OVX when forecasting 21-trading-day realized crude oil volatility out of sample?",
+  "raw_end": "2026-03-27",
+  "raw_start": "2010-01-01",
+  "schema": "quantlab2.multisource-study-plan.v1",
+  "scope": "Retrospective chronological evaluation using real authenticated EIA API v2, FRED API, Tiingo EOD API, and CFTC Disaggregated COT observations from 2010 through February 2026 (weekly Friday panel 2015-2026).",
+  "sources": [
+    "EIA API v2 Weekly Petroleum Status Report: U.S. Commercial Crude Oil Stocks ex-SPR (WCESTUS1) and Cushing, OK Crude Stocks (W_EPC0_SAX_YCUOK_MBBL) via EIA_API_KEY",
+    "FRED API: CBOE Crude Oil Volatility Index (OVXCLS) and Moody's Seasoned Baa Corporate Spread over 10-Year Treasury (BAA10Y) via FRED_API_KEY",
+    "Tiingo End-of-Day API: USO (United States Oil Fund LP) daily split-adjusted OHLCV via TIINGO_API_KEY with C++20 TA-Lib NATR(14) and Bollinger Bandwidth(20)",
+    "CFTC Public Reporting API: Disaggregated Futures-Only COT for NYMEX WTI Light Sweet Crude (contract 067651) via CFTC_API_KEY"
+  ],
+  "target": "fwd_lrv21",
+  "training": "21-trading-day volatility outcomes maturing on or before 2022-01-01T00:00:00Z (2015-2021, 361 rows)",
+  "transformations": [
+    "Compute daily USO log returns and Corsi (2009) HAR-RV components: lrv1 = log(max(|r_t|*sqrt(252), 0.005)) so unchanged closes preserve strict 7-day spacing, lrv5 = log(RV_5d), lrv21 = log(RV_21d), plus target fwd_lrv21 = log(RV_{t+1..t+21}) with exact trading-day maturity label_end.",
+    "Compute 5-day average Parkinson high-low range volatility lpk5 = log(mean_{5d} sqrt((log(H/L))^2 / (4 log 2) * 252)) and C++20 TA-Lib NATR(14) and Bollinger Bandwidth(20) on split-adjusted USO bars.",
+    "Shift EIA weekly petroleum report dates (Fridays) forward by +5 calendar days to their Wednesday 10:30 ET publication anchor and compute strictly causal trailing 5-year same-week seasonal percentage anomaly magnitudes abs_crude_anom (WCESTUS1) and abs_cush_anom (W_EPC0_SAX_YCUOK_MBBL).",
+    "Align FRED OVXCLS (lovx = log(OVX/100)) and BAA10Y credit spreads as-of each Friday decision anchor, and compute 52-week strictly causal CFTC WTI Managed-Money crowding z-scores shifted +3 days from Tuesday report to Friday 15:30 ET release."
+  ]
+}

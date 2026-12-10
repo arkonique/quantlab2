@@ -14,6 +14,7 @@ BUILDERS = {
     "news_treasury_polarity": "news_polarity_study.py",
     "ta_beginner_crossover_disproved": "ta_beginner_study.py",
     "ta_multi_indicator_stock_edge": "ta_proven_study.py",
+    "oil_volatility_multisource": "oil_volatility_study.py",
 }
 SCHEMA = "quantlab2.bundled-study.v1"
 ROLES = {"prices": "Observed prices, distributions and return outcomes", "rates": "Treasury yield levels and curve changes",
@@ -27,7 +28,11 @@ ROLES = {"prices": "Observed prices, distributions and return outcomes", "rates"
          "treasury_rates": "FRED 20-year Treasury yield levels and weekly changes",
          "tlt_prices": "TLT ETF daily adjusted prices and 2-week forward total-return outcomes",
          "dow30_beginner_ta": "30 Dow-30 US stocks daily EMA(9)/EMA(21), RSI(14) 30/70, and MACD(12,26,9) panel (2012–2025)",
-         "dow30_multi_ta": "30 Dow-30 US stocks 6-indicator pure technical panel: Donchian 52W High, Vol-Scaled 12-1m Momentum, Frog-in-the-Pan, EMA 50/200, Bollinger Bandwidth, NATR(14) (2012–2025)"}
+         "dow30_multi_ta": "30 Dow-30 US stocks 6-indicator pure technical panel: Donchian 52W High, Vol-Scaled 12-1m Momentum, Frog-in-the-Pan, EMA 50/200, Bollinger Bandwidth, NATR(14) (2012–2025)",
+         "uso_har_ta": "Tiingo USO daily split-adjusted OHLCV, Corsi HAR-RV, Parkinson intraday range volatility, and TA-Lib NATR/BBW (2015–2026)",
+         "eia_inventories": "EIA Weekly Petroleum Status Report U.S. Commercial Crude (WCESTUS1) and Cushing, OK hub stock 5-year seasonal anomalies",
+         "fred_oil_macro": "FRED CBOE Crude Oil Volatility Index (OVXCLS) and Moody's Baa corporate spread over 10-Year Treasury (BAA10Y)",
+         "cftc_wti_positioning": "CFTC Disaggregated Futures-Only COT NYMEX WTI Managed-Money crowding z-score (contract 067651)"}
 
 # Native nodes do the estimation. This small step only makes their output plottable.
 PREDICTION_CODE = '''import json
@@ -66,6 +71,13 @@ _WORKFLOW_NAMES = {
     "ta_beginner_crossover_disproved": ["Short-term moving average, RSI, and MACD test", "Purged nested Ridge walk-forward", "C++20 TA-Lib EMA, RSI, and MACD"],
     "ta_multi_indicator_stock_edge": ["6-Indicator Pure TA stock selection", "Purged nested Ridge walk-forward", "Strictly non-overlapping quarterly test", "C++20 Multi-Indicator TA-Lib & LightGBM"],
     "shipping_brent": ["Shipping return prediction", "C++20 TA-Lib, Crossover & LightGBM"],
+    "oil_volatility_multisource": [
+        "HAR-RV vs Multi-Source volatility forecast",
+        "Referee ablation vs HAR-RV + OVX",
+        "Purged nested Ridge walk-forward",
+        "Strictly non-overlapping monthly test",
+        "C++20 TA-Lib, Inventory Regime & LightGBM",
+    ],
 }
 _INVENTORY_CACHE = {"stamp": None, "payload": None}
 
@@ -506,6 +518,63 @@ def _v2_analysis_recipe(identifier, study):
         name = "Stocks TA · C++20 6-Indicator Pure Technical Ensemble"
         hyp = "Live C++20 TA-Lib multi-indicator workflow with typed parameter variables, interactive Candlestick & Table Display nodes, EMA(50)/EMA(200), Bollinger Bandwidth, NATR(14), 52-week Donchian Channels, ROC(126), Boost.Math regime statistics, and LightGBM regression on 30 real Dow-30 US stocks."
 
+    elif identifier == "oil_volatility_multisource":
+        node("uso_ohlcv", "dataset", {"dataset_id": "@uso_ohlcv"}, "USO · Daily Adjusted OHLCV (2020–2026)", 0, 820)
+        node("uso_bars", "logic", {"op": "ohlcv_extract", "params": {"open": "open", "high": "high", "low": "low", "close": "close", "volume": "volume", "timestamp": "session_date"}}, "Extract USO OHLCV Bars", 310, 820)
+        node("uso_close", "logic", {"op": "series_extract", "params": {"column": "close", "timestamp_column": "session_date"}}, "Extract USO Close Series", 310, 980)
+        edge("uso_ohlcv", "dataset", "uso_bars", "table")
+        edge("uso_ohlcv", "dataset", "uso_close", "table")
+        node("disp_uso_candles", "display", {"view_mode": "chart", "chart_type": "candlestick", "title": "USO Daily Candlestick + Volume (2020–2026)", "options": {"show_ma": True, "ma_window": 20, "show_grid": True}}, "Display USO Candles", 620, 740)
+        edge("uso_bars", "ohlcv", "disp_uso_candles", "input")
+        node("var_ema_fast", "data_value", {"data_type": "integer", "literal": 20, "file_path": ""}, "USO Fast EMA Period (Int)", 310, 1140)
+        node("ema_20", "indicator", {"indicator": "ema", "params": {"period": 20}}, "EMA (20d)", 620, 920)
+        node("ema_60", "indicator", {"indicator": "ema", "params": {"period": 60}}, "EMA (60d)", 620, 1060)
+        node("natr_14", "indicator", {"indicator": "natr", "params": {"period": 14}}, "NATR (14d)", 620, 1200)
+        node("bbw_20", "indicator", {"indicator": "bollinger_bandwidth", "params": {"period": 20, "std_mult": 2.0}}, "Bollinger Bandwidth (20d)", 620, 1340)
+        edge("uso_close", "series", "ema_20", "series")
+        edge("var_ema_fast", "value", "ema_20", "params.period")
+        edge("uso_close", "series", "ema_60", "series")
+        edge("uso_bars", "ohlcv", "natr_14", "series")
+        edge("uso_close", "series", "bbw_20", "series")
+        node("natr_stats", "stats", {"op": "descriptive", "params": {}}, "USO NATR(14) statistics", 940, 1200)
+        edge("natr_14", "series", "natr_stats", "series")
+        node("cush_series", "logic", {"op": "series_extract", "params": {"column": "abs_cush_anom", "timestamp_column": "event_time"}}, "Extract Cushing Anomaly Magnitude", 310, 380)
+        edge("eia_inventories", "dataset", "cush_series", "table")
+        node("var_cush_thr", "data_value", {"data_type": "number", "literal": 0.25, "file_path": ""}, "Cushing Imbalance Threshold (Float)", 310, 520)
+        node("cush_high", "logic", {"op": "compare", "params": {"operator": "gt", "scalar": 0.25}}, "Cushing |Anom| > 25%", 620, 380)
+        edge("cush_series", "series", "cush_high", "a")
+        edge("var_cush_thr", "value", "cush_high", "params.scalar")
+        node("ovx_series", "logic", {"op": "series_extract", "params": {"column": "ovx_level", "timestamp_column": "event_time"}}, "Extract FRED OVX Level", 310, 620)
+        edge("fred_oil_macro", "dataset", "ovx_series", "table")
+        node("ovx_high", "logic", {"op": "compare", "params": {"operator": "gt", "scalar": 40.0}}, "OVX > 40 Stress", 620, 560)
+        edge("ovx_series", "series", "ovx_high", "a")
+        node("stress_or", "logic", {"op": "or", "params": {}}, "Physical Hub OR Implied Vol Stress", 940, 460)
+        edge("cush_high", "boolean", "stress_or", "a")
+        edge("ovx_high", "boolean", "stress_or", "b")
+        node("log_stress", "listener_action", {"action": "log_event", "params": {"label": "Oil Volatility Stress Regime", "message": "Triggered Cushing physical imbalance or OVX > 40 stress alert"}}, "Log Oil Stress Alert", 1250, 460)
+        edge("stress_or", "boolean", "log_stress", "condition")
+        node("disp_ovx", "display", {"view_mode": "chart", "chart_type": "line", "title": "FRED CBOE OVX Volatility Index (Interactive)", "options": {"show_bands": True, "show_grid": True}}, "Display FRED OVX", 940, 660)
+        edge("ovx_series", "series", "disp_ovx", "input")
+        node("oil_anom", "ml", {"op": "anomaly_detection", "params": {"contamination": 0.05, "features": ["eia_inventories.abs_crude_anom", "eia_inventories.abs_cush_anom", "cftc_wti_positioning.cftc_wti_crowding_z"]}}, "EIA/CFTC Regime Anomalies", x0, 260)
+        edge(previous, "dataset", "oil_anom", "table")
+        node("disp_oil_panel", "display", {"view_mode": "table", "chart_type": "table", "title": "4-Source Crude Volatility Panel (Search/Sort/Filter)", "options": {"save_to_disk": False}}, "Display 4-Source Panel", x0 + 310, 260)
+        edge(previous, "dataset", "disp_oil_panel", "input")
+        node("split", "data_op", {"op": "train_test_split", "params": {"test_size": 0.37, "shuffle": False}}, "Chronological Train/Holdout Split", x0, 60)
+        edge(previous, "dataset", "split", "table")
+        node("lgbm_fit", "ml", {"op": "train", "params": {"algorithm": "lightgbm_regressor", "n_estimators": 60, "max_depth": 3,
+             "features": ["lrv1", "lrv5", "lrv21", "lpk5", "fred_oil_macro.lovx", "fred_oil_macro.baa10y",
+                          "eia_inventories.abs_crude_anom", "eia_inventories.abs_cush_anom",
+                          "cftc_wti_positioning.cftc_wti_crowding_z"],
+             "target": "fwd_lrv21"}}, "Gradient boosting oil volatility", x0 + 310, 60)
+        edge("split", "train", "lgbm_fit", "table")
+        node("lgbm_pred", "ml", {"op": "predict", "params": {}}, "Predict 2022–2026 Holdout", x0 + 620, 60)
+        edge("lgbm_fit", "model", "lgbm_pred", "model")
+        edge("split", "test", "lgbm_pred", "table")
+        node("disp_lgbm_vol", "display", {"view_mode": "chart", "chart_type": "line", "title": "Predicted 21d Log Oil Volatility (LightGBM)", "options": {"show_trendline": True, "show_grid": True}}, "Display Vol Predictions", x0 + 930, 60)
+        edge("lgbm_pred", "series", "disp_lgbm_vol", "input")
+        name = "Crude Oil Volatility · C++20 TA-Lib, Inventory Regime & LightGBM"
+        hyp = "Native C++20 v2 workflow uniting four authenticated API datasets (EIA, FRED, Tiingo, CFTC) with USO Candlestick display, TA-Lib EMA/NATR/BBW, typed threshold variables, boolean stress alerts, Eigen anomaly detection, and LightGBM volatility forecasting."
+
     else:
         node("tlt_series", "logic", {"op": "series_extract", "params": {"column": "tlt_adjusted_close", "timestamp_column": "event_time"}}, "Extract TLT Adj Close", 310, 400)
         edge("tlt_prices", "dataset", "tlt_series", "table")
@@ -604,6 +673,32 @@ def _build_bundle(identifier):
                 "forecast_comparison": {"hac_lags": 1, "alpha": 0.05},
             }
             additional.append({"key": "non_overlapping_quarterly", "graph": recipe(q_study)})
+    elif identifier == "oil_volatility_multisource":
+        additional.append({"key": "har_ovx_ablation", "graph": recipe({
+            **study,
+            "name": "Crude Oil Volatility · Referee ablation vs HAR-RV + OVX",
+            "question": (
+                "Does adding EIA physical crude & Cushing inventories, FRED BAA10Y credit spreads, and "
+                "Tiingo Parkinson intraday range still improve out-of-sample 21-day oil volatility forecasts "
+                "when the baseline already includes CBOE OVX implied volatility?"
+            ),
+            "baseline_features": study["ovx_baseline_features"],
+        })})
+        additional.append({"key": "nested_walk_forward", "graph": _nested_recipe(study)})
+        if study.get("monthly_panel"):
+            m_study = {
+                **study,
+                "name": "Crude Oil Volatility · Strictly Non-Overlapping Monthly Test",
+                "sources": [{
+                    "key": study["monthly_panel"]["key"],
+                    "name": study["monthly_panel"]["name"],
+                    "source_id": "oil_volatility_multisource",
+                    "fields": study["monthly_panel"]["fields"],
+                    "snapshot": study["monthly_panel"]["snapshot"],
+                }],
+                "forecast_comparison": {"hac_lags": 1, "alpha": 0.05},
+            }
+            additional.append({"key": "non_overlapping_monthly", "graph": recipe(m_study)})
     elif identifier == "news_treasury_polarity":
         additional.append({"key": "unsegregated_control", "graph": recipe({
             **study,
@@ -669,6 +764,10 @@ def install(service, identifier):
         q_ds = service.store.save_dataset(study["quarterly_panel"]["snapshot"], study["quarterly_panel"]["name"])
         identities[study["quarterly_panel"]["key"]] = q_ds["id"]
         datasets.append(q_ds)
+    if study.get("monthly_panel", {}).get("snapshot"):
+        m_ds = service.store.save_dataset(study["monthly_panel"]["snapshot"], study["monthly_panel"]["name"])
+        identities[study["monthly_panel"]["key"]] = m_ds["id"]
+        datasets.append(m_ds)
     project = service.projects({"name": study["name"], "hypothesis": study["question"],
         "notes": "\n".join(study["limitations"] + study["transformations"]),
         "artifacts": [{"kind": "dataset", "id": dataset["id"], "label": dataset["name"]} for dataset in datasets]})

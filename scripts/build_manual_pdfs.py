@@ -96,7 +96,7 @@ _GREEK = {
     "tau": "τ", "phi": "φ", "chi": "χ", "psi": "ψ", "omega": "ω", "Delta": "Δ", "Sigma": "Σ",
     "Omega": "Ω", "infty": "∞", "times": "×", "cdot": "·", "pm": "±", "mp": "∓", "le": "≤",
     "ge": "≥", "ne": "≠", "neq": "≠", "to": "→", "rightarrow": "→", "leftarrow": "←",
-    "ln": "ln", "log": "log", "exp": "exp", "sum": "∑", "prod": "∏",
+    "ln": "ln", "log": "log", "exp": "exp", "sum": "∑", "prod": "∏", "in": " in ",
 }
 _MATH = re.compile(r"\$\$([^$]+?)\$\$|\$([^$\n]+?)\$")
 
@@ -162,6 +162,10 @@ def _math_inner(source, roman=False):
                 top = _math_inner(read_group() or "")
                 bottom = _math_inner(read_group() or "")
                 parts.append(top + "/" + bottom)
+                continue
+            if name == "sqrt":
+                body = _math_inner(read_group() or "", roman=roman)
+                parts.append("√(" + body + ")")
                 continue
             if name in {"hat", "tilde", "bar"}:
                 while index < len(text) and text[index] == " ":

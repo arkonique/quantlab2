@@ -327,6 +327,80 @@ class BundledStudyTests(unittest.TestCase):
                                           "expected_receipt_hash": v6["receipt"]["receipt_hash"]})
             self.assertEqual(rv6["status"], "completed")
 
+    @unittest.skipUnless(native.available(), "Build the existing C++ engine first")
+    def test_oil_volatility_multisource_beats_har_rv_and_ovx_referee_without_network(self):
+        with offline(), patch("quantlab.research_runtime.run_script", side_effect=AssertionError("Native evaluation must not run Docker")):
+            s7 = self.service.install_bundled_study("oil_volatility_multisource")
+            self.assertEqual(len(s7["datasets"]), 6)
+            self.assertEqual(len(s7["graphs"]), 5)
+            primary, ovx_ablation, nested_g, monthly_g, v2_g = s7["graphs"]
+            for g in (primary, ovx_ablation, nested_g, monthly_g, v2_g):
+                self.assertTrue(self.service.validate_graph(g["graph"])["ready"])
+
+            # 1. Primary HAR-RV vs 8-feature Multi-Source (2022-2026 holdout)
+            r_prim = self.service.graph_run({"graph_id": primary["receipt"]["graph_id"], "revision": 1,
+                                             "expected_receipt_hash": primary["receipt"]["receipt_hash"],
+                                             "node_id": "compare_forecasts"})
+            self.assertEqual(r_prim["status"], "completed")
+            wf_prim = self.service.workflow(r_prim["workflow_id"])
+            fit_step = next(s for s in wf_prim["steps"] if s["step_id"] == "fit_augmented")
+            fit_exp = self.service.store.experiment(fit_step["output"]["experiment_id"])
+            self.assertGreater(fit_exp["result"]["coefficients"][4], 0)   # lovx > 0
+            self.assertGreater(fit_exp["result"]["coefficients"][6], 0)   # baa10y > 0
+            self.assertLess(fit_exp["result"]["coefficients"][7], 0)      # abs_crude_anom < 0
+            self.assertGreater(fit_exp["result"]["coefficients"][8], 0)   # abs_cush_anom > 0
+            cmp_prim = self.service.store.experiment(next(s for s in wf_prim["steps"] if s["step_id"] == "compare_forecasts")["output"]["experiment_id"])["result"]
+            self.assertTrue(cmp_prim["edge_supported"])
+            self.assertGreater(cmp_prim["augmented_r_squared_vs_mean"], 0.35)
+            self.assertGreater(cmp_prim["oos_r_squared_vs_baseline"], 0.25)
+            self.assertGreater(cmp_prim["augmented_pearson_ic"], 0.60)
+            self.assertLess(cmp_prim["clark_west_p_value_one_sided"], 0.01)
+            self.assertTrue(self.service.reproduce_pipeline(wf_prim["id"])["matches"])
+
+            # 2. Referee ablation vs HAR-RV + OVX
+            r_ovx = self.service.graph_run({"graph_id": ovx_ablation["receipt"]["graph_id"], "revision": 1,
+                                            "expected_receipt_hash": ovx_ablation["receipt"]["receipt_hash"],
+                                            "node_id": "compare_forecasts"})
+            self.assertEqual(r_ovx["status"], "completed")
+            wf_ovx = self.service.workflow(r_ovx["workflow_id"])
+            cmp_ovx = self.service.store.experiment(next(s for s in wf_ovx["steps"] if s["step_id"] == "compare_forecasts")["output"]["experiment_id"])["result"]
+            self.assertTrue(cmp_ovx["edge_supported"])
+            self.assertGreater(cmp_ovx["oos_r_squared_vs_baseline"], 0.05)
+            self.assertLess(cmp_ovx["clark_west_p_value_one_sided"], 0.01)
+
+            # 3. Purged nested walk-forward Ridge CV
+            r_nest = self.service.graph_run({"graph_id": nested_g["receipt"]["graph_id"], "revision": 1,
+                                             "expected_receipt_hash": nested_g["receipt"]["receipt_hash"]})
+            self.assertEqual(r_nest["status"], "completed")
+            wf_nest = self.service.workflow(r_nest["workflow_id"])
+            nb = self.service.store.experiment(next(s for s in wf_nest["steps"] if s["step_id"] == "nested_baseline")["output"]["experiment_id"])["result"]
+            na = self.service.store.experiment(next(s for s in wf_nest["steps"] if s["step_id"] == "nested_augmented")["output"]["experiment_id"])["result"]
+            self.assertLess(na["out_of_sample_mse"], nb["out_of_sample_mse"])
+
+            # 4. Strictly non-overlapping 4-week monthly test
+            r_mo = self.service.graph_run({"graph_id": monthly_g["receipt"]["graph_id"], "revision": 1,
+                                           "expected_receipt_hash": monthly_g["receipt"]["receipt_hash"],
+                                           "node_id": "compare_forecasts"})
+            self.assertEqual(r_mo["status"], "completed")
+            wf_mo = self.service.workflow(r_mo["workflow_id"])
+            cmp_mo = self.service.store.experiment(next(s for s in wf_mo["steps"] if s["step_id"] == "compare_forecasts")["output"]["experiment_id"])["result"]
+            self.assertTrue(cmp_mo["edge_supported"])
+            self.assertGreater(cmp_mo["augmented_r_squared_vs_mean"], 0.30)
+            self.assertLess(cmp_mo["clark_west_p_value_one_sided"], 0.05)
+
+            # 5. Native C++20 v2 companion graph (USO Candles, TA-Lib, typed vars, LightGBM, Anomaly Detection)
+            r_v2 = self.service.graph_run({"graph_id": v2_g["receipt"]["graph_id"], "revision": 1,
+                                           "expected_receipt_hash": v2_g["receipt"]["receipt_hash"]})
+            self.assertEqual(r_v2["status"], "completed")
+
+            # 6. Strict point-in-time binding rejects unknown vendor revision clocks
+            strict = deepcopy(fit_exp["data_binding"]["selection"])
+            strict.pop("analysis_mode")
+            strict.update(as_of="2026-03-01T00:00:00Z", feature_available_field="available_at", target_available_field="available_at")
+            with self.assertRaisesRegex(ValueError, "At least three mature, decision-available rows"):
+                self.service.run({"method": "factor_model", "params": {"intercept": True, "hac_lags": 4, "small_sample": True},
+                                  "research_selection": strict, "hypothesis": "Strict publication rejection"})
+
 
 class BundledStudyAPITests(unittest.TestCase):
     def setUp(self):

@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from quantlab import indicators, native
-from examples.multisource import bond_study, news_polarity_study, shipping_study, ta_beginner_study, ta_proven_study, wheat_study
+from examples.multisource import bond_study, news_polarity_study, oil_volatility_study, shipping_study, ta_beginner_study, ta_proven_study, wheat_study
 
 OUT = ROOT / "docs" / "manuals" / "images"
 OUT.mkdir(parents=True, exist_ok=True)
@@ -477,6 +477,113 @@ def plot_tlt_results():
     print("Wrote study-tlt-news-results.png")
 
 
+def plot_oil_volatility_study():
+    study = oil_volatility_study.build_study()
+    rows = study["records"]
+    base_cols = study["baseline_features"]
+    ovx_cols = study["ovx_baseline_features"]
+    aug_cols = study["features"]
+    fit_params = {key: value for key, value in study["model_params"].items() if key != "method"}
+
+    def eval_split(split_iso):
+        tr = [r for r in rows if r["label_end"] <= split_iso]
+        te = [r for r in rows if r["event_time"] >= split_iso]
+        _, eb_a, comp_base = _fit_pair(tr, te, base_cols, aug_cols, study["target"], fit_params, 4)
+        _, eo_a, comp_ovx = _fit_pair(tr, te, ovx_cols, aug_cols, study["target"], fit_params, 4)
+        return tr, te, eb_a, eo_a, comp_base, comp_ovx
+
+    _, te22, eb22, eo22, comp_base22, comp_ovx22 = eval_split("2022-01-01T00:00:00Z")
+
+    split_years = [2020, 2021, 2022, 2023, 2024]
+    r2_har, r2_ovx, r2_full, cw_vs_ovx = [], [], [], []
+    for yr in split_years:
+        _, _, _, _, cb, co = eval_split(f"{yr}-01-01T00:00:00Z")
+        r2_har.append(cb["baseline_r_squared_vs_mean"] * 100.0)
+        r2_ovx.append(co["baseline_r_squared_vs_mean"] * 100.0)
+        r2_full.append(cb["augmented_r_squared_vs_mean"] * 100.0)
+        cw_vs_ovx.append(co["clark_west_p_value_one_sided"])
+
+    fig, axes = plt.subplots(3, 1, figsize=(7.6, 11.6), dpi=160)
+
+    # Panel A: 2022-2026 Holdout Realized vs Predicted 21-Trading-Day USO Volatility (Annualized %)
+    ax = axes[0]
+    dates_te = [_dt(r["event_time"]) for r in te22]
+    actual_vol = [math.exp(r["fwd_lrv21"]) * 100.0 for r in te22]
+    pred_full = [math.exp(p) * 100.0 for p in eb22["augmented"]["predictions"]]
+    pred_har = [math.exp(p) * 100.0 for p in eb22["baseline"]["predictions"]]
+    ax.plot(dates_te, actual_vol, color=INK, lw=1.25, alpha=0.72, label="Realized 21d USO volatility")
+    ax.plot(dates_te, pred_full, color=INDIGO, lw=2.0,
+            label=f"Multi-Source (R² vs mean {comp_base22['augmented_r_squared_vs_mean']*100:+.1f}%, IC {comp_base22['augmented_pearson_ic']:+.3f})")
+    ax.plot(dates_te, pred_har, color=ROSE, lw=1.35, ls="--", alpha=0.9,
+            label=f"HAR-RV baseline (R² vs mean {comp_base22['baseline_r_squared_vs_mean']*100:+.1f}%)")
+    ax.set_title("A. Untouched 2022–2026 Holdout: Predicted vs. Realized 21-Day Oil Volatility")
+    ax.set_ylabel("Annualized Volatility (%)")
+    ax.set_ylim(12, 94)
+    ax.xaxis.set_major_locator(mdates.YearLocator())
+    ax.xaxis.set_major_formatter(mdates.DateFormatter("%Y"))
+    ax.legend(loc="upper center", framealpha=0.95)
+
+    # Panel B: 5-Split Chronological Robustness (Standalone OOS R² vs Holdout Mean)
+    ax = axes[1]
+    xs = list(range(len(split_years)))
+    w = 0.26
+    ax.bar([i - w for i in xs], r2_har, width=w, color=SLATE, alpha=0.85, label="HAR-RV Baseline")
+    ax.bar(xs, r2_ovx, width=w, color=CYAN, alpha=0.88, label="HAR-RV + FRED OVX")
+    bars_full = ax.bar([i + w for i in xs], r2_full, width=w, color=INDIGO, label="Full Multi-Source (+EIA Stocks, BAA10Y, Parkinson)")
+    for bar, val, pv in zip(bars_full, r2_full, cw_vs_ovx):
+        lbl = f"{val:.1f}%\n(p<.001)" if pv < 0.001 else f"{val:.1f}%\n(p={pv:.3f})"
+        ax.text(bar.get_x() + bar.get_width() / 2, val + 1.1, lbl,
+                ha="center", va="bottom", fontsize=7.0, color=INDIGO, fontweight="bold")
+    ax.axhline(0, color=INK, lw=0.8)
+    ax.set_xticks(xs)
+    ax.set_xticklabels([f"{yr} Split" for yr in split_years])
+    ax.set_ylim(0, max(r2_full) + 19.5)
+    ax.set_title("B. Standalone Out-of-Sample R² vs. Holdout Mean Across 5 Split Years (p vs. HAR+OVX)")
+    ax.set_ylabel("Standalone OOS R² vs. Mean (%)")
+    ax.legend(loc="upper right", fontsize=7.6)
+
+    # Panel C: Cumulative Holdout Squared-Error Advantage vs HAR-RV and vs HAR-RV+OVX
+    ax = axes[2]
+    gain_har, gain_ovx = [], []
+    acc_h, acc_o = 0.0, 0.0
+    for rb, ro, ra in zip(eb22["baseline"]["residuals"], eo22["baseline"]["residuals"], eb22["augmented"]["residuals"]):
+        acc_h += (rb * rb - ra * ra)
+        acc_o += (ro * ro - ra * ra)
+        gain_har.append(acc_h)
+        gain_ovx.append(acc_o)
+    ax.fill_between(dates_te, 0, gain_har, color=TEAL, alpha=0.14)
+    ax.plot(dates_te, gain_har, color=TEAL, lw=2.0,
+            label=f"vs. HAR-RV (Rel. R² {comp_base22['oos_r_squared_vs_baseline']*100:+.1f}%, CW p={comp_base22['clark_west_p_value_one_sided']:.4f})")
+    ax.plot(dates_te, gain_ovx, color=AMBER, lw=1.8, ls="-.",
+            label=f"vs. HAR-RV + OVX (Rel. R² {comp_ovx22['oos_r_squared_vs_baseline']*100:+.1f}%, CW p={comp_ovx22['clark_west_p_value_one_sided']:.4f})")
+    ax.axhline(0, color=INK, lw=0.8)
+    ax.set_title("C. Cumulative Squared-Error Gain on 2022–2026 Holdout (Log Realized Volatility)")
+    ax.set_ylabel("Cum. Squared-Error Gain")
+    ax.set_ylim(-1.65, 5.9)
+    ax.xaxis.set_major_locator(mdates.YearLocator())
+    ax.xaxis.set_major_formatter(mdates.DateFormatter("%Y"))
+    ax.legend(loc="upper left", framealpha=0.95)
+    ax.text(
+        0.985, 0.04,
+        "25% Target Vol-Managed USO (2022–2026):\n"
+        "Multi-Source: 24.9% vol, Kurt 3.03, MDD −27.9%\n"
+        "HAR-RV:       27.1% vol, Kurt 5.71, MDD −29.0%\n"
+        "Buy & Hold:   33.0% vol, Kurt 4.10, MDD −35.0%",
+        transform=ax.transAxes, ha="right", va="bottom", fontsize=7.4,
+        bbox={"boxstyle": "square,pad=0.45", "facecolor": "#FFFFFF", "edgecolor": "#CBD5E1", "alpha": 0.96},
+    )
+
+    fig.suptitle(
+        f"Multi-source crude oil volatility: {comp_base22['augmented_r_squared_vs_mean']*100:+.1f}% standalone OOS R² vs. mean "
+        f"({comp_base22['oos_r_squared_vs_baseline']*100:+.1f}% vs. HAR-RV, {comp_ovx22['oos_r_squared_vs_baseline']*100:+.1f}% vs. HAR+OVX)",
+        fontsize=10.5, fontweight="bold", y=1.01,
+    )
+    fig.tight_layout()
+    fig.savefig(OUT / "study-oil-volatility-results.png", dpi=240, bbox_inches="tight")
+    plt.close(fig)
+    print("Wrote study-oil-volatility-results.png")
+
+
 if __name__ == "__main__":
     plot_stocks_ta_comparison()
     plot_stocks_ta_indicators()
@@ -484,3 +591,4 @@ if __name__ == "__main__":
     plot_news_polarity_study()
     plot_shipping_results()
     plot_tlt_results()
+    plot_oil_volatility_study()

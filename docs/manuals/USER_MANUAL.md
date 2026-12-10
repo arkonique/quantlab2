@@ -177,7 +177,7 @@ Partial and repeatable execution controls:
 
 ### Bundled real-source studies
 
-Six complete real-data studies ship with QuantLab2 under **Projects → Bundled end-to-end studies**. Installing a study loads its retained snapshots, project revision, econometric evaluation graphs, and native C++20 companion workflow locally so you can inspect and replay every step without calling external providers. To refresh or recollect the underlying raw series from Guardian, FRED, or Tiingo, configure those free provider keys under **Setup → Connections**.
+Seven complete real-data studies ship with QuantLab2 under **Projects → Bundled end-to-end studies**. Installing a study loads its retained snapshots, project revision, econometric evaluation graphs, and native C++20 companion workflow locally so you can inspect and replay every step without calling external providers. To refresh or recollect the underlying raw series from EIA, FRED, Tiingo, CFTC, or The Guardian, configure those provider keys under **Setup → Connections**.
 
 | Study | Bundle ID | Outcome |
 | --- | --- | --- |
@@ -187,6 +187,7 @@ Six complete real-data studies ship with QuantLab2 under **Projects → Bundled 
 | Financial News Polarity and Long-Duration Treasury Returns | `news_treasury_polarity` | 🟢 |
 | Short-Term Moving Average, RSI, and MACD Stock Signals | `ta_beginner_crossover_disproved` | 🔴 |
 | Multi-Indicator Technical Stock Selection | `ta_multi_indicator_stock_edge` | 🟢 |
+| Crude Oil Realized Volatility, Physical Inventories, and Credit Stress | `oil_volatility_multisource` | 🟢 |
 
 Read the complete science-notebook writeup—**Aim**, **Hypothesis**, **Procedure**, **Results**, step-by-step **Implementation** tutorial, and **Conclusion**—for every study in [case studies](CASE_STUDIES.md) (`CASE_STUDIES.pdf`), or follow Lab 8 in the [tutorial workbook](TUTORIAL_WORKBOOK.md).
 

@@ -3,10 +3,10 @@
 These examples include bounded, retained observations and populated workflows.
 They use real source values, not invented market history. Their original plans,
 provider responses, normalized records and transformation hashes are retained.
-Installing or replaying them makes no provider request and does not ask for a key. Guardian, FRED, and Tiingo required a key when those retained series were collected.
+Installing or replaying them makes no provider request and does not ask for a key. EIA, FRED, Tiingo, CFTC, and The Guardian required API keys when those retained series were collected.
 No example places an order.
 
-The measured write-up of every bundled study is the [case studies manual](../../docs/manuals/CASE_STUDIES.md). This folder keeps the retained files. The two stock studies, `ta_beginner_crossover_disproved` and `ta_multi_indicator_stock_edge`, install from the same Projects list.
+The measured write-up of every bundled study is the [case studies manual](../../docs/manuals/CASE_STUDIES.md). This folder keeps the retained files. All seven studies install from **Projects → Bundled end-to-end studies**.
 
 | Study | Question and sources | Fixed split |
 | --- | --- | --- |
@@ -14,6 +14,9 @@ The measured write-up of every bundled study is the [case studies manual](../../
 | `shipping_brent` | Do falling Panama Canal transits associate with higher subsequent Brent spot-price changes and improve a lagged-oil baseline? IMF PortWatch, Open-Meteo/ECMWF ERA5 precipitation near Gatun Lake and EIA Brent prices distributed by FRED. | 2023 training outcomes; 2024 holdout |
 | `wheat_positioning` | Does extreme Managed-Money speculative crowding in CFTC CBOT Wheat futures predict lower subsequent 4-week WEAT ETF returns and beat a lagged-return baseline? CFTC Disaggregated COT, Open-Meteo/ECMWF ERA5 Kansas Plains weather and Tiingo WEAT adjusted prices. | 2015–2023 training; 2024–2025 holdout |
 | `news_treasury_polarity` | Does segregating The Guardian business-press text into positive growth/easing versus negative macro-stress polarity predict subsequent 2-week TLT returns beyond lagged returns and 20-year Treasury yield changes, while unsegregated keyword volume fails? The Guardian Content API (4,400 articles), FRED DGS20 and Tiingo TLT adjusted prices. | 2015–2023 training; 2024–2025 holdout |
+| `ta_beginner_crossover_disproved` | Do retail binary signals (EMA 9/21 crossover, RSI 14 30/70, MACD sign) beat a lagged-return baseline on 30 real Dow-30 US stocks? Yahoo Finance adjusted OHLCV. | 2012–2019 training; 2020–2025 holdout |
+| `ta_multi_indicator_stock_edge` | Does a cross-sectionally standardized 6-indicator pure technical ensemble beat the baseline on the exact same 30 Dow-30 stocks? Yahoo Finance adjusted OHLCV. | 2012–2019 training; 2020–2025 holdout |
+| `oil_volatility_multisource` | Do EIA physical crude & Cushing inventories, FRED CBOE OVX & BAA10Y credit spreads, Tiingo USO Parkinson intraday range, and CFTC WTI positioning forecast 21-trading-day crude oil realized volatility out of sample beyond both HAR-RV and HAR-RV + OVX? EIA API v2, FRED API, Tiingo EOD API, and CFTC COT API (2010–2026). | 2015–2021 training; 2022–2026 holdout |
 
 ## Open and run in Workflow
 
@@ -60,8 +63,11 @@ The measured write-up of every bundled study is the [case studies manual](../../
 Standalone workflow bundles are in
 [`workflows/tlt_news.study.json`](workflows/tlt_news.study.json),
 [`workflows/shipping_brent.study.json`](workflows/shipping_brent.study.json),
-[`workflows/wheat_positioning.study.json`](workflows/wheat_positioning.study.json) and
-[`workflows/news_treasury_polarity.study.json`](workflows/news_treasury_polarity.study.json).
+[`workflows/wheat_positioning.study.json`](workflows/wheat_positioning.study.json),
+[`workflows/news_treasury_polarity.study.json`](workflows/news_treasury_polarity.study.json),
+[`workflows/ta_beginner_crossover_disproved.study.json`](workflows/ta_beginner_crossover_disproved.study.json),
+[`workflows/ta_multi_indicator_stock_edge.study.json`](workflows/ta_multi_indicator_stock_edge.study.json), and
+[`workflows/oil_volatility_multisource.study.json`](workflows/oil_volatility_multisource.study.json).
 They bind the retained inputs and supplied processing steps. Ordinary graph
 exports without a study bundle do not contain copies of their datasets.
 

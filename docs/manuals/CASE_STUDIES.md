@@ -1,6 +1,6 @@
 # QuantLab2 case studies
 
-This notebook presents six empirical studies built and evaluated in QuantLab2. Each chapter follows a uniform scientific notebook structure—**Aim**, **Hypothesis**, **Procedure**, **Results**, **Implementation**, and **Conclusion**—so you can read the research design like an empirical paper and then build the entire workflow yourself from a blank Research canvas.
+This notebook presents seven empirical studies built and evaluated in QuantLab2. Each chapter follows a uniform scientific notebook structure—**Aim**, **Hypothesis**, **Procedure**, **Results**, **Implementation**, and **Conclusion**—so you can read the research design like an empirical paper and then build the entire workflow yourself from a blank Research canvas.
 
 **Outcome indicator legend:** 🟢 The augmented model beat its baseline out-of-sample under the prespecified Clark-West test (`edge_supported = true`) · 🔴 It did not (`edge_supported = false`). Because beating a weak baseline does not automatically make a model an accurate standalone predictor, every Results table also reports standalone out-of-sample $R^2$ against both a zero forecast and the holdout sample mean.
 
@@ -12,6 +12,7 @@ This notebook presents six empirical studies built and evaluated in QuantLab2. E
 | 4 | Financial News Polarity and Long-Duration Treasury Returns | Weekly TLT, 2-week return & Guardian news (2015–2025) | 🟢 Supported (relative) |
 | 5 | Short-Term Moving Average, RSI, and MACD Stock Signals | 30 Dow-30 US stocks OHLCV (2012–2025) | 🔴 Not supported |
 | 6 | Multi-Indicator Technical Stock Selection | 30 Dow-30 US stocks OHLCV (2012–2025) | 🟢 Supported |
+| 7 | Crude Oil Realized Volatility, Physical Inventories, and Credit Stress | Weekly USO 21d volatility · EIA/FRED/Tiingo/CFTC (2015–2026) | 🟢 Supported (strong) |
 
 ## 1. Panama Canal Shipping, Rainfall, and Brent Crude 🔴
 
@@ -479,3 +480,158 @@ Start from the stacked 30-symbol OHLCV table built in Step 1 of Chapter 5:
 ### Conclusion
 
 The hypothesis is **supported out-of-sample (🟢)**. On the exact same 30 stocks where binary retail rules fail (Chapter 5), six continuous, cross-sectionally standardized OHLCV indicators outperform the baseline across every test (`relative OOS R² = +0.872%`, `Clark-West p = 0.00151`, quarterly `OOS R² = +1.341%`, `CW p = 0.0117`, improved purged nested CV, and positive passes across 2018, 2020, and 2022 splits). Standalone point-return $R^2$ (`+0.88%`) is modest—typical of noisy 60-day individual equity returns—so the practical value comes from cross-sectional ranking (`IC = +0.095`, Top-6 Long alpha `+7.65%/yr`, net L/S Sharpe `+0.56` monthly / `+0.59` quarterly) rather than precise single-stock point forecasting.
+
+## 7. Crude Oil Realized Volatility, Physical Inventories, and Credit Stress 🟢
+
+### Aim
+
+Evaluate whether combining physical crude oil inventory anomalies from the U.S. Energy Information Administration, options-implied oil volatility and corporate credit spreads from FRED, intraday range technicals from Tiingo `USO` bars, and CFTC WTI futures positioning produces a genuinely accurate standalone out-of-sample predictor of forward 21-trading-day crude oil realized volatility—strong enough to explain roughly 40% of held-out variance on its own while decisively outperforming both Corsi's (2009) HAR-RV benchmark and a stricter `HAR-RV + OVX` options-implied referee model.
+
+### Hypothesis
+
+- **Null hypothesis ($H_0$):** Adding physical U.S. commercial and Cushing hub inventory anomalies (`abs_crude_anom`, `abs_cush_anom`), CBOE crude oil implied volatility (`lovx`), corporate credit spreads (`baa10y`), and 5-day intraday Parkinson range volatility (`lpk5`) does not reduce frozen holdout forecast error for forward 21-trading-day log realized `USO` volatility (`fwd_lrv21`) relative to Corsi's HAR-RV baseline (`lrv1`, `lrv5`, `lrv21`), nor relative to an options-augmented `HAR-RV + OVX` benchmark.
+- **Alternative hypothesis ($H_1$):** Forward realized crude oil volatility rises with options-implied volatility ($\beta_{\text{lovx}} > 0$), intraday trading range ($\beta_{\text{lpk5}} > 0$), tighter corporate credit conditions ($\beta_{\text{baa10y}} > 0$), and storage imbalances at the Cushing, Oklahoma NYMEX WTI physical delivery hub ($\beta_{\text{abs\_cush}} > 0$), while broader national commercial stockpiles outside Cushing act as a conditional system-wide buffer ($\beta_{\text{abs\_crude}} < 0$), delivering high standalone out-of-sample $R^2$ and significant Clark-West reductions against both benchmarks across multiple split years.
+
+### Procedure
+
+#### Data and sample
+
+Unlike the earlier studies that rely primarily on free single-provider series, this study integrates four authenticated institutional data feeds configured via environment variables in QuantLab2 (`EIA_API_KEY`, `FRED_API_KEY`, `TIINGO_API_KEY`, and `CFTC_API_KEY`) over more than sixteen years of real observations (`2010-01-01` through `2026-03-27`):
+
+- **Tiingo End-of-Day API (`TIINGO_API_KEY`):** Split-adjusted daily OHLCV bars for `USO` (United States Oil Fund LP, 4,086 sessions), accounting for the April 2020 1-for-8 reverse split so log returns and high-low ratios remain continuous.
+- **U.S. Energy Information Administration API v2 (`EIA_API_KEY`):** Weekly Petroleum Status Report ending stocks for U.S. Commercial Crude Oil excluding the Strategic Petroleum Reserve (`WCESTUS1`) and Cushing, Oklahoma NYMEX delivery-hub stocks (`W_EPC0_SAX_YCUOK_MBBL`), covering 848 weekly reports each.
+- **FRED API (`FRED_API_KEY`):** Daily CBOE Crude Oil ETF Volatility Index (`OVXCLS`, 4,088 observations) and Moody's Seasoned Baa Corporate Bond Yield Relative to 10-Year Treasury Constant Maturity (`BAA10Y`, 4,059 observations).
+- **CFTC Public Reporting API (`CFTC_API_KEY`):** Weekly Disaggregated Futures-Only Commitments of Traders reports for NYMEX WTI Light Sweet Crude Oil (contract code `067651`, 883 weekly reports), retained on the unified panel for the companion C++20 LightGBM and anomaly-detection workflow.
+
+The full `2010–2014` pre-sample is used exclusively to warm up strictly causal five-year seasonal inventory baselines and 52-week CFTC positioning z-scores. The evaluation sample begins on the first Friday of 2015 (`2015-01-02`) and runs through `2026-02-20`, yielding `N = 582` consecutive, strictly seven-day-spaced weekly Friday decision anchors with complete multi-source coverage and fully matured 21-trading-day outcomes.
+
+#### Feature and target construction
+
+Every series is aligned to its real-world release calendar before binding to each Friday decision date $t$ (`event_time`):
+
+1. **Baseline HAR-RV and forward volatility target (`uso_har_ta`):** From daily split-adjusted `USO` log returns $r_d = \ln(C_d / C_{d-1})$, we compute annualized realized volatilities across the three heterogeneous horizons of Corsi (2009)—daily ($RV^{(1)}_d = \max(|r_d|\sqrt{252},\; 0.005)$, flooring the five unchanged closes in 2015–2017 at 0.5% annualized so strict seven-day HAC spacing is preserved without dropping weeks), weekly ($RV^{(5)}_d = \sqrt{\frac{252}{5}\sum_{j=0}^{4} r_{d-j}^2}$), and monthly ($RV^{(21)}_d = \sqrt{\frac{252}{21}\sum_{j=0}^{20} r_{d-j}^2}$)—and transform them to natural logs (`lrv1`, `lrv5`, `lrv21`) to stabilize variance and prevent negative volatility forecasts. The dependent variable is the forward 21-trading-day log realized volatility measured strictly over the next 21 trading sessions:
+
+$$\text{fwd\_lrv21}_t = \ln\!\left(\sqrt{\frac{252}{21}\sum_{k=1}^{21} r_{d(t)+k}^2}\right)$$
+
+where `label_end` is recorded as the exact 21st forward trading date $d(t)+21$.
+
+2. **Intraday range technicals (`uso_har_ta`):** Close-to-close squared returns miss large intraday whipsaws that leave the closing price near the open. We therefore compute five-day average annualized Parkinson (1980) high-low range volatility alongside native C++20 TA-Lib `NATR(14)` and `Bollinger Bandwidth(20)`:
+
+$$\text{lpk5}_t = \ln\!\left(\frac{1}{5}\sum_{j=0}^{4} \sqrt{\frac{252}{4\ln 2}\left[\ln\!\left(\frac{H_{d-j}}{L_{d-j}}\right)\right]^2}\right)$$
+
+3. **Physical EIA inventory anomalies (`eia_inventories`):** EIA weekly petroleum report periods end on Fridays and are published the following Wednesday at 10:30 ET. Each EIA observation date is shifted forward by `+5` calendar days to its Wednesday release anchor so a Friday decision never reads unreleased inventories. For both national commercial crude (`WCESTUS1`) and Cushing hub crude (`W_EPC0_SAX_YCUOK_MBBL`), we measure the absolute fractional deviation from the strictly causal trailing five-year same-calendar-week mean ($y \in \{1,2,3,4,5\}$ years prior):
+
+$$\text{abs\_anom}_t = \left|\frac{S_t - \bar{S}^{(5\text{y})}_t}{\bar{S}^{(5\text{y})}_t}\right|$$
+
+Using the absolute deviation captures both sides of physical storage instability: severe stockouts trigger convenience-yield spikes and backwardation jumps, while extreme tank-top gluts at Cushing threaten physical delivery capacity (as occurred in spring 2020).
+
+4. **Implied volatility, credit stress, and positioning (`fred_oil_macro`, `cftc_wti_positioning`):** FRED `OVXCLS` enters as $\text{lovx}_t = \ln(\text{OVX}_t / 100)$ and `BAA10Y` enters in percentage points (`baa10y`), each matched as-of the latest print on or before Friday $t$. CFTC Tuesday COT reports are shifted forward `+3` calendar days to Friday 15:30 ET publication and standardized causally over the preceding 52 weekly reports to form `cftc_wti_crowding_z`.
+
+#### Estimation, referee ablations, and holdout protocol
+
+The primary chronological boundary splits the 582 weekly rows at `2022-01-01T00:00:00Z`: 361 training weeks from `2015–2021` (strictly filtering `label_end <= 2022-01-01` so no training target overlaps 2022) and 216 untouched holdout weeks spanning `2022-01-07` through `2026-02-20`—more than four full years covering the 2022 energy shock, the 2023–2024 range-bound regime, and the 2025–2026 volatility resurgence. Both models include an intercept and are estimated by ordinary least squares with Newey-West HAC(4) standard errors and small-sample adjustment; coefficients are then frozen and scored on `2022–2026` with one-sided Clark-West and two-sided Diebold-Mariano tests (`hac_lags = 4`).
+
+To rule out the possibility that options-implied `OVX` alone does all the work or that overlapping weekly horizons inflate significance, four companion verification checks accompany the primary split:
+
+1. **Five-split chronological stability (`2020`–`2024`):** Re-freeze and re-evaluate the entire model at every annual boundary from `2020-01-01` through `2024-01-01`.
+2. **Referee ablation against `HAR-RV + OVX`:** Give the baseline full access to CBOE `OVX` (`lrv1`, `lrv5`, `lrv21`, `lovx`) and test whether adding EIA physical inventories, `BAA10Y` credit spreads, and Parkinson range volatility still delivers statistically significant out-of-sample gains across all five split years. A second sub-ablation tests the incremental contribution of EIA physical inventories alone on top of `HAR-RV + OVX + BAA10Y + lpk5`.
+3. **Strictly non-overlapping monthly test (`step = 4` weeks):** Subsample every fourth Friday (`N = 146`: 91 training rows, 54 holdout rows, strict 28-day spacing) so consecutive 21-trading-day target windows have zero calendar overlap, evaluated with `HAC(1)`.
+4. **Purged nested walk-forward Ridge CV & economic utility:** Run native C++20 `nested_research` across 14 chronological outer folds (`outer_train_size = 240`, `outer_test_size = 26`, `inner_splits = 3`, `gap = 5`, Ridge $\alpha \in \{0.1, 1, 5, 20, 100\}$), and test practical risk-management value via a Moreira-Muir (2017) volatility-managed `USO` overlay targeting 25% annualized volatility ($w_t = \min(1.5,\; 0.25 / \max(0.10, \exp(\hat{y}_t)))$) on subsequent weekly `USO` returns (`fwd_ret5`).
+
+### Results
+
+| Metric (216 held-out weeks, 2022–2026) | HAR-RV baseline | Referee: HAR-RV + OVX | Full Multi-Source | Verdict |
+| --- | --- | --- | --- | --- |
+| Training $R^2$ (361 weeks, 2015–2021) | `0.3423` | `0.4690` | `0.5218` | Substantially stronger structural fit |
+| Holdout RMSE (log realized vol) | `0.2939` | `0.2589` | `0.2480` | `-15.6%` vs. HAR-RV; `-4.2%` vs. HAR+OVX |
+| **Standalone $R^2$ vs. holdout sample mean** | `+16.78%` | `+35.43%` | **`+40.72%`** | **2.4× HAR-RV's explained variance** |
+| **Standalone $R^2$ vs. zero forecast** | `+94.20%` | `+95.50%` | **`+95.87%`** | High absolute forecast accuracy |
+| Relative OOS $R^2$ vs. HAR-RV | — | `+22.41%` | **`+28.77%`** | Strong multi-source reduction in MSE |
+| Relative OOS $R^2$ vs. HAR-RV + OVX | — | — | **`+8.20%`** | Beats implied-vol referee cleanly |
+| Holdout Pearson / Spearman IC | `+0.433 / +0.459` | `+0.627 / +0.602` | **`+0.645 / +0.618`** | High linear and rank correlation |
+| Clark-West one-sided $p$ vs. HAR-RV (`HAC 4`) | — | — | **`0.00230`** | Highly significant (`< 0.005`) |
+| Clark-West one-sided $p$ vs. HAR-RV + OVX | — | — | **`0.00189`** | Highly significant beyond implied vol |
+| Hypothesis supported (`edge_supported`) | — | — | **`True`** | 🟢 Supported against both benchmarks |
+
+#### Training-sample parameter estimates (`2015–2021`, `361` rows, Newey-West HAC 4)
+
+| Predictor | API Source | Coef. $\hat{\beta}$ | HAC SE | HAC $t$ ($p$) | Economic interpretation |
+| --- | --- | --- | --- | --- | --- |
+| `intercept` | — | `-0.8995` | `0.2789` | `-3.23` (`0.0013`) | Baseline log-vol level |
+| `lrv1` | Tiingo (`TIINGO`) | `+0.0197` | `0.0145` | `+1.36` (`0.1742`) | Short-horizon shock persistence |
+| `lrv5` | Tiingo (`TIINGO`) | `+0.0312` | `0.0432` | `+0.72` (`0.4708`) | Absorbed by `lpk5` and `lovx` |
+| `lrv21` | Tiingo (`TIINGO`) | `-0.2469` | `0.0900` | `-2.74` (`0.0061`) | Mean reversion given OVX |
+| `lovx` | FRED (`FRED`) | `+0.7279` | `0.1827` | **`+3.98`** (`0.0001`) | Forward options implied vol |
+| `lpk5` | Tiingo TA (`TIINGO`) | `+0.1586` | `0.0869` | `+1.83` (`0.0678`) | Intraday high-low turbulence |
+| `baa10y` | FRED (`FRED`) | `+0.2172` | `0.0852` | **`+2.55`** (`0.0108`) | Corporate credit stress |
+| `abs_crude_anom` | EIA (`EIA`) | `-0.9517` | `0.2771` | **`-3.44`** (`0.0006`) | National stockpile buffer |
+| `abs_cush_anom` | EIA (`EIA`) | `+0.4643` | `0.1770` | **`+2.62`** (`0.0087`) | Cushing delivery bottleneck |
+
+The opposite signs on the two EIA inventory variables reflect physical oil market microstructure: once options-implied volatility and broad national stockpiles are controlled for, localized inventory deviations at the **Cushing, Oklahoma** pipeline hub (`+0.464`, $p = 0.0087$) amplify front-month WTI delivery volatility, whereas broad national commercial inventory imbalances outside Cushing (`-0.952`, $p = 0.0006$) act as a dampening system buffer.
+
+#### Five-split chronological stability and referee ablation (`2020–2024`)
+
+| Split year | Train / Holdout | HAR-RV $R^2_{\mu}$ | HAR+OVX $R^2_{\mu}$ | **Full Multi-Source $R^2_{\mu}$** | Rel. $R^2$ vs. HAR-RV (`CW p`) | Rel. $R^2$ vs. HAR+OVX (`CW p`) | Both supported? |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `2020` | `257 / 321` | `+25.88%` | `+34.24%` | **`+42.53%`** | `+22.47%` (`0.00014`) | `+12.62%` (`< 0.00001`) | 🟢 / 🟢 |
+| `2021` | `309 / 269` | `+4.87%` | `+24.36%` | **`+30.97%`** | `+27.44%` (`0.00020`) | `+8.75%` (`0.00020`) | 🟢 / 🟢 |
+| `2022` | `361 / 216` | `+16.78%` | `+35.43%` | **`+40.72%`** | `+28.77%` (`0.00230`) | `+8.20%` (`0.00189`) | 🟢 / 🟢 |
+| `2023` | `413 / 164` | `+4.20%` | `+15.30%` | **`+23.13%`** | `+19.75%` (`0.00001`) | `+9.25%` (`0.00363`) | 🟢 / 🟢 |
+| `2024` | `465 / 112` | `+5.49%` | `+14.20%` | **`+25.37%`** | `+21.03%` (`0.00018`) | `+13.02%` (`0.00429`) | 🟢 / 🟢 |
+
+Every single chronological split year from 2020 through 2024 passes `edge_supported = true` against **both** HAR-RV and the stricter `HAR-RV + OVX` referee. In the narrowest sub-ablation (adding only the two EIA inventory terms on top of `HAR-RV + OVX + BAA10Y + lpk5`), EIA inventories pass `edge_supported = true` on `2022` (`+1.23%`, `CW p = 0.0292`) and `2023` (`+5.06%`, `CW p = 0.0067`), while remaining borderline (`CW p = 0.07–0.20`) on the `2020`, `2021`, and `2024` splits; the combined physical-plus-credit-plus-range block is what delivers consistent significance across every regime.
+
+#### Non-overlapping monthly check, purged nested CV, and volatility-managed `USO` utility
+
+- **Strictly non-overlapping 4-week monthly test (`N = 146`, `91` train / `54` holdout, zero overlap, `HAC 1`):** Holdout RMSE drops from `0.3085` (HAR-RV) to **`0.2760`**, lifting standalone $R^2$ versus the holdout mean from `+13.83%` to **`+31.05%`**, relative $R^2$ to **`+19.98%`**, Pearson IC to **`+0.562`** (Spearman `+0.588`), and `Clark-West p = 0.0139` (`edge_supported = true`).
+- **Purged nested walk-forward Ridge CV (`14` chronological outer folds, `gap = 5`):** Out-of-sample MSE falls from `0.142618` (`RMSE 0.3776`) for HAR-RV and `0.118461` (`RMSE 0.3442`) for `HAR-RV + OVX` to **`0.110965`** (`RMSE 0.3331`, `-22.2%` MSE vs. HAR-RV and `-6.3%` vs. `HAR-RV + OVX`) for the full multi-source specification.
+- **25%-target volatility-managed `USO` overlay (`2022–2026` holdout):**
+
+| Strategy (216 weekly holdout periods, 2022–2026) | Realized Ann. Vol | Target Tracking Error | Max Drawdown | Weekly Return Kurtosis |
+| --- | --- | --- | --- | --- |
+| Buy & Hold `USO` | `32.97%` | `+7.97 pp` | `-34.95%` | `4.10` |
+| HAR-RV Volatility-Managed (25% target) | `27.13%` | `+2.13 pp` | `-29.02%` | `5.71` (heavy tails) |
+| `HAR-RV + OVX` Volatility-Managed (25% target) | `24.13%` | `-0.87 pp` | `-27.42%` | `3.29` |
+| **Full Multi-Source Volatility-Managed (25% target)** | **`24.91%`** | **`-0.09 pp`** | **`-27.93%`** | **`3.03` (Gaussian)** |
+
+Lagged HAR-RV reacts too slowly to sudden energy volatility spikes, overshooting its 25% volatility target (`27.13%`) and inflating return kurtosis to `5.71`. By incorporating forward-looking implied volatility, credit spreads, intraday range, and physical Cushing imbalances, the multi-source overlay hits its 25.0% risk budget within nine basis points (`24.91%`), cuts maximum drawdown by `7.02` percentage points relative to Buy & Hold, and compresses return kurtosis all the way down to `3.03`.
+
+![Multi-source crude oil volatility holdout forecast, five-split stability, and squared-error advantage](images/study-oil-volatility-results.png)
+
+### Implementation
+
+Follow these steps from a blank **Research** canvas to build, verify, and extend this four-source study yourself:
+
+1. **Verify your four API keys in Setup.**
+   - Open **Setup → Connections** and confirm that `EIA_API_KEY`, `FRED_API_KEY`, `TIINGO_API_KEY`, and `CFTC_API_KEY` are loaded (either from your workspace `.env` file or saved directly in the connections panel).
+2. **Fetch all four real datasets across 2010–2026.**
+   - Open the left **Node Library** and expand **Data Sources → Market prices & trading**. Drag **Tiingo daily prices** onto the canvas, set `symbol = USO`, `startDate = 2010-01-01`, and request adjusted OHLCV (`adjOpen`, `adjHigh`, `adjLow`, `adjClose`, `adjVolume`).
+   - Expand **Data Sources → Energy & agriculture** and drag **US Energy Information Administration** onto the canvas twice (or pass both series facets on `petroleum/stoc/wstk`): fetch weekly `WCESTUS1` (U.S. Commercial Crude ex-SPR) and `W_EPC0_SAX_YCUOK_MBBL` (Cushing, OK Crude Stocks) from `2010-01-01`.
+   - Expand **Data Sources → Economics & demographics** and add two **FRED** nodes: `series_id = OVXCLS` and `series_id = BAA10Y` starting `2010-01-01`.
+   - Expand **Data Sources → Market prices & trading** and add **CFTC Commitments of Traders** for NYMEX WTI Light Sweet Crude (`contract = 067651`, disaggregated futures-only) from `2010-01-01`.
+   - Click **Save & run** to snapshot all four raw provider feeds locally before feature engineering.
+3. **Align publication schedules and compute multi-source features.**
+   - Expand **Code & Custom → Scripting**, place a **Python / SQL / C++ Script** node (`language = python`), and connect the four raw datasets into `dataset_ids.0` through `dataset_ids.3`.
+   - Inside the script, compute daily `USO` log returns, HAR-RV components (`lrv1`, `lrv5`, `lrv21`), five-day Parkinson high-low volatility (`lpk5`), and forward 21-trading-day log volatility (`fwd_lrv21`) with `label_end` set to the exact 21st forward trading session; shift EIA report dates forward by `+5` days and compute strictly causal trailing five-year same-week percentage anomaly magnitudes (`abs_crude_anom`, `abs_cush_anom`); map `lovx = log(OVXCLS / 100)` and `baa10y` as-of each Friday from `2015-01-02` onward; and shift CFTC Tuesday reports forward by `+3` days to compute the 52-week lagged crowding z-score (`cftc_wti_crowding_z`).
+   - Alternatively, keep the four weekly feature tables separate and join them explicitly on the canvas using three **Data Engineering → Join & Group → Observation Join** nodes (`keys = ["event_time"]`, `how = inner`, prefixes `eia_inventories`, `fred_oil_macro`, and `cftc_wti_positioning`).
+4. **Enforce the frozen chronological split (`2022-01-01`).**
+   - Connect two **Data Engineering → Transform & Clean → Filter Rows** (`prepare`) nodes to the joined weekly panel.
+   - Configure `Train (2015–2021)` with `event_time <= 2021-12-31T23:59:59Z` and `label_end <= 2022-01-01T00:00:00Z` (361 matured rows).
+   - Configure `Holdout (2022–2026)` with `event_time >= 2022-01-01T00:00:00Z` (216 untouched rows).
+5. **Fit HAR-RV, the `HAR-RV + OVX` referee, and the full multi-source model.**
+   - Expand **Quantitative Finance → Statistics & econometrics** and place two **Multifactor regression with Newey-West inference** (`factor_model`) nodes wired to `Train (2015–2021)`. Set `target_field = fwd_lrv21`, `decision_time_field = event_time`, `label_end_field = label_end`, `intercept = true`, `hac_lags = 4`, and `small_sample = true`.
+   - Set the baseline node's `feature_fields` to `["lrv1", "lrv5", "lrv21"]` (or add `["fred_oil_macro", "lovx"]` for the `HAR-RV + OVX` referee graph), and set the augmented node's `feature_fields` to all eight predictors (`lrv1`, `lrv5`, `lrv21`, `lovx`, `lpk5`, `baa10y`, `abs_crude_anom`, `abs_cush_anom`).
+   - Expand **Quantitative Finance → Research validation**, place two **Frozen linear prediction and price contributions** (`linear_prediction`) nodes wired to `Holdout (2022–2026)` with each training node's `result → coefficients` linked to `params.coefficients`, and connect both prediction and residual outputs into **Out-of-sample forecast edge comparison (Clark-West & Diebold-Mariano)** (`hac_lags = 4`, `alpha = 0.05`).
+6. **Build the non-overlapping monthly and purged nested walk-forward companions.**
+   - For the zero-overlap check, subsample every fourth weekly row (`N = 146`) into a separate dataset, apply the exact same `2022-01-01` split and `factor_model` → `linear_prediction` → `forecast_comparison` chain with `hac_lags = 1`.
+   - For purged walk-forward validation, wire the full 582-row joined table into two **Quantitative Finance → Research validation → Purged nested walk-forward Ridge cross-validation** (`nested_research`) nodes (`outer_train_size = 240`, `outer_test_size = 26`, `inner_splits = 3`, `gap = 5`, `ridge_alphas = [0.1, 1.0, 5.0, 20.0, 100.0]`) comparing HAR-RV against the eight-predictor model.
+7. **Build the native C++20 technical analysis, anomaly, and LightGBM companion canvas.**
+   - Wire the daily `USO` OHLCV dataset through **Logic & Control Flow → Extraction → Extract OHLCV** into **Visualizations → Interactive Displays → Display Node** (`chart_type = candlestick`, 20-day MA overlay) to inspect live oil candles on the canvas.
+   - Add **Data & Variables → Typed Variables → Data Value** (`data_type = integer`, `literal = 20`) and wire its `value` socket directly into the `params.period` slider port of **Technical Analysis → Moving averages → EMA**, alongside **EMA(60)**, **Technical Analysis → Volatility → NATR(14)**, **Technical Analysis → Channels & stops → Bollinger Bandwidth(20)**, and **Statistics & Econometrics → Descriptive Statistics**.
+   - Wire `abs_cush_anom` (`> 0.25` via a typed float **Data Value** slider port) and `ovx_level` (`> 40.0`) through **Logic & Control Flow → Comparisons & Boolean → OR** into a **Log Event** action to flag live energy stress regimes.
+   - Finally, pass the four-source joined table into **Machine Learning & AI → Unsupervised → Anomaly Detection** (monitoring EIA inventory and CFTC crowding extremes), an interactive searchable **Table Display**, and **Data Engineering → Split & Sample → Train / Test Split** (`test_size = 0.37`, `shuffle = false`) → **Machine Learning & AI → Supervised Regression → Gradient Boosting Regressor (LightGBM)** (`n_estimators = 60`, `max_depth = 3`, all nine predictors including `cftc_wti_crowding_z`) → **Predict** → **Display Node**.
+   - *Shortcut for verification:* Open **Projects → Bundled end-to-end studies → Crude Oil Realized Volatility, Physical Inventories, and Credit Stress** (`oil_volatility_multisource`) and click **Install & open study** to inspect all five pre-wired workflows and their retained hash-locked snapshots offline.
+
+### Conclusion
+
+The hypothesis is **strongly supported out-of-sample (🟢)**—not just as a modest lift over a noisy mean, but as a genuinely accurate standalone volatility predictor built directly from four authenticated API feeds. On more than four untouched holdout years (`2022–2026`), the multi-source specification explains **40.72%** of forward 21-trading-day crude oil volatility variance relative to the holdout sample mean (`+95.87%` versus zero, Pearson IC `+0.645`, Spearman `+0.618`), cuts RMSE by `15.6%` relative to Corsi's HAR-RV (`relative OOS R² = +28.77%`, `CW p = 0.0023`), beats the stricter `HAR-RV + OVX` implied-volatility referee on all five independent chronological split years `2020–2024` (`+8.20%` to `+13.02%`, `CW p <= 0.0043`), passes strictly non-overlapping monthly sampling (`R² vs. mean = +31.05%`, `CW p = 0.0139`), lowers purged nested walk-forward Ridge MSE by `22.2%` (`-6.3%` vs. `HAR-RV + OVX`), and delivers near-exact `24.91%` volatility targeting with Gaussian (`3.03`) kurtosis in a volatility-managed `USO` overlay. Two empirical caveats remain: incremental significance from EIA physical inventories alone varies across split years (`2022–2023` significant, `2020–2021/2024` weaker), and retained historical observations remain retrospective current-vintage series without audited live vendor revision timestamps.
