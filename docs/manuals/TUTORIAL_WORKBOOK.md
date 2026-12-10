@@ -11,9 +11,11 @@ including **two empirically supported edges** (`wheat_positioning` and
 `shipping_brent`). Optional six-product and activity runners separately provide
 synthetic comparisons.
 
-## Four real-source studies: install, test and inspect
+## Six real-source studies: install, test and inspect
 
-1. Open **Projects** in the navigation rail and locate **Bundled end-to-end studies** at the top of the page (or open **Research → Templates → Bundled studies**). Select one of the four real-data studies:
+1. Open **Projects** in the navigation rail and locate **Bundled end-to-end studies** at the top of the page (or open **Research → Templates → Bundled studies**). Select one of the six real-data studies:
+   - **Stocks TA · 6-Indicator Pure Technical Ensemble** (`ta_multi_indicator_stock_edge`): 30 real Dow-30 US stocks OHLCV only (Donchian 52W-High Ratio, Vol-Scaled 12-1m Momentum, Frog-in-the-Pan Continuity, EMA 50/200 Spread, Bollinger Bandwidth, NATR 14), holdout OOS R² `+0.872%`, Clark-West `p = 0.00151`, `edge_supported = true` (non-overlapping quarterly OOS R² `+1.341%`, `CW p = 0.0101`), purged nested Ridge CV, and a live C++20 TA-Lib + LightGBM graph.
+   - **Stocks TA · Beginner EMA 9/21 + RSI 14 + MACD Disproved** (`ta_beginner_crossover_disproved`): same 30 real Dow-30 US stocks proving classic retail crossover/oscillator rules fail out-of-sample (`OOS R² = -0.077%`, `CW p = 0.646`, `edge_supported = false`), plus purged nested Ridge CV and a live C++20 TA-Lib graph.
    - **Wheat · Managed-money crowding & Kansas weather vs WEAT** (`wheat_positioning`): CFTC COT + Open-Meteo ERA5 + Tiingo `WEAT`, holdout OOS R² `+13.70%`, Clark-West `p = 0.0308`, `edge_supported = true`, plus purged nested Ridge CV and a 17-node C++20 TA-Lib/Boolean Gate/LightGBM graph.
    - **News · Segregated Guardian polarity vs TLT** (`news_treasury_polarity`): 4,400 Guardian articles with segregated positive/negative lexicons + FRED `DGS20` + Tiingo `TLT`, holdout OOS R² `+4.08%`, Clark-West `p = 0.0443`, `edge_supported = true`, plus an unsegregated keyword-count negative control, 200-article review, and a 17-node C++20 NLP/TA-Lib/LightGBM graph.
    - **TLT · Rate attribution & Fed statements** (`tlt_news`): contemporaneous rate attribution, negative-control next-session statement count, FOMC statement review, and a 17-node C++20 TA-Lib/Crossover/NLP graph.
@@ -55,6 +57,18 @@ synthetic comparisons.
    compilation enabled.
 3. Click **Save compute budget**, then click **Run GPU vs CPU Benchmark** to measure
    1,000,000-path GBM simulation speed on your GPU versus multi-threaded CPU OpenMP.
+
+### Pure-stock Technical Analysis pair: disproving beginner rules vs proving a 6-indicator ensemble
+
+Install **both** `ta_beginner_crossover_disproved` and `ta_multi_indicator_stock_edge` from **Projects → Bundled end-to-end studies** to compare them apples-to-apples on the exact same 30 Dow-30 blue-chip US stocks (2012–2025, OHLCV only):
+
+1. **Why subtract the 30-stock cross-sectional mean return?** Individual US stocks move heavily with broad market beta. Measuring each stock's 60-day return *relative* to the equal-weight 30-stock average removes market direction so the hypothesis test evaluates pure stock selection rather than rewarding a bull market.
+2. **Run Study 5 (`ta_beginner_crossover_disproved`)**: Open the primary graph and inspect `compare_forecasts` (Clark-West & Diebold-Mariano) and `nested_walk_forward` (purged nested Ridge CV). Notice that all three textbook retail rules (`EMA 9/21` crossover, `RSI 14` 30/70, `MACD` sign) have training `p > 0.48`, produce negative out-of-sample R² (`-0.077%`, `Clark-West p = 0.646`, `edge_supported = false`), and worsen purged nested CV MSE (`+0.11%`). Open the companion **C++20 TA-Lib Beginner Rule Disproof** graph to see those exact indicators computed live on retained AAPL daily bars.
+3. **Run Study 6 (`ta_multi_indicator_stock_edge`)**: Instead of binary triggers, this study combines six continuous, cross-sectionally z-scored OHLCV technical indicators grounded in behavioral finance and risk premia: **Donchian 52W-High Ratio** (anchoring), **Vol-Scaled 12–1m Momentum** (`ROC / NATR`), **Frog-in-the-Pan Path Continuity**, **Continuous EMA(50)/EMA(200) Spread**, **Bollinger Bandwidth (20)**, and **NATR(14)**.
+   - Run the primary graph: frozen 2012–2019 coefficients deliver `OOS R² = +0.872%`, `Clark-West p = 0.00151`, `IC = +0.095`, directional accuracy `48.0% → 52.3%`, net L/S Sharpe `+0.56`, and Top-6 Long alpha `+7.65%/yr` on the untouched 2020–2025 holdout.
+   - Run the **Strictly non-overlapping quarterly test** (`step = 60`, zero overlap): confirms the edge is not an overlapping-return artifact (`OOS R² = +1.341%`, `CW p = 0.0101`, `edge_supported = true`).
+   - Run **Purged nested Ridge walk-forward** (`nested_research`): confirms rolling regularized refits beat baseline (`MSE 0.013327 → 0.013303`).
+   - Run **C++20 6-Indicator Pure Technical Ensemble**: computes all six TA-Lib/Eigen indicators, Boost.Math regime statistics, and LightGBM regression natively without Docker.
 
 ### TLT: rate attribution, published text and a CAD reporting lens
 

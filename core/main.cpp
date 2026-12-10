@@ -404,7 +404,7 @@ static Value dispatch_request(const Value& request) {
     else if(method=="onnx_infer")return ql_ml::onnx_infer(p);
     else if(method=="vision_compute")return ql_vision::vision_compute(p);
     else if(method=="nlp_compute")return ql_nlp::nlp_compute(p);
-    else if(method=="version"){Value result=Value::object();result["version"]="2.9.2";result["engine"]="C++20 + Eigen 3.4 + Boost.Math 1.87 + TA-Lib 0.6.4 + OpenCV 4.12 + LightGBM 4.7 + ONNX Runtime 1.32";return result;}
+    else if(method=="version"){Value result=Value::object();result["version"]="2.9.3";result["engine"]="C++20 + Eigen 3.4 + Boost.Math 1.87 + TA-Lib 0.6.4 + OpenCV 4.12 + LightGBM 4.7 + ONNX Runtime 1.32";return result;}
     else throw std::invalid_argument("unknown method: "+method);
 }
 

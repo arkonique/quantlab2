@@ -59,22 +59,25 @@ analysis as separate retained graphs when that makes the study clearer.
 Choose their saved output datasets explicitly; a newer download does not
 silently replace an older input. See [graph behavior](../RESEARCH_GRAPHS.md).
 
-## Four retained real-source studies
+## Six retained real-source studies
 
 Choose **Projects → Bundled end-to-end studies** (or **Research → Templates → Bundled studies**), inspect the source and clock notes, and click **Install & Open Project**, **Open Primary Graph**, or **Open C++20 Graph**. Installation copies the retained observations, creates a linked project, and saves all study graphs without contacting providers or executing anything automatically. No API key is required.
 
-QuantLab2 ships **four** real-data multi-source studies — **two empirically supported edges**
-and **two honest negative-control studies**:
+QuantLab2 ships **six** real-data studies — **three empirically supported edges** and **three honest negative-control / disproved studies**:
 
-| Study | Alternative data & target | Primary out-of-sample evidence (C++20 `forecast_comparison`) | Result |
+| Study | Data & target | Primary out-of-sample evidence (C++20 `forecast_comparison`) | Result |
 | --- | --- | --- | --- |
+| **Stocks TA · 6-Indicator Pure Technical Ensemble** (`ta_multi_indicator_stock_edge`) | 30 real Dow-30 US stocks OHLCV ONLY (Donchian 52W-High Ratio, Vol-Scaled 12-1m Momentum, Frog-in-the-Pan, EMA 50/200 Spread, Bollinger Bandwidth, NATR 14; 2,940 train 2012–2019 / 2,160 holdout 2020–2025) | Holdout OOS R² `+0.872%`, IC `+0.095`, Dir `48.0% -> 52.3%`, Clark-West `p = 0.00151`, purged nested Ridge CV MSE `-0.18%`, net L/S Sharpe `+0.56`, Top-6 Long alpha `+7.65%/yr`; strictly non-overlapping quarterly OOS R² `+1.341%`, `CW p = 0.0101`; passes across 2018, 2020, and 2022 splits | **Supported (`edge_supported = true`)** |
+| **Stocks TA · Beginner EMA 9/21 + RSI 14 + MACD** (`ta_beginner_crossover_disproved`) | Same 30 Dow-30 US stocks OHLCV ONLY (classic retail EMA 9/21 crossover, RSI 14 30/70, MACD 12/26/9 sign; 2,940 train / 2,160 holdout) | All training p-values > 0.48; holdout OOS R² `-0.077%`, Clark-West `p = 0.646`, IC `-0.007`, purged nested Ridge CV MSE worsens (`+0.11%`); 20d net L/S Sharpe `-0.26` | **Disproved (`edge_supported = false`)** |
 | **Wheat · Managed-money crowding & Kansas weather** (`wheat_positioning`) | CFTC Disaggregated COT CBOT SRW Wheat + Open-Meteo ERA5 Kansas weather → Tiingo `WEAT` ETF (465 train 2015–2023 / 101 holdout 2024–2025) | `managed_money_crowding_z` HAC(4) `beta = -0.01441` (`t = -3.211, p = 0.00132`); holdout RMSE `0.056905 -> 0.052865 (-7.10%)`, OOS R² `+0.1370`, Dir `60.4% -> 65.4%`, IC `+0.3345`, Clark-West `p = 0.0308` | **Supported (`edge_supported = true`)** |
 | **News · Segregated Guardian polarity vs TLT** (`news_treasury_polarity`) | 4,400 Guardian business articles (segregated positive vs negative macro lexicons) + FRED `DGS20` → Tiingo `TLT` ETF (435 train / 96 holdout) | `news_polarity_28d` HAC(2) `beta = +0.00974` (`t = +2.175, p = 0.02962`); holdout RMSE `0.024261 -> 0.023761 (-2.06%)`, OOS R² `+0.0408`, Dir `56.3% -> 59.4%`, IC `+0.2416`, Clark-West `p = 0.0443`; unsegregated count control fails (`OOS R² = -0.0077`) | **Supported (`edge_supported = true`)** |
 | **TLT · Rate attribution & Fed statements** (`tlt_news`) | Tiingo `TLT` + FRED `DGS10/20/30` + Fed statements + BoC USD/CAD | Strong contemporaneous rate attribution; unsegregated statement counts do not improve next-session holdout forecasts | Negative control (prediction) |
-| **Shipping · Maritime activity vs Brent** (`shipping_brent`) | IMF PortWatch Suez/Malacca/Hormuz + FRED `DCOILBRENTEU` + Open-Meteo | Honest null test demonstrating rejection of non-predictive alternative-data features | Negative control |
+| **Shipping · Maritime activity vs Brent** (`shipping_brent`) | IMF PortWatch Panama Canal transits + FRED `DCOILBRENTEU` + Open-Meteo | Honest null test demonstrating rejection of non-predictive alternative-data features | Negative control |
 
-Each of the four studies also includes a native **C++20 v2 companion graph** (zero Docker required) that runs directly on `quantlab-core.exe` using typed sockets, TA-Lib indicators, Logic & Control Flow (`Crosses Above/Below`, `Boolean AND`, `Condition Gate`, `If / Else`), Boost.Math statistics, LightGBM regression, Eigen Anomaly Detection, Eigen TF-IDF, and Listener log actions:
+Each of the six studies includes a native **C++20 v2 companion graph** (zero Docker required) that runs directly on `quantlab-core.exe` using typed sockets, TA-Lib indicators, Logic & Control Flow (`Crosses Above/Below`, `Boolean AND`, `Condition Gate`, `If / Else`), Boost.Math statistics, LightGBM regression, Eigen Anomaly Detection, Eigen TF-IDF, and Listener log actions:
 
+- **Stocks TA · 6-Indicator Pure Technical Ensemble (`ta_multi_indicator_stock_edge`)**: 3 datasets and 4 graphs (`6-Indicator Pure TA stock selection`, `Purged nested Ridge walk-forward`, `Strictly non-overlapping quarterly test`, and `Stocks TA · C++20 6-Indicator Pure Technical Ensemble`).
+- **Stocks TA · Beginner EMA 9/21 + RSI 14 + MACD (`ta_beginner_crossover_disproved`)**: 2 datasets and 3 graphs (`Beginner EMA 9/21 + RSI 14 + MACD test`, `Purged nested Ridge walk-forward`, and `Stocks TA · C++20 TA-Lib Beginner Rule Disproof`).
 - **TLT (`tlt_news`)**: 5 datasets and 4 graphs (`Rate attribution`, `News prediction`, `Review original Fed statements`, and `TLT & FOMC · C++20 TA-Lib, Crossover & NLP`).
 - **Panama Shipping (`shipping_brent`)**: 3 datasets and 2 graphs (`Shipping return prediction` and `Panama Brent · C++20 TA-Lib, Crossover & LightGBM`).
 - **Wheat Crowding (`wheat_positioning`)**: 3 datasets and 3 graphs (`CFTC wheat crowding prediction`, `Purged nested Ridge walk-forward`, and `Wheat Crowding · C++20 TA-Lib, Boolean Gate & LightGBM`).
@@ -137,6 +140,53 @@ Reproduce the saved workflow without a fresh provider fetch. The
 standalone bundles and terminal equivalent. The earlier terminal product
 exercises below retain their synthetic-data scope.
 
+### How a quant thinks through each of the six studies
+
+Each bundled study is designed the way a quantitative researcher approaches a real market hypothesis: start from an economic or behavioral mechanism, specify the null baseline and test statistics *before* looking at the holdout, test against a negative control whenever possible, and accept the outcome honestly whether the hypothesis passes or fails.
+
+#### 1. Stocks TA · Beginner EMA 9/21 + RSI 14 + MACD (`ta_beginner_crossover_disproved`)
+
+- **Why test this**: Retail daytrading literature treats binary moving-average crossovers (`EMA(9) > EMA(21)`), fixed `RSI(14) < 30 / > 70` zones, and `MACD(12,26,9)` histogram sign flips as standalone trading edges. Before trusting any technical rule, a quant formalizes it as a falsifiable hypothesis against a null model.
+- **Why this target and universe**: Testing a single stock over a short bull run conflates skill with market beta. By pooling 30 real Dow-30 blue-chip US stocks over 14 years (2012–2025) and subtracting the equal-weight 30-stock return on every rebalance date (`next_60d_rel_return`), common market direction cancels out so the test isolates pure stock-selection skill.
+- **Why these tests**: A quant first checks in-sample coefficient p-values (`factor_model`), then freezes those exact weights on an untouched 6-year holdout (2020–2025, spanning COVID, the 2022 bear market, and the 2023–2025 recovery). Because the augmented model nests the lagged-return baseline, ordinary MSE comparison is biased under the null; **Clark-West (2007)** adjusts for estimation noise in nested forecasts, while **Purged Nested Ridge Walk-Forward CV** (`nested_research`) checks whether regularization rescues out-of-sample error across rolling folds with a 90-row purge gap so overlapping 60-day labels cannot leak across splits.
+- **What the data proves**: Every retail rule fails decisively. None of the three indicators reaches statistical significance in training (`p = 0.49` to `0.53`), out-of-sample R² is **negative (`-0.077%`)**, Clark-West rejects no null (`p = 0.646`, `edge_supported = false`), purged nested Ridge CV MSE gets *worse* (`+0.11%`), and on a 20-day rebalance horizon the net-of-cost long/short Sharpe is **`-0.26`**. Discretizing continuous price dynamics into arbitrary binary thresholds throws away volatility scale, regime context, and cross-sectional rank—leaving noise that degrades forecasts.
+
+#### 2. Stocks TA · 6-Indicator Pure Technical Ensemble (`ta_multi_indicator_stock_edge`)
+
+- **Why these six indicators (and zero fundamentals/news)**: If naive binary technical rules fail on these 30 Dow-30 stocks, can *pure OHLCV technical indicators* still produce a provable out-of-sample edge on the exact same universe and holdout? Financial economics documents several persistent price/volume effects driven by behavioral underreaction and risk-bearing constraints—each measurable purely from OHLCV bars:
+  1. **Donchian 252-Day High Ratio (`Close / Donchian252_High`)**: Captures 52-week high anchoring (George & Hwang, 2004)—traders anchor on past peaks and underreact to good news near highs.
+  2. **Volatility-Scaled 12–1 Month Momentum (`ROC(252→21) / NATR(14)`)**: Medium-term trend continuation skipping the most recent month's reversal (Jegadeesh & Titman, 1993), divided by `NATR(14)` so high-volatility swings do not dominate signal magnitude (Barroso & Santa-Clara, 2015).
+  3. **Frog-in-the-Pan Path Continuity (`FIP`)**: Distinguishes smooth, persistent price climbs (higher fraction of up-days over the 12–1m window) from single-day news jumps; investors underreact more to gradual information arrival (Da, Gurun & Warachka, 2014).
+  4. **Continuous `EMA(50) / EMA(200)` Trend Spread (`(EMA50 − EMA200) / EMA200`)**: Preserves the continuous magnitude of long-horizon trend separation rather than collapsing it to a `±1` step function.
+  5. **Bollinger Bandwidth (20, 2σ)**: Measures volatility compression versus expansion regimes.
+  6. **Normalized Average True Range (`NATR(14)`)**: Captures realized price-range risk and cross-sectional volatility dispersion.
+- **Why cross-sectional z-scoring on day `t`**: Raw indicator levels drift with market-wide volatility regimes (e.g. March 2020). Standardizing each indicator across the 30 stocks using *only* day-`t` values makes the features stationary and directly comparable across calm and crisis regimes without lookahead.
+- **Why four separate verification tests**:
+  1. **Chronological holdout + Clark-West (`forecast_comparison`, HAC(3))**: Proves the frozen 2012–2019 weights reduce 2020–2025 holdout error (`OOS R² = +0.872%`, `Clark-West p = 0.00151`, `IC = +0.095`, directional accuracy `48.0% → 52.3%`, net L/S Sharpe `+0.56`, Top-6 Long alpha `+7.65%/yr`).
+  2. **Strictly non-overlapping quarterly companion (`step = 60`, zero overlap)**: Eliminates any suspicion that overlapping monthly rebalances inflated statistical significance—yet the edge grows *stronger* (`OOS R² = +1.341%`, `Clark-West p = 0.0101`, `IC = +0.097`, L/S Sharpe `+0.59`, Top-6 Long alpha `+10.28%/yr`).
+  3. **Purged Nested Ridge Walk-Forward CV (`nested_research`)**: Confirms regularized rolling refits beat the baseline across expanding windows (`MSE 0.013327 → 0.013303`).
+  4. **Split-year stability**: The same 6-indicator specification passes `edge_supported = true` across all three independent holdout splits (`2018`, `2020`, and `2022`), proving it is not a single-crisis artifact.
+
+#### 3. Wheat · Managed-Money Crowding & Kansas Weather (`wheat_positioning`)
+
+- **Economic logic**: In agricultural futures, large speculative funds (`Managed Money` in CFTC Disaggregated COT reports) must eventually unwind extreme one-sided positioning because they do not take physical delivery, while commercial producers hedge physical supply. Extreme speculative crowding (`managed_money_crowding_z`, rolling z-score of net managed-money open interest) therefore creates asymmetric mean-reversion pressure over the subsequent 4 weeks, interacting with physical supply shocks measured by Kansas Plains ERA5 drought/evapotranspiration anomalies.
+- **Statistical discipline**: Because weekly 4-week forward WEAT returns overlap by 3 weeks, ordinary standard errors are overstated; the study applies **Newey-West HAC(4)** standard errors in both training (`t = -3.211, p = 0.00132`, negative sign matching the prespecified crowding-unwind mechanism) and holdout **Clark-West** (`p = 0.0308`, `OOS R² = +13.70%`, `IC = +0.3345`). A companion **Purged Nested Ridge CV** graph verifies that rolling regularized fits preserve the edge without leaking overlapping 4-week labels.
+
+#### 4. News · Segregated Guardian Polarity vs TLT (`news_treasury_polarity`)
+
+- **Economic logic**: Why do naïve "news volume" or unsegregated keyword-count signals usually fail? Because a surge in headlines containing `"inflation"` or `"rates"` occurs during *both* hawkish selloffs and dovish rallies—summing them mixes opposite return signs into noise. Separating 4,400 dated Guardian business articles into explicit directional positive versus negative macro-policy lexicons (`news_polarity_28d`) isolates net directional tone while controlling for contemporaneous 20-year Treasury yield changes (`FRED DGS20`) and lagged TLT returns.
+- **Why the unsegregated control graph matters**: A quant never trusts a complex feature without testing a simpler ablation on the exact same sample. Running the companion **Unsegregated keyword-count control** on identical train/holdout windows fails completely (`OOS R² = -0.77%`, `edge_supported = false`), whereas the directional segregated polarity passes (`OOS R² = +4.08%`, `Clark-West HAC(2) p = 0.0443`, `IC = +0.2416`), isolating *directional segregation* as the causal source of improvement.
+
+#### 5. TLT · Rate Attribution vs Incremental FOMC Statement Prediction (`tlt_news`)
+
+- **Economic logic**: Long-duration Treasury ETFs (`TLT`, ~17-year duration) move mechanically opposite to contemporaneous 20-year yield changes (`ΔP/P ≈ -D · Δy`). That contemporaneous identity is an *attribution* relationship (`training R² = 0.926`, `beta = -0.1768` per +1 pp yield change), **not** a trading forecast. A common mistake is confusing high contemporaneous R² with future predictability.
+- **Why two separate graphs**: Splitting `Rate attribution` (same-day yield change) from `Incremental news prediction` (next-session return using unsegregated FOMC statement term counts) demonstrates both halves honestly: attribution holds tightly on 2024 holdout (`RMSE 0.002156`), while adding raw FOMC term counts to next-session forecasting fails to beat the market-control baseline (`0.008939` vs `0.008928`). The third graph (`Review original Fed statements`) illustrates why numeric spans like `"0 to 1/4 percent"` (`0.25%`, not `4%`) require explicit human review before publication.
+
+#### 6. Shipping · Panama Canal Transits, Gatun Rainfall & Brent (`shipping_brent`)
+
+- **Economic logic & honest falsification**: During the 2023–2024 El Niño drought, falling Gatun Lake rainfall restricted daily Panama Canal vessel transits (IMF PortWatch), creating a plausible physical-disruption hypothesis that rising transit shocks should push next-week Brent crude returns higher.
+- **Why keep a failed study**: Most published research suffers from survivorship bias—only positive tests are shown. Retaining this negative control demonstrates proper scientific falsification: on the 52-week 2024 holdout, the shipping coefficient sign (`-0.136`) contradicts the prespecified positive hypothesis and holdout RMSE worsens (`0.03854` vs `0.03774` baseline). A quant logs the null result rather than p-hacking lags or sub-periods until it turns green.
+
 ### What the retained tests found
 
 The actual graph runs completed, reproduced and reopened against their frozen
@@ -144,6 +194,8 @@ inputs without provider requests. The native fits and predictions report:
 
 | Test | Result | Conclusion within this sample |
 | --- | --- | --- |
+| Stocks TA · 6-indicator pure technical ensemble (`ta_multi_indicator_stock_edge`) | 2,940 train (2012–2019) / 2,160 holdout (2020–2025) across 30 Dow-30 stocks: holdout RMSE `0.12003 → 0.11951 (−0.44%)`, OOS R² `+0.872%`, IC `+0.095`, Dir `48.0% → 52.3%`, Clark-West `p = 0.00151`; purged nested Ridge CV MSE `0.013327 → 0.013303`; non-overlapping quarterly OOS R² `+1.341%`, `CW p = 0.0101`; net L/S Sharpe `+0.56` (`+0.59` quarterly), Top-6 Long alpha `+7.65%/yr` (`+10.28%/yr` quarterly); passes across 2018, 2020, and 2022 splits. | Supports the prespecified 6-indicator pure-TA stock-selection edge out-of-sample with zero fundamental or news inputs. |
+| Stocks TA · beginner EMA 9/21 + RSI 14 + MACD (`ta_beginner_crossover_disproved`) | Exact same 30 Dow-30 stocks and split: all training p-values > 0.48; holdout RMSE worsens (`0.12003 → 0.12007`), OOS R² `−0.077%`, Clark-West `p = 0.646`, IC `−0.007`; purged nested Ridge CV MSE worsens (`+0.11%`); 20-day net L/S Sharpe `−0.26`. | Disproves the popular beginner crossover/oscillator rule set on real US stocks. |
 | TLT same-session rate attribution | 494 training observations; training R² 0.926112. The 20-year-yield coefficient is −0.176771 per percentage point. On 247 held-out observations, RMSE is 0.00215594 versus 0.00220876 for the one-rate baseline. | Supports the expected negative contemporaneous association. It is not a future-return forecast. |
 | TLT additional statement features | On the same 247 held-out future returns, augmented RMSE is 0.00893872 versus market-control baseline 0.00892846. | The fixed news extension did not improve prediction. |
 | Panama shipping and Brent | On 52 held-out weekly outcomes, augmented RMSE is 0.03853700 versus lagged-oil baseline 0.03773651. Shipping coefficient −0.136275 opposes the prespecified positive direction. | Neither directional support nor held-out error improvement was established. |

@@ -266,6 +266,67 @@ class BundledStudyTests(unittest.TestCase):
             self.assertGreater(sum(r["negative_hits"] for r in records), 0)
             self.assertTrue(self.service.reproduce_pipeline(wf_rev["id"])["matches"])
 
+    @unittest.skipUnless(native.available(), "Build the existing C++ engine first")
+    def test_stock_ta_studies_disprove_beginner_rules_and_prove_six_indicator_edge(self):
+        with offline(), patch("quantlab.research_runtime.run_script", side_effect=AssertionError("Native evaluation must not run Docker")):
+            # Study 5: Beginner EMA 9/21 + RSI 14 + MACD disproved on 30 Dow-30 stocks
+            s5 = self.service.install_bundled_study("ta_beginner_crossover_disproved")
+            self.assertEqual(len(s5["datasets"]), 2)
+            self.assertEqual(len(s5["graphs"]), 3)
+            p5, n5, v5 = s5["graphs"]
+            for g in (p5, n5, v5):
+                self.assertTrue(self.service.validate_graph(g["graph"])["ready"])
+            r5 = self.service.graph_run({"graph_id": p5["receipt"]["graph_id"], "revision": 1,
+                                         "expected_receipt_hash": p5["receipt"]["receipt_hash"],
+                                         "node_id": "compare_forecasts"})
+            self.assertEqual(r5["status"], "completed")
+            wf5 = self.service.workflow(r5["workflow_id"])
+            c5 = self.service.store.experiment(next(s for s in wf5["steps"] if s["step_id"] == "compare_forecasts")["output"]["experiment_id"])["result"]
+            self.assertFalse(c5["edge_supported"])
+            self.assertLess(c5["oos_r_squared_vs_baseline"], 0.0)
+            self.assertGreater(c5["clark_west_p_value_one_sided"], 0.25)
+            self.assertTrue(self.service.reproduce_pipeline(wf5["id"])["matches"])
+            rv5 = self.service.graph_run({"graph_id": v5["receipt"]["graph_id"], "revision": 1,
+                                          "expected_receipt_hash": v5["receipt"]["receipt_hash"]})
+            self.assertEqual(rv5["status"], "completed")
+
+            # Study 6: 6-Indicator Pure Technical Ensemble proven edge on 30 Dow-30 stocks
+            s6 = self.service.install_bundled_study("ta_multi_indicator_stock_edge")
+            self.assertEqual(len(s6["datasets"]), 3)
+            self.assertEqual(len(s6["graphs"]), 4)
+            p6, n6, q6, v6 = s6["graphs"]
+            for g in (p6, n6, q6, v6):
+                self.assertTrue(self.service.validate_graph(g["graph"])["ready"])
+            r6 = self.service.graph_run({"graph_id": p6["receipt"]["graph_id"], "revision": 1,
+                                         "expected_receipt_hash": p6["receipt"]["receipt_hash"],
+                                         "node_id": "compare_forecasts"})
+            self.assertEqual(r6["status"], "completed")
+            wf6 = self.service.workflow(r6["workflow_id"])
+            c6 = self.service.store.experiment(next(s for s in wf6["steps"] if s["step_id"] == "compare_forecasts")["output"]["experiment_id"])["result"]
+            self.assertTrue(c6["edge_supported"])
+            self.assertGreater(c6["oos_r_squared_vs_baseline"], 0.005)
+            self.assertLess(c6["clark_west_p_value_one_sided"], 0.01)
+            self.assertTrue(self.service.reproduce_pipeline(wf6["id"])["matches"])
+            rn6 = self.service.graph_run({"graph_id": n6["receipt"]["graph_id"], "revision": 1,
+                                          "expected_receipt_hash": n6["receipt"]["receipt_hash"]})
+            self.assertEqual(rn6["status"], "completed")
+            wfn6 = self.service.workflow(rn6["workflow_id"])
+            nb6 = self.service.store.experiment(next(s for s in wfn6["steps"] if s["step_id"] == "nested_baseline")["output"]["experiment_id"])["result"]
+            na6 = self.service.store.experiment(next(s for s in wfn6["steps"] if s["step_id"] == "nested_augmented")["output"]["experiment_id"])["result"]
+            self.assertLess(na6["out_of_sample_mse"], nb6["out_of_sample_mse"])
+            rq6 = self.service.graph_run({"graph_id": q6["receipt"]["graph_id"], "revision": 1,
+                                          "expected_receipt_hash": q6["receipt"]["receipt_hash"],
+                                          "node_id": "compare_forecasts"})
+            self.assertEqual(rq6["status"], "completed")
+            wfq6 = self.service.workflow(rq6["workflow_id"])
+            cq6 = self.service.store.experiment(next(s for s in wfq6["steps"] if s["step_id"] == "compare_forecasts")["output"]["experiment_id"])["result"]
+            self.assertTrue(cq6["edge_supported"])
+            self.assertGreater(cq6["oos_r_squared_vs_baseline"], 0.01)
+            self.assertLess(cq6["clark_west_p_value_one_sided"], 0.05)
+            rv6 = self.service.graph_run({"graph_id": v6["receipt"]["graph_id"], "revision": 1,
+                                          "expected_receipt_hash": v6["receipt"]["receipt_hash"]})
+            self.assertEqual(rv6["status"], "completed")
+
 
 class BundledStudyAPITests(unittest.TestCase):
     def setUp(self):

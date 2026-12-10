@@ -12,6 +12,8 @@ BUILDERS = {
     "tlt_news": "bond_study.py",
     "wheat_positioning": "wheat_study.py",
     "news_treasury_polarity": "news_polarity_study.py",
+    "ta_beginner_crossover_disproved": "ta_beginner_study.py",
+    "ta_multi_indicator_stock_edge": "ta_proven_study.py",
 }
 SCHEMA = "quantlab2.bundled-study.v1"
 ROLES = {"prices": "Observed prices, distributions and return outcomes", "rates": "Treasury yield levels and curve changes",
@@ -23,7 +25,9 @@ ROLES = {"prices": "Observed prices, distributions and return outcomes", "rates"
          "wheat_prices": "WEAT ETF daily adjusted prices and 4-week forward log returns",
          "macro_news": "The Guardian business-press segregated polarity and unsegregated count control",
          "treasury_rates": "FRED 20-year Treasury yield levels and weekly changes",
-         "tlt_prices": "TLT ETF daily adjusted prices and 2-week forward total-return outcomes"}
+         "tlt_prices": "TLT ETF daily adjusted prices and 2-week forward total-return outcomes",
+         "dow30_beginner_ta": "30 Dow-30 US stocks daily EMA(9)/EMA(21), RSI(14) 30/70, and MACD(12,26,9) panel (2012–2025)",
+         "dow30_multi_ta": "30 Dow-30 US stocks 6-indicator pure technical panel: Donchian 52W High, Vol-Scaled 12-1m Momentum, Frog-in-the-Pan, EMA 50/200, Bollinger Bandwidth, NATR(14) (2012–2025)"}
 
 # Native nodes do the estimation. This small step only makes their output plottable.
 PREDICTION_CODE = '''import json
@@ -64,6 +68,8 @@ def inventory():
                 ["Rate attribution", "News prediction", "Review original Fed statements", "C++20 TA-Lib, Crossover & NLP"] if identifier == "tlt_news"
                 else ["CFTC wheat crowding prediction", "Purged nested Ridge walk-forward", "C++20 TA-Lib, Boolean Gate & LightGBM"] if identifier == "wheat_positioning"
                 else ["Segregated macro-news polarity prediction", "Unsegregated keyword-count control", "Review Guardian news polarity", "C++20 NLP, TA-Lib & LightGBM"] if identifier == "news_treasury_polarity"
+                else ["Beginner EMA 9/21 + RSI 14 + MACD test", "Purged nested Ridge walk-forward", "C++20 TA-Lib Retail Rule Disproof"] if identifier == "ta_beginner_crossover_disproved"
+                else ["6-Indicator Pure TA stock selection", "Purged nested Ridge walk-forward", "Strictly non-overlapping quarterly test", "C++20 Multi-Indicator TA-Lib & LightGBM"] if identifier == "ta_multi_indicator_stock_edge"
                 else ["Shipping return prediction", "C++20 TA-Lib, Crossover & LightGBM"]
             )
             examples.append({"id": identifier, "name": study["name"], "question": study["question"],
@@ -341,6 +347,78 @@ def _v2_analysis_recipe(identifier, study):
         name = "Wheat Crowding · C++20 TA-Lib, Boolean Gate & LightGBM"
         hyp = "Native C++20 v2 workflow combining TA-Lib RSI, boolean AND / If-Else control flow, Eigen anomaly detection, and LightGBM regression on retained CFTC wheat, Kansas drought, and WEAT data."
 
+    elif identifier == "ta_beginner_crossover_disproved":
+        node("aapl_ohlcv", "dataset", {"dataset_id": "@aapl_ohlcv"}, "AAPL · Daily Adjusted OHLCV (2018–2025)", 0, 260)
+        node("aapl_close", "logic", {"op": "series_extract", "params": {"column": "close", "timestamp_column": "session_date"}}, "Extract AAPL Close Series", 310, 260)
+        edge("aapl_ohlcv", "dataset", "aapl_close", "table")
+        node("ema_9", "indicator", {"indicator": "ema", "params": {"period": 9}}, "TA-Lib EMA (9d)", 620, 140)
+        node("ema_21", "indicator", {"indicator": "ema", "params": {"period": 21}}, "TA-Lib EMA (21d)", 620, 280)
+        node("rsi_14", "indicator", {"indicator": "rsi", "params": {"period": 14}}, "TA-Lib RSI (14d)", 620, 420)
+        node("macd_12_26", "indicator", {"indicator": "macd", "params": {"fast_period": 12, "slow_period": 26, "signal_period": 9}}, "TA-Lib MACD (12,26,9)", 620, 560)
+        edge("aapl_close", "series", "ema_9", "series")
+        edge("aapl_close", "series", "ema_21", "series")
+        edge("aapl_close", "series", "rsi_14", "series")
+        edge("aapl_close", "series", "macd_12_26", "series")
+        node("cross_up", "logic", {"op": "crosses_above", "params": {}}, "EMA 9 Crosses Above EMA 21", 940, 200)
+        edge("ema_9", "series", "cross_up", "a")
+        edge("ema_21", "series", "cross_up", "b")
+        node("rsi_oversold", "logic", {"op": "compare", "params": {"operator": "lt", "scalar": 30.0}}, "RSI(14) < 30 Oversold", 940, 420)
+        edge("rsi_14", "series", "rsi_oversold", "a")
+        node("retail_and", "logic", {"op": "and", "params": {}}, "Crossover AND Oversold", 1250, 300)
+        edge("cross_up", "boolean", "retail_and", "a")
+        edge("rsi_oversold", "boolean", "retail_and", "b")
+        node("log_retail", "listener_action", {"action": "log_event", "params": {"label": "Retail TA Rule Check", "message": "Evaluated beginner EMA 9/21 + RSI 14 rule on retained AAPL bars"}}, "Log Retail Signal", 1560, 300)
+        edge("retail_and", "boolean", "log_retail", "condition")
+        node("rsi_stats", "stats", {"op": "descriptive", "params": {}}, "Boost.Math RSI Distribution", 940, 560)
+        edge("rsi_14", "series", "rsi_stats", "series")
+        node("split", "data_op", {"op": "train_test_split", "params": {"test_ratio": 0.42, "shuffle": False}}, "Chronological Train/Holdout Split", x0, 0)
+        edge(previous, "dataset", "split", "table")
+        node("lgbm_fit", "ml", {"op": "train", "params": {"algorithm": "lightgbm_regressor", "n_estimators": 40, "max_depth": 3,
+             "features": ["lag_rel_return", "ema9_21_cross", "rsi14_30_70", "macd_sign"], "target": "next_60d_rel_return"}}, "LightGBM on Beginner Rules (C++20)", x0 + 310, 0)
+        edge("split", "train", "lgbm_fit", "table")
+        node("lgbm_pred", "ml", {"op": "predict", "params": {}}, "Predict 2020–2025 Holdout", x0 + 620, 0)
+        edge("lgbm_fit", "model", "lgbm_pred", "model")
+        edge("split", "test", "lgbm_pred", "table")
+        name = "Stocks TA · C++20 TA-Lib Beginner Rule Disproof"
+        hyp = "Live C++20 TA-Lib computation of EMA(9)/EMA(21) crossover, RSI(14) 30/70, and MACD(12,26,9) on real Dow-30 US stocks demonstrating lack of out-of-sample predictive edge."
+
+    elif identifier == "ta_multi_indicator_stock_edge":
+        node("aapl_ohlcv", "dataset", {"dataset_id": "@aapl_ohlcv"}, "AAPL · Daily Adjusted OHLCV (2018–2025)", 0, 280)
+        node("aapl_close", "logic", {"op": "series_extract", "params": {"column": "close", "timestamp_column": "session_date"}}, "Extract AAPL Close Series", 310, 240)
+        node("aapl_bars", "logic", {"op": "ohlcv_extract", "params": {"open": "open", "high": "high", "low": "low", "close": "close", "volume": "volume", "timestamp": "session_date"}}, "Extract AAPL OHLCV Bars", 310, 440)
+        edge("aapl_ohlcv", "dataset", "aapl_close", "table")
+        edge("aapl_ohlcv", "dataset", "aapl_bars", "table")
+        node("ema_50", "indicator", {"indicator": "ema", "params": {"period": 50}}, "TA-Lib EMA (50d)", 620, 140)
+        node("ema_200", "indicator", {"indicator": "ema", "params": {"period": 200}}, "TA-Lib EMA (200d)", 620, 260)
+        node("bb_bw", "indicator", {"indicator": "bollinger_bandwidth", "params": {"period": 20, "std_dev": 2.0}}, "TA-Lib Bollinger Bandwidth (20d)", 620, 380)
+        node("natr_14", "indicator", {"indicator": "natr", "params": {"period": 14}}, "TA-Lib NATR (14d)", 620, 500)
+        node("donch_252", "indicator", {"indicator": "donchian_channels", "params": {"period": 252}}, "TA-Lib 52W Donchian (252d)", 620, 620)
+        node("roc_126", "indicator", {"indicator": "roc", "params": {"period": 126}}, "TA-Lib ROC (126d)", 620, 740)
+        edge("aapl_close", "series", "ema_50", "series")
+        edge("aapl_close", "series", "ema_200", "series")
+        edge("aapl_close", "series", "bb_bw", "series")
+        edge("aapl_close", "series", "roc_126", "series")
+        edge("aapl_bars", "ohlcv", "natr_14", "series")
+        edge("aapl_bars", "ohlcv", "donch_252", "series")
+        node("trend_up", "logic", {"op": "compare", "params": {"operator": "gt"}}, "EMA 50 > EMA 200 Trend", 940, 200)
+        edge("ema_50", "series", "trend_up", "a")
+        edge("ema_200", "series", "trend_up", "b")
+        node("vol_stats", "stats", {"op": "descriptive", "params": {}}, "Boost.Math NATR Regime Stats", 940, 500)
+        edge("natr_14", "series", "vol_stats", "series")
+        node("log_regime", "listener_action", {"action": "log_event", "params": {"label": "Multi-Indicator Stock Regime", "message": "Evaluated 6-indicator pure technical trend and volatility regime on retained Dow-30 stock data"}}, "Log Technical Regime", 1250, 200)
+        edge("trend_up", "boolean", "log_regime", "condition")
+        node("split", "data_op", {"op": "train_test_split", "params": {"test_ratio": 0.42, "shuffle": False}}, "Chronological Train/Holdout Split", x0, 0)
+        edge(previous, "dataset", "split", "table")
+        node("lgbm_fit", "ml", {"op": "train", "params": {"algorithm": "lightgbm_regressor", "n_estimators": 60, "max_depth": 3,
+             "features": ["lag_rel_return", "high52w_ratio_cs", "mom_12_1_vol_cs", "fip_12_cs", "ema50_200_spread_cs", "bb_bw_cs", "natr14_cs"],
+             "target": "next_60d_rel_return"}}, "LightGBM 6-Indicator TA (C++20)", x0 + 310, 0)
+        edge("split", "train", "lgbm_fit", "table")
+        node("lgbm_pred", "ml", {"op": "predict", "params": {}}, "Predict 2020–2025 Holdout", x0 + 620, 0)
+        edge("lgbm_fit", "model", "lgbm_pred", "model")
+        edge("split", "test", "lgbm_pred", "table")
+        name = "Stocks TA · C++20 6-Indicator Pure Technical Ensemble"
+        hyp = "Live C++20 TA-Lib multi-indicator workflow computing EMA(50)/EMA(200), Bollinger Bandwidth, NATR(14), 52-week Donchian Channels, ROC(126), Boost.Math regime statistics, and LightGBM regression on 30 real Dow-30 US stocks."
+
     else:
         node("tlt_series", "logic", {"op": "series_extract", "params": {"column": "tlt_adjusted_close", "timestamp_column": "event_time"}}, "Extract TLT Adj Close", 310, 400)
         edge("tlt_prices", "dataset", "tlt_series", "table")
@@ -395,8 +473,22 @@ def _build_bundle(identifier):
                     "url_field": "url", "event_time_field": "event_time", "available_at_field": "available_at", "terms": study["news"]["terms"]}}],
             "edges": [{"from": {"node": "documents", "port": "dataset_id"}, "to": {"node": "extract", "port": "dataset_ids.0"}}],
             "layout": {"nodes": {"documents": {"x": 0, "y": 0}, "extract": {"x": 380, "y": 0}}, "viewport": {"x": 50, "y": 100, "zoom": .9}}}})
-    elif identifier == "wheat_positioning" and study.get("nested_controls"):
+    elif identifier in {"wheat_positioning", "ta_beginner_crossover_disproved", "ta_multi_indicator_stock_edge"} and study.get("nested_controls"):
         additional.append({"key": "nested_walk_forward", "graph": _nested_recipe(study)})
+        if identifier == "ta_multi_indicator_stock_edge" and study.get("quarterly_panel"):
+            q_study = {
+                **study,
+                "name": "Stocks TA · 6-Indicator Pure Technical (Non-Overlapping Quarterly)",
+                "sources": [{
+                    "key": study["quarterly_panel"]["key"],
+                    "name": study["quarterly_panel"]["name"],
+                    "source_id": "yahoo_finance_chart",
+                    "fields": study["sources"][0]["fields"],
+                    "snapshot": study["quarterly_panel"]["snapshot"],
+                }],
+                "forecast_comparison": {"hac_lags": 1, "alpha": 0.05},
+            }
+            additional.append({"key": "non_overlapping_quarterly", "graph": recipe(q_study)})
     elif identifier == "news_treasury_polarity":
         additional.append({"key": "unsegregated_control", "graph": recipe({
             **study,
@@ -454,6 +546,14 @@ def install(service, identifier):
         documents = service.store.save_dataset(study["news"]["snapshot"], study["news"].get("documents_label", "Original Federal Reserve statement documents"))
         identities["news_documents"] = documents["id"]
         datasets.append(documents)
+    if study.get("ohlcv_sample", {}).get("snapshot"):
+        ohlcv_ds = service.store.save_dataset(study["ohlcv_sample"]["snapshot"], study["ohlcv_sample"]["name"])
+        identities[study["ohlcv_sample"]["key"]] = ohlcv_ds["id"]
+        datasets.append(ohlcv_ds)
+    if study.get("quarterly_panel", {}).get("snapshot"):
+        q_ds = service.store.save_dataset(study["quarterly_panel"]["snapshot"], study["quarterly_panel"]["name"])
+        identities[study["quarterly_panel"]["key"]] = q_ds["id"]
+        datasets.append(q_ds)
     project = service.projects({"name": study["name"], "hypothesis": study["question"],
         "notes": "\n".join(study["limitations"] + study["transformations"]),
         "artifacts": [{"kind": "dataset", "id": dataset["id"], "label": dataset["name"]} for dataset in datasets]})
