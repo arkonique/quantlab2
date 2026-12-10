@@ -163,7 +163,7 @@ class BundledStudyTests(unittest.TestCase):
         self.assertTrue(all(not source["snapshot"].get("simulated") for source in study["sources"]))
         self.assertTrue(self.service.validate_graph(installed["graph"]["graph"])["ready"])
         self.assertEqual(len(installed["datasets"]), 5)
-        self.assertEqual(len(self.service.research_graphs()), 3)
+        self.assertEqual(len(self.service.research_graphs()), 4)
         self.assertEqual(len(installed["graph"]["graph"]["nodes"]), 20)
         saved = installed["graph"]
         with offline(), patch("quantlab.research_runtime.run_script", side_effect=AssertionError("Splitting source observations must not run Docker")):
@@ -181,11 +181,15 @@ class BundledStudyTests(unittest.TestCase):
         with offline(), patch("quantlab.research_runtime.run_script", side_effect=AssertionError("Native evaluation must not run Docker")):
             installed = self.service.install_bundled_study("wheat_positioning")
             self.assertEqual(len(installed["datasets"]), 3)
-            self.assertEqual(len(installed["graphs"]), 2)
-            primary, nested_graph = installed["graphs"]
+            self.assertEqual(len(installed["graphs"]), 3)
+            primary, nested_graph, v2_graph = installed["graphs"]
             self.assertEqual(len(primary["graph"]["nodes"]), 18)
             self.assertTrue(self.service.validate_graph(primary["graph"])["ready"])
             self.assertTrue(self.service.validate_graph(nested_graph["graph"])["ready"])
+            self.assertTrue(self.service.validate_graph(v2_graph["graph"])["ready"])
+            v2_run = self.service.graph_run({"graph_id": v2_graph["receipt"]["graph_id"], "revision": 1,
+                                             "expected_receipt_hash": v2_graph["receipt"]["receipt_hash"]})
+            self.assertEqual(v2_run["status"], "completed")
             run = self.service.graph_run({"graph_id": primary["receipt"]["graph_id"], "revision": 1,
                                           "expected_receipt_hash": primary["receipt"]["receipt_hash"],
                                           "node_id": "compare_forecasts"})
@@ -223,10 +227,13 @@ class BundledStudyTests(unittest.TestCase):
         with offline(), patch("quantlab.research_runtime.run_script", side_effect=AssertionError("Native evaluation must not run Docker")):
             installed = self.service.install_bundled_study("news_treasury_polarity")
             self.assertEqual(len(installed["datasets"]), 4)
-            self.assertEqual(len(installed["graphs"]), 3)
-            primary, control, review = installed["graphs"]
-            for saved in (primary, control, review):
+            self.assertEqual(len(installed["graphs"]), 4)
+            primary, control, review, v2_graph = installed["graphs"]
+            for saved in (primary, control, review, v2_graph):
                 self.assertTrue(self.service.validate_graph(saved["graph"])["ready"])
+            v2_run = self.service.graph_run({"graph_id": v2_graph["receipt"]["graph_id"], "revision": 1,
+                                             "expected_receipt_hash": v2_graph["receipt"]["receipt_hash"]})
+            self.assertEqual(v2_run["status"], "completed")
             run_pos = self.service.graph_run({"graph_id": primary["receipt"]["graph_id"], "revision": 1,
                                               "expected_receipt_hash": primary["receipt"]["receipt_hash"],
                                               "node_id": "compare_forecasts"})

@@ -496,14 +496,13 @@ def markdown_story(markdown, source, sheet, images):
     lines = markdown.splitlines()
     result, index, number = [], 0, 0
     picture_rules = [
-        ("First-run source wizard", "setup-ibkr-off.jpg", "First-run source setup wizard."),
-        ("Workspace and navigation", "workspace-current.png", "QuantLab2 workspace overview."),
-        ("Research projects: preparation, code and saved-data tests", "research-project.png", "Research project workspace."),
+        ("First-run source wizard and configuration import", "setup-ibkr-off.jpg", "First-run source setup wizard."),
+        ("2. Desktop interface and navigation", "workspace-current.png", "QuantLab2 workspace overview."),
+        ("Projects, data preparation and signal tests", "research-project.png", "Research project workspace."),
         ("One project from frozen inputs", "research-project.png", "Research project workspace."),
-        ("Optional custom code with selected inputs", "research-code.png", "Custom code editor."),
-        ("Optional custom code with selected inputs", "research-code-inputs.png", "Selected inputs for custom code execution."),
-        ("Charts, maps and imagery", "explorer-globe.png", "Data explorer 3D globe view."),
-        ("Run, inspect and reproduce", "models.jpg", "Model library and parameter inspector."),
+        ("Isolated custom code and recurring schedules", "research-code.png", "Custom code editor."),
+        ("8. Data explorer: charts, maps and imagery", "explorer-globe.png", "Data explorer 3D globe view."),
+        ("Model library, options, volatility and rates", "models.jpg", "Model library and parameter inspector."),
         ("Complete method contracts", "models.jpg", "Model library and parameter inspector."),
         ("Options", "options-result.jpg", "Options pricing output and diagnostics."),
         ("Obtain actual free port activity", "shipping-source.jpg", "IMF PortWatch source configuration."),

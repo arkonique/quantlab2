@@ -49,6 +49,100 @@
   function dirty(view){view.dirty=true;view.q('#rw-draft-state').textContent='Unsaved changes';for(const id of ['rw-report-download','rw-report-manifest'])view.q('#'+id).disabled=true;capture(view);}
   function drawProjectList(view){const query=view.q('#rw-project-search').value.toLowerCase(),list=view.q('#rw-project-list');list.replaceChildren();for(const project of view.projects.filter(row=>!query||[row.name,row.hypothesis].join(' ').toLowerCase().includes(query))){const control=node('button',{type:'button',class:'research-project-link'+(project.project_id===view.project?.project_id?' active':''),'data-project':project.project_id});const failed=project.integrity?.status==='failed';control.append(node('strong',{},project.name),node('span',{class:'small-text '+(failed?'research-integrity-failed':'muted')},failed?'Integrity check failed':'Revision '+project.revision+' · '+project.artifact_count+' linked'));if(failed)control.setAttribute('title',project.error||'Project integrity could not be verified');control.addEventListener('click',()=>loadProject(view,project.project_id));list.append(control);}if(!list.children.length)list.append(node('p',{class:'small-text muted'},'No matching projects.'));}
   async function projectList(view){const list=await view.api('/api/projects');if(!current(view))return;view.projects=Array.isArray(list)?list:list.projects||[];drawProjectList(view);}
+  async function loadBundledStudies(view){
+    const host=view.q('#rw-studies-grid');if(!host)return;
+    try{
+      const payload=await view.api('/api/research/examples',undefined,view.abort.signal);
+      if(!current(view))return;
+      view.studies=payload.examples||[];
+      drawBundledStudies(view);
+    }catch(error){
+      if(error.name!=='AbortError'&&host)host.innerHTML=`<p class="small-text muted">Studies unavailable: ${escape(error.message)}</p>`;
+    }
+  }
+  function drawBundledStudies(view){
+    const host=view.q('#rw-studies-grid');if(!host)return;
+    host.replaceChildren();
+    if(!view.studies?.length){host.append(node('p',{class:'small-text muted'},'No bundled studies found.'));return;}
+    for(const item of view.studies){
+      const card=node('article',{class:'research-study-card'});
+      const head=node('div',{class:'research-study-head'});
+      head.append(node('strong',{},item.name),node('span',{class:'chip neutral'},(item.sources?.length||0)+' datasets · '+(item.workflow_names?.length||1)+' graphs'));
+      const q=node('p',{class:'small-text muted'},item.question||item.summary||'');
+      const gList=node('div',{class:'small-text research-study-graphs'},(item.workflow_names||[]).join(' · '));
+      const actions=node('div',{class:'form-actions'});
+      const openProj=node('button',{type:'button',class:'button primary small'},'Install & Open Project');
+      const openCanvas=node('button',{type:'button',class:'button ghost small'},'Open Primary Graph');
+      const openV2=node('button',{type:'button',class:'button ghost small'},'Open C++20 Graph');
+      openProj.addEventListener('click',()=>installStudy(view,item.id,'project'));
+      openCanvas.addEventListener('click',()=>installStudy(view,item.id,'primary'));
+      openV2.addEventListener('click',()=>installStudy(view,item.id,'v2'));
+      actions.append(openProj,openCanvas,openV2);
+      card.append(head,q,gList,actions);
+      host.append(card);
+    }
+  }
+  async function installStudy(view,studyId,target='project'){
+    if(view.busy)return;
+    const version=++view.version;
+    setBusy(view,true);
+    status(view,'Installing bundled study datasets, project and graphs…');
+    try{
+      const installed=await view.api('/api/research/examples/'+encodeURIComponent(studyId)+'/install',{});
+      if(!current(view)||version!==view.version)return;
+      await Promise.all([inventory(view),projectList(view),loadProjectGraphs(view)]);
+      window.QuantLabApp?.refreshData?.();
+      if(target==='primary'&&installed.graph?.receipt?.graph_id){
+        status(view,'Installed study. Opening primary graph in Research…');
+        window.QuantLabApp?.openGraph?.(installed.graph.receipt.graph_id);
+        return;
+      }
+      if(target==='v2'&&installed.graphs?.length){
+        const v2g=installed.graphs[installed.graphs.length-1];
+        if(v2g?.receipt?.graph_id){
+          status(view,'Installed study. Opening C++20 graph in Research…');
+          window.QuantLabApp?.openGraph?.(v2g.receipt.graph_id);
+          return;
+        }
+      }
+      if(installed.project?.project_id){
+        setBusy(view,false);
+        await loadProject(view,installed.project.project_id,null,true);
+        status(view,'Installed study "'+installed.project.name+'" with '+(installed.datasets?.length||0)+' datasets and '+(installed.graphs?.length||0)+' graphs.');
+        return;
+      }
+      status(view,'Installed study.');
+    }catch(error){
+      if(current(view))status(view,error.message,true);
+    }finally{
+      if(current(view)&&version===view.version)setBusy(view,false);
+    }
+  }
+  async function loadProjectGraphs(view){
+    try{
+      const list=await view.api('/api/research/graphs',undefined,view.abort.signal);
+      if(!current(view))return;
+      view.graphs=Array.isArray(list)?list:list.graphs||list.items||[];
+      drawProjectGraphs(view);
+    }catch{}
+  }
+  function drawProjectGraphs(view){
+    const container=view.q('#rw-project-graphs');if(!container)return;
+    container.replaceChildren();
+    const pid=view.project?.project_id;
+    const matching=(view.graphs||[]).filter(g=>pid&&g.project_id===pid);
+    if(!matching.length){
+      container.append(node('p',{class:'small-text muted'},pid?'No Research graphs linked to this project yet.':'Open or install a project to see its linked Research graphs.'));
+      return;
+    }
+    for(const g of matching){
+      const row=node('div',{class:'research-linked-row'}),info=node('div');
+      info.append(node('strong',{},g.name||g.graph_id),node('div',{class:'small-text mono muted'},'Rev '+(g.revision||1)+' · '+(g.node_count??'?')+' nodes · '+(g.graph_id||'').slice(0,12)));
+      const controls=node('div',{class:'form-actions'}),btn=node('button',{type:'button',class:'button primary small'},'Open on Canvas');
+      btn.addEventListener('click',()=>window.QuantLabApp?.openGraph?.(g.graph_id));
+      controls.append(btn);row.append(info,controls);container.append(row);
+    }
+  }
   function artifactName(view,ref){const item=(view.inventory[ref.kind]||[]).find(row=>(row.id||row.dataset_id)===ref.id);const graph=view.project?.artifact_graph?.find(row=>row.kind===ref.kind&&row.id===ref.id);return ref.label||item?.name||item?.hypothesis||item?.method||graph?.summary?.name||graph?.summary?.method||ref.id;}
   function drawLinks(view){const container=view.q('#rw-links');container.replaceChildren();for(const [index,ref] of view.draft.artifacts.entries()){const row=node('div',{class:'research-linked-row'}),description=node('div');description.append(node('strong',{},artifactName(view,ref)),node('div',{class:'small-text mono muted'},ref.kind+' · '+ref.id));const controls=node('div',{class:'form-actions'}),open=node('button',{type:'button',class:'button ghost small'},'Open'),remove=node('button',{type:'button',class:'button ghost small','data-remove-link':String(index)},'Remove');open.addEventListener('click',()=>openArtifact(view,ref));remove.addEventListener('click',()=>{if(view.historical)return;view.draft.artifacts.splice(index,1);dirty(view);drawLinks(view);drawEvidenceOptions(view);});controls.append(open,remove);row.append(description,controls);container.append(row);}if(!view.draft.artifacts.length)container.append(node('p',{class:'muted small-text'},'No linked evidence.'));drawArtifactPicker(view);drawCompareChoices(view);}
   function drawArtifactPicker(view){const kind=view.q('#rw-link-kind').value,picker=view.q('#rw-link-id'),previous=picker.value;picker.replaceChildren();picker.append(node('option',{value:''},'Choose saved '+kind));for(const item of view.inventory[kind]||[]){const id=item.id||item.dataset_id;if(identity(id))picker.append(node('option',{value:id},(item.name||item.hypothesis||item.method||item.language||id).slice(0,100)+' · '+id.slice(0,10)));}picker.value=previous;}
@@ -57,7 +151,7 @@
   function drawProject(view){
     view.q('#rw-name').value=view.draft.name;view.q('#rw-hypothesis').value=view.draft.hypothesis;view.q('#rw-notes').value=view.draft.notes;view.q('#rw-project-title').textContent=view.project?view.draft.name||'Research project':'New project';view.q('#rw-save').textContent=view.project?'Save revision':'Create project';view.q('#rw-draft-state').textContent=view.historical?'Historical revision · read only':view.dirty?'Unsaved changes':view.project?'Saved revision '+view.project.revision:'Not saved';
     const revisions=view.q('#rw-revision');revisions.replaceChildren();for(const row of view.project?.history||[])revisions.append(node('option',{value:String(row.revision)},'Revision '+row.revision+(row.revision===view.project.current_revision?' · latest':'')));revisions.value=String(view.project?.revision||'');view.q('#rw-project-receipt').textContent=view.project?json({project_id:view.project.project_id,revision:view.project.revision,receipt_hash:view.project.receipt_hash,artifact_graph_hash:view.project.artifact_graph_hash,integrity:view.project.integrity}):'';
-    drawLinks(view);drawMappings(view);drawEvidenceOptions(view);drawProjectList(view);setBusy(view,view.busy);
+    drawLinks(view);drawMappings(view);drawEvidenceOptions(view);drawProjectList(view);drawProjectGraphs(view);setBusy(view,view.busy);
   }
   async function loadProject(view,id,revision,discard=false){
     if(view.busy)return;capture(view);if(discard)retained.drafts.delete(id);const version=++view.version;setBusy(view,true);status(view,'Opening project…');
@@ -411,8 +505,9 @@ print('Artifacts written to /outputs')
   function switchTab(view,tab){capture(view);if(!RESEARCH_TABS.includes(tab))tab='project';retained.tab=tab;for(const name of RESEARCH_TABS){view.q('#rw-'+name+'-pane').hidden=name!==tab;const control=view.q('[data-research-tab="'+name+'"]');control.setAttribute('aria-selected',String(name===tab));control.tabIndex=name===tab?0:-1;}view.tab=tab;if(tab==='recurring')loadSchedules(view);}
   function mount(container,options={}){
     dispose();const root=node('section',{class:'research-workspace','aria-label':'Research projects'});container.replaceChildren(root);
-    root.innerHTML=`<div class="page-heading"><h1>Research projects</h1>${button('New project','rw-new','primary')}</div><div class="research-layout"><aside class="panel research-sidebar"><div class="panel-body">${input('rw-project-search','Find a project','','search')}<div id="rw-project-list"></div></div></aside><div class="research-main"><div class="research-tabs" role="tablist" aria-label="Research tools">${RESEARCH_TABS.map(name=>`<button type="button" class="button ghost" role="tab" data-research-tab="${name}" aria-controls="rw-${name}-pane">${({project:"Project",import:"Import file",prepare:"Prepare data",code:"Code",recurring:"Recurring runs",signal_export:"Export signals"})[name]}</button>`).join('')}</div><div id="rw-status" class="research-status" role="status" aria-live="polite">Loading projects…</div>
+    root.innerHTML=`<div class="page-heading"><h1>Research projects</h1>${button('New project','rw-new','primary')}</div><section class="panel research-studies-panel"><div class="panel-heading research-heading"><h2>Bundled end-to-end studies</h2><span class="small-text muted">Real retained datasets · install project and all graphs in one step</span></div><div class="panel-body"><div id="rw-studies-grid" class="research-studies-grid"><p class="small-text muted">Loading bundled studies…</p></div></div></section><div class="research-layout"><aside class="panel research-sidebar"><div class="panel-body">${input('rw-project-search','Find a project','','search')}<div id="rw-project-list"></div></div></aside><div class="research-main"><div class="research-tabs" role="tablist" aria-label="Research tools">${RESEARCH_TABS.map(name=>`<button type="button" class="button ghost" role="tab" data-research-tab="${name}" aria-controls="rw-${name}-pane">${({project:"Project",import:"Import file",prepare:"Prepare data",code:"Code",recurring:"Recurring runs",signal_export:"Export signals"})[name]}</button>`).join('')}</div><div id="rw-status" class="research-status" role="status" aria-live="polite">Loading projects…</div>
       <div id="rw-project-pane" role="tabpanel"><section class="panel"><div class="panel-heading research-heading"><h2 id="rw-project-title">New project</h2><div class="form-actions"><select id="rw-revision" aria-label="Project revision"></select>${button('Reload latest','rw-reload','ghost small')}${button('Create project','rw-save','primary small')}</div></div><div class="panel-body"><p id="rw-draft-state" class="small-text muted"></p>${input('rw-name','Project name','','text','maxlength="300" required')}${area('rw-hypothesis','Hypothesis / research question','','maxlength="16000" rows="4"')}${area('rw-notes','Notes','','maxlength="64000" rows="5"')}<div class="form-actions">${button('Export saved report','rw-report-download','ghost small')}${button('Report manifest','rw-report-manifest','ghost small')}</div><p class="small-text muted">Reports include the saved hypothesis, notes, settings and diagnostics. Review before sharing.</p><details><summary>Project identity and verification</summary><pre id="rw-project-receipt" class="result-json"></pre></details></div></section>
+      <section class="panel"><div class="panel-heading"><h2>Linked Research graphs</h2><a href="#workflow" class="button ghost small">Open Research</a></div><div class="panel-body"><div id="rw-project-graphs"></div></div></section>
       <section class="panel"><div class="panel-heading"><h2>Linked evidence</h2><a href="#models" class="button ghost small">Model library</a></div><div class="panel-body"><div class="research-link-picker">${select('rw-link-kind','Artifact type',KINDS.map(kind=>[kind,kind[0].toUpperCase()+kind.slice(1)]))}${select('rw-link-id','Saved artifact',[])}${input('rw-link-label','Label · optional','','text','maxlength="300"')}${button('Add to draft','rw-add-link','primary small')}</div><div id="rw-links"></div><details id="rw-workflow-details"><summary>Workflow receipt</summary><pre id="rw-workflow-receipt" class="result-json"></pre></details></div></section>
       ${signalMarkup()}<section class="panel"><div class="panel-heading"><h2>Compare variants</h2>${button('Compare selected runs','rw-compare','primary small')}</div><div class="panel-body"><div id="rw-compare-choices" class="research-compare-choices"></div>${input('rw-compare-search','Find a scalar metric','','search')}<p id="rw-compare-differences" class="small-text muted"></p><div id="rw-compare-table"></div><div class="form-actions">${button('Previous','rw-compare-prev','ghost small')}<span id="rw-compare-count" class="small-text muted"></span>${button('Next','rw-compare-next','ghost small')}</div><div id="rw-compare-params" class="research-compare-params"></div></div></section>
       <section class="panel"><div class="panel-heading"><h2>Entity → issuer mappings</h2></div><div class="panel-body"><div id="rw-mappings"></div><details><summary>Add or revise a mapping</summary><div class="form-grid">${select('rw-map-entity_type','Entity type',[['brand','Brand'],['site','Site'],['facility','Facility'],['asset','Asset']])}${input('rw-map-entity_id','Stable entity ID','','text','placeholder="site:001"')}${input('rw-map-entity_name','Entity name','','text','maxlength="300"')}${input('rw-map-issuer_id','Issuer ID','','text','placeholder="CIK:0000000001"')}${input('rw-map-issuer_name','Issuer name','','text','maxlength="300"')}${input('rw-map-effective_from','Effective from','','date')}${input('rw-map-effective_to','Exclusive end · optional','','date')}${input('rw-map-available_at','Published / available at · optional','','text','placeholder="2026-01-01T12:00:00Z"')}</div><div class="field"><label for="rw-mapping-evidence">Linked evidence · required for a publication claim</label><select id="rw-mapping-evidence" multiple size="4"></select></div>${area('rw-map-notes','Mapping notes','','maxlength="4000" rows="3"')}${button('Add mapping','rw-add-mapping','primary small')}<p class="small-text muted">Project research mapping. Unknown publication remains unknown; effective end dates are exclusive.</p></details><div class="divider"></div><div class="form-grid">${input('rw-entity-date','Resolve at effective date','','date')}${input('rw-entity-asof','Known by · optional UTC timestamp','','text')}</div>${button('Resolve saved mappings','rw-resolve-entities','ghost small')}<p id="rw-entity-resolution-status" class="small-text muted"></p><div id="rw-entity-resolution"></div></div></section></div>
@@ -428,7 +523,7 @@ print('Artifacts written to /outputs')
     const codeChanged=()=>{view.codeVersion++;captureCode(view);view.q('#rw-code-draft-state').textContent=view.script?'Editor changed · shown outputs belong to saved '+view.script.id:'Unsaved code / inputs';};for(const id of ['rw-code','rw-code-inputs','rw-code-name'])view.q('#'+id).addEventListener('input',codeChanged);for(const id of ['rw-code-datasets','rw-code-assets','rw-code-timeout'])view.q('#'+id).addEventListener('change',codeChanged);view.q('#rw-language').addEventListener('change',()=>{codeChanged();codeHelp(view);});view.q('#rw-script-library').addEventListener('change',()=>{const id=view.q('#rw-script-library').value;if(id)loadScript(view,id);});
     const replaceBuffer=starter=>{captureCode(view);view.undoCode=clone(view.code);applyCode(view,{...view.code,code:starter?TEMPLATES[view.code.language]:'',name:''});view.script=null;drawScript(view);view.q('#rw-code-undo').disabled=false;codeChanged();};view.q('#rw-code-new').addEventListener('click',()=>replaceBuffer(false));view.q('#rw-code-starter').addEventListener('click',()=>replaceBuffer(true));view.q('#rw-code-undo').addEventListener('click',()=>{if(!view.undoCode)return;const previous=view.undoCode;view.undoCode=null;applyCode(view,previous);view.q('#rw-code-undo').disabled=true;codeChanged();});view.q('#rw-code').addEventListener('keydown',event=>{if(event.key==='Tab'){event.preventDefault();const editor=event.currentTarget,start=editor.selectionStart,end=editor.selectionEnd;editor.setRangeText('    ',start,end,'end');codeChanged();}if((event.ctrlKey||event.metaKey)&&event.key==='Enter'){event.preventDefault();runCode(view);}});
     view.q('#rw-code-file').addEventListener('change',async event=>{const file=event.target.files[0],token=++view.codeVersion;try{if(!file)return;if(file.size>1024*1024)throw Error('Code files are limited to 1 MiB.');const source=await file.text();if(!current(view)||token!==view.codeVersion)return;if(bytes(source)>1024*1024)throw Error('Code files are limited to 1 MiB.');captureCode(view);view.undoCode=clone(view.code);const extension=file.name.split('.').at(-1).toLowerCase(),language=extension==='sql'?'sql':['cpp','cc','cxx'].includes(extension)?'cpp':'python';applyCode(view,{...view.code,language,code:source,name:file.name});codeChanged();view.q('#rw-code-undo').disabled=false;}catch(error){status(view,error.message,true);}finally{event.target.value='';}});view.q('#rw-code-save').addEventListener('click',()=>runCode(view,true));view.q('#rw-runtime-run').addEventListener('click',()=>runCode(view));view.q('#rw-runtime-check').addEventListener('click',()=>runtimeStatus(view));view.q('#rw-runtime-build').addEventListener('click',()=>buildRuntime(view));
-    drawProject(view);applyCode(view,view.code);view.q('#rw-code-undo').disabled=true;const request=pending;pending=null;switchTab(view,request?.script?'code':retained.tab);setBusy(view,true);runtimeStatus(view);Promise.all([inventory(view),projectList(view)]).then(async()=>{if(!current(view))return;setBusy(view,false);const id=request?.projectId||retained.projectId;if(id)await loadProject(view,id);else status(view,'Choose a project or create one.');if(!current(view))return;if(request?.artifact)addLink(view,request.artifact);if(request?.script){switchTab(view,'code');await loadScript(view,request.script);}if(view.prep.datasetId)loadPrepDataset(view,view.prep.datasetId);}).catch(error=>{if(current(view)){setBusy(view,false);status(view,error.message,true);}});return view;
+    drawProject(view);applyCode(view,view.code);view.q('#rw-code-undo').disabled=true;const request=pending;pending=null;switchTab(view,request?.script?'code':retained.tab);setBusy(view,true);runtimeStatus(view);Promise.all([inventory(view),projectList(view),loadBundledStudies(view),loadProjectGraphs(view)]).then(async()=>{if(!current(view))return;setBusy(view,false);const id=request?.projectId||retained.projectId;if(id)await loadProject(view,id);else status(view,'Choose a project, install a bundled study above, or create one.');if(!current(view))return;if(request?.artifact)addLink(view,request.artifact);if(request?.script){switchTab(view,'code');await loadScript(view,request.script);}if(view.prep.datasetId)loadPrepDataset(view,view.prep.datasetId);}).catch(error=>{if(current(view)){setBusy(view,false);status(view,error.message,true);}});return view;
   }
   async function openProject(projectId,artifact){pending={projectId,artifact};if(active&&current(active)){if(projectId)return loadProject(active,projectId);if(artifact)return addLink(active,artifact);}return window.QuantLabApp?.navigate('research');}
   async function openScript(id){pending={script:id};if(active&&current(active)){pending=null;switchTab(active,'code');return loadScript(active,id);}return window.QuantLabApp?.navigate('research');}

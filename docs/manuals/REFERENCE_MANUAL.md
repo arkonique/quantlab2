@@ -72,7 +72,7 @@ access, coverage or permission.
 | **Reproduce** | Replay the selected stored workflow from frozen evidence; it does not refresh sources or repair missing/changed evidence. |
 | **Export saved graph**, **Import graph** | Transfer a saved recipe and its manifest. Input IDs do not transfer the underlying datasets, credentials, runtime or project state. |
 
-A graph is limited to 20 nodes and 200 edges. Workflows execute in dependency
+A graph supports up to 100 nodes and 500 edges. Workflows execute in dependency
 order and stop downstream work after a failure. **Create project from graph**
 links retained work to a research project; **Open project / compare / report**
 opens its hypotheses, exact revisions, comparisons and report controls. Use

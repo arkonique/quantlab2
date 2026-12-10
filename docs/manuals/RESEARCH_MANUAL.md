@@ -61,13 +61,7 @@ silently replace an older input. See [graph behavior](../RESEARCH_GRAPHS.md).
 
 ## Four retained real-source studies
 
-Choose **Workflow → Templates → Bundled studies** at the bottom of the node
-library, read the source and clock notes, then
-**Install & open study**. Installation copies the bundled retained observations
-and a populated saved workflow into this workspace. It neither fetches a
-provider nor executes the graph. No API key is required for these frozen inputs.
-Choose **Run graph** separately after inspecting the controls.
-An empty canvas also provides **Open bundled study**.
+Choose **Projects → Bundled end-to-end studies** (or **Research → Templates → Bundled studies**), inspect the source and clock notes, and click **Install & Open Project**, **Open Primary Graph**, or **Open C++20 Graph**. Installation copies the retained observations, creates a linked project, and saves all study graphs without contacting providers or executing anything automatically. No API key is required.
 
 QuantLab2 ships **four** real-data multi-source studies — **two empirically supported edges**
 and **two honest negative-control studies**:
@@ -79,15 +73,12 @@ and **two honest negative-control studies**:
 | **TLT · Rate attribution & Fed statements** (`tlt_news`) | Tiingo `TLT` + FRED `DGS10/20/30` + Fed statements + BoC USD/CAD | Strong contemporaneous rate attribution; unsegregated statement counts do not improve next-session holdout forecasts | Negative control (prediction) |
 | **Shipping · Maritime activity vs Brent** (`shipping_brent`) | IMF PortWatch Suez/Malacca/Hormuz + FRED `DCOILBRENTEU` + Open-Meteo | Honest null test demonstrating rejection of non-predictive alternative-data features | Negative control |
 
-The TLT installation creates five datasets and three saved graphs: **TLT · rate
-and price attribution**, **TLT · incremental news prediction** and **TLT · review
-original Fed statements**. The first two are separate 20-node studies; the
-third is a two-node source-text/feature preview. Choose companion graphs under
-**Saved graphs…**. Shipping installs three datasets and one 17-node study.
-Wheat installs its real-data COT/weather/WEAT snapshots plus both the primary
-forecast comparison graph and a purged nested Ridge CV companion. News Treasury
-Polarity installs 4,400 Guardian articles, FRED/TLT tables, the segregated-polarity
-study, the unsegregated keyword-count negative control, and a 200-article text-review workflow.
+Each of the four studies also includes a native **C++20 v2 companion graph** (zero Docker required) that runs directly on `quantlab-core.exe` using typed sockets, TA-Lib indicators, Logic & Control Flow (`Crosses Above/Below`, `Boolean AND`, `Condition Gate`, `If / Else`), Boost.Math statistics, LightGBM regression, Eigen Anomaly Detection, Eigen TF-IDF, and Listener log actions:
+
+- **TLT (`tlt_news`)**: 5 datasets and 4 graphs (`Rate attribution`, `News prediction`, `Review original Fed statements`, and `TLT & FOMC · C++20 TA-Lib, Crossover & NLP`).
+- **Panama Shipping (`shipping_brent`)**: 3 datasets and 2 graphs (`Shipping return prediction` and `Panama Brent · C++20 TA-Lib, Crossover & LightGBM`).
+- **Wheat Crowding (`wheat_positioning`)**: 3 datasets and 3 graphs (`CFTC wheat crowding prediction`, `Purged nested Ridge walk-forward`, and `Wheat Crowding · C++20 TA-Lib, Boolean Gate & LightGBM`).
+- **Guardian Macro News (`news_treasury_polarity`)**: 4 datasets and 4 graphs (`Segregated macro-news polarity prediction`, `Unsegregated keyword-count control`, `Review Guardian news polarity`, and `Guardian Macro News · C++20 NLP, TA-Lib & LightGBM`).
 
 ![Installed TLT attribution workflow and retained holdout scatter](images/study-tlt-workflow.jpg)
 

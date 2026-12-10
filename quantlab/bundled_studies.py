@@ -61,13 +61,13 @@ def inventory():
         try:
             study = _study(identifier)
             workflow_names = (
-                ["Rate attribution", "News prediction", "Review original Fed statements"] if identifier == "tlt_news"
-                else ["CFTC wheat crowding prediction", "Purged nested Ridge walk-forward"] if identifier == "wheat_positioning"
-                else ["Segregated macro-news polarity prediction", "Unsegregated keyword-count control", "Review Guardian news polarity"] if identifier == "news_treasury_polarity"
-                else ["Shipping return prediction"]
+                ["Rate attribution", "News prediction", "Review original Fed statements", "C++20 TA-Lib, Crossover & NLP"] if identifier == "tlt_news"
+                else ["CFTC wheat crowding prediction", "Purged nested Ridge walk-forward", "C++20 TA-Lib, Boolean Gate & LightGBM"] if identifier == "wheat_positioning"
+                else ["Segregated macro-news polarity prediction", "Unsegregated keyword-count control", "Review Guardian news polarity", "C++20 NLP, TA-Lib & LightGBM"] if identifier == "news_treasury_polarity"
+                else ["Shipping return prediction", "C++20 TA-Lib, Crossover & LightGBM"]
             )
             examples.append({"id": identifier, "name": study["name"], "question": study["question"],
-                "summary": "Real retained observations; frozen chronological train/holdout comparison.",
+                "summary": "Real retained observations with chronological holdout tests and native C++20 TA-Lib, Logic, ML, and NLP graphs.",
                 "sources": [{"name": source["name"], "source_id": source["source_id"],
                              "role": ROLES[source["key"]]}
                             for source in study["sources"]],
@@ -75,7 +75,7 @@ def inventory():
                                 "The manual records the source coverage, price conventions and measured outcome of each test."],
                 "install_mode": "bundled_retained", "available": True,
                 "workflow_names": workflow_names,
-                "requirements": ["Built C++ engine", "Optional research runtime built in Settings for the short Python output step."]})
+                "requirements": ["Built C++20 engine (quantlab-core.exe)"]})
         except FileNotFoundError:
             continue
     return {"schema": "quantlab2.bundled-studies.v1", "examples": examples}
@@ -179,8 +179,8 @@ def recipe(study):
             "mappings": {"x": ["session_date"], "open": ["tlt_open"], "high": ["tlt_high"], "low": ["tlt_low"], "close": ["tlt_close"]},
             "options": {"title": "TLT actual OHLC · cash distributions are separate", "limit": 5000}}}, "Actual TLT price candles", x+360, -240)
         edge("prices", "dataset", "price_candles", "plot_data")
-    if len(nodes) > 20:
-        raise ValueError("Split this study into smaller graphs; the node limit is 20")
+    if len(nodes) > 100:
+        raise ValueError("Split this study into smaller graphs; the node limit is 100")
     return {"schema": "quantlab2.research-graph.v1", "name": study["name"], "hypothesis": study["question"] +
         "\nRETROSPECTIVE revised-data study; not an executable historical trading strategy.", "project_id": None,
         "nodes": nodes, "edges": edges, "layout": {"nodes": positions, "viewport": {"x": 30, "y": 30, "zoom": .5}}}
@@ -228,6 +228,153 @@ def _nested_recipe(study):
             "layout": {"nodes": positions, "viewport": {"x": 30, "y": 30, "zoom": .65}}}
 
 
+def _v2_analysis_recipe(identifier, study):
+    """Create a native C++20 v2 companion graph (TA-Lib, Logic, Control, Stats, LightGBM, NLP, Listener)."""
+    nodes, edges, positions = [], [], {}
+
+    def node(nid, operation, request, label, x, y):
+        nodes.append({"id": nid, "operation": operation, "request": request, "label": label})
+        positions[nid] = {"x": x, "y": y}
+
+    def edge(origin, port, target, input_port):
+        edges.append({"from": {"node": origin, "port": port}, "to": {"node": target, "port": input_port}})
+
+    sources = study["sources"]
+    for i, src in enumerate(sources):
+        node(src["key"], "dataset", {"dataset_id": "@" + src["key"]}, src["name"], 0, i * 200)
+
+    previous = sources[0]["key"]
+    for i, src in enumerate(sources[1:], 1):
+        key = src["key"]
+        jid = "join_" + key
+        node(jid, "prepare", {"dataset_id": None, "name": "Observation join · " + key,
+             "operations": [{"op": "observation_join", "dataset_id": None, "keys": ["event_time"], "prefix": key, "how": "inner"}]},
+             "Match observation date · " + key, i * 310, 60)
+        edge(previous, "dataset_id", jid, "dataset_id")
+        edge(key, "dataset_id", jid, "operations.0.dataset_id")
+        previous = jid
+
+    x0 = len(sources) * 310
+
+    if identifier == "shipping_brent":
+        node("brent_series", "logic", {"op": "series_extract", "params": {"column": "brent_usd_per_barrel", "timestamp_column": "event_time"}}, "Extract Brent Spot Series", 310, 420)
+        edge("oil", "dataset", "brent_series", "table")
+        node("ema_fast", "indicator", {"indicator": "ema", "params": {"period": 6}}, "TA-Lib EMA (6w)", 620, 320)
+        node("ema_slow", "indicator", {"indicator": "ema", "params": {"period": 16}}, "TA-Lib EMA (16w)", 620, 480)
+        node("rsi_14", "indicator", {"indicator": "rsi", "params": {"period": 14}}, "TA-Lib RSI (14w)", 620, 640)
+        edge("brent_series", "series", "ema_fast", "series")
+        edge("brent_series", "series", "ema_slow", "series")
+        edge("brent_series", "series", "rsi_14", "series")
+        node("cross_up", "logic", {"op": "crosses_above", "params": {}}, "EMA 6 Crosses Above EMA 16", 940, 380)
+        edge("ema_fast", "series", "cross_up", "a")
+        edge("ema_slow", "series", "cross_up", "b")
+        node("brent_stats", "stats", {"op": "descriptive", "params": {}}, "Boost.Math Descriptive Stats", 940, 640)
+        edge("rsi_14", "series", "brent_stats", "series")
+        node("log_cross", "listener_action", {"action": "log_event", "params": {"label": "Brent EMA Crossover", "message": "EMA(6) crossed above EMA(16) on retained Brent series"}}, "Log Crossover Signal", 1260, 380)
+        edge("cross_up", "boolean", "log_cross", "condition")
+        node("split", "data_op", {"op": "train_test_split", "params": {"test_ratio": 0.3, "shuffle": False}}, "Chronological 70/30 Split", x0, 60)
+        edge(previous, "dataset", "split", "table")
+        node("lgbm_fit", "ml", {"op": "train", "params": {"algorithm": "lightgbm_regressor", "n_estimators": 40, "max_depth": 3,
+             "features": ["shipping_shock", "weather.rainfall_100mm", "oil.brent_return"], "target": "oil.next_brent_return"}}, "LightGBM Regressor (C++20)", x0 + 310, 0)
+        edge("split", "train", "lgbm_fit", "table")
+        node("lgbm_pred", "ml", {"op": "predict", "params": {}}, "Predict Holdout (C++20)", x0 + 620, 60)
+        edge("lgbm_fit", "model", "lgbm_pred", "model")
+        edge("split", "test", "lgbm_pred", "table")
+        name = "Panama Brent · C++20 TA-Lib, Crossover & LightGBM"
+        hyp = "Native C++20 v2 workflow combining TA-Lib EMA/RSI, crossover logic, Boost.Math statistics, and LightGBM regression on retained shipping, weather, and Brent data."
+
+    elif identifier == "tlt_news":
+        node("tlt_series", "logic", {"op": "series_extract", "params": {"column": "tlt_close", "timestamp_column": "event_time"}}, "Extract TLT Close Series", 310, 480)
+        edge("prices", "dataset", "tlt_series", "table")
+        node("ema_12", "indicator", {"indicator": "ema", "params": {"period": 12}}, "TA-Lib EMA (12d)", 620, 380)
+        node("ema_26", "indicator", {"indicator": "ema", "params": {"period": 26}}, "TA-Lib EMA (26d)", 620, 530)
+        node("rsi_14", "indicator", {"indicator": "rsi", "params": {"period": 14}}, "TA-Lib RSI (14d)", 620, 680)
+        edge("tlt_series", "series", "ema_12", "series")
+        edge("tlt_series", "series", "ema_26", "series")
+        edge("tlt_series", "series", "rsi_14", "series")
+        node("cross_dn", "logic", {"op": "crosses_below", "params": {}}, "EMA 12 Crosses Below EMA 26", 940, 440)
+        edge("ema_12", "series", "cross_dn", "a")
+        edge("ema_26", "series", "cross_dn", "b")
+        node("gate_sig", "control", {"op": "gate", "params": {}}, "Condition Gate", 1250, 440)
+        edge("cross_dn", "boolean", "gate_sig", "condition")
+        edge("rsi_14", "series", "gate_sig", "value")
+        node("log_sig", "listener_action", {"action": "log_event", "params": {"label": "TLT Trend Signal", "message": "Evaluated TLT EMA(12)/EMA(26) trend gate"}}, "Log Trend Signal", 1550, 440)
+        edge("cross_dn", "boolean", "log_sig", "condition")
+        node("tlt_stats", "stats", {"op": "descriptive", "params": {}}, "Boost.Math Descriptive Stats", 940, 680)
+        edge("rsi_14", "series", "tlt_stats", "series")
+        node("fomc_docs", "dataset", {"dataset_id": "@news_documents"}, "24 Original FOMC Statements", 0, 780)
+        node("fomc_tfidf", "nlp", {"op": "tfidf", "params": {"text_column": "text", "max_features": 120, "top_k": 10}}, "Eigen TF-IDF Keywords (C++20)", 360, 780)
+        edge("fomc_docs", "dataset", "fomc_tfidf", "table")
+        name = "TLT & FOMC · C++20 TA-Lib, Crossover & NLP"
+        hyp = "Native C++20 v2 workflow running TA-Lib EMA/RSI, crossover condition gating, Boost.Math statistics, and Eigen TF-IDF analysis on retained TLT prices and FOMC statements."
+
+    elif identifier == "wheat_positioning":
+        node("weat_series", "logic", {"op": "series_extract", "params": {"column": "weat_adjusted_close", "timestamp_column": "event_time"}}, "Extract WEAT Close Series", 310, 420)
+        edge("wheat_prices", "dataset", "weat_series", "table")
+        node("rsi_14", "indicator", {"indicator": "rsi", "params": {"period": 14}}, "TA-Lib RSI (14w)", 620, 420)
+        edge("weat_series", "series", "rsi_14", "series")
+        node("rsi_low", "logic", {"op": "compare", "params": {"operator": "lt", "scalar": 45.0}}, "RSI < 45", 930, 420)
+        edge("rsi_14", "series", "rsi_low", "a")
+        node("crowd_series", "logic", {"op": "series_extract", "params": {"column": "managed_money_crowding_z", "timestamp_column": "event_time"}}, "Extract Crowding Z-Score", 310, 620)
+        edge("positioning", "dataset", "crowd_series", "table")
+        node("crowd_low", "logic", {"op": "compare", "params": {"operator": "lt", "scalar": -0.5}}, "Crowding Z < -0.5", 620, 620)
+        edge("crowd_series", "series", "crowd_low", "a")
+        node("both_cond", "logic", {"op": "and", "params": {}}, "Oversold AND Short-Crowded", 1230, 520)
+        edge("rsi_low", "boolean", "both_cond", "a")
+        edge("crowd_low", "boolean", "both_cond", "b")
+        node("branch", "control", {"op": "if_else", "params": {}}, "If / Else Signal Router", 1530, 520)
+        edge("both_cond", "boolean", "branch", "condition")
+        edge("crowd_series", "series", "branch", "if_true")
+        edge("rsi_14", "series", "branch", "if_false")
+        node("log_crowd", "listener_action", {"action": "log_event", "params": {"label": "Wheat Crowding Setup", "message": "Evaluated WEAT RSI + CFTC crowding boolean rule"}}, "Log Crowding Signal", 1830, 520)
+        edge("both_cond", "boolean", "log_crowd", "condition")
+        node("split", "data_op", {"op": "train_test_split", "params": {"test_ratio": 0.3, "shuffle": False}}, "Chronological 70/30 Split", x0, 60)
+        edge(previous, "dataset", "split", "table")
+        node("lgbm_fit", "ml", {"op": "train", "params": {"algorithm": "lightgbm_regressor", "n_estimators": 50, "max_depth": 3,
+             "features": ["managed_money_crowding_z", "plains_weather.plains_drought_anomaly", "wheat_prices.lag_weat_return"], "target": "wheat_prices.next_4w_weat_return"}}, "LightGBM Regressor (C++20)", x0 + 310, 0)
+        edge("split", "train", "lgbm_fit", "table")
+        node("lgbm_pred", "ml", {"op": "predict", "params": {}}, "Predict Holdout (C++20)", x0 + 620, 60)
+        edge("lgbm_fit", "model", "lgbm_pred", "model")
+        edge("split", "test", "lgbm_pred", "table")
+        node("anom", "ml", {"op": "anomaly_detection", "params": {"contamination": 0.05, "features": ["managed_money_crowding_z", "plains_weather.plains_drought_anomaly"]}}, "Eigen Anomaly Detection", x0 + 310, 200)
+        edge(previous, "dataset", "anom", "table")
+        name = "Wheat Crowding · C++20 TA-Lib, Boolean Gate & LightGBM"
+        hyp = "Native C++20 v2 workflow combining TA-Lib RSI, boolean AND / If-Else control flow, Eigen anomaly detection, and LightGBM regression on retained CFTC wheat, Kansas drought, and WEAT data."
+
+    else:
+        node("tlt_series", "logic", {"op": "series_extract", "params": {"column": "tlt_adjusted_close", "timestamp_column": "event_time"}}, "Extract TLT Adj Close", 310, 400)
+        edge("tlt_prices", "dataset", "tlt_series", "table")
+        node("ema_9", "indicator", {"indicator": "ema", "params": {"period": 9}}, "TA-Lib EMA (9w)", 620, 320)
+        node("ema_21", "indicator", {"indicator": "ema", "params": {"period": 21}}, "TA-Lib EMA (21w)", 620, 480)
+        edge("tlt_series", "series", "ema_9", "series")
+        edge("tlt_series", "series", "ema_21", "series")
+        node("cross_up", "logic", {"op": "crosses_above", "params": {}}, "EMA 9 Crosses Above EMA 21", 930, 400)
+        edge("ema_9", "series", "cross_up", "a")
+        edge("ema_21", "series", "cross_up", "b")
+        node("pol_series", "logic", {"op": "series_extract", "params": {"column": "news_polarity_28d", "timestamp_column": "event_time"}}, "Extract 28d News Polarity", 310, 620)
+        edge("macro_news", "dataset", "pol_series", "table")
+        node("pol_trig", "listener_action", {"action": "threshold_trigger", "params": {"operator": "gt", "threshold": 0.1}}, "Polarity > 0.10 Trigger", 620, 620)
+        edge("pol_series", "series", "pol_trig", "value")
+        node("log_pol", "listener_action", {"action": "log_event", "params": {"label": "Guardian Polarity Signal", "message": "Evaluated Guardian macro-news polarity threshold"}}, "Log Polarity Signal", 930, 620)
+        edge("pol_trig", "triggered", "log_pol", "condition")
+        node("docs", "dataset", {"dataset_id": "@news_documents"}, "200 Guardian Business Articles", 0, 780)
+        node("tfidf", "nlp", {"op": "tfidf", "params": {"text_column": "text", "max_features": 150, "top_k": 10}}, "Eigen TF-IDF (C++20)", 360, 780)
+        edge("docs", "dataset", "tfidf", "table")
+        node("split", "data_op", {"op": "train_test_split", "params": {"test_ratio": 0.3, "shuffle": False}}, "Chronological 70/30 Split", x0, 60)
+        edge(previous, "dataset", "split", "table")
+        node("lgbm_fit", "ml", {"op": "train", "params": {"algorithm": "lightgbm_regressor", "n_estimators": 50, "max_depth": 3,
+             "features": ["news_polarity_28d", "treasury_rates.change_20y_pp", "tlt_prices.lag_tlt_return"], "target": "tlt_prices.next_2w_tlt_return"}}, "LightGBM Regressor (C++20)", x0 + 310, 0)
+        edge("split", "train", "lgbm_fit", "table")
+        node("lgbm_pred", "ml", {"op": "predict", "params": {}}, "Predict Holdout (C++20)", x0 + 620, 60)
+        edge("lgbm_fit", "model", "lgbm_pred", "model")
+        edge("split", "test", "lgbm_pred", "table")
+        name = "Guardian Macro News · C++20 NLP, TA-Lib & LightGBM"
+        hyp = "Native C++20 v2 workflow combining Eigen TF-IDF, TA-Lib EMA crossovers, threshold listener triggers, and LightGBM regression on retained Guardian news, DGS20, and TLT data."
+
+    return {"schema": "quantlab2.research-graph.v1", "name": name, "hypothesis": hyp, "project_id": None,
+            "nodes": nodes, "edges": edges, "layout": {"nodes": positions, "viewport": {"x": 30, "y": 30, "zoom": .6}}}
+
+
 def _build_bundle(identifier):
     study = _study(identifier)
     additional = []
@@ -270,6 +417,7 @@ def _build_bundle(identifier):
                     "negative_terms": study["news"]["negative_terms"]}}],
             "edges": [{"from": {"node": "documents", "port": "dataset_id"}, "to": {"node": "extract", "port": "dataset_ids.0"}}],
             "layout": {"nodes": {"documents": {"x": 0, "y": 0}, "extract": {"x": 380, "y": 0}}, "viewport": {"x": 50, "y": 100, "zoom": .9}}}})
+    additional.append({"key": "v2_cpp_analysis", "graph": _v2_analysis_recipe(identifier, study)})
     result = {"schema": SCHEMA, "id": identifier, "study": study, "graph": recipe(primary), "additional_graphs": additional}
     result["content_sha256"] = digest(result)
     return result

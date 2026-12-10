@@ -137,7 +137,8 @@ def run_logic_node(operation: str, inputs: dict[str, Any], params: dict[str, Any
                 # Scalar compare
                 a_arr = [a_sc]
                 res = native.run("logic_compute", {"operation": "compare", "operator": cmp_op, "a": a_arr, "scalar": b_sc})
-                return {"kind": "boolean", "value": bool(res.get("last_value", False)), "engine": res.get("engine")}
+                val = bool(res.get("last_value", False))
+                return {"kind": "boolean", "value": val, "last_value": val, "engine": res.get("engine")}
         payload: dict[str, Any] = {"operation": "compare", "operator": cmp_op, "a": a_arr}
         if b_in is not None:
             b_arr, b_sc, _ = _to_series_values(b_in)
@@ -188,7 +189,8 @@ def run_logic_node(operation: str, inputs: dict[str, Any], params: dict[str, Any
         res = native.run("logic_compute", payload)
         if bop in {"any", "all"} or scalar_mode:
             val = res.get("result") if bop in {"any", "all"} else res.get("last_value")
-            return {"kind": "boolean", "value": bool(val), "true_count": res.get("true_count", 0), "engine": res.get("engine")}
+            bval = bool(val)
+            return {"kind": "boolean", "value": bval, "last_value": bval, "true_count": res.get("true_count", 0), "engine": res.get("engine")}
         res["kind"] = "series"
         res["name"] = f"bool_{bop}"
         res["timestamps"] = ts or list(range(len(res.get("values", []))))
@@ -213,7 +215,7 @@ def run_logic_node(operation: str, inputs: dict[str, Any], params: dict[str, Any
             payload["scalar"] = float(p.get("scalar", 0.0))
         res = native.run("logic_compute", payload)
         if scalar_mode:
-            return {"kind": "number", "value": res.get("last_value"), "engine": res.get("engine")}
+            return {"kind": "number", "value": res.get("last_value"), "last_value": res.get("last_value"), "engine": res.get("engine")}
         res["kind"] = "series"
         res["name"] = f"arith_{aop}"
         res["timestamps"] = ts or list(range(len(res.get("values", []))))

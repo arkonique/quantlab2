@@ -13,29 +13,12 @@ synthetic comparisons.
 
 ## Four real-source studies: install, test and inspect
 
-1. Open **Workflow → Templates → Bundled studies** at the bottom of the node
-   library, or **Open bundled study** on an empty canvas. Select one of the four
-   real-data studies:
-   - **Wheat · Managed-money crowding & Kansas weather vs WEAT** (structured
-     alternative-data edge: CFTC COT + Open-Meteo ERA5 + Tiingo `WEAT`, holdout
-     OOS R² `+13.70%`, Clark-West `p = 0.0308`, `edge_supported = true`).
-   - **News · Segregated Guardian polarity vs TLT** (unstructured alternative-data
-     edge: 4,400 Guardian articles with segregated positive/negative lexicons +
-     FRED `DGS20` + Tiingo `TLT`, holdout OOS R² `+4.08%`, Clark-West `p = 0.0443`,
-     `edge_supported = true`, contrasted with a companion unsegregated keyword-count
-     control that fails).
-   - **TLT · Rate attribution & Fed statements** (contemporaneous rate attribution
-     + negative-control next-session statement count).
-   - **Shipping · Maritime activity vs Brent** (negative-control maritime study).
-   Read each study's retained sources, date coverage, question, and clock notes before installing it.
-2. Choose **Install & open study**. The app creates local datasets and a populated
-   saved graph. Your previous draft is preserved. There is no provider fetch,
-   key prompt or automatic graph execution.
-   TLT installs five datasets and three graphs. Use **Saved graphs…** to switch
-   between **TLT · rate and price attribution**, **TLT · incremental news
-   prediction** and **TLT · review original Fed statements**. Shipping installs
-   three datasets and a single 17-node graph.
-   **••• → Restore previous draft** returns to the work you left.
+1. Open **Projects** in the navigation rail and locate **Bundled end-to-end studies** at the top of the page (or open **Research → Templates → Bundled studies**). Select one of the four real-data studies:
+   - **Wheat · Managed-money crowding & Kansas weather vs WEAT** (`wheat_positioning`): CFTC COT + Open-Meteo ERA5 + Tiingo `WEAT`, holdout OOS R² `+13.70%`, Clark-West `p = 0.0308`, `edge_supported = true`, plus purged nested Ridge CV and a 17-node C++20 TA-Lib/Boolean Gate/LightGBM graph.
+   - **News · Segregated Guardian polarity vs TLT** (`news_treasury_polarity`): 4,400 Guardian articles with segregated positive/negative lexicons + FRED `DGS20` + Tiingo `TLT`, holdout OOS R² `+4.08%`, Clark-West `p = 0.0443`, `edge_supported = true`, plus an unsegregated keyword-count negative control, 200-article review, and a 17-node C++20 NLP/TA-Lib/LightGBM graph.
+   - **TLT · Rate attribution & Fed statements** (`tlt_news`): contemporaneous rate attribution, negative-control next-session statement count, FOMC statement review, and a 17-node C++20 TA-Lib/Crossover/NLP graph.
+   - **Shipping · Maritime activity vs Brent** (`shipping_brent`): negative-control maritime study plus a 15-node C++20 TA-Lib/Crossover/LightGBM graph.
+2. Click **Install & Open Project** to install all datasets, create the linked project, and display every linked graph under **Linked Research graphs** with one-click **Open on Canvas** buttons (or click **Open C++20 Graph** directly to run the native C++20 graph immediately without Docker). Installation never fetches providers or executes graphs automatically.
 3. For the included output-formatting Python node, build the optional image in
    **Projects → Code → Build research runtime** using an existing Docker Linux
    engine. The supplied code only packages native prediction/contribution output
@@ -269,7 +252,7 @@ exercises later in this workbook retain their original scope.
 
 ## First canvas: retained data to a visible result
 
-1. Open **Workflow → New** and enter a graph name beginning **SIMULATED** when
+1. Open **Research → New** and enter a graph name beginning **SIMULATED** when
    using invented inputs. In **Project**, write the question and rejection rule.
 2. Add **Saved dataset** and select a retained table, or **Import file**.
    Keep publication unknown unless the source supplies evidence. A

@@ -1,751 +1,433 @@
 # QuantLab2 user manual
 
-This manual covers QuantLab2 Desktop (`QuantLab2.exe`), Terminal CLI, background Windows Signal Listener (`quantlab-listener.exe`), and the Python SDK. **Research** is the primary visual workspace, with **Listeners** directly beneath it in the navigation rail. See the [research manual](RESEARCH_MANUAL.md) for study design, the [reference](REFERENCE_MANUAL.md) for method/source contracts, and [limitations](LIMITATIONS.md) for system boundaries.
+This manual covers QuantLab2 Desktop (`QuantLab2.exe`), Terminal CLI (`python -m quantlab`), the C++20 Windows Signal Listener service (`quantlab-listener.exe`), and the local Python SDK. See the [research manual](RESEARCH_MANUAL.md) for study design, the [reference manual](REFERENCE_MANUAL.md) for complete model/source/CLI contracts, the [tutorial workbook](TUTORIAL_WORKBOOK.md) for guided exercises, the [custom nodes guide](pdf/CUSTOM_NODES_GUIDE.pdf) for extending the node library, and [limitations](LIMITATIONS.md) for scope boundaries.
 
-## Installation, C++20 Libraries, User Data Folder & Compute Budget
+## 1. Installation, workspace and compute engine
 
-During Windows installation (`Install-QuantLab2.ps1`), QuantLab2 configures and verifies:
+### Windows installer and C++20 libraries
 
-1. **Native C++20 Libraries**: Automatically verifies and installs required native C++20 runtime libraries alongside `quantlab-core.exe` (`opencv_world4120.dll`, `lib_lightgbm.dll`, `onnxruntime.dll`, and Visual C++ Redistributable), complementing statically linked **Eigen 3.4**, **Boost.Math 1.87**, and **TA-Lib 0.6.4**.
-2. **User Data Folder** (defaulting to `%LOCALAPPDATA%\QuantLab2\state`): stores your
-   `saves`, `cache` (including compiled C++20 custom-node binaries), `.env` file,
-   `custom_nodes`, `workflows`, `listeners`, `config`, `exports`, `blobs`, and `engines`
-   separately from the versioned application install. Upgrades preserve your user data untouched.
-3. **Compute Engine Budget**: configures **Max CPU Threads** (OpenMP), **Max Allowed Memory (MB)**,
-   and **GPU Acceleration** (DirectCompute D3D11 HLSL supporting AMD Radeon, NVIDIA, and Intel GPUs,
-   or CPU Only) in `<UserData>\config\compute.json`. Adjust these at any time under **Setup → Compute Engine, GPU & C++20 Compiler**.
-4. **Toolchains**: checks for **Python 3.12+**, **MSVC C++20 Build Tools**, and **Microsoft Edge WebView2 Runtime**, providing official download links when missing, plus an optional checkbox to install **Cython**.
+Run the Windows installer (`QuantLab2-setup.exe` or `Install-QuantLab2.ps1`) as your own user. No administrator account is required. The installer installs:
 
-## Node-Based Signal Listeners & Native Windows Notifications
+1. **Applications**: QuantLab2 Desktop (`QuantLab2.exe`), the native C++20 compute engine (`quantlab-core.exe`), the detached Windows background listener daemon (`quantlab-listener.exe`), and the **QuantLab2 Terminal** launcher.
+2. **Native C++20 libraries**: Automatically verifies and installs the required runtime libraries alongside `quantlab-core.exe` (`opencv_world4120.dll`, `lib_lightgbm.dll`, `onnxruntime.dll`, and Microsoft Visual C++ Redistributable), paired with statically linked **Eigen 3.4**, **Boost.Math 1.87**, and **TA-Lib 0.6.4**.
+3. **Private Python environment and toolchains**: Configures an isolated Python 3.12+ environment, checks for **Microsoft Edge WebView2 Runtime** and **MSVC C++20 Build Tools**, and offers an optional checkbox to install **Cython**.
+4. **Optional IBKR Client Portal Gateway**: Unchecked by default on a new install. Selecting it downloads Gateway and a private Java runtime, generates a private localhost certificate and pin, and enables IBKR without changing Windows certificate stores or Registry entries. On reinstall, **Keep existing IBKR choice** preserves your current setting.
 
-Open **Listeners** (second item in the navigation rail) to build and schedule node-based signal listeners:
+For a source checkout, run `./scripts/build-core.ps1`, `./scripts/build-desktop.ps1`, and `./scripts/build-listener.ps1`, then verify the environment with `python -m quantlab doctor`.
 
-- **Listener Canvas**: Wire any data source, saved dataset, technical indicator, statistical test, ML model prediction, computer vision detector, NLP analysis, or logic/control-flow node into trigger and output nodes (**Threshold Trigger**, **Condition Gate**, **Windows Notification**, **Log Event**, **Webhook Dispatch**).
-- **Starter Templates**: Optional secondary menu loads editable starter graphs (EMA Crossover, Numeric Threshold, Anomaly Monitor, Vision Detection) directly onto the canvas.
-- **Deploy & Background Service**: Click **Deploy Listener** on the canvas toolbar to set a poll interval and cooldown. The detached Windows background service (`build/quantlab-listener.exe`) evaluates scheduled graphs and sends native Windows notifications registered under the **QuantLab2** AppUserModelID (`QuantLab2.Desktop`).
+### User data folder
 
-![Signal Listeners studio and background service controls](images/listeners-dashboard.png)
-
-## Start in Research
-
-Open **Research** in the auto-collapsing navigation rail. Add nodes from **Node library** and connect color-coded typed sockets. Every port enforces its data type (`Table`, `Series`, `OHLCV`, `Float`, `Int`, `Bool`, `Text`, `Array`, `Image`, `Model`, `Plot`, `Signal`): incompatible sockets dim while dragging and reject invalid connections (for example, a `Table` cannot feed a `Plot` output or a `Series`-only technical indicator without `Series Extract`). Select a node to edit its controls in **Inspector**. Graphs support up to **100 nodes** and **500 edges**.
-
-Use **Import custom node** in the library header to import a Python or C++ function file, or place it in `<UserData>\custom_nodes` and click **Rescan folder**. See the [custom-node guide](../CUSTOM_NODES.md) for examples and supported types.
-
-The left library organizes nodes into balanced divisions: **Data Sources** (connectors plus **Saved Dataset**), **Data Engineering**, **Logic & Control Flow** (`AND`/`OR`/`NOT`/`XOR`, comparisons, crossovers, arithmetic, `If / Else`, `Switch`, `Condition Gate`, `For Each`, `While Loop`), **Technical Analysis** (105+ C++20 TA-Lib & Eigen indicators), **Statistics & Econometrics**, **Machine Learning & AI**, **Computer Vision & Imagery** (object detection, auto-labeling, segmentation, contours, morphology, optical flow, spectral indices), **Natural Language & Text**, **Quantitative Finance**, **Visualizations**, and **Code & Custom**. Search names or categories, star frequent nodes for **Favorites**, and use **Filters** to narrow by division or include paid/BYO providers.
-Credentials and permitted-use settings remain in **Connections / keys**.
-
-Double-click empty canvas space, or choose **Add node**, to open quick search.
-Use arrow keys to choose a result, Enter to insert it, and Escape to close.
-You can also drag a socket's cable onto empty canvas space: search results are
-limited to compatible nodes, and choosing one inserts and connects it. Choose
-the input or output if several sockets match. Escape cancels without changing
-the graph. Insertion does not fetch data or run a model. The center holds the
-canvas; drag nodes to arrange it, pan/zoom, or use its controls and minimap.
-The right inspector edits the selected node. The bottom **Data**, **Chart**,
-**Runs** and **Project** tabs inspect retained results. Resize the panels with
-their dividers; **Inspector** hides or restores that panel. **Undo / Redo**
-change the graph draft. They do not undo a completed fetch, saved result or paper
-transaction.
-
-A successful run opens its final saved plot in **Chart**. You can reopen a
-completed plot with **Open chart** in **Runs**. Moving nodes, panning or zooming
-does not invalidate its calculation; the output still names the revision that
-produced it. Changing inputs, field mappings or connections marks it as prior
-output until you run the edited graph.
-
-For a first graph:
-
-1. Choose **Saved dataset**, then select an existing snapshot in its inspector.
-   Alternatively add a source and edit its declared request fields, or use
-   **Import file**. Provider credentials belong in **Connections / keys**.
-2. Add **Select fields**, **Filter records**, **Returns / labels**, **Lagged rolling
-   feature** or another preparation tool. Drag the first node's **Data** output
-   to its dataset input. Choose fields from the connected snapshot.
-3. Add a model. For a supported source-bound method choose **Use a saved research
-   dataset**, then connect Data. Select the actual value/feature, target and
-   clock fields. Model-specific contracts, currencies and calibration parents
-   still apply; every numerical method does not accept the same table.
-4. Open **Visualizations**, then choose a preset under **2D plots**,
-   **Financial charts**, **3D plots**, **Maps & globes**, **Hierarchy & flows**,
-   **Images & rasters** or **Tables**. Connect Data and select mappings.
-   One Data wire carries the dataset and its source hashes together.
-5. Name the graph and write its hypothesis under **Project**. **Save** retains an
-   immutable revision. An incomplete draft can be saved; **Check** identifies
-   missing controls and incompatible connections.
-6. Choose **Run graph**, or **Save & run** when the draft changed. Fetches,
-   calculations and built-in extraction occur only after this explicit action.
-   Inspect the saved node statuses and warnings under **Runs** before interpreting
-   a result. Failure stops dependent steps; opening a graph does not rerun it.
-
-The palette's **Templates** menu offers **Company evidence**, **Factor
-comparison** and **Public records → map**. A template is a wiring aid with
-unfinished inputs or hypothetical method parameters, not a validated hypothesis
-or a download of every required dataset. Replace its inputs and inspect units,
-publication clocks and numerical assumptions before running.
-
-### Install a populated real-source study
-
-Open **Workflow → Templates → Bundled studies** at the bottom of the node
-library. On an empty canvas, choose **Open bundled study** instead. Select the TLT
-rates/news/currency study or Panama shipping/weather/Brent study and inspect its
-sources, fixed split and limitations. Choose **Install & open study** to create
-local source datasets and a saved populated graph. It preserves your current
-draft and makes no provider request. No API keys are needed for the included
-retained snapshots. This differs from the unfinished wiring templates above.
-
-TLT installs five datasets and three workflows. The initial **TLT · rate and
-price attribution** tests the contemporaneous relationship. Under **Saved
-graphs…**, select **TLT · incremental news prediction** for the separate future
-return test or **TLT · review original Fed statements** for its 24-document
-text preview. Each graph runs only when you choose **Run graph**. The shipping
-example installs three datasets and one 17-node workflow.
-The TLT attribution and news-prediction workflows each have 20 nodes, including
-a candlestick view of retained actual OHLC prices. Its distribution-adjusted
-return target is separate from the raw OHLC display.
-Use **••• → Restore previous draft** to return to the draft you left when
-opening the study.
-
-![20-node TLT attribution workflow and saved 247-observation holdout scatter](images/study-tlt-workflow.jpg)
-
-These study graphs contain a short supplied Python step to arrange native
-prediction/contribution outputs into a chartable table. Build the optional
-research image under **Projects → Code → Build research runtime** using an
-existing Docker Linux engine before running it. You do not have to write that
-step. Native C++ supplies the model fit, frozen-coefficient predictions and
-metrics; missing runtime remains an explicit failure.
-
-Return to the installed graph and choose **Run graph**. Inspect completed nodes
-under **Runs**, then the retained **Data / Chart** outputs and baseline/augmented
-holdout comparison. **Reproduce** replays its saved workflow. Installation,
-opening and replay do not silently collect newer data or change provider keys.
-Select a scatter, timeline, table or waterfall output node to inspect its saved
-view. The contribution waterfall is for the first holdout observation, fixed
-by date rather than selected for a favorable result.
-
-![First held-out TLT observation model contributions](images/study-tlt-contributions.jpg)
-
-![742 retained TLT OHLC observations mapped to a candlestick chart](images/study-tlt-candles.jpg)
-
-In **TLT · review original Fed statements**, run **Extract terms and numbers**
-to inspect the original text and numeric candidates. The passage **0 to 1/4
-percent** has an upper value of **0.25 percent**. Select **High · 0.25** and the
-reviewed **percent** unit for `federal_funds_upper_bound`; entity/date evidence
-remain **Unassigned** until reviewed. Checking a candidate is a review
-selection, not publication of a financial fact.
-
-![Retained Fed statement showing the 0 to 1/4 percent source span](images/study-tlt-news-source.jpg)
-
-![Reviewed High 0.25 percent range selection with unassigned entity/date evidence](images/study-tlt-news.jpg)
-
-![17-node Panama shipping, weather, and Brent workflow with 52-observation holdout scatter](images/study-shipping-workflow.jpg)
-
-![Expanded 52-observation shipping holdout scatter](images/study-shipping-holdout.jpg)
-
-The study nodes labelled **Match observation date** (`observation_join`) align exact observation keys,
-not historical availability. The explicit retrospective model mode permits a
-descriptive fit while retaining unknown publication clocks. The separate strict
-clock check remains ineligible for a historical trading claim. Follow the
-[two-study workbook](TUTORIAL_WORKBOOK.md) before interpreting any coefficient,
-forecast error or currency contribution. The studies place no orders.
-The retained tests support the expected contemporaneous TLT/rate association;
-the fixed news and shipping predictive extensions did not improve their
-held-out error comparisons. See the workbook's measured results and the
-[validation receipt](../evidence/multisource-studies-validation.json).
-
-### Run one node, reopen and export a graph
-
-**Run node + inputs** runs the selected node and its prerequisites. An upstream
-Fetch node therefore makes a fresh request. **Use saved inputs** runs only that
-node using completed, verified predecessor outputs from a retained run of the
-same graph revision. It rejects missing, failed or stale predecessors. Select
-the intended **Runs → Saved runs…** entry first; do not assume an earlier result belongs
-to edited parameters. Prior-revision output is labelled as such.
-
-**Saved graphs…** reopens a recipe. Its saved revisions retain the request
-values, wires and layout. **Saved revision** selects an older version; saving
-requires the current revision identity so concurrent edits do not silently
-overwrite one another. Changing a model control creates new research work;
-previous calculations remain retained. The **Runs** tab can reopen older graph
-runs and **Reproduce** their frozen workflows without provider requests.
-
-Use **••• → Export saved graph** for an exact saved recipe and hash, and
-**Import graph** to verify and copy one into this workspace. An export contains
-the supplied recipe, not copies of its datasets or provider credentials. Choose
-local retained inputs when their original IDs do not exist. Import clears a
-foreign project link unless a local one is explicitly supplied. Code and other
-literal user content stay in the recipe: do not embed secrets in them.
-
-Each graph supports at most **20 nodes**. Use separate saved preparation and
-analysis graphs when a study is larger, connecting them through explicitly
-selected retained datasets. A source snapshot is never replaced just because
-a newer download exists. [Graph contract](../RESEARCH_GRAPHS.md).
-
-### Text, imagery and combined evidence without custom code
-
-For a filing or imported document, connect **Saved dataset → Extract document
-text**. Choose pages and inspect their source evidence. Connect its output, or
-a news table, to **Text features / review**; select top-level text fields,
-company aliases and counted terms. Run the preview, inspect each sentence,
-number, currency, unit, range and date/entity evidence, then explicitly publish
-the selected features. **Per-document word / term / company counts** supplies
-built-in numeric features as well. A new preview never automatically approves
-its candidates. Nearby company names do not establish issuer exposure or a
-fiscal quarter.
-
-![Text review: selecting a quantity and reviewing feature name, unit, entity, and date evidence](images/workflow-text-review.png)
-
-For numeric satellite work, obtain compatible retained spectral AOIs, then use
-**Spectral band summary** or **NDVI + quality mask**. NDVI requires calibrated
-Sentinel-2 B04/B08 from the same scene and grid; optional SCL screening uses
-declared classes and matching nearest-neighbor data. Inspect valid/excluded
-pixels, units and acquisition/publication clocks. A thumbnail, GIBS color image
-or uncalibrated band is not interchangeable with reflectance. A vegetation
-statistic is not a count of cars or evidence of a retailer's sales.
-
-![Retained Sentinel-2 B04, B08, and SCL inputs connected to NDVI](images/workflow-raster-join.png)
-
-**Assert entity / feature labels** adds only reviewed text labels and their
-evidence/knowledge clocks. It cannot overwrite numeric measurements or original
-publication times. **Join by available time** aligns eligible entity features
-to decision rows. Follow a join with **Rename fields** to keep its `features`
-under a distinct name before joining another source. Unknown or later source
-or assertion clocks remain ineligible for earlier decisions. The
-[workbook](TUTORIAL_WORKBOOK.md) gives the complete cross-source sequence.
-
-Built-in PDF and raster extraction use the fixed offline research runtime.
-When needed, open **Projects → Code** and explicitly **Build research runtime**
-using an already installed Docker Linux engine. No custom script is required
-for those built-ins. The app does not install Docker, alter OS settings or use
-a host-execution fallback. Saving graphs, inspecting data and running ordinary
-native numerical methods do not require building that image.
-
-## First launch, tour and manuals
-
-After setup and session sign-in dialogs are finished or deliberately deferred,
-the app asks whether you want the complete tour. The tour panel shows the
-current topics, step count and estimated reading time from the installed
-content. Running models, registering for keys and collecting real data take
-additional time; the guide does not perform those actions automatically.
-
-Choose **Start tour**, **Not now** or **Don't show again**. The nonmodal guide
-leaves the app usable. **Back / Next** walks the steps; **Topic / Step** jumps to
-a specific subject. Model steps select a hypothetical sample and source steps
-select a catalog entry. They never execute a model, fetch a provider, book a
-paper event or place an order. **Minimize** folds the guide; **Pause** saves the
-current step and visits in this workspace. Reopen **Help / Tour** to resume,
-revisit or restart. A declined/completed tour does not automatically reopen.
-
-Use **Manuals** in the sidebar or **Help / Tour → Manuals** to read the bundled
-manuals. **Download Markdown** saves the full selected manual, including the
-complete model/source/terminal reference. Terminal equivalents are `manuals`
-and `manual user --output NEW_FILE.md`.
-
-## Install, launch and choose a workspace
-
-Run the Windows installer as your own user. It installs the desktop application (`QuantLab2.exe`),
-background signal listener (`quantlab-listener.exe`), and terminal launcher, along with a private Python
-environment. **User content** has its own text field and **Browse...** button.
-Choose the folder for saved research, workflows, custom nodes, `.env`, API
-configuration and local state. The default is `%LOCALAPPDATA%\QuantLab2\state`;
-updates preserve the selected folder. Keep a verified backup before updating.
-
-The selected folder contains:
+During installation, choose a **User content** folder (default: `%LOCALAPPDATA%\QuantLab2\state`). User data is stored separately from the versioned application install so upgrades preserve your work. Keep a verified backup before upgrading.
 
 | Location | Contents |
 | --- | --- |
-| `registry.sqlite3`, `blobs/` | Saved projects, workflows, datasets, run receipts and encrypted connection records |
-| `saves/`, `workflows/`, `exports/` | Folders for your saved and exported files |
-| `custom_nodes/` | Imported custom-node source and metadata |
-| `config/imports/` | Private copies of explicitly imported API setup files and their environment values |
-| `.env` | Your local API environment file, when supplied; existing contents are never replaced by setup |
-| `engines/`, `research-runtime/` | Retained native engines and the research-runtime receipt for this home |
+| `registry.sqlite3`, `blobs/` | Saved projects, graphs, datasets, run receipts and encrypted connection records |
+| `saves/`, `workflows/`, `exports/` | Saved and exported workspace files |
+| `custom_nodes/` | Imported Python and C++20 custom-node sources and metadata |
+| `listeners/` | Deployed signal listener definitions and evaluation history |
+| `config/` | Compute engine budget (`compute.json`) and private copies of imported API setup files |
+| `.env` | Local API environment file when supplied; existing contents are never overwritten |
+| `engines/`, `research-runtime/` | Retained native engine receipts and optional Docker research-runtime receipts |
 
-Selecting an existing folder reuses its saved state. A new folder starts a
-separate home; setup does not move or delete the previous folder's contents.
-Application versions keep their own recorded home. To change a previously
-installed version's home, use a separate install location rather than replacing
-its launch settings. The desktop, listener, and terminal launchers use the same
-selection. Explicit terminal `--home` or launcher `-HomeDirectory` options can
-open another home for a separate session.
+Desktop, Listener, and Terminal launchers share the selected user data folder. To open a separate workspace for a single session, pass global `--home` before any CLI subcommand (`python -m quantlab --home "D:/Research/state" doctor`) or `-HomeDirectory` to the launcher.
 
-For a file-based API setup import, `<home>/.env` takes precedence over the
-config's referenced environment file. If the chosen home has no `.env`, setup
-uses the explicitly referenced file; a source checkout can also fall back to its
-project `.env` when no reference is given. A dry run writes no setup copies.
-Browser imports accept an uploaded environment file rather than reading a
-config-supplied path on the computer. Do not publish or share the private
-`config/` folder or `.env`.
+### Compute engine, GPU and C++20 compiler settings
 
-The **IBKR Client Portal Gateway** installer option is optional and unchecked
-for a new installation. Select it to download Gateway and a private Java runtime,
-generate its private localhost certificate and Python certificate pin, and
-enable IBKR. It changes no Windows certificate store or Registry settings and
-adds no service, scheduled task or autorun entry. No administrator account is
-needed. QuantLab2 starts this managed Gateway when the
-connection is enabled; you still complete IBKR login and MFA yourself.
+During installation or at any time under **Setup → Compute Engine, GPU & C++20 Compiler**, configure `<UserData>\config\compute.json`:
 
-Leave the option off to use QuantLab2 without IBKR. On a reinstall, **Keep
-existing IBKR choice** preserves the current setting. Uncheck that control to
-change the choice: an unchecked **Use IBKR** disables it without deleting saved
-connection settings or keys. Disabled IBKR connections do not request sign-in
-or start the managed Gateway. An unattended upgrade keeps the existing choice
-unless an IBKR option is supplied. Rerun the installer with IBKR selected to
-install the managed runtime later.
+- **Max CPU Threads**: OpenMP thread limit for C++20 array, indicator, statistics, and ML operations.
+- **Max Allowed Memory (MB)**: Memory budget enforced for compute workloads.
+- **GPU Acceleration**: Select **DirectCompute (D3D11 HLSL)** for AMD Radeon, NVIDIA, or Intel GPUs, or **CPU Only**.
+- **C++20 Compiler**: Inspect detected MSVC / Clang toolchains used for compiling C++20 custom nodes and Python-to-C++20 transpiled nodes.
 
-Open **QuantLab2** for the desktop application, or **QuantLab2 Terminal** for the command
-environment. Both interfaces use the selected local state. Scheduled local work requires a service or continuous worker
-to remain running.
+### First launch, guided tour and bundled manuals
 
-QuantLab2 Desktop requires Microsoft WebView2 Runtime. If missing, the startup dialog links
-to Microsoft's installer. The backend chooses an available loopback port and
-uses a one-use launch ticket privately. Never share a launch URL, service token,
-state backup, or API configuration file.
+QuantLab2 Desktop requires Microsoft Edge WebView2 Runtime. On startup, the local service binds a loopback port using a private one-use launch ticket. Never share a launch URL, service token, state backup, or `.env` file.
 
-For a source checkout, run `./scripts/build-core.ps1` and
-`./scripts/build-desktop.ps1`, then use the project launcher. `python -m quantlab
-doctor` checks native and solver availability. Global `--home` precedes the
-subcommand: `python -m quantlab --home "D:/Research/state" doctor`.
+After initial setup finishes or is deferred, QuantLab2 offers the interactive guided tour. Choose **Start tour**, **Not now**, or **Don't show again**. The nonmodal guide leaves the app interactive, supports **Back / Next**, **Topic / Step**, **Minimize**, and **Pause**, and never executes models, fetches providers, or places orders. Reopen it at any time from **Help / Tour** in the top bar.
 
-## First-run source wizard
+Open **Manuals** in the navigation rail (or **Help / Tour → Manuals**) to read or download Markdown copies of all bundled manuals. CLI equivalents are `python -m quantlab manuals` and `python -m quantlab manual user --output USER_MANUAL.md`.
 
-1. Select the sources you actually intend to use. Filter/search the catalog;
-   free access can still require a personal API key.
-2. For each selected source, supply the displayed required fields. Optional
-   keys can improve a provider limit, but the source contract remains the
-   authority. Registration links lead to the provider's site.
-3. Configure browser sign-in instructions when a feed requires an interactive
-   session. Do not paste browser cookies or brokerage passwords into key fields.
-4. Confirm the displayed personal research, storage and display permissions.
-   A public endpoint does not by itself grant every use or redistribution right.
-5. Review and finish. Existing saved secret fields are shown as saved, not
-   disclosed. Leaving one blank preserves its saved value where the wizard says
-   so. A validation error should be corrected before completing setup.
+## 2. Desktop interface and navigation
 
-Use **Setup → Setup wizard** to reopen it. You can deliberately complete
-local-only setup without connecting a provider, then use imported data and
-synthetic exercises. Completing the wizard without IBKR selected turns IBKR
-off and retains its saved settings. Other previously saved connections remain
-configured until removed.
+QuantLab2 Desktop uses an integrated window top bar and an auto-collapsing navigation rail on the left:
 
-For a prepared installation, use `setup --config PATH --dry-run` before
-`setup --config PATH`. The configuration importer supports the documented JSON
-schema and external environment references; see [configuration setup](../SETUP_CONFIG.md).
-Keep real credentials in the private file/environment and out of research
-examples, repositories, screenshots and exported reports.
+- **Top bar**: Displays the current view breadcrumb, C++ engine readiness indicator, **Appearance** selector (**System**, **Light**, **Dark**), **Help / Tour**, **Refresh**, and native window controls (**Minimize**, **Maximize / Restore**, **Close**). Drag empty top-bar space to move the window; double-click to maximize or restore.
+- **Navigation rail**: Collapses to an icon rail when unhovered and expands on hover or keyboard focus. **Research** is the primary canvas at the top, followed immediately by **Listeners**, **Projects**, **Sources**, **Explorer**, the expandable **Tools** group, **Setup**, and **Manuals**.
 
-## Traffic feeds
+| View | Main task | Key checks before interpreting results |
+| --- | --- | --- |
+| Research | Visual node-based workbench with typed color-coded sockets | Saved graph revision, port types, source clocks, node warnings |
+| Listeners | Visual node-based signal listeners and Windows notification service | Deployed graph revision, poll interval, cooldown, service status |
+| Projects | Hypothesis records, linked evidence, data preparation, code and recurring runs | Project revision, frozen inputs, feature/label clocks, run lineage |
+| Sources | Configure, fetch, import and inspect data source snapshots | Adapter status, key requirements, publication clocks, raw/adjusted basis |
+| Explorer | Interactive charts, 2D/3D maps and retained raster/image inspection | Field mappings, sampled/excluded counts, source hashes, georeferencing |
+| Tools → Workspace | Engine status, compute budget, saved datasets and recent activity | State directory, C++ library readiness, synthetic vs real data |
+| Tools → Model library | Inspect any registered quantitative model's contract and sample | Units, assumptions, convergence and acceptance gates |
+| Tools → Options | European/American pricing, simulation and implied volatility | Exercise convention, dividend/rate assumptions, solver error |
+| Tools → Volatility | Fit and evaluate saved implied-volatility smiles and surfaces | Quote conventions, train/holdout gates, maturity scope |
+| Tools → Rates | Dated trades, discount curves, calendars and fixings | Index identity, day-count conventions, fixing availability |
+| Tools → Portfolio risk | Historical/conditional risk and portfolio allocation | Return alignment, horizon, exposure units, residual diagnostics |
+| Tools → Backtest | Lagged strategy simulation | Costs, signal availability, holdout split, source binding |
+| Tools → Paper portfolios | Persistent cash/share books, history and rebalances | Base currency, account revision, frozen rebalance preview |
+| Tools → Portfolio planner | Multi-period allocation planning and first-step preview | Forecast horizon, costs, cash constraints, baseline revision |
+| Tools → Currencies | Multi-currency reporting, FX stress and P&L bridges | Common FX date, lag, fixed-holding vs ledger scope |
+| Tools → Monitoring | Local portfolio/input diagnostic rules and alerts | Worker activity, eligible saved observations, thresholds |
+| Tools → Runs | Inspect, reproduce and compare retained calculations | Resolved inputs, dataset/engine hashes, warnings |
+| Tools → Operations | Source validation evidence, durable jobs and queue state | Latest observation vs explicit check vs ingestion time |
+| Setup | Source wizard, credentials, IBKR, traffic feeds, compute budget | Required fields, active connection status, thread/GPU limits |
+| Manuals | Read and download bundled Markdown manuals | Installed version and reference appendices |
 
-Open **Setup → Traffic feeds** to enter supported state or provincial credentials
-one provider at a time. California Caltrans cameras and New York public
-cameras/events are pinned as **No API key**; **Open source** selects the existing
-adapter without requesting data. Ontario has its own issued-key form.
+## 3. Data sources, connections and imports
 
-**Save credentials** stays local. Blank saved fields keep their values, and
-**Clear entered values** clears only unsaved text. **Test saved connection** is
-an explicit bounded provider request that retains validation evidence. Missing
-optional state credentials leave those providers unconfigured. PennDOT and
-Minnesota use issued data-feed credentials, not website passwords.
+### First-run source wizard and configuration import
 
-See [traffic feed setup](../TRAFFIC_SETUP.md) for registration links, keyless
-coverage and the 50-state/DC capability table. A listed state does not imply
-complete road or camera coverage.
+Open **Setup → Setup wizard** (or run it on first launch) to configure data connections:
 
-## Session-start sign-ins and IBKR
+1. Select only the sources you intend to use; filter by category, status, or access tier. Free sources may still require a personal API key.
+2. Enter required credentials for each selected provider. Saved secrets are never disclosed in the UI; leaving a saved field blank retains the stored value.
+3. Configure browser sign-in instructions for providers requiring interactive login. Never paste browser cookies or brokerage passwords into API key fields.
+4. Confirm personal research, storage, and display permissions.
+5. Review and finish. You can complete **local-only** setup without connecting any provider and work exclusively with imported files or bundled studies.
 
-The session checklist covers every enabled, configured connection, including declared
-custom-feed browser sessions. Open each listed login in the normal browser,
-complete the provider's login/MFA, then recheck supported status. A manual
-confirmation applies to the interactive session; it is not proof of a usable
-market quote. Reopen the checklist whenever a provider session expires.
+For repeatable setup from a JSON config and `.env` file, preview with `python -m quantlab setup --config PATH --dry-run` before running `python -m quantlab setup --config PATH`. See [SETUP_CONFIG.md](../SETUP_CONFIG.md) for the schema. In file-based imports, `<UserData>\.env` takes precedence over the config's referenced environment file.
 
-IBKR uses **Client Portal Gateway** on the same computer. The optional installer
-component supplies and starts a managed Gateway while IBKR is enabled. You can
-instead run an external Gateway yourself and configure its port and trusted
-certificate or independently verified fingerprint. Use **Setup → Use IBKR**
-to choose whether this connection participates in startup
-checks. Disabling preserves its saved settings and removes its sign-in reminder.
+### Session-start sign-ins and IBKR Client Portal Gateway
 
-This connector uses local login and MFA; QuantLab2 has no registered IBKR OAuth
-integration. An unreachable Gateway needs setup; a reachable Gateway that
-requires authentication offers **Open Gateway sign-in**. The browser may show a
-private-certificate warning; review it and decide whether to proceed yourself.
-The app does not add OS trust or bypass that warning. Choose the exact stock
-listing/conid before fetching a quote or history. QuantLab2's adapter is read-only; the
-actual verified workflow is IBM listing selection, delayed quote and daily
-history. It neither imports brokerage positions nor submits orders. The
-[IBKR guide](../IBKR.md) contains exact setup and verified scope. IBKR documents
-retail Gateway authentication and separate product/data permissions in its
-[Web API introduction](https://www.interactivebrokers.com/docs/web-api/getting-started)
-and [Canadian permissions guide](https://www.interactivebrokers.ca/en/accounts/trading-and-market-data.php).
+The session checklist tracks enabled connections that require interactive browser authentication, including custom browser-session feeds and IBKR. Open each listed login in your browser, complete login/MFA, and recheck status.
 
-For Canadian accounts, IBC's published restriction concerns API submission from
-your own application for equities on Canadian exchanges/marketplaces. Do not
-generalize that statement to every US product or every futures contract.
-[IBC API FAQ](https://www.interactivebrokers.com/support/faq/content/use-api-canada-73525898).
+IBKR connects locally through **Client Portal Gateway**. If installed via the installer's optional IBKR component, QuantLab2 manages the local Gateway whenever **Setup → Use IBKR** is enabled. You can also point QuantLab2 to an external local Gateway by setting its port and certificate SHA-256 fingerprint. QuantLab2's IBKR adapter is read-only (listing lookup, quotes, and daily history); it does not import positions or submit orders. See [IBKR.md](../IBKR.md) for exact setup and verified scope.
 
-## Workspace and navigation
+### State and provincial traffic feeds
 
-| View | Main task | What to inspect before proceeding |
-|---|---|---|
-| Workflow | Build a graph through forms and typed Data connections | Saved graph revision, source inputs, clocks, failures and prior-run labels |
-| Workspace | Check engine, saved data and recent work | State directory, source dates and whether data is synthetic |
-| Tools → Model library | Inspect any registered model's complete contract and sample | Units, assumptions, convergence and acceptance |
-| Options | European/American pricing, simulation and implied volatility | Exercise convention, dividend/rate assumptions and solver error |
-| Volatility | Fit and evaluate saved smiles/surfaces | Quote conventions, train/holdout gates, approved maturity scope |
-| Rates | Choose currency, dated trade, curves and fixings | Index identity, calendars, availability and required coverage |
-| Portfolio risk | Historical/conditional risk and allocation work | Return alignment, horizon, exposure units and residual diagnostics |
-| Backtest | Lagged research simulation | Costs, signal availability, holdouts and source selection |
-| Paper portfolios | Persistent cash/share books | Account currency, current revision, exact frozen preview |
-| Portfolio planner | Multiple dated decisions and first-step preview | Forecast horizon, costs, cash constraints and baseline revision |
-| Currencies | CAD-pivot reporting, stress and P&L bridges | Common FX date, lag and fixed-holding versus ledger scope |
-| Sources | Configure/fetch/import and inspect saved snapshots | Adapter state, key requirements, clocks and raw/adjusted basis |
-| Projects | Retain a hypothesis, linked evidence, comparisons, reports and recurring research | Project revision, frozen inputs, feature/label clocks and run lineage |
-| Explorer | Chart saved records and inspect maps or retained image pixels | Typed mappings, examined/excluded rows, source hashes and georeferencing |
-| Securities | Review exact-date listings, events and coverage | Permanent IDs, unresolved aliases and accepted reduced history |
-| Monitoring | Rules, evaluations, alerts and schedules | Worker activity, eligible saved observations and thresholds |
-| Runs | Inspect, reproduce and compare retained calculations | Inputs, dataset/engine hashes, warnings and hypothesis |
-| Operations | Source evidence, jobs and operational status | Observation basis, dated explicit check and latest attempt |
-| Setup | Sources, keys, sign-ins and preferences | Required fields and actual connection status |
+Open **Setup → Traffic feeds** to configure supported North American road, camera, and traffic event feeds one provider at a time. Keyless feeds such as California Caltrans and New York public cameras/events are marked **No API key** and can be opened immediately. Issued-key providers (such as Ontario, PennDOT, and Minnesota) store credentials locally; **Test saved connection** runs a bounded check and records validation evidence. See [TRAFFIC_SETUP.md](../TRAFFIC_SETUP.md) for registration links and the 50-state/DC capability matrix.
 
-Use **Appearance** to switch between Light, Dark, or System. A passing numerical
-check is not a forecast or trading approval. The learning tour can be paused and
-resumed; selecting a model step loads its sample contract for inspection without
-running it.
+### Fetch, import and inspect datasets
 
-## Fetch, import and inspect data
+In **Sources**, select an **implemented** source, verify its sample request, adjust only declared parameters, and run a bounded fetch. **Configurable** REST sources accept your own authorized endpoint and response mapping; **manual** and **candidate** entries document external data you can import locally.
 
-Select an **implemented** source, save its connection, inspect its sample request
-and change only declared parameters. Fetch a bounded request once and inspect
-the resulting count, warnings, request identity and receipt date. Provider quotas
-and free-tier coverage vary. A **manual** entry names a source to import or
-integrate; a **candidate** entry has no proven reusable adapter. **Configurable**
-REST requires your authorized endpoint and explicit response mapping.
+Saved datasets retain original raw bytes and normalized records in content-hashed snapshots. Observation time, publication time, and download time are stored separately—an unknown original publication time stays unknown and is never invented or forward-filled in historical `as_of` queries.
 
-Saved datasets retain original raw content and normalized records in hashed
-snapshots. A series observation date, its publication time and the local download
-time are different fields. An unknown original publication time must remain
-unknown. Historical `as_of` selections exclude unavailable rows rather than
-inventing a publication date or forward-filling a missing fixing.
+Use **Import file** (in **Research**, **Sources**, or **Projects → Import file**) to import generic CSV/JSON tables, Parquet files, PNG/JPEG/TIFF images, UTF-8 text, or PDFs up to 64 MiB:
 
-**Import file** accepts generic CSV/JSON tables and retained Parquet,
-PNG/JPEG/TIFF, UTF-8 text and PDF bytes, up to 64 MiB. Generic tables do not need
-market-only `close` or symbol columns. The fuller **Projects → Import file** form
-lets you select column types and explicit clock mappings. CSV stays text unless
-types are chosen; JSON retains nested values. Opaque files remain exact assets
-for a separate extraction or processing step. Publication is unknown by default;
-user-asserted times need evidence and do not become provider verification.
+- Generic tables do not require market-specific `close` or `symbol` columns.
+- In **Projects → Import file**, set explicit column types and publication clock mappings. Unspecified CSV columns remain text; JSON preserves nested types.
+- The legacy `import-csv` CLI command imports market price series requiring `event_time` and `close` columns. Use raw prices when explicit splits and dividends are applied separately to avoid double-counting.
 
-The separate legacy `import-csv` command is a market-price importer with
-`event_time`/`close` requirements. Use `symbol` to distinguish assets when the
-chosen model needs it. Date-only observations are allowed where the contract
-permits them; full publication clocks require a timezone. Inspect quality after
-import. Use raw prices when explicit cash/share splits and dividends are also
-applied; adjusted prices plus those events double count them.
+## 4. Research canvas (node-based workbench)
 
-From the terminal:
+Open **Research** (top item in the navigation rail) to build end-to-end visual research pipelines. Graphs support up to **100 nodes** and **500 edges**.
 
-```powershell
-python -m quantlab catalog
-python -m quantlab datasets
-python -m quantlab dataset DATASET_ID
-python -m quantlab inspect-data DATASET_ID
-python -m quantlab import-csv "C:/Research/observations.csv" --name "Reviewed input"
-```
+### Typed color-coded ports and socket validation
 
-## Charts, maps and imagery
+Every node input and output declares a strict data type indicated by socket color, shape, and label:
 
-Open **Data explorer**, choose a **Saved snapshot**, then select its **Record
-collection**. Normalized records are available immediately. **Inspect retained
-raw data / assets** exposes supported arrays from the saved provider response
-and retained PNG/JPEG/TIFF bytes; it does not fetch a provider or follow an
-arbitrary image URL. JSON stored as text is decoded at most twice, with a
-24 MiB bound per layer. The original raw value and its hash remain unchanged.
+| Port type | Color | Shape | Purpose |
+| --- | --- | --- | --- |
+| `Table` | Blue | Circle | Tabular dataset with named columns and lineage hashes |
+| `Series` | Teal | Circle | 1D numeric time series or vector (required by TA indicators) |
+| `OHLCV` | Indigo | Circle | Open/High/Low/Close/Volume market bar table |
+| `Float` / `Int` | Cyan / Sky | Circle | Scalar numeric values |
+| `Bool` | Amber | Diamond | Boolean flags and trigger conditions |
+| `Text` | Pink | Circle | Strings, documents, and text collections |
+| `Array` | Slate | Square | Ordered numeric or general lists |
+| `Image` | Purple | Square | Retained image bytes or multi-band raster assets |
+| `Model` | Violet | Square | Fitted ML, statistical, or calibration model artifacts |
+| `Plot` | Rose | Square | Rendered visualization specification |
+| `Signal` | Orange | Diamond | Triggered listener or trading signal payloads |
 
-Choose a **Visualization**, map its fields, then **Render**. Fields show their
-detected types; discovery examines the first 1,000 rows and at most 240 fields.
-Use numeric quantities for numeric mappings, explicit time for chronological
-axes, and a series/group field when observations belong to different assets or
-tracks. Decimal/scientific numeric text is accepted; blanks, booleans and
-nonfinite values do not become zero. Unsupported choices state the fields they
-need. The 32 views are grouped below.
+While dragging a wire from any socket, incompatible sockets dim automatically and invalid drops are rejected (for example, a `Table` cannot connect directly to a `Plot` input or a `Series`-only indicator without passing through **Series Extract**).
+
+### Node library divisions
+
+The left **Node library** organizes all operations into balanced divisions:
+
+- **Data Sources**: Configured provider connectors, **Saved Dataset**, and **Import File**.
+- **Data Engineering**: Column selection, renaming, filtering, sorting, joins, publication-aware as-of joins, grouped aggregations, returns/labels, lagged rolling features, imputation, normalization, and train/test splitting.
+- **Logic & Control Flow**: Boolean gates, comparisons, series crossovers, scalar arithmetic, conditionals, and loops.
+- **Technical Analysis**: 105+ native C++20 TA-Lib and Eigen technical indicators operating on `Series` and `OHLCV` sockets.
+- **Statistics & Econometrics**: Hypothesis tests, distributions, regressions, correlation/cointegration, and time-series diagnostics.
+- **Machine Learning & AI**: Gradient boosting, trees, SVM, clustering, PCA, anomaly detection, and ONNX model inference.
+- **Computer Vision & Imagery**: Object detection, auto-labeling, segmentation, contours, morphology, optical flow, and satellite spectral/NDVI indices.
+- **Natural Language & Text**: Document extraction, sentiment, TF-IDF, keywords, tokenization, and human-reviewed text evidence.
+- **Quantitative Finance**: Pricing, volatility surfaces, rates, risk, portfolio optimization, factor models, and backtesting.
+- **Visualizations**: 2D plots, financial charts, 3D plots, maps & globes, hierarchy/flows, images/rasters, and tables.
+- **Code & Custom**: Sandboxed Python/SQL/C++20 code nodes plus imported Python and C++20 custom nodes.
+
+Use the search box to filter by name or category, star frequent nodes into **Favorites**, and use **Filters** to narrow by division or include paid/BYO providers. Double-click empty canvas space (or click **Add node**) for keyboard quick-search; drag a socket onto empty canvas space to search only compatible nodes and insert-and-connect in one step.
+
+### Building, running, reopening and exporting graphs
+
+1. Add a **Saved Dataset**, source connector, or **Import File** node and configure its fields in the right **Inspector**.
+2. Wire preparation, indicator, logic, ML, vision, finance, or visualization nodes together. One `Table` wire carries both the dataset and its provenance hashes.
+3. Click **Check** to validate required controls and typed connections without executing anything.
+4. Click **Save** to store an immutable graph revision (incomplete drafts can be saved), then **Run graph** or **Save & run**. Data fetches and calculations run only after this explicit action.
+5. Inspect outputs in the bottom **Data**, **Chart**, **Runs**, and **Project** tabs. **Undo / Redo** modify the graph draft only; they do not roll back completed fetches or saved receipts.
+
+Partial and repeatable execution controls:
+
+- **Run node + inputs**: Executes the selected node and its upstream prerequisites (upstream Fetch nodes run fresh requests).
+- **Use saved inputs**: Executes only the selected node using verified completed predecessor outputs from a retained run of the same graph revision, rejecting missing, failed, or stale predecessors.
+- **Saved graphs… / Saved revision**: Reopens any stored graph or historical revision. Saving requires the current revision ID so concurrent edits never overwrite silently.
+- **Reproduce**: Replays a completed run from frozen evidence without making provider requests.
+- **••• → Export saved graph / Import graph**: Exports or imports an exact recipe and hash (excluding datasets, credentials, and foreign project links).
+
+### Bundled real-source studies
+
+Load any of the four bundled real-source studies directly from **Projects → Bundled end-to-end studies** (or from **Research → Templates → Bundled studies**). Each study installs retained real datasets, a documented project revision, its econometric holdout/comparison graph(s), and a native C++20 v2 companion graph (using TA-Lib indicators, Logic & Control Flow gates, Boost.Math statistics, LightGBM regression, Eigen NLP, and Listener actions—with no API keys or Docker required to run the C++20 companion graphs):
+
+- **Panama Canal shipping, weather and Brent (`shipping_brent`)**: 3 retained datasets, retrospective holdout regression, and a 15-node C++20 TA-Lib EMA/RSI + Crossover + LightGBM graph.
+- **TLT rates, Fed statements and currency (`tlt_news`)**: 5 retained datasets, contemporaneous rate attribution, incremental news prediction, FOMC statement extraction, and a 17-node C++20 TA-Lib EMA/RSI + Condition Gate + Eigen TF-IDF graph.
+- **CFTC Wheat crowding, Kansas weather and WEAT (`wheat_positioning`)**: 3 retained datasets, Clark-West holdout edge test, purged nested Ridge CV, and a 17-node C++20 TA-Lib RSI + Boolean AND / If-Else + Eigen Anomaly Detection + LightGBM graph.
+- **Guardian macro-news polarity and TLT (`news_treasury_polarity`)**: 4 retained datasets, segregated polarity edge test, unsegregated count control, 200-article review, and a 17-node C++20 Eigen TF-IDF + TA-Lib EMA Crossover + Threshold Trigger + LightGBM graph.
+
+In **Projects**, click **Install & Open Project** to open the project with all linked datasets and one-click **Open on Canvas** buttons for every graph, or click **Open Primary Graph** / **Open C++20 Graph** directly. See the [tutorial workbook](TUTORIAL_WORKBOOK.md) for measured holdout results.
+
+## 5. Technical analysis, logic and control flow
+
+### Technical analysis indicators (C++20 TA-Lib & Eigen)
+
+The **Technical Analysis** division provides 105+ native C++20 indicators executed by **TA-Lib 0.6.4** and **Eigen 3.4**:
+
+- **Overlap & moving averages**: SMA, EMA, WMA, DEMA, TEMA, TRIMA, KAMA, MAMA, T3, Bollinger Bands, Keltner Channels, Donchian Channels, Parabolic SAR, Ichimoku, VWAP, Supertrend, Hull MA.
+- **Momentum & oscillators**: RSI, MACD, Stochastic (`STOCH`, `STOCHF`, `STOCHRSI`), ADX, ADXR, AROON, CCI, CMO, MFI, MOM, PPO, ROC, TRIX, Ultimate Oscillator, Williams %R.
+- **Volatility & volume**: ATR, NATR, True Range, OBV, Chaikin A/D, Chaikin Oscillator, Force Index, Ease of Movement, Historical Volatility, Parkinson/Garman-Klass estimators.
+- **Candlestick pattern recognition & cycle transforms**: Full TA-Lib pattern detectors and Hilbert Transform indicators.
+
+Single-series indicators accept strictly typed `Series` inputs (use **Series Extract** to pull a named column such as `close` from a `Table`), while bar-based indicators accept `OHLCV` inputs. Indicators output typed `Series` sockets so you can chain indicators (for example, an EMA of an RSI) or feed two moving averages directly into a **Crosses Above / Crosses Below** node to test crossover hypotheses.
+
+### Boolean logic, comparisons and control flow
+
+The **Logic & Control Flow** division enables full visual programming inside graphs:
+
+- **Boolean & comparison operators**: `AND`, `OR`, `NOT`, `XOR`, `>`, `>=`, `<`, `<=`, `==`, `!=`, `In Range`, `Crosses Above`, and `Crosses Below`.
+- **Scalar & series math**: Add, subtract, multiply, divide, log, power, absolute value, clamp, and rolling/aggregate reductions (`Mean`, `Median`, `Min`, `Max`, `Sum`, `Last Value`).
+- **Branching & loops**: **If / Else**, **Switch**, **Condition Gate** (blocks or passes downstream execution based on a `Bool` input), **For Each** (iterates over array/table items), and **While Loop** (bounded iterative evaluation with explicit max-iteration guard).
+
+## 6. Statistics, machine learning, computer vision and NLP
+
+All numerical, statistical, ML, vision, and NLP nodes run natively in `quantlab-core.exe` (C++20).
+
+### Statistics and econometrics
+
+Powered by **Eigen 3.4** and **Boost.Math 1.87**:
+
+- **Descriptive & distributions**: Summary statistics, quantiles, skewness/kurtosis, Normal, Student-t, Chi-Square, F, Beta, Gamma, Poisson, and empirical CDF/PDF evaluations.
+- **Hypothesis testing**: One/two-sample t-test, Welch t-test, paired t-test, Mann-Whitney U, Kolmogorov-Smirnov, Chi-Square goodness-of-fit/independence, ANOVA, Shapiro-Wilk/Jarque-Bera normality, ADF stationarity, and Granger causality.
+- **Regression & time series**: OLS, WLS, Ridge/Lasso, GLM, ACF/PACF, seasonal decomposition, rolling correlation/beta, cointegration, and Kalman filtering.
+
+### Machine learning, AI and ONNX Runtime
+
+Powered by **Microsoft LightGBM 4.7**, **OpenCV 4.12 ML**, **Eigen 3.4**, and **Microsoft ONNX Runtime 1.32**:
+
+- **Supervised learning**: LightGBM Gradient Boosted Trees (classification & regression), Decision Trees, Random Forests, Support Vector Machines (SVM), Logistic Regression, Linear/Ridge/Lasso Regression, and k-Nearest Neighbors.
+- **Unsupervised learning & anomaly detection**: K-Means, DBSCAN, Gaussian Mixture Models, PCA, SVD, Isolation/statistical Anomaly Detection, and Feature Importance.
+- **Evaluation & external models**: Cross-validation, confusion matrix, ROC/AUC, regression error metrics, and **ONNX Model Inference** to execute exported PyTorch, TensorFlow, or scikit-learn `.onnx` models directly inside C++20 workflows.
+
+### Computer vision and imagery
+
+Powered by **OpenCV 4.12 C++**:
+
+- **Object detection & auto-labeling**: Salient-region, Haar/HOG, contour-based, and ONNX-backed object detection nodes plus **Auto-Label** nodes that generate structured bounding-box tables and class labels from retained images.
+- **Image processing & segmentation**: Resize/crop, color-space conversion, histogram equalization, Gaussian/bilateral/median filtering, Canny/Sobel edge detection, thresholding, watershed/K-Means segmentation, connected components, contour extraction, morphological operations, template matching, feature keypoints, and optical flow.
+- **Satellite & spectral imagery**: **Spectral band summary** and **NDVI + quality mask** for calibrated Sentinel-2 B04/B08 scenes on matching grids with optional SCL quality screening. Inspect valid/excluded pixel counts and acquisition clocks; thumbnails or uncalibrated RGB previews are not reflectance measurements.
+
+![Retained Sentinel-2 B04, B08, and SCL inputs connected to NDVI](images/workflow-raster-join.png)
+
+### Natural language processing and text review
+
+- **C++20 text analytics**: Tokenization, n-grams, TF-IDF vectorization, cosine similarity, keyword/entity extraction, and lexicon/polarity scoring.
+- **Document extraction & human-reviewed evidence**: Connect **Saved Dataset → Extract document text** (HTML, UTF-8 text, or selected digital PDF pages) and feed **Text features / review** to preview candidate sentences, numbers, currencies, units, ranges, and entity/date spans. Select candidates, assign reviewed feature names and units, and explicitly publish reviewed features before joining them by available time with **Join by available time**. New previews never auto-approve candidates.
+
+![Text review: selecting a quantity and reviewing feature name, unit, entity, and date evidence](images/workflow-text-review.png)
+
+![Retained Fed statement showing the 0 to 1/4 percent source span](images/study-tlt-news-source.jpg)
+
+## 7. Node-based signal listeners and Windows notifications
+
+Open **Listeners** (second item in the navigation rail) to build, deploy, and monitor continuous node-based signal listeners.
+
+![Signal Listeners studio and background service controls](images/listeners-dashboard.png)
+
+### Listener canvas and starter templates
+
+The **Node Canvas** tab embeds the full typed node workbench with dedicated **Listener Actions** nodes:
+
+- Wire **any** combination of Data Sources, Saved Datasets, Technical Indicators, Logic/Crossovers, Statistical tests, ML/ONNX predictions, Vision object detectors, or NLP nodes into trigger and action nodes: **Threshold Trigger**, **Condition Gate**, **Windows Notification**, **Log Event**, and **Webhook Dispatch**.
+- Use the **Starter templates…** selector in the header to load an editable starting graph (**EMA Crossover Graph**, **Numeric Threshold Graph**, **Anomaly Monitor Graph**, or **Vision Detection Graph**) onto the canvas and customize any node.
+
+### Deploying listeners and managing the background service
+
+1. Build and test your graph on the **Node Canvas**, then click **Deploy Listener** in the canvas toolbar.
+2. Specify the **poll interval** (15–86,400 seconds) and **alert cooldown** (0–604,800 seconds).
+3. Switch to **Active Listeners** to evaluate any listener immediately (**Evaluate now**), reopen its graph (**Open graph**), pause/resume, or delete it.
+4. Switch to **Service & History** to start or stop the detached C++20 Windows background daemon (`quantlab-listener.exe`), toggle **Launch background listener on Windows sign-in**, dispatch a **Test Notification**, run **Check All Now**, and inspect full trigger and notification history.
+
+Notifications are dispatched natively through Windows under the **QuantLab2** application identity (`QuantLab2.Desktop`) with the QuantLab2 icon rather than PowerShell.
+
+## 8. Data explorer: charts, maps and imagery
+
+Open **Explorer**, choose a **Saved snapshot**, select a **Record collection** (or **Inspect retained raw data / assets** for raw JSON arrays and retained PNG/JPEG/TIFF bytes), choose a **Visualization**, map its fields, and click **Render**.
+
+Field discovery inspects up to 1,000 rows and 240 fields. Blanks, booleans, and nonfinite values are excluded rather than coerced to zero.
 
 | Family | Views | Required mapping or source |
 | --- | --- | --- |
-| Time and prices · 5 | Line, area, bar, candlestick + volume, OHLC | X/time plus value; candles/OHLC need open, high, low and close; volume is optional |
+| Time and prices · 5 | Line, area, bar, candlestick + volume, OHLC | X/time plus value; candles/OHLC require open, high, low, close; volume optional |
 | Statistics · 7 | Scatter, bubble, histogram, 2D histogram, box, violin, correlation matrix | Numeric values; pairs for relationships, nonnegative bubble area, optional groups |
-| Grids and 3D · 5 | Heatmap, contour, 3D surface, 3D scatter, 3D triangulated mesh | X/Y/Z or grid cell values; mesh connectivity is inferred, not observed |
-| Composition and flows · 8 | Pie, donut, treemap, sunburst, waterfall, polar, ternary, Sankey | Labels and values, optional hierarchy, source/target nodes or three nonnegative components |
-| Geography · 4 | Map · 2D, globe · 3D, geographic tracks, country choropleth | Longitude/latitude or supported GeoJSON; tracks can add group/order fields, countries need ISO-3/ADM0 codes |
-| Images · 2 | Image asset, GeoTIFF raster / pixels | Retained image bytes; a supported CRS and affine transform are needed for geographic overlay |
+| Grids and 3D · 5 | Heatmap, contour, 3D surface, 3D scatter, 3D triangulated mesh | X/Y/Z or grid cell values |
+| Composition and flows · 8 | Pie, donut, treemap, sunburst, waterfall, polar, ternary, Sankey | Labels and values, optional hierarchy, source/target nodes or ternary components |
+| Geography · 4 | Map · 2D, globe · 3D, geographic tracks, country choropleth | Valid longitude/latitude or GeoJSON; ISO-3/ADM0 codes for choropleths |
+| Images · 2 | Image asset, GeoTIFF raster / pixels | Retained image bytes; supported CRS and affine transform for map overlay |
 | Inspection · 1 | Table | Any supported saved record collection |
 
-Read **Quality, sampling and source** after rendering. Counts distinguish total,
-examined, plotted, excluded and not sampled rows. The default examines 5,000 rows;
-the maximum is 20,000, sampled evenly with both endpoints retained. Distributions
-and aggregates describe those examined rows. Invalid values, timestamps,
-coordinates and OHLC ranges are counted rather than silently repaired. Lines
-retain missing-value gaps; logarithmic axes exclude nonpositive values. Duplicate
-grid cells and countries need an explicit sum, mean or count rule. **Rows** shows
-50 rows per page and up to 24 fields. Hover inspection retains source-row identity
-and discovered source, clock and unit fields; unknown publication stays unknown.
+After rendering, inspect **Quality, sampling and source** (default 5,000 examined rows; maximum 20,000 evenly sampled rows retaining both endpoints). Supported GeoTIFF/COG rasters allow band selection, raw scalar inspection, RGB display conversion, and map placement for EPSG:4326, EPSG:3857, or WGS84 UTM transforms (display capped at 1,024 px/side; decoder bounds 16,384 px/side, 64M pixels, 16 bands).
 
-For maps, longitude/latitude must be valid degrees or geometry must be supported
-GeoJSON. Choose **Projection** for the actual 2D map or 3D globe. Track segments
-connect sampled observations, not an inferred route between unobserved points.
-The local basemap is coarse contemporary Natural Earth geography, not historical
-boundaries. A country name alone is not a supported country-code join.
+- **Save plot / Reopen a plot**: Stores an immutable plot specification bound to dataset and renderer hashes.
+- **Spec JSON / Import plot JSON**: Exports or imports definitions up to 64 KiB within the same workspace.
+- **PNG / SVG / CSV export**: Exports rendered charts, map canvases, or plotted rows (with CSV formula-prefix safety enabled by default).
 
-For a retained TIFF or COG, choose a zero-based **Band** or **TIFF RGB photometric
-conversion**. COG bytes are a retained TIFF asset, not a live remote tile feed.
-Scalar inspection reports raw sampled values, range and nodata; RGB is a display
-conversion, not physical calibration. Display is limited to 1,024 pixels per
-side, using nearest-neighbor TIFF sampling. Decoder bounds include 16,384 pixels
-per source side, 64 million source pixels, 16 bands and 128 MiB estimated samples;
-a particular codec can still reject. **Place georeferenced pixels on map** needs
-a valid transform and a supported EPSG:4326, EPSG:3857 or WGS84 UTM CRS. Unsupported
-or inconsistent georeferencing remains available in native pixel view. A scene
-footprint or preview image does not prove pixel-to-ground placement, a vehicle
-count or historical publication time.
+See [DATA_EXPLORER.md](../DATA_EXPLORER.md) for complete raster, geometry, and export specifications.
 
-**Save plot** retains an immutable definition bound to dataset/raw/record hashes,
-collection, mappings, options and renderer versions. **Reopen a plot** verifies
-that source identity. Saving a changed view creates another definition. **Spec
-JSON** downloads the definition; **Import plot JSON** reopens a specification up
-to 64 KiB when its referenced dataset exists in the same workspace. Specs contain
-no copied observations or credentials. Add the saved plot to **Research projects**
-to retain it with the hypothesis and other evidence.
+## 9. Research projects, custom code and custom nodes
 
-**PNG** includes source/quality details; map PNGs contain the rendered canvas,
-not interactive controls or popups. **SVG** is available for chart views, and
-WebGL traces may be embedded raster images. Maps and TIFF pixels export as PNG.
-**CSV** contains plotted source rows and discovered fields, so an active sample
-does not export the full underlying dataset. **CSV spreadsheet safety** prefixes
-formula-like text by default; disable it only when exact text is needed. Editing
-fields/options marks the view changed and disables saving/exporting until the
-next **Render**. Rendering remains bounded: meshes use at most 5,000 points,
-grids 250,000 cells and maps 300,000 retained vertices.
+### Projects, data preparation and signal tests
 
-See the [full explorer guide](../DATA_EXPLORER.md) for geometry, raster and export
-details, and the [research workspace guide](../RESEARCH_WORKSPACE.md) for linking
-saved views to a project.
+Open **Projects** (or click **Open project / compare / report** from a graph's **Project** tab) to maintain immutable research records:
 
-## Research projects: preparation, code and saved-data tests
+- **Create project / Save revision**: Links frozen datasets, graphs, plots, code runs, and model receipts under a documented hypothesis. Older revisions are read-only.
+- **Prepare a saved dataset**: Builds deterministic multi-step pipelines (select, rename, filter, group aggregate, returns, lagged rolling features, publication-aware as-of joins) that output a new derived dataset while keeping parents untouched. Use **Verify reproduction** to verify lineage hashes offline.
+- **Test a signal**: Binds a prepared dataset to native C++20 `factor`, `factor_model`, `nested_research`, `purged_cv`, or `execution_backtest` with explicit feature, target, decision, publication, and maturity columns.
 
-Use the graph's **Project** tab to create/link a hypothesis record, then
-**Open project / compare / report** for the detailed **Projects** view.
-Create a project with its question, notes and selected
-evidence. **Create project** saves the first immutable revision; **Save revision**
-appends changes. Linked datasets, scripts, plots, workflows and model runs keep
-their exact identities. Opening an older revision is read only. Adding an item
-to the draft does not persist the link until the project revision is saved.
+### Custom nodes (Python, C++20 and Python-to-C++20 transpiler)
 
-Use **Prepare a saved dataset** to queue field selection, renaming, filters,
-grouped aggregates, returns, lagged rolling features or a publication-aware
-as-of join. Inspect the ordered operations before **Prepare and save dataset**.
-The result is a new dataset; its parents remain intact. **Verify reproduction**
-checks its frozen operations and parent hashes without fetching a provider.
-The full operation contract is in [research data](../RESEARCH_DATA.md).
+Extend the node library with your own reusable functions:
 
-### Optional custom code with selected inputs
+1. Click **Import custom node** in the Research node library header, or place `.py` or `.cpp` files directly into `<UserData>\custom_nodes` and click **Rescan folder**.
+2. Type annotations map directly to QuantLab2's color-coded typed ports (`float`, `int`, `bool`, `str`, `list`, `dict`, `Table`, `Series`, `Image`).
+3. Python custom nodes can be transpiled to native **C++20** for compiled execution alongside `quantlab-core.exe`.
 
-For code, select frozen datasets and retained image assets, choose Python, SQL
-or C++, and inspect the actual source before saving or running it. Saving code
-does not require Docker. Executing it requires the optional research runtime:
-an explicitly built, pinned Linux container with no network access and no host
-execution fallback. **Build research runtime** builds that environment using
-an existing Docker installation; it does not install Docker or change operating
-system settings. The job sees only selected raw/normalized data, selected asset
-bytes and parameters. Standard statistical, SQL, image and GIS packages are in
-the image; pretrained NLP corpora/models are separate inputs.
+See the [Custom Nodes Guide](pdf/CUSTOM_NODES_GUIDE.pdf) and [CUSTOM_NODES.md](../CUSTOM_NODES.md) for signatures, compilation, and worked examples.
 
-Inspect run status, logs and artifact hashes. Download code or outputs to use
-them elsewhere, or publish a JSON/CSV table or image as a new dataset. Keep the
-default unknown publication policy unless you have reviewed the output clocks;
-**user asserted** timestamps remain unverified author assertions. CSV columns
-stay text unless their types are explicitly selected; empty typed numeric or
-boolean values become null, not zero. JSON preserves numeric and boolean types.
+### Isolated custom code and recurring schedules
 
-**Test a signal** binds one saved table to the existing C++ methods `factor`,
-`factor_model`, `nested_research`, `purged_cv` or `execution_backtest`. Select
-the feature, target, decision, publication and label-maturity fields explicitly.
-The factor fits require an explicit scoring cutoff; nested research retains
-training/holdout evidence. Execution needs a complete symbol/time panel, real
-volume and explicit target publication. Unknown publication cannot activate a
-historical signal. **Add run to project**, save the revision, and compare the
-retained variants without silently refitting them.
+Under **Projects → Code**, write or import **Python**, **SQL (DuckDB)**, or **C++20** scripts bound to selected frozen datasets and retained assets:
 
-Run a complete **SIMULATED** example without provider keys:
+- Saving a code draft does not require Docker.
+- Executing custom code or built-in PDF/raster container jobs uses the optional offline Linux **research runtime** (no network access, no host execution fallback). Click **Build research runtime** using an existing Docker installation.
+- Publish script outputs (JSON/CSV tables or images) as new datasets with explicit type and publication-clock policies.
+
+Under **Projects → Recurring runs**, create schedules linked to a retained workflow, model, or code run. Schedules start paused unless explicitly enabled, skip missed slots without overlapping active jobs, and require the local worker (`python -m quantlab worker`) or desktop service to be running.
+
+## 10. Quantitative finance workbenches
+
+Access specialized finance tools under **Tools** in the navigation rail (or add any of their underlying C++20 methods directly as nodes in **Research**):
+
+### Model library, options, volatility and rates
+
+- **Model library**: Browse all 60 registered quantitative models, inspect exact input schemas, units, assumptions, and hypothetical samples, run calculations, and replay receipts under **Runs**.
+- **Options**: European and American pricing (Black-Scholes, Binomial Tree, Monte Carlo), Greeks, and implied volatility solvers.
+- **Volatility**: Fit, validate, and store implied-volatility smiles and surfaces with train/holdout acceptance gates.
+- **Rates**: Dated fixed-income cashflows, discount curve bootstrapping, calendars, day-count conventions, and fixing coverage checks.
+
+### Portfolio risk, backtesting and paper portfolios
+
+- **Portfolio risk & Backtest**: Historical/conditional risk metrics (VaR, CVaR, drawdown, factor exposures), portfolio construction, lagged moving-average and execution backtests, event studies, and walk-forward validation.
+- **Paper portfolios**: Persistent long-only cash/share books in a single base currency. Supports explicit buys, sells, deposits, withdrawals, splits, dividends, fees, interest, and two-step preview-and-commit rebalancing. Every mutation requires the expected account revision and a unique logical request ID. Use the paginated **valuations**, **events**, and **receipts** tabs and **Replay** to audit any historical balance. See [PAPER_HISTORY.md](../PAPER_HISTORY.md).
+
+### Portfolio planner, currencies and monitoring
+
+- **Portfolio planner**: Multi-period optimization with cash flows, reserves, turnover/holding constraints, and transaction costs; only the first accepted step can be staged into a reviewed paper rebalance preview.
+- **Currencies**: Multi-currency consolidation, FX stress scenarios, fixed-holding attribution, and ledger P&L bridges using explicit common-date FX rates.
+- **Monitoring**: Local diagnostic rules, threshold evaluations, and alert acknowledgment/resolution workflows.
+
+## 11. Terminal CLI (`QuantLab2 Terminal` and `python -m quantlab`)
+
+Every major QuantLab2 capability is scriptable from **QuantLab2 Terminal** or any shell via `python -m quantlab`. Global options precede the subcommand:
+
+```powershell
+python -m quantlab [--home "PATH_TO_STATE_DIR"] <command> [options]
+```
+
+Run `python -m quantlab --help` for the complete list of 116 subcommands, or `python -m quantlab <command> --help` for exact flags. Start an interactive session with `python -m quantlab shell`.
+
+### CLI command groups
+
+| Group | Key subcommands | Purpose |
+| --- | --- | --- |
+| Diagnostics & server | `doctor`, `validation`, `serve`, `token`, `shell`, `demo` | Verify C++20 engine & libraries, inspect validation evidence, start local server, launch interactive CLI, generate synthetic tutorial data |
+| Setup & connections | `setup`, `connect`, `connections`, `disconnect`, `session-setup`, `validate-sources` | Import JSON/`.env` API config (`--dry-run` supported), manage masked keys, check session sign-ins, run bounded provider checks |
+| Data & datasets | `catalog`, `fetch`, `import-file`, `import-csv`, `import-json`, `datasets`, `dataset`, `inspect-data`, `research-file` | Browse 140+ sources, fetch bounded data, import tables/images/PDFs, inspect snapshot quality and clocks |
+| Research graphs | `graphs`, `graph-capabilities`, `graph-create`, `graph-validate`, `graph-compile`, `graph-save`, `graph-run`, `graph-runs`, `graph-run-receipt`, `graph-export`, `graph-import` | Inspect typed node capabilities, validate/compile/save/run visual graphs from the terminal, inspect run receipts, export/import graph recipes |
+| Models & pipelines | `methods`, `run`, `experiments`, `experiment`, `reproduce`, `pipeline`, `workflows`, `workflow`, `reproduce-workflow` | List 60 model contracts, execute C++20 methods with JSON parameter files, run multi-step pipelines, replay archived receipts |
+| Projects, prep & code | `projects`, `project`, `project-create`, `project-revise`, `project-compare`, `project-report`, `project-entities`, `research-prepare`, `research-get`, `research-reproduce`, `research-runtime`, `research-save`, `research-execute`, `research-scripts`, `research-script`, `research-script-reproduce`, `research-artifact`, `research-publish`, `research-export` | Manage immutable projects, prepare derived datasets, build/run isolated Python/SQL/C++20 code, publish artifacts |
+| Text & raster built-ins | `extract-document`, `extracted-document`, `reproduce-document`, `text-features`, `raster-features`, `raster-feature`, `reproduce-raster-feature` | Run deterministic PDF/text extraction, review/publish text features, compute spectral band summaries and calibrated NDVI |
+| Custom nodes | `custom-nodes`, `custom-node-import`, `custom-node-run`, `custom-node-result` | Discover, import, execute, and inspect Python and C++20 custom nodes |
+| Signal listeners & jobs | `listener-tick`, `listener-daemon`, `jobs`, `job`, `queue`, `worker`, `cancel-job`, `research-schedules`, `research-schedule`, `research-schedule-save`, `research-schedule-action` | Evaluate due listeners, run the listener polling loop, manage durable background jobs and recurring research schedules |
+| Paper, FX, planning & securities | `paper-accounts`, `paper-account`, `paper-history`, `paper`, `paper-replay`, `fx`, `fx-refresh`, `fx-replay`, `planning`, `planning-replay`, `monitoring`, `security-master`, `universe-views`, `universe`, `universe-view`, `reproduce-universe`, `history-reports`, `reconcile-events`, `certify-coverage`, `resolve-history`, `instrument` | Manage paper books and replay receipts, run FX attribution and multi-period planning, maintain point-in-time security master and calendars |
+| Exports, manuals & backups | `export-capabilities`, `export-strategy`, `export-signals`, `manuals`, `manual`, `learning`, `backup`, `restore` | Export Pine v6 / Python signal scripts, list or save bundled manuals, inspect tour state, create and verify full workspace backups |
+
+### Common CLI workflows
+
+Check engine, native C++20 libraries, and workspace health:
+
+```powershell
+python -m quantlab doctor
+python -m quantlab --home "D:/Research/state" doctor
+```
+
+Configure sources, fetch or import data, and inspect snapshots:
+
+```powershell
+python -m quantlab setup --config "C:/Research/api-config.json" --dry-run
+python -m quantlab catalog
+python -m quantlab import-file "C:/Research/observations.csv" --name "Reviewed input"
+python -m quantlab datasets
+python -m quantlab inspect-data DATASET_ID
+```
+
+Run C++20 models, compile/run research graphs, and replay receipts:
+
+```powershell
+python -m quantlab methods
+python -m quantlab run pricing --file "examples/tutorials/pricing-parameters.json" --hypothesis "SYNTHETIC numerical exercise"
+python -m quantlab reproduce RUN_ID
+python -m quantlab graphs
+python -m quantlab graph-compile GRAPH_ID
+python -m quantlab graph-run GRAPH_ID
+```
+
+Manage custom nodes, signal listeners, and paper accounts:
+
+```powershell
+python -m quantlab custom-nodes
+python -m quantlab custom-node-import "C:/Research/my_signal.cpp"
+python -m quantlab listener-tick
+python -m quantlab paper-history ACCOUNT_ID --section valuations --limit 25
+python -m quantlab paper-replay ACCOUNT_ID
+```
+
+Run the complete simulated research pipeline without API keys:
 
 ```powershell
 python examples/research/complete_workflow.py --home "build/research-tutorial-state" --output "build/research-tutorial.json"
 ```
 
-It prepares data, runs and compares C++ models, saves code drafts, reopens the
-project and checks replay. Optional `--with-runtime` executes all three languages
-and publishes a checked feature table after the runtime has been explicitly
-built in that same home. [Tutorial instructions](../../examples/research/README.md).
+## 12. Evidence, strategy exports, backup and recovery
 
-## Run, inspect and reproduce a model
+### Reproducibility, integrity checks and operations
 
-In **Workflow**, add the method and edit its structured inspector; use
-**Tools → Model library** for its full standalone contract. Every sample is a
-hypothetical numerical example. Read the parameter list and assumptions before
-replacing values. Unknown fields reject. Monetary units, decimal versus percent
-rates, per-period returns, covariance horizon and year fractions must agree.
+Opening any saved project, plot, prepared dataset, or linked artifact verifies its content hashes. Missing or tampered evidence rejects the read rather than silently substituting a newer snapshot or repairing a hash. In **Projects**, an unverifiable project is flagged **Integrity check failed** (or **Unreadable project** if its revision chain fails) while healthy projects remain usable.
 
-Run once, then inspect the result and warnings. `converged`, `accepted`, pricing
-error, fit error, holdout performance, feasibility and reconciliation measure
-different things. A failed acceptance gate should stop downstream use; increasing
-a tolerance solely to obtain green output changes the research question.
+In **Operations**, QuantLab2 separates **latest observation**, **last explicit provider check**, and **latest successful ingestion**. A historical credential failure remains recorded even if a later ingestion succeeds.
 
-Open the retained run to inspect its resolved parameters, hypothesis, source
-binding, contract and executable identity. **Reproduce** reruns the archived
-calculation. A matching result verifies computational replay; it does not verify
-the original market data, future returns or economic hypothesis. Pipelines bind
-saved steps and stop on failed numerical acceptance.
+### Exporting strategy rules and signal packages
 
-```powershell
-python -m quantlab methods
-python -m quantlab run pricing --file "examples/tutorials/pricing-parameters.json" --hypothesis "SYNTHETIC numerical exercise"
-python -m quantlab experiment RUN_ID
-python -m quantlab reproduce RUN_ID
-```
+QuantLab2 supports three distinct export operations:
 
-Use the actual `pricing-parameters.json` supplied with the tutorials. For any
-other model, copy its exact sample from the reference or `method_samples.json`.
-
-## Paper accounts, history and rebalances
-
-Create a clearly named synthetic or research book with its single base currency
-and initial cash. Book manual quotes only when labeled as manual; otherwise bind
-eligible saved source observations and instrument identities. Buys and sells
-update cash, average cost, realized/unrealized P&L and explicit expenses. Deposits
-and withdrawals are external flows; unitized returns distinguish them from
-investment P&L. Splits, total-cash dividends, fees and interest are explicit events.
-
-Account changes require the expected revision and a unique logical request ID.
-Retry an unchanged request with its original ID rather than posting it twice.
-For rebalancing, create a preview, review reference prices, costs, quantities,
-residual cash and deviations, then commit that exact preview if the account and
-sources remain valid. A new account change invalidates a stale preview.
-
-The three history tabs page all retained **valuations**, **events** and
-**receipts**, newest first. Older/previous controls retain the same snapshot;
-**Latest** starts a new snapshot. New commits do not move an existing page.
-Replay a receipt or the whole account when investigating a discrepancy. The
-older account-detail arrays stay bounded for compatibility; the history endpoint
-is how you retrieve every retained row. See [history](../PAPER_HISTORY.md).
-
-```powershell
-python -m quantlab paper-history ACCOUNT_ID --section valuations --limit 25
-python -m quantlab paper-history ACCOUNT_ID --section events --limit 25 --cursor OPAQUE_CURSOR
-python -m quantlab paper-replay ACCOUNT_ID
-python -m quantlab paper-replay RECEIPT_ID --receipt
-```
-
-These books support long-only cash/share positions. An options, futures or bond
-pricing exercise does not turn into a derivative paper ledger or broker order.
-
-## Planning, currencies and monitoring
-
-Planning accepts declared interval means, covariance, cash flows, reserves,
-holding/turnover bounds and costs. Review solver/KKT and conservation gates.
-Only the first accepted step can become a separately reviewed paper preview;
-future decisions remain projections. Replan after new information or a changed
-account. Supplied expected returns are assumptions, not automatic forecasts.
-
-Currency consolidation converts frozen accounts to a reporting currency from an
-explicit common-date FX selection. Use fixed-holding attribution only when
-quantities and cash did not change. Use the ledger bridge when trades, funding,
-income or other events occurred. Read FX carry lag and availability warnings.
-Neither view converts brokerage balances or supplies executable FX prices.
-
-Monitoring evaluates local paper and input diagnostics. Configure thresholds,
-review frozen evaluations and acknowledge/resolve alerts. Automatic marks use
-eligible saved snapshots; source fetching is separate. Acknowledgment records
-review, not remediation. The local worker must be running for schedules.
-Queued jobs have durable states; inspect a failed job before retrying or canceling
-queued work. Bounded Docker scripts are separate from trusted local SDK scripts.
-
-For recurring research, open **Projects → Recurring runs**, choose **New
-schedule**, select a retained code run, model or workflow, and inspect **Review
-configuration**. Schedules are paused unless **Enable recurring execution after
-saving** is deliberately checked. Use **Run once now**, inspect its saved job
-and outputs, then **Enable** or **Pause**. Bind an exact project revision where
-appropriate. Fresh downloads require explicit Fetch steps in the saved workflow;
-missed slots are skipped and queued/running occurrences do not overlap. Local
-execution requires QuantLab2's worker to remain open; this is not a hosted service.
-
-## Evidence, exports, maintenance and recovery
-
-### Reproducibility and evidence failures
-
-Opening an exact project, plot, prepared dataset or linked artifact verifies its
-retained identity. Missing or changed evidence rejects the read; the application
-does not silently substitute a newer snapshot, repair a hash or refetch a source.
-In **Research projects**, an unverifiable project remains listed as **Integrity
-check failed** while healthy projects remain available. Its name is shown only
-when its revision chain verifies; otherwise it is **Unreadable project**. Opening
-that entry reports the failure and keeps the healthy project already in the
-editor. Preserve the state and restore the exact missing evidence from a verified
-backup, or create a new reviewed research record; a failed record is not a
-verified result.
-
-Matching replay verifies a computation against retained data, parameters and
-engine/runtime identities. It does not verify source accuracy, an authored
-feature's causal validity or future performance. A changed preparation or code
-runtime may require its original implementation/image; it must not masquerade
-as an exact historical replay. [Research workspace](../RESEARCH_WORKSPACE.md).
-
-### Dated observations, exports and recovery
-
-Operations separates **latest observation**, **last explicit provider check** and
-**latest successful ingestion**. `data_ingested` means a dated stored download;
-it is not a fresh passing provider query. A later failure remains visible, and a
-historical credential failure is retained even when later ingestion supersedes it.
-
-Strategy export supports only the explicitly implemented portable specification.
-It does not translate every model or hypothesis automatically. Review the export
-manifest, units, signal timing and cost assumptions. Pine executes in TradingView;
-broker-oriented examples remain GET-only signal/data workflows unless a separate
-approved execution integration exists. See the export view and [reference](REFERENCE_MANUAL.md).
-
-Downloading your retained Python/SQL/C++ source or an output artifact is separate
-from strategy translation: it preserves that file's bytes. Arbitrary research
-notes and models are not losslessly converted into Pine or broker scripts.
-
-**Projects → Export signals** is a third, separate operation: it packages a
-reviewed saved target/signal table with source, decision and availability
-evidence for bounded replay. It does not translate or retrain the model that
-produced that table, invent later signals or refresh a provider. Read the exact
-selection and manifest before downloading. This differs from both unchanged
-source-file download and the supported SMA-rule translator below.
-The frozen Pine output is an indicator/alert replay at exact matching bar
-closes, without strategy P&L. Its Python broker companions are offline target
-review tools; they do not request broker data or submit orders.
-
-### Export a supported hypothesis rule
-
-1. Save a **Backtest** run. Its receipt must be the supported single-series,
-   long/cash SMA method; exporting verifies the retained inputs and native replay.
-2. In its result or **Runs**, choose **Export hypothesis**. Alternatively choose
-   **Export** in the top bar and enter a retained backtest ID, or select
-   **Explicit SMA rule** and enter fast/slow windows, costs, capital and frequency.
-   A declared rule is not a validated market hypothesis.
-3. Choose **TradingView · Pine v6**, **IBKR · Python signals** or
-   **Questrade · Python signals**, then **Generate script**.
-4. Read **Scope and differences**, inspect the generated code, and download the
-   script and manifest. The manifest records rules, provenance and the exact
-   content hash. Credentials and free-form private notes are excluded.
-5. For TradingView, use Pine Editor on the intended standard chart and matching
-   starting observation, then check the reference curve and simulator differences.
-   Pine compilation/runtime is an external validation step.
-6. For Python, first run `python SCRIPT.py --self-test` and then `--help`.
-   Use the documented synthetic CSV before optional authenticated historical-data
-   adapters. Supply runtime environment values separately; the platform vault is
-   not copied into a standalone script. Broker outputs are signals/assessment,
-   with no orders or token refresh.
+1. **Source / artifact download**: Copies exact retained Python/SQL/C++20 script bytes or output artifacts without translation.
+2. **Projects → Export signals** (`export-signals`): Packages a reviewed saved target/signal table with source, decision, and availability metadata for offline replay.
+3. **Supported SMA hypothesis export** (`export-strategy`): Translates a verified single-series, long/cash SMA backtest receipt (or explicit SMA rule) into **TradingView · Pine v6**, **IBKR · Python signals**, or **Questrade · Python signals** with a provenance manifest:
 
 ```powershell
 python -m quantlab export-capabilities
@@ -754,32 +436,16 @@ python -m quantlab export-strategy --file examples/exports/sma-rule.json --targe
 python -m quantlab export-strategy --file examples/exports/sma-rule.json --target questrade --output NEW_QUESTRADE_SCRIPT.py
 ```
 
-Existing files are not overwritten. Unsupported methods reject with a specific
-reason; options, futures, bonds, walk-forward and multi-asset model results are
-not silently converted into this price-only rule. Questrade personal API orders
-are unavailable; IBKR's Canadian-equity personal API restriction also applies.
-[Exact target setup and validation limits](../../examples/exports/README.md).
+Generated scripts never overwrite existing files, exclude credentials and private notes, and output signals only (no automated order submission). Test generated Python scripts with `python SCRIPT.py --self-test` before use. See [examples/exports/README.md](../../examples/exports/README.md).
 
-Create a backup, restore into a new directory, then open that recovered state:
+### Backup, verification and recovery
 
-```text
-python -m quantlab --home CURRENT_STATE backup NEW_FILE.zip
-python -m quantlab restore NEW_FILE.zip --destination NEW_RESTORED_STATE
+Create a consistent workspace backup (SQLite database, immutable snapshots, blobs, receipts, and recipes) and test restoring it into a new directory before replacing working state:
+
+```powershell
+python -m quantlab --home CURRENT_STATE backup NEW_BACKUP.zip
+python -m quantlab restore NEW_BACKUP.zip --destination NEW_RESTORED_STATE
 python -m quantlab --home NEW_RESTORED_STATE doctor
 ```
 
-Both commands preserve existing destinations. Restore verifies the archive's
-member hashes, database integrity and retained runtime source/recipe bindings.
-It includes runtime identity receipts and replay recipes; Docker image binaries
-remain separate prerequisites, so the exact retained image IDs must still be
-available for offline code replay. Backups contain private data. Credential
-restore is bound to the original Windows user/machine protection; reconfigure
-keys on a different identity. Reopen and replay the chosen research records in
-the recovered state before replacing working state. Never delete the original
-state to troubleshoot an installation.
-
-If a model is unavailable, check `doctor` and the pinned solver dependency. If a
-feed fails, inspect required fields, sign-ins, entitlements and the dated status;
-do not infer an outage from one malformed request. If replay fails, retain all
-receipts/blobs and inspect identities before repairing anything. If a scheduled
-check did not run, verify the worker and rule state first.
+Restore verifies all member hashes, SQLite integrity, and retained runtime receipts, and never overwrites an existing destination. Encrypted credentials are bound to the original Windows user/machine profile and must be re-entered on a different profile or machine. Never delete your original state folder while troubleshooting.

@@ -13,11 +13,24 @@ import uuid
 from . import native
 
 
+def _flatten_numeric(row: dict[str, Any], prefix: str = "") -> dict[str, float]:
+    out: dict[str, float] = {}
+    for k, v in row.items():
+        key = f"{prefix}.{k}" if prefix else str(k)
+        if isinstance(v, (int, float)) and not isinstance(v, bool):
+            out[key] = float(v)
+        elif isinstance(v, dict):
+            out.update(_flatten_numeric(v, key))
+    return out
+
+
 def _table_to_xy(table: Any, target_col: str | None = None, feature_cols: list[str] | None = None):
     if not isinstance(table, dict) or not isinstance(table.get("rows"), list) or not table["rows"]:
         raise ValueError("ML nodes require a non-empty Table input")
-    rows = table["rows"]
-    num_cols = [k for k, v in rows[0].items() if isinstance(v, (int, float)) and not isinstance(v, bool)]
+    flat_rows = [_flatten_numeric(r) for r in table["rows"] if isinstance(r, dict)]
+    if not flat_rows:
+        raise ValueError("ML nodes require a non-empty Table input")
+    num_cols = list(flat_rows[0].keys())
     if not num_cols:
         raise ValueError("Input table has no numeric columns")
     tgt = target_col or num_cols[-1]
@@ -25,13 +38,13 @@ def _table_to_xy(table: Any, target_col: str | None = None, feature_cols: list[s
     if not feats:
         raise ValueError("Select at least one numeric feature column")
     X, y = [], []
-    for r in rows:
+    for r in flat_rows:
         vals = [r.get(c) for c in feats]
-        if any(v is None or isinstance(v, bool) for v in vals):
+        if any(v is None for v in vals):
             continue
         if target_col is not None or tgt in r:
             yv = r.get(tgt)
-            if yv is None or isinstance(yv, bool):
+            if yv is None:
                 continue
             y.append(float(yv))
         X.append([float(v) for v in vals])

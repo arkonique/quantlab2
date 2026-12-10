@@ -14,9 +14,9 @@ from scripts import build_manual_pdfs as manual
 from quantlab import __version__
 
 FIGURES = (
-    ("## Add a function", "custom-nodes-import.png",
+    ("## 1. Add a custom node", "custom-nodes-import.png",
      "Custom node import and discovery controls for custom_nodes/."),
-    ("## Run and inspect", "custom-nodes-workflow.jpg",
+    ("## 4. Isolated execution and reproducibility", "custom-nodes-workflow.jpg",
      "Completed workflow with five connected nodes and retained IMF PortWatch Panama data (daily transit-count change = -9.09%)."),
 )
 
@@ -91,8 +91,8 @@ def main(argv=None):
     reader = manual.PdfReader(args.output)
     texts = [page.extract_text() or "" for page in reader.pages]
     extracted = "\n".join(texts)
-    required = ("Add a function", "Connect saved research data", "Run and inspect", "Editing and reproducibility",
-                "User-file location", "Terminal and SDK", "C++ computation policy", "custom_nodes", "Docker", "QUANTLAB_HOME")
+    required = ("Add a custom node", "Automatic Python-to-C++20 compilation", "Connect saved datasets",
+                "Isolated execution and reproducibility", "User data folder behavior", "CLI and SDK", "custom_nodes", "Docker")
     missing = [phrase for phrase in required if phrase not in extracted]
     if missing or not 2 <= len(reader.pages) <= 10 or "\ufffd" in extracted:
         raise ValueError("Custom guide is incomplete, exceeds ten pages or has missing glyphs")
