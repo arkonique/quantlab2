@@ -6,6 +6,8 @@ provider responses, normalized records and transformation hashes are retained.
 Installing or replaying them makes no provider request and needs no API keys.
 No example places an order.
 
+The measured write-up of every bundled study is the [case studies manual](../../docs/manuals/CASE_STUDIES.md). This folder keeps the retained files. The two stock studies, `ta_beginner_crossover_disproved` and `ta_multi_indicator_stock_edge`, install from the same Projects list.
+
 | Study | Question and sources | Fixed split |
 | --- | --- | --- |
 | `tlt_news` | Explain TLT returns with long Treasury-rate changes; test whether literal Federal Reserve statement features add next-session information. Tiingo prices/distributions, FRED Treasury rates, published Federal Reserve statements and Bank of Canada USD/CAD support price, text, rates and currency checks. | 2022–2023 training; 2024 holdout |
@@ -189,6 +191,4 @@ selection remains unpublished with entity/date evidence unassigned.
 
 ![Reviewed High 0.25 percent range with unassigned entity and date evidence](../../docs/manuals/images/study-tlt-news.jpg)
 
-The [workbook](../../docs/manuals/TUTORIAL_WORKBOOK.md) explains the fields,
-plots and falsification checks; the [research manual](../../docs/manuals/RESEARCH_MANUAL.md)
-separates numerical replay, descriptive evidence and a tradable prediction.
+The [case studies](../../docs/manuals/CASE_STUDIES.md) record the aim, hypothesis, procedure, results, implementation, and conclusion. The [tutorial workbook](../../docs/manuals/TUTORIAL_WORKBOOK.md) is the install-and-run exercise. The [research manual](../../docs/manuals/RESEARCH_MANUAL.md) separates numerical replay, descriptive evidence, and a tradable prediction.

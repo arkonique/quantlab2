@@ -68,7 +68,7 @@ def inventory():
                 ["Rate attribution", "News prediction", "Review original Fed statements", "C++20 TA-Lib, Crossover & NLP"] if identifier == "tlt_news"
                 else ["CFTC wheat crowding prediction", "Purged nested Ridge walk-forward", "C++20 TA-Lib, Boolean Gate & LightGBM"] if identifier == "wheat_positioning"
                 else ["Segregated macro-news polarity prediction", "Unsegregated keyword-count control", "Review Guardian news polarity", "C++20 NLP, TA-Lib & LightGBM"] if identifier == "news_treasury_polarity"
-                else ["Beginner EMA 9/21 + RSI 14 + MACD test", "Purged nested Ridge walk-forward", "C++20 TA-Lib Retail Rule Disproof"] if identifier == "ta_beginner_crossover_disproved"
+                else ["Short-term moving average, RSI, and MACD test", "Purged nested Ridge walk-forward", "C++20 TA-Lib EMA, RSI, and MACD"] if identifier == "ta_beginner_crossover_disproved"
                 else ["6-Indicator Pure TA stock selection", "Purged nested Ridge walk-forward", "Strictly non-overlapping quarterly test", "C++20 Multi-Indicator TA-Lib & LightGBM"] if identifier == "ta_multi_indicator_stock_edge"
                 else ["Shipping return prediction", "C++20 TA-Lib, Crossover & LightGBM"]
             )

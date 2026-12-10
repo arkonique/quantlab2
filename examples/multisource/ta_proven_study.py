@@ -205,7 +205,7 @@ def build_study(directory=None):
     }
     return {
         "id": "ta_multi_indicator_stock_edge",
-        "name": "Stocks TA · 6-Indicator Pure Technical Ensemble (Proven Edge)",
+        "name": "Multi-Indicator Technical Stock Selection",
         "question": (
             "Does a cross-sectionally standardized 6-indicator pure technical ensemble "
             "(Donchian 52W-High Ratio, Vol-Scaled 12-1m Momentum, Frog-in-the-Pan Continuity, "

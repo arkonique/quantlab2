@@ -10,6 +10,7 @@ DOCUMENTS = {
     "reference": ("Reference manual", "REFERENCE_MANUAL.pdf"),
     "limitations": ("Scope and limitations", "LIMITATIONS.pdf"),
     "tutorials": ("Tutorial workbook", "TUTORIAL_WORKBOOK.pdf"),
+    "case_studies": ("Case studies", "CASE_STUDIES.pdf"),
     "custom_nodes": ("Custom nodes and user files", "CUSTOM_NODES_GUIDE.pdf"),
 }
 

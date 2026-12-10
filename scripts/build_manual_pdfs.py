@@ -1,4 +1,4 @@
-"""Build the five QuantLab2 manuals; PDF libraries are build-time dependencies."""
+"""Build the QuantLab2 manuals; PDF libraries are build-time dependencies."""
 from __future__ import annotations
 
 import argparse
@@ -59,6 +59,7 @@ PDF_NAMES = {
     "REFERENCE_MANUAL.md": "REFERENCE_MANUAL.pdf",
     "LIMITATIONS.md": "LIMITATIONS.pdf",
     "TUTORIAL_WORKBOOK.md": "TUTORIAL_WORKBOOK.pdf",
+    "CASE_STUDIES.md": "CASE_STUDIES.pdf",
 }
 
 COVER_MAP = {
@@ -67,6 +68,7 @@ COVER_MAP = {
     "REFERENCE_MANUAL": "cover-reference-manual.jpg",
     "LIMITATIONS": "cover-limitations.jpg",
     "TUTORIAL_WORKBOOK": "cover-tutorial-workbook.jpg",
+    "CASE_STUDIES": "cover-case-studies.jpg",
     "CUSTOM_NODES_GUIDE": "cover-custom-nodes.jpg",
 }
 
@@ -89,7 +91,7 @@ def plain(value):
 
 
 def inline(text, source):
-    result = html.escape(plain(text))
+    result = marked(text)
 
     def link(match):
         label, target = match.groups()
@@ -456,8 +458,20 @@ class ManualDocument(BaseDocTemplate):
                 self.notify("TOCEntry", (flowable.outline_level, flowable.getPlainText(), self.page, flowable.heading_key))
 
 
+def marked(text):
+    chunks = []
+    for part in re.split(r"(🟢|🔴)", plain(text)):
+        if part == "🟢":
+            chunks.append('<font name="Body-Bold" color="#15803D">●</font>')
+        elif part == "🔴":
+            chunks.append('<font name="Body-Bold" color="#B91C1C">●</font>')
+        else:
+            chunks.append(html.escape(part))
+    return "".join(chunks)
+
+
 def heading(text, level, key, style):
-    paragraph = Paragraph(html.escape(plain(text)), style)
+    paragraph = Paragraph(marked(text), style)
     paragraph.heading_key = key
     paragraph.outline_level = min(level - 2, 2)
     return paragraph
@@ -710,23 +724,9 @@ def main(argv=None):
             source = ROOT / "docs/manuals" / (filename + ".md")
             records.append(build(args.output / (filename + ".pdf"), title, markdown, source, sheet, args, coverage))
         workbook = ROOT / "docs/manuals/TUTORIAL_WORKBOOK.md"
-        markdown = workbook.read_text(encoding="utf-8") + "\n\n" + (ROOT / "examples/shipping/README.md").read_text(encoding="utf-8")
-        extra = []
-        shipping_proof = ROOT / "build/shipping-live-validation.json"
-        if shipping_proof.is_file():
-            proof = json.loads(shipping_proof.read_text(encoding="utf-8"))
-            rows = proof.get("records", [])
-            if len(rows) == 8 and all(row.get("metric") == "portcalls_cargo" for row in rows):
-                extra = [
-                    KeepTogether([
-                        Paragraph("Actual bounded Vancouver query", sheet["h2"]),
-                        SectionRule(),
-                        Spacer(1, 4),
-                        PortChart(rows),
-                        Paragraph("Source: International Monetary Fund, PortWatch. Eight cargo-call observations, 2026-11-20 through 2026-11-27. Retrieved " + html.escape(proof["fetched_at"]) + ". These are current historical values, not historical publication vintages.", sheet["caption"]),
-                    ]),
-                ]
-        records.append(build(args.output / "TUTORIAL_WORKBOOK.pdf", "Tutorial Workbook", markdown, workbook, sheet, args, coverage, extra))
+        records.append(build(args.output / "TUTORIAL_WORKBOOK.pdf", "Tutorial Workbook", workbook.read_text(encoding="utf-8"), workbook, sheet, args, coverage))
+        studies = ROOT / "docs/manuals/CASE_STUDIES.md"
+        records.append(build(args.output / "CASE_STUDIES.pdf", "Case Studies", studies.read_text(encoding="utf-8"), studies, sheet, args, coverage))
     for item in records:
         if item["pages"] < 2 or item["extracted_characters"] < 1000:
             raise RuntimeError("A generated manual is unexpectedly incomplete")

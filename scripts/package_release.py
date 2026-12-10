@@ -29,7 +29,7 @@ REQUIRED_FILES = ("README.md", "CMakeLists.txt", "quantlab.ps1", "Start-QuantLab
                   "web/vendor/fonts/Manrope-OFL.txt", "web/vendor/fonts/Fraunces-OFL.txt",
                   "docs/manuals/pdf/USER_MANUAL.pdf", "docs/manuals/pdf/RESEARCH_MANUAL.pdf",
                   "docs/manuals/pdf/REFERENCE_MANUAL.pdf", "docs/manuals/pdf/LIMITATIONS.pdf", "docs/manuals/pdf/TUTORIAL_WORKBOOK.pdf",
-                  "docs/manuals/pdf/CUSTOM_NODES_GUIDE.pdf")
+                  "docs/manuals/pdf/CASE_STUDIES.pdf", "docs/manuals/pdf/CUSTOM_NODES_GUIDE.pdf")
 
 
 def public_source_path(relative):

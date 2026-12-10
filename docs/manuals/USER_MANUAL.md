@@ -1,6 +1,6 @@
 # QuantLab2 user manual
 
-This manual covers QuantLab2 Desktop (`QuantLab2.exe`), Terminal CLI (`python -m quantlab`), the C++20 Windows Signal Listener service (`quantlab-listener.exe`), and the local Python SDK. See the [research manual](RESEARCH_MANUAL.md) for study design, the [reference manual](REFERENCE_MANUAL.md) for complete model/source/CLI contracts, the [tutorial workbook](TUTORIAL_WORKBOOK.md) for guided exercises, the [custom nodes guide](pdf/CUSTOM_NODES_GUIDE.pdf) for extending the node library, and [limitations](LIMITATIONS.md) for scope boundaries.
+This manual covers QuantLab2 Desktop (`QuantLab2.exe`), Terminal CLI (`python -m quantlab`), the C++20 Windows Signal Listener service (`quantlab-listener.exe`), and the local Python SDK. See the [research manual](RESEARCH_MANUAL.md) for study design, the [case studies](CASE_STUDIES.md) for the six bundled experiments, the [reference manual](REFERENCE_MANUAL.md) for complete model/source/CLI contracts, the [tutorial workbook](TUTORIAL_WORKBOOK.md) for guided exercises, the [custom nodes guide](pdf/CUSTOM_NODES_GUIDE.pdf) for extending the node library, and [limitations](LIMITATIONS.md) for scope boundaries.
 
 ## 1. Installation, workspace and compute engine
 
@@ -177,16 +177,18 @@ Partial and repeatable execution controls:
 
 ### Bundled real-source studies
 
-Load any of the six bundled real-source studies directly from **Projects → Bundled end-to-end studies** (or from **Research → Templates → Bundled studies**). Each study installs retained real datasets, a documented project revision, its econometric holdout/comparison graph(s), and a native C++20 v2 companion graph (using TA-Lib indicators, Logic & Control Flow gates, Boost.Math statistics, LightGBM regression, Eigen NLP, and Listener actions—with no API keys or Docker required to run the C++20 companion graphs):
+Load any of the six bundled real-source studies from **Projects → Bundled end-to-end studies**. Each install keeps the retained datasets, the project revision, the econometric graph, and a native C++20 companion graph. No API key is required for the companion graph.
 
-- **Panama Canal shipping, weather and Brent (`shipping_brent`)**: 3 retained datasets, retrospective holdout regression (negative control), and a 15-node C++20 TA-Lib EMA/RSI + Crossover + LightGBM graph.
-- **TLT rates, Fed statements and currency (`tlt_news`)**: 5 retained datasets, contemporaneous rate attribution, incremental news prediction (negative control), FOMC statement extraction, and a 17-node C++20 TA-Lib EMA/RSI + Condition Gate + Eigen TF-IDF graph.
-- **CFTC Wheat crowding, Kansas weather and WEAT (`wheat_positioning`)**: 3 retained datasets, Clark-West holdout edge test (`edge_supported = true`), purged nested Ridge CV, and a 17-node C++20 TA-Lib RSI + Boolean AND / If-Else + Eigen Anomaly Detection + LightGBM graph.
-- **Guardian macro-news polarity and TLT (`news_treasury_polarity`)**: 4 retained datasets, segregated polarity edge test (`edge_supported = true`), unsegregated count control, 200-article review, and a 17-node C++20 Eigen TF-IDF + TA-Lib EMA Crossover + Threshold Trigger + LightGBM graph.
-- **Stocks TA · Beginner EMA 9/21 + RSI 14 + MACD Disproved (`ta_beginner_crossover_disproved`)**: 30 real Dow-30 US stocks (2012–2025) hypothesis test proving classic retail crossover/oscillator rules fail out-of-sample (`OOS R² = -0.077%`, `Clark-West p = 0.646`, `edge_supported = false`), plus purged nested Ridge CV and a live C++20 TA-Lib graph on retained AAPL daily bars.
-- **Stocks TA · 6-Indicator Pure Technical Ensemble (`ta_multi_indicator_stock_edge`)**: 30 real Dow-30 US stocks (2012–2025) pure OHLCV technical-indicator ensemble (Donchian 52W-High Ratio, Vol-Scaled 12-1m Momentum, Frog-in-the-Pan Continuity, EMA 50/200 Spread, Bollinger Bandwidth, NATR 14) with a verified out-of-sample edge (`OOS R² = +0.872%`, `Clark-West p = 0.0015`, `edge_supported = true`; strictly non-overlapping quarterly `OOS R² = +1.341%`, `CW p = 0.0101`), purged nested Ridge CV, and a live C++20 multi-indicator TA-Lib + LightGBM graph.
+| Study | Bundle id | Outcome |
+| --- | --- | --- |
+| Panama Canal Shipping, Rainfall, and Brent Crude | `shipping_brent` | 🔴 |
+| Treasury ETF Returns, Interest Rates, and Federal Reserve Statements | `tlt_news` | 🔴 |
+| CFTC Wheat Positioning, Plains Weather, and WEAT Returns | `wheat_positioning` | 🟢 |
+| Financial News Polarity and Long-Duration Treasury Returns | `news_treasury_polarity` | 🟢 |
+| Short-Term Moving Average, RSI, and MACD Stock Signals | `ta_beginner_crossover_disproved` | 🔴 |
+| Multi-Indicator Technical Stock Selection | `ta_multi_indicator_stock_edge` | 🟢 |
 
-In **Projects**, click **Install & Open Project** to open the project with all linked datasets and one-click **Open on Canvas** buttons for every graph, or click **Open Primary Graph** / **Open C++20 Graph** directly. See the [tutorial workbook](TUTORIAL_WORKBOOK.md) for measured holdout results.
+In **Projects**, click **Install & Open Project**, then **Open on Canvas**, **Open Primary Graph**, or **Open C++20 Graph**. Aim, hypothesis, procedure, results, implementation, and conclusion are in the [case studies](CASE_STUDIES.md). Lab 8 of the [tutorial workbook](TUTORIAL_WORKBOOK.md) is the install-and-run exercise.
 
 ## 5. Technical analysis, logic and control flow
 

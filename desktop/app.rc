@@ -18,8 +18,8 @@ BEGIN
    VALUE "InternalName", "QuantLab2\0"
    VALUE "OriginalFilename", "QuantLab2.exe\0"
    VALUE "ProductName", "QuantLab2\0"
-   VALUE "FileVersion", "2.9.4.0\0"
-   VALUE "ProductVersion", "2.9.4\0"
+   VALUE "FileVersion", "2.9.5.0\0"
+   VALUE "ProductVersion", "2.9.5\0"
   END
  END
  BLOCK "VarFileInfo"

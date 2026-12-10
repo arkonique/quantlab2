@@ -1524,10 +1524,10 @@
         },
         {
           "id": "bundled-proven-studies",
-          "title": "Four bundled real-data alternative-data studies",
+          "title": "Six bundled case studies",
           "route": "workflow",
           "minutes": 1.5,
-          "body": "Open Studies / Examples in Workflows to inspect four real-data alternative-data studies: two empirically proven edges — (1) Wheat Managed-Money Crowding & Kansas Weather vs WEAT (CFTC COT + Open-Meteo ERA5 + Tiingo, OOS R2 +13.7%, Clark-West p=0.031) and (2) Guardian Macro News Segregated Polarity vs TLT (4,400 articles + FRED DGS20 + Tiingo, OOS R2 +4.1%, Clark-West p=0.044, paired with an unsegregated keyword-count control that fails) — alongside the two negative-control studies (Shipping vs Brent, Unsegregated Fed/TLT News)."
+          "body": "Open Projects and install any of the six bundled case studies. Three are supported out of sample (wheat positioning, financial-news polarity, and multi-indicator stock selection) and three are not (Panama Canal shipping and Brent, Federal Reserve statements and TLT, and short-term moving-average, RSI, and MACD signals). The Case studies manual records the aim, hypothesis, procedure, results, implementation, and conclusion for each one."
         }
       ]
     }
@@ -1557,6 +1557,11 @@
       "id": "tutorial",
       "title": "Tutorial workbook",
       "filename": "TUTORIAL_WORKBOOK.md"
+    },
+    {
+      "id": "case-studies",
+      "title": "Case studies",
+      "filename": "CASE_STUDIES.md"
     }
   ],
   "estimate_note": "Reading and navigation estimate. Model runs, data downloads and provider sign-ins can take longer. Pause and resume at any point."

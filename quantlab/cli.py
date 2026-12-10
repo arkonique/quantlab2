@@ -106,7 +106,7 @@ def parser():
     subs.add_parser("methods", help="List research model contracts and example parameters")
     subs.add_parser("validation", help="Show latest provider and independent model evidence")
     subs.add_parser("learning", help="List the full guided tour, estimated duration and saved progress")
-    subs.add_parser("manuals", help="List bundled user, research, reference and limitations manuals")
+    subs.add_parser("manuals", help="List bundled manuals, including the case studies")
     manual = subs.add_parser("manual", help="Read a bundled manual or save its complete Markdown")
     manual.add_argument("id")
     manual.add_argument("--output", help="New file to create; existing files are never overwritten")

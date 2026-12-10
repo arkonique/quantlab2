@@ -51,5 +51,6 @@ them as passing financial evidence.
 
 Read [the research manual](../../docs/manuals/RESEARCH_MANUAL.md) for each
 testable null hypothesis, holdout design, cost treatment, falsification and real
-data replacement steps. [Limitations](../../docs/manuals/LIMITATIONS.md) identify
+data replacement steps. The six bundled real-data studies are in the
+[case studies](../../docs/manuals/CASE_STUDIES.md). [Limitations](../../docs/manuals/LIMITATIONS.md) identify
 the data and product boundaries before interpreting a result.

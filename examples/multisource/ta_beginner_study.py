@@ -155,7 +155,7 @@ def build_study(directory=None):
     }
     return {
         "id": "ta_beginner_crossover_disproved",
-        "name": "Stocks TA · Beginner EMA 9/21 + RSI 14 + MACD (Disproved)",
+        "name": "Short-Term Moving Average, RSI, and MACD Stock Signals",
         "question": (
             "Do the three most popular retail stock daytrading rules — EMA(9)/EMA(21) crossover, "
             "RSI(14) 30/70 thresholds, and MACD(12,26,9) sign — predict 60-day relative returns "
