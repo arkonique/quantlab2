@@ -1,6 +1,7 @@
 """Node-based Signal Listeners, C++20 polarity/rule evaluation & Windows background daemon."""
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import json
 import math
@@ -10,11 +11,28 @@ import re
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import uuid
 
 from . import native, user_paths
 from .store import canonical, digest, utcnow
+
+_TOAST_LOCAL = threading.local()
+
+
+def is_toast_deferred() -> bool:
+    return bool(getattr(_TOAST_LOCAL, "defer", False))
+
+
+@contextlib.contextmanager
+def defer_node_toasts():
+    prev = is_toast_deferred()
+    _TOAST_LOCAL.defer = True
+    try:
+        yield
+    finally:
+        _TOAST_LOCAL.defer = prev
 
 SCHEMA = "quantlab2.signal-listener.v1"
 EVENT_SCHEMA = "quantlab2.signal-event.v1"
@@ -311,37 +329,21 @@ def _ensure_windows_aumid() -> str:
 
 
 def send_windows_notification(title: str, message: str, severity: str = "info", tag: str = "quantlab2") -> dict:
-    """Display a native Windows 10/11 Toast Notification attributed to QuantLab2."""
+    """Display a native Windows 10/11 notification directly from quantlab-listener.exe (QuantLab2, never PowerShell)."""
     title = str(title or "QuantLab2")[:120]
     message = str(message or "")[:400]
     if os.name != "nt" or os.environ.get("QUANTLAB_DISABLE_TOASTS") == "1":
         return {"sent": False, "reason": "skipped_in_non_windows_or_test_env", "title": title, "message": message}
     app_id = _ensure_windows_aumid()
-    ps_script = r'''
-$ErrorActionPreference = 'SilentlyContinue'
-$raw = [Console]::In.ReadToEnd()
-$payload = $raw | ConvertFrom-Json
-$title = [string]$payload.title
-$body = [string]$payload.message
-$appId = [string]$payload.app_id
-try {
-    [Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime] | Out-Null
-    [Windows.Data.Xml.Dom.XmlDocument, Windows.Data.Xml.Dom.XmlDocument, ContentType = WindowsRuntime] | Out-Null
-    $escTitle = [System.Security.SecurityElement]::Escape($title)
-    $escBody = [System.Security.SecurityElement]::Escape($body)
-    $xml = New-Object Windows.Data.Xml.Dom.XmlDocument
-    $xml.LoadXml("<toast><visual><binding template='ToastGeneric'><text>$escTitle</text><text>$escBody</text></binding></visual></toast>")
-    $toast = New-Object Windows.UI.Notifications.ToastNotification $xml
-    [Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier($appId).Show($toast)
-    Write-Output '{"sent":true,"method":"winrt_toast","app_id":"QuantLab2.Desktop"}'
-} catch {
-    Write-Output '{"sent":false,"method":"winrt_toast_unavailable"}'
-}
-'''
+    root = Path(__file__).resolve().parent.parent
+    exe = root / "build" / "quantlab-listener.exe"
+    if not exe.is_file():
+        return {"sent": False, "reason": "native_listener_binary_missing", "app_id": app_id, "source": "QuantLab2", "title": title, "message": message}
     try:
+        payload = json.dumps({"title": title, "message": message, "severity": severity, "tag": tag}, ensure_ascii=False).encode("utf-8")
         proc = subprocess.run(
-            ["powershell.exe", "-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-Command", ps_script],
-            input=json.dumps({"title": title, "message": message, "severity": severity, "tag": tag, "app_id": app_id}).encode("utf-8"),
+            [str(exe), "--notify-stdin", "--app-root", str(root)],
+            input=payload,
             capture_output=True,
             timeout=10,
             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
@@ -349,11 +351,12 @@ try {
         out = proc.stdout.decode("utf-8", errors="replace").strip()
         if out.startswith("{"):
             parsed = json.loads(out)
-            parsed.update(title=title, message=message)
+            parsed.update(title=title, message=message, delivered=bool(parsed.get("sent")))
             return parsed
-        return {"sent": proc.returncode == 0, "method": "winrt_toast", "app_id": app_id, "title": title, "message": message}
+        sent = proc.returncode == 0
+        return {"sent": sent, "delivered": sent, "method": "native_cpp_winrt_toast", "app_id": app_id, "source": "QuantLab2", "title": title, "message": message}
     except Exception as exc:
-        return {"sent": False, "error": str(exc)[:200], "title": title, "message": message}
+        return {"sent": False, "delivered": False, "error": str(exc)[:200], "source": "QuantLab2", "title": title, "message": message}
 
 
 def save_listener(service, body: dict) -> dict:
@@ -372,12 +375,17 @@ def save_listener(service, body: dict) -> dict:
     if not 0 <= cooldown <= 604800:
         raise ValueError("cooldown_seconds must be between 0 and 604800")
     notify_windows = bool(body.get("notify_windows", True))
+    notify_on_state_change = bool(body.get("notify_on_state_change", False))
+    listener_type = str(body.get("listener_type", "signal" if body.get("graph_id") else "metric")).strip().lower()
+    if listener_type not in {"metric", "signal", "node_graph"}:
+        listener_type = "signal"
+    product = str(body.get("product", "")).strip()[:60]
     graph_id = body.get("graph_id")
     if graph_id is not None and (not isinstance(graph_id, str) or not re.fullmatch(r"[0-9a-f]{32}", graph_id)):
         raise ValueError("graph_id must be a saved 32-hex workflow graph ID or null")
     raw_rule = body.get("rule")
-    if graph_id and (raw_rule is None or (isinstance(raw_rule, dict) and raw_rule.get("mode") == "node_graph")):
-        rule = {"mode": "node_graph"}
+    if graph_id and (raw_rule is None or (isinstance(raw_rule, dict) and raw_rule.get("mode") in {"node_graph", "metric", "signal"})):
+        rule = {"mode": "node_graph", "listener_type": listener_type}
     else:
         rule = validate_signal_rule(raw_rule if isinstance(raw_rule, dict) else {})
     dataset_id = body.get("dataset_id")
@@ -402,10 +410,13 @@ def save_listener(service, body: dict) -> dict:
         "id": listener_id,
         "name": name,
         "description": description,
+        "listener_type": listener_type,
+        "product": product,
         "enabled": enabled,
         "poll_interval_seconds": poll_interval,
         "cooldown_seconds": cooldown,
         "notify_windows": notify_windows,
+        "notify_on_state_change": notify_on_state_change,
         "graph_id": graph_id,
         "dataset_id": dataset_id,
         "source_config": source_config,
@@ -453,7 +464,8 @@ def evaluate_listener(service, listener_id: str, *, notify: bool = True, force: 
     source_error = None
     if listener.get("graph_id"):
         try:
-            graph_run = service.graph_run({"graph_id": listener["graph_id"]})
+            with defer_node_toasts():
+                graph_run = service.graph_run({"graph_id": listener["graph_id"]})
             workflow = service.store.workflow(graph_run["workflow_id"]) if graph_run.get("workflow_id") else {}
             steps = workflow.get("steps") or graph_run.get("steps") or []
             res = None
@@ -468,17 +480,52 @@ def evaluate_listener(service, listener_id: str, *, notify: bool = True, force: 
                 if op in {"listener_action", "logic", "control"} and isinstance(out_meta, dict) and out_meta.get("blob_hash"):
                     blob = service.store.read_blob(out_meta["blob_hash"])
                     if isinstance(blob, dict):
+                        act = str(blob.get("action") or "").lower()
                         trig = bool(blob.get("triggered") or blob.get("triggered_last") or blob.get("result") or blob.get("last_value"))
                         val = blob.get("value")
                         if not isinstance(val, (int, float)):
                             val = 1.0 if trig else 0.0
-                        res = {
-                            "signal": "triggered" if trig else "neutral",
-                            "triggered": trig,
-                            "value": float(val),
-                            "evidence_count": int(blob.get("count", 1 if trig else 0)),
-                            "summary": str(blob.get("summary") or blob.get("message") or f"Graph node {st.get('step_id')}: {'triggered' if trig else 'idle'}"),
-                        }
+                        if act == "signal_notify":
+                            cls = str(blob.get("classification") or "hold").lower()
+                            res = {
+                                "listener_type": "signal",
+                                "product": str(blob.get("product") or listener.get("product") or ""),
+                                "classification": cls,
+                                "signal": cls,
+                                "triggered": trig,
+                                "value": float(val),
+                                "evidence_count": 1,
+                                "notification_title": str(blob.get("notification_title") or f"{blob.get('product', 'Asset')} is {cls.title()}"),
+                                "notification_body": str(blob.get("notification_body") or blob.get("summary") or ""),
+                                "severity": str(blob.get("severity") or cls),
+                                "summary": str(blob.get("summary") or blob.get("notification_body") or ""),
+                            }
+                        elif act == "metric_notify":
+                            res = {
+                                "listener_type": "metric",
+                                "product": str(blob.get("product") or listener.get("product") or ""),
+                                "metric_name": str(blob.get("metric_name") or ""),
+                                "signal": "metric_triggered" if trig else "neutral",
+                                "triggered": trig,
+                                "value": float(val),
+                                "evidence_count": 1,
+                                "notification_title": str(blob.get("notification_title") or f"QuantLab2 Metric: {listener['name']}"),
+                                "notification_body": str(blob.get("notification_body") or blob.get("summary") or ""),
+                                "severity": str(blob.get("severity") or ("warning" if trig else "info")),
+                                "summary": str(blob.get("summary") or blob.get("notification_body") or ""),
+                            }
+                        else:
+                            res = {
+                                "listener_type": str(blob.get("listener_type") or listener.get("listener_type") or "signal"),
+                                "signal": str(blob.get("signal") or ("triggered" if trig else "neutral")),
+                                "triggered": trig,
+                                "value": float(val),
+                                "evidence_count": int(blob.get("count", 1 if trig else 0)),
+                                "notification_title": str(blob.get("notification_title") or blob.get("title") or f"QuantLab2: {listener['name']}"),
+                                "notification_body": str(blob.get("notification_body") or blob.get("summary") or blob.get("message") or ""),
+                                "severity": str(blob.get("severity") or "info"),
+                                "summary": str(blob.get("summary") or blob.get("message") or f"Graph node {st.get('step_id')}: {'triggered' if trig else 'idle'}"),
+                            }
                         break
             if res is not None:
                 eval_result = res
@@ -507,7 +554,10 @@ def evaluate_listener(service, listener_id: str, *, notify: bool = True, force: 
         eval_req["dataset_id"] = fetched_dataset_id or listener.get("dataset_id")
         eval_result = evaluate_signal_node(service, eval_req)
 
+    prev_signal = str(listener.get("last_signal", "neutral"))
+    curr_signal = str(eval_result.get("signal", "neutral"))
     triggered = bool(eval_result.get("triggered"))
+    state_unchanged_skip = bool(triggered and not force and listener.get("notify_on_state_change") and curr_signal == prev_signal)
     in_cooldown = False
     if triggered and not force:
         elapsed = now_epoch - float(listener.get("last_triggered_epoch", 0.0))
@@ -516,20 +566,27 @@ def evaluate_listener(service, listener_id: str, *, notify: bool = True, force: 
 
     notified = False
     notification_result = None
-    if triggered and not in_cooldown and notify and listener.get("notify_windows", True):
+    notif_title = str(eval_result.get("notification_title") or f"QuantLab2: {listener['name']}")
+    notif_body = str(eval_result.get("notification_body") or eval_result.get("summary") or "")
+    notif_sev = str(eval_result.get("severity") or ("bullish" if curr_signal in ("positive", "bullish") else "bearish" if curr_signal in ("negative", "bearish") else "info"))
+    if triggered and not in_cooldown and not state_unchanged_skip and notify and listener.get("notify_windows", True):
         notification_result = send_windows_notification(
-            f"QuantLab2: {listener['name']}",
-            eval_result["summary"],
-            severity="bullish" if eval_result["signal"] == "positive" else "bearish",
+            notif_title,
+            notif_body,
+            severity=notif_sev,
             tag=listener["id"][:12],
         )
         notified = bool(notification_result.get("sent"))
 
+    if eval_result.get("listener_type"):
+        listener["listener_type"] = eval_result["listener_type"]
+    if eval_result.get("product"):
+        listener["product"] = eval_result["product"]
     listener["last_checked_at"] = now_iso
     listener["last_checked_epoch"] = now_epoch
-    listener["last_signal"] = eval_result["signal"]
+    listener["last_signal"] = curr_signal
     listener["last_summary"] = eval_result["summary"]
-    if triggered and not in_cooldown:
+    if triggered and not in_cooldown and not state_unchanged_skip:
         listener["last_triggered_at"] = now_iso
         listener["last_triggered_epoch"] = now_epoch
         listener["trigger_count"] = int(listener.get("trigger_count", 0)) + 1
@@ -540,11 +597,14 @@ def evaluate_listener(service, listener_id: str, *, notify: bool = True, force: 
         "id": uuid.uuid4().hex,
         "listener_id": listener["id"],
         "listener_name": listener["name"],
+        "listener_type": listener.get("listener_type", "signal"),
+        "product": listener.get("product", ""),
         "timestamp": now_iso,
-        "signal": eval_result["signal"],
+        "signal": curr_signal,
         "triggered": triggered,
-        "in_cooldown": in_cooldown,
+        "in_cooldown": in_cooldown or state_unchanged_skip,
         "notified": notified,
+        "notification_title": notif_title,
         "value": eval_result["value"],
         "evidence_count": eval_result["evidence_count"],
         "summary": eval_result["summary"],

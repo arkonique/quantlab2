@@ -592,3 +592,5 @@ if __name__ == "__main__":
     plot_shipping_results()
     plot_tlt_results()
     plot_oil_volatility_study()
+    from scripts.generate_study_plots_extra import generate_all_extra_plots
+    generate_all_extra_plots()

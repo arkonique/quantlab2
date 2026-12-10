@@ -1520,14 +1520,14 @@
           "route": "listeners",
           "target": "#listeners-grid",
           "minutes": 1.5,
-          "body": "Build signal listeners directly in the Workflow canvas by wiring any Data Source, Saved Dataset, or Text Features node into a Signal Listener node, or deploy the bundled News Polarity Evidence template here. Listeners score incoming text in C++20 OpenMP using segregated positive and negative lexicons, gate on minimum evidence count, and run in the background via quantlab-listener.exe (Windows system tray + native Windows 10/11 Toast notifications)."
+          "body": "Build visual node-based listeners in Listeners -> Signal Studio by wiring any Data Sources, Technical Indicators, Logic/Crossovers, Statistics, ML, Vision, or NLP nodes into either Metric Notification (alerts when a calculated metric hits a threshold or range) or Signal Notification (classifies a product as Bullish, Bearish, or Hold and notifies 'XYZ is Bullish / Bearish / Hold'). Listeners run in the background via quantlab-listener.exe, delivering native C++20 WinRT Windows notifications directly from QuantLab2 (never PowerShell), with optional Windows sign-in startup configurable during installation or anytime in Setup or Listeners -> Service & History."
         },
         {
           "id": "bundled-proven-studies",
-          "title": "Six bundled case studies",
+          "title": "Eight bundled case studies",
           "route": "workflow",
           "minutes": 1.5,
-          "body": "Open Projects and install any of the six bundled case studies. Three are supported out of sample (wheat positioning, financial-news polarity, and multi-indicator stock selection) and three are not (Panama Canal shipping and Brent, Federal Reserve statements and TLT, and short-term moving-average, RSI, and MACD signals). The Case studies manual records the aim, hypothesis, procedure, results, implementation, and conclusion for each one."
+          "body": "Open Projects and install any of the eight bundled case studies. Five are supported out of sample (wheat positioning, financial-news polarity, multi-indicator stock selection, multi-source crude oil volatility, and Nasdaq-100 QQQ cash-account risk regimes with a live Signal & Metric Listener) and three are not (Panama Canal shipping and Brent, Federal Reserve statements and TLT, and short-term moving-average, RSI, and MACD signals). The Case studies manual records the aim, hypothesis, procedure, results, implementation tutorial, diagnostic plots, and conclusion for each one."
         }
       ]
     }

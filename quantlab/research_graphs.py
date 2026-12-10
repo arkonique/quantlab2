@@ -171,7 +171,12 @@ def _outputs(node):
     if operation == "nlp":
         return {"result": {"type": "json", "path": []}}
     if operation == "listener_action":
-        return {"signal": {"type": "signal", "path": []}, "triggered": {"type": "boolean", "path": ["triggered"]}, "result": {"type": "json", "path": []}}
+        return {
+            "signal": {"type": "signal", "path": []},
+            "triggered": {"type": "boolean", "path": ["triggered"]},
+            "classification": {"type": "string", "path": ["classification"]},
+            "result": {"type": "json", "path": []},
+        }
     if operation == "data_value":
         from .node_types import normalize_port_type
         dtype = normalize_port_type(request.get("data_type") or (request.get("params") or {}).get("data_type") or "number")
@@ -303,7 +308,7 @@ def _input(node, port):
         elif port in {"documents", "text"}:
             kind = "string"
     elif operation == "listener_action":
-        if port == "condition":
+        if port in {"condition", "bullish_condition", "bearish_condition"}:
             kind = "boolean"
         elif port == "value":
             kind = "any"
@@ -657,7 +662,7 @@ def capabilities():
         "ml": [("table", "table"), ("model", "model"), ("y_true", "series"), ("y_pred", "series")],
         "vision": [("image", "image"), ("image_b", "image"), ("band_a", "series"), ("band_b", "series")],
         "nlp": [("table", "table"), ("documents", "string")],
-        "listener_action": [("condition", "boolean"), ("value", "any")],
+        "listener_action": [("condition", "boolean"), ("bullish_condition", "boolean"), ("bearish_condition", "boolean"), ("value", "any")],
         "data_value": [("value", "number")],
         "display": [("input", "any")],
     }

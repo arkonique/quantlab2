@@ -39,7 +39,11 @@ const SLIDER_SPECS={
  test_size:{min:0.05,max:0.5,step:0.05},
  limit:{min:5,max:5000,step:5},
  max_iterations:{min:1,max:500,step:1},
- threshold:{min:-100,max:100,step:0.5},
+ threshold:{min:-100,max:100,step:0.05},
+ upper_threshold:{min:-100,max:100,step:0.05},
+ bullish_threshold:{min:-10,max:10,step:0.01},
+ bearish_threshold:{min:-10,max:10,step:0.01},
+ decimals:{min:0,max:6,step:1},
  threshold1:{min:0,max:255,step:5},
  threshold2:{min:0,max:255,step:5},
  min_area:{min:5,max:500,step:5},
@@ -57,7 +61,8 @@ const SLIDER_SPECS={
 };
 
 const SELECT_OPTIONS={
- operator:['gt','gte','lt','lte','eq','neq','add','sub','mul','div'],
+ operator:['gt','gte','lt','lte','eq','neq','between','outside','add','sub','mul','div'],
+ direction:['higher_is_bullish','lower_is_bullish'],
  compare_op:['gt','gte','lt','lte','eq','neq'],
  arith_op:['add','sub','mul','div','pow','mod'],
  method:['zscore','minmax','robust','pearson','spearman','kendall','mean','median','std','sum'],

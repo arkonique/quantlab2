@@ -15,6 +15,7 @@ BUILDERS = {
     "ta_beginner_crossover_disproved": "ta_beginner_study.py",
     "ta_multi_indicator_stock_edge": "ta_proven_study.py",
     "oil_volatility_multisource": "oil_volatility_study.py",
+    "qqq_cash_regime": "qqq_regime_study.py",
 }
 SCHEMA = "quantlab2.bundled-study.v1"
 ROLES = {"prices": "Observed prices, distributions and return outcomes", "rates": "Treasury yield levels and curve changes",
@@ -32,7 +33,9 @@ ROLES = {"prices": "Observed prices, distributions and return outcomes", "rates"
          "uso_har_ta": "Tiingo USO daily split-adjusted OHLCV, Corsi HAR-RV, Parkinson intraday range volatility, and TA-Lib NATR/BBW (2015–2026)",
          "eia_inventories": "EIA Weekly Petroleum Status Report U.S. Commercial Crude (WCESTUS1) and Cushing, OK hub stock 5-year seasonal anomalies",
          "fred_oil_macro": "FRED CBOE Crude Oil Volatility Index (OVXCLS) and Moody's Baa corporate spread over 10-Year Treasury (BAA10Y)",
-         "cftc_wti_positioning": "CFTC Disaggregated Futures-Only COT NYMEX WTI Managed-Money crowding z-score (contract 067651)"}
+         "cftc_wti_positioning": "CFTC Disaggregated Futures-Only COT NYMEX WTI Managed-Money crowding z-score (contract 067651)",
+         "qqq_har_ta": "Tiingo QQQ & SHY retail cash-account ETF adjusted OHLCV, Corsi HAR-RV, Parkinson intraday range, and TA-Lib EMA(50/200)/NATR/BBW (2009–2026)",
+         "fred_vol_term": "FRED CBOE VXNCLS (Nasdaq-100 VIX), VIXCLS (S&P 500 VIX), and VXVCLS (3-Month VIX3M) term-structure slope and cross-index vol spread"}
 
 # Native nodes do the estimation. This small step only makes their output plottable.
 PREDICTION_CODE = '''import json
@@ -77,6 +80,14 @@ _WORKFLOW_NAMES = {
         "Purged nested Ridge walk-forward",
         "Strictly non-overlapping monthly test",
         "C++20 TA-Lib, Inventory Regime & LightGBM",
+    ],
+    "qqq_cash_regime": [
+        "HAR-RV vs Multi-Source QQQ volatility forecast",
+        "Referee ablation vs HAR-RV + VXN",
+        "Purged nested Ridge walk-forward",
+        "Strictly non-overlapping monthly test",
+        "C++20 TA-Lib, QQQ Candles & LightGBM",
+        "Cash-Account QQQ Signal & Metric Listener",
     ],
 }
 _INVENTORY_CACHE = {"stamp": None, "payload": None}
@@ -575,6 +586,42 @@ def _v2_analysis_recipe(identifier, study):
         name = "Crude Oil Volatility · C++20 TA-Lib, Inventory Regime & LightGBM"
         hyp = "Native C++20 v2 workflow uniting four authenticated API datasets (EIA, FRED, Tiingo, CFTC) with USO Candlestick display, TA-Lib EMA/NATR/BBW, typed threshold variables, boolean stress alerts, Eigen anomaly detection, and LightGBM volatility forecasting."
 
+    elif identifier == "qqq_cash_regime":
+        node("qqq_ohlcv", "dataset", {"dataset_id": "@qqq_ohlcv"}, "QQQ · Daily Adjusted OHLCV (2020–2026)", 0, 520)
+        node("qqq_bars", "logic", {"op": "ohlcv_extract", "params": {"open": "open", "high": "high", "low": "low", "close": "close", "volume": "volume", "timestamp": "session_date"}}, "Extract QQQ OHLCV Bars", 310, 520)
+        node("qqq_close", "logic", {"op": "series_extract", "params": {"column": "close", "timestamp_column": "session_date"}}, "Extract QQQ Close Series", 310, 680)
+        edge("qqq_ohlcv", "dataset", "qqq_bars", "table")
+        edge("qqq_ohlcv", "dataset", "qqq_close", "table")
+        node("disp_qqq_candles", "display", {"view_mode": "chart", "chart_type": "candlestick", "title": "QQQ Daily Candlestick + Volume (2020–2026)", "options": {"show_ma": True, "ma_window": 50, "show_grid": True}}, "Display QQQ Candles", 620, 440)
+        edge("qqq_bars", "ohlcv", "disp_qqq_candles", "input")
+        node("var_ema_50", "data_value", {"data_type": "integer", "literal": 50, "file_path": ""}, "Fast Trend EMA (Int)", 310, 840)
+        node("ema_50", "indicator", {"indicator": "ema", "params": {"period": 50}}, "EMA (50d)", 620, 620)
+        node("ema_200", "indicator", {"indicator": "ema", "params": {"period": 200}}, "EMA (200d)", 620, 760)
+        node("natr_14", "indicator", {"indicator": "natr", "params": {"period": 14}}, "NATR (14d)", 620, 900)
+        node("bbw_20", "indicator", {"indicator": "bollinger_bandwidth", "params": {"period": 20, "std_mult": 2.0}}, "Bollinger Bandwidth (20d)", 620, 1040)
+        edge("qqq_close", "series", "ema_50", "series")
+        edge("var_ema_50", "value", "ema_50", "params.period")
+        edge("qqq_close", "series", "ema_200", "series")
+        edge("qqq_bars", "ohlcv", "natr_14", "series")
+        edge("qqq_close", "series", "bbw_20", "series")
+        node("natr_stats", "stats", {"op": "descriptive", "params": {}}, "QQQ NATR(14) statistics", 940, 900)
+        edge("natr_14", "series", "natr_stats", "series")
+        node("disp_panel", "display", {"view_mode": "table", "chart_type": "table", "title": "QQQ Cash-Account Multi-Source Panel (Search/Sort/Filter)", "options": {"save_to_disk": False}}, "Display QQQ Panel", x0 + 310, 240)
+        edge(previous, "dataset", "disp_panel", "input")
+        node("split", "data_op", {"op": "train_test_split", "params": {"test_size": 0.27, "shuffle": False}}, "Chronological Train/Holdout Split", x0, 60)
+        edge(previous, "dataset", "split", "table")
+        node("lgbm_fit", "ml", {"op": "train", "params": {"algorithm": "lightgbm_regressor", "n_estimators": 60, "max_depth": 3,
+             "features": ["lrv1", "lrv5", "lrv21", "lpk5", "fred_vol_term.lvxn", "fred_vol_term.vts", "fred_vol_term.vxn_vix"],
+             "target": "fwd_lrv21"}}, "Gradient boosting QQQ volatility", x0 + 310, 60)
+        edge("split", "train", "lgbm_fit", "table")
+        node("lgbm_pred", "ml", {"op": "predict", "params": {}}, "Predict 2022–2026 Holdout", x0 + 620, 60)
+        edge("lgbm_fit", "model", "lgbm_pred", "model")
+        edge("split", "test", "lgbm_pred", "table")
+        node("disp_lgbm", "display", {"view_mode": "chart", "chart_type": "line", "title": "Predicted 21d Log QQQ Volatility (LightGBM)", "options": {"show_trendline": True, "show_grid": True}}, "Display Vol Predictions", x0 + 930, 60)
+        edge("lgbm_pred", "series", "disp_lgbm", "input")
+        name = "QQQ Cash Regime · C++20 TA-Lib, Candles & LightGBM"
+        hyp = "Native C++20 workflow uniting Tiingo QQQ/SHY and FRED VXN/VIX/VXV term structure with QQQ Candlestick Display, TA-Lib EMA(50/200)/NATR/BBW, typed slider variable, Boost.Math statistics, and LightGBM volatility forecasting."
+
     else:
         node("tlt_series", "logic", {"op": "series_extract", "params": {"column": "tlt_adjusted_close", "timestamp_column": "event_time"}}, "Extract TLT Adj Close", 310, 400)
         edge("tlt_prices", "dataset", "tlt_series", "table")
@@ -699,6 +746,101 @@ def _build_bundle(identifier):
                 "forecast_comparison": {"hac_lags": 1, "alpha": 0.05},
             }
             additional.append({"key": "non_overlapping_monthly", "graph": recipe(m_study)})
+    elif identifier == "qqq_cash_regime":
+        additional.append({"key": "har_vxn_ablation", "graph": recipe({
+            **study,
+            "name": "QQQ Risk Regimes · Referee ablation vs HAR-RV + VXN",
+            "question": (
+                "Does adding the S&P 500 VIX term-structure slope (VIX/VXV), Nasdaq-vs-S&P implied-vol spread "
+                "(VXN/VIX), and 5-day intraday Parkinson range still improve out-of-sample 21-day QQQ volatility "
+                "forecasts when the baseline already includes CBOE VXN implied volatility?"
+            ),
+            "baseline_features": study["vxn_baseline_features"],
+        })})
+        additional.append({"key": "nested_walk_forward", "graph": _nested_recipe(study)})
+        if study.get("monthly_panel"):
+            m_study = {
+                **study,
+                "name": "QQQ Risk Regimes · Strictly Non-Overlapping Monthly Test",
+                "sources": [{
+                    "key": study["monthly_panel"]["key"],
+                    "name": study["monthly_panel"]["name"],
+                    "source_id": "qqq_cash_regime",
+                    "fields": study["monthly_panel"]["fields"],
+                    "snapshot": study["monthly_panel"]["snapshot"],
+                }],
+                "forecast_comparison": {"hac_lags": 1, "alpha": 0.05},
+            }
+            additional.append({"key": "non_overlapping_monthly", "graph": recipe(m_study)})
+        # Companion deployable Listener Graph demonstrating BOTH Signal Notification ("QQQ is Bullish/Bearish/Hold")
+        # and Metric Notification ("QQQ · 21d Predicted Volatility")
+        lnodes = [
+            {"id": "qqq_har_ta", "operation": "dataset", "label": "Tiingo · QQQ & SHY Panel", "request": {"dataset_id": "@qqq_har_ta"}},
+            {"id": "fred_vol_term", "operation": "dataset", "label": "FRED · VXN, VIX & VIX3M", "request": {"dataset_id": "@fred_vol_term"}},
+            {"id": "join_vol", "operation": "prepare", "label": "Join QQQ + FRED Term Structure",
+             "request": {"dataset_id": None, "name": "QQQ + FRED Listener Join",
+                         "operations": [{"op": "observation_join", "dataset_id": None, "keys": ["event_time"], "prefix": "fred_vol_term", "how": "inner"}]}},
+            {"id": "split_lst", "operation": "data_op", "label": "Train / Live Holdout Split",
+             "request": {"op": "train_test_split", "params": {"test_size": 0.27, "shuffle": False}}},
+            {"id": "lgbm_vol", "operation": "ml", "label": "Fit QQQ 21d Volatility Model (LightGBM)",
+             "request": {"op": "train", "params": {"algorithm": "lightgbm_regressor", "n_estimators": 60, "max_depth": 3,
+                         "features": ["lrv1", "lrv5", "lrv21", "lpk5", "fred_vol_term.lvxn", "fred_vol_term.vts", "fred_vol_term.vxn_vix"],
+                         "target": "fwd_lrv21"}}},
+            {"id": "pred_lvol", "operation": "ml", "label": "Predict Log 21d Volatility", "request": {"op": "predict", "params": {}}},
+            {"id": "pred_vol_ann", "operation": "logic", "label": "Annualized Vol = exp(pred)", "request": {"op": "math_transform", "params": {"function": "exp"}}},
+            {"id": "trend_series", "operation": "logic", "label": "Extract QQQ EMA(50/200) Spread", "request": {"op": "series_extract", "params": {"column": "ema50_200_spread", "timestamp_column": "event_time"}}},
+            {"id": "var_bull_vol", "operation": "data_value", "label": "Bullish Vol Cap (20%)", "request": {"data_type": "number", "literal": 0.20, "file_path": ""}},
+            {"id": "var_bear_vol", "operation": "data_value", "label": "Bearish Vol Floor (28%)", "request": {"data_type": "number", "literal": 0.28, "file_path": ""}},
+            {"id": "vol_calm", "operation": "logic", "label": "Predicted Vol <= 20%", "request": {"op": "compare", "params": {"operator": "lte", "scalar": 0.20}}},
+            {"id": "trend_up", "operation": "logic", "label": "EMA(50) > EMA(200)", "request": {"op": "compare", "params": {"operator": "gt", "scalar": 0.0}}},
+            {"id": "bull_and", "operation": "logic", "label": "Bullish: Calm Vol AND Uptrend", "request": {"op": "and", "params": {}}},
+            {"id": "vol_stress", "operation": "logic", "label": "Bearish: Predicted Vol >= 28%", "request": {"op": "compare", "params": {"operator": "gte", "scalar": 0.28}}},
+            {"id": "metric_alert", "operation": "listener_action", "label": "Metric Notification (QQQ 21d Vol)",
+             "request": {"action": "metric_notify", "params": {"product": "QQQ", "metric_name": "21d Predicted Volatility", "operator": "gte", "threshold": 0.28, "units": "", "decimals": 3, "severity": "warning", "send_notification": True}}},
+            {"id": "signal_alert", "operation": "listener_action", "label": "Signal Notification (QQQ Bullish/Bearish/Hold)",
+             "request": {"action": "signal_notify", "params": {"product": "QQQ", "focus": "21d Volatility + EMA(50/200) Cash Regime", "direction": "lower_is_bullish", "bullish_threshold": 0.20, "bearish_threshold": 0.28, "units": "", "decimals": 3, "notify_on_hold": False, "send_notification": True}}},
+        ]
+        ledges = [
+            {"from": {"node": "qqq_har_ta", "port": "dataset_id"}, "to": {"node": "join_vol", "port": "dataset_id"}},
+            {"from": {"node": "fred_vol_term", "port": "dataset_id"}, "to": {"node": "join_vol", "port": "operations.0.dataset_id"}},
+            {"from": {"node": "join_vol", "port": "dataset"}, "to": {"node": "split_lst", "port": "table"}},
+            {"from": {"node": "split_lst", "port": "train"}, "to": {"node": "lgbm_vol", "port": "table"}},
+            {"from": {"node": "lgbm_vol", "port": "model"}, "to": {"node": "pred_lvol", "port": "model"}},
+            {"from": {"node": "split_lst", "port": "test"}, "to": {"node": "pred_lvol", "port": "table"}},
+            {"from": {"node": "pred_lvol", "port": "series"}, "to": {"node": "pred_vol_ann", "port": "a"}},
+            {"from": {"node": "qqq_har_ta", "port": "dataset"}, "to": {"node": "trend_series", "port": "table"}},
+            {"from": {"node": "pred_vol_ann", "port": "series"}, "to": {"node": "vol_calm", "port": "a"}},
+            {"from": {"node": "var_bull_vol", "port": "value"}, "to": {"node": "vol_calm", "port": "params.scalar"}},
+            {"from": {"node": "trend_series", "port": "series"}, "to": {"node": "trend_up", "port": "a"}},
+            {"from": {"node": "vol_calm", "port": "boolean"}, "to": {"node": "bull_and", "port": "a"}},
+            {"from": {"node": "trend_up", "port": "boolean"}, "to": {"node": "bull_and", "port": "b"}},
+            {"from": {"node": "pred_vol_ann", "port": "series"}, "to": {"node": "vol_stress", "port": "a"}},
+            {"from": {"node": "var_bear_vol", "port": "value"}, "to": {"node": "vol_stress", "port": "params.scalar"}},
+            {"from": {"node": "pred_vol_ann", "port": "series"}, "to": {"node": "metric_alert", "port": "value"}},
+            {"from": {"node": "var_bear_vol", "port": "value"}, "to": {"node": "metric_alert", "port": "params.threshold"}},
+            {"from": {"node": "pred_vol_ann", "port": "series"}, "to": {"node": "signal_alert", "port": "value"}},
+            {"from": {"node": "bull_and", "port": "boolean"}, "to": {"node": "signal_alert", "port": "bullish_condition"}},
+            {"from": {"node": "vol_stress", "port": "boolean"}, "to": {"node": "signal_alert", "port": "bearish_condition"}},
+        ]
+        lpos = {
+            "qqq_har_ta": {"x": 0, "y": 100}, "fred_vol_term": {"x": 0, "y": 300},
+            "join_vol": {"x": 310, "y": 140}, "split_lst": {"x": 620, "y": 140},
+            "lgbm_vol": {"x": 930, "y": 60}, "pred_lvol": {"x": 1240, "y": 140},
+            "pred_vol_ann": {"x": 1540, "y": 140}, "trend_series": {"x": 310, "y": 420},
+            "var_bull_vol": {"x": 1540, "y": 320}, "var_bear_vol": {"x": 1540, "y": 480},
+            "vol_calm": {"x": 1840, "y": 120}, "trend_up": {"x": 1840, "y": 280},
+            "bull_and": {"x": 2140, "y": 160}, "vol_stress": {"x": 1840, "y": 440},
+            "metric_alert": {"x": 2140, "y": 440}, "signal_alert": {"x": 2450, "y": 240},
+        }
+        additional.append({"key": "cash_account_listener", "graph": {
+            "schema": "quantlab2.research-graph.v1",
+            "name": "QQQ Cash Account · Signal & Metric Listener",
+            "hypothesis": "Deployable Listener workflow emitting 'QQQ is Bullish / Bearish / Hold' Signal Notifications and 'QQQ · 21d Predicted Volatility' Metric Notifications for unlevered Questrade/IBKR cash accounts.",
+            "project_id": None,
+            "nodes": lnodes,
+            "edges": ledges,
+            "layout": {"nodes": lpos, "viewport": {"x": 20, "y": 20, "zoom": 0.55}},
+        }})
     elif identifier == "news_treasury_polarity":
         additional.append({"key": "unsegregated_control", "graph": recipe({
             **study,

@@ -362,6 +362,131 @@ class V2CppWorkbenchTests(unittest.TestCase):
             self.assertEqual(disp_t_out["row_count"], 2)
             self.assertEqual(len(disp_t_out.get("exported_files", [])), 3)
 
+    def test_metric_and_signal_listeners_and_zero_powershell(self):
+        import os
+        from unittest.mock import patch
+        from quantlab import listener_nodes, listeners
+
+        with patch.dict(os.environ, {"QUANTLAB_DISABLE_TOASTS": "1"}):
+            # 1. Metric Notification (Value Threshold)
+            m_hit = listener_nodes.run_listener_action(None, {
+                "action": "metric_notify",
+                "inputs": {"value": 0.312},
+                "params": {"product": "QQQ", "metric_name": "21d Predicted Volatility", "operator": "gte", "threshold": 0.28, "decimals": 3, "send_notification": False},
+            })
+            self.assertTrue(m_hit["triggered"])
+            self.assertEqual(m_hit["listener_type"], "metric")
+            self.assertIn("QQQ", m_hit["notification_title"])
+            self.assertIn("21d Predicted Volatility", m_hit["notification_title"])
+
+            m_miss = listener_nodes.run_listener_action(None, {
+                "action": "metric_notify",
+                "inputs": {"value": 0.165},
+                "params": {"product": "QQQ", "metric_name": "21d Predicted Volatility", "operator": "gte", "threshold": 0.28, "send_notification": False},
+            })
+            self.assertFalse(m_miss["triggered"])
+
+            # 2. Signal Notification: higher_is_bullish (returns / composite score)
+            s_bull = listener_nodes.run_listener_action(None, {
+                "action": "signal_notify",
+                "inputs": {"value": 1.25},
+                "params": {"product": "AAPL", "focus": "Composite Return Score", "direction": "higher_is_bullish", "bullish_threshold": 0.75, "bearish_threshold": -0.75, "send_notification": False},
+            })
+            self.assertEqual(s_bull["classification"], "bullish")
+            self.assertEqual(s_bull["notification_title"], "AAPL is Bullish")
+            self.assertTrue(s_bull["triggered"])
+
+            s_bear = listener_nodes.run_listener_action(None, {
+                "action": "signal_notify",
+                "inputs": {"value": -1.10},
+                "params": {"product": "AAPL", "focus": "Composite Return Score", "direction": "higher_is_bullish", "bullish_threshold": 0.75, "bearish_threshold": -0.75, "send_notification": False},
+            })
+            self.assertEqual(s_bear["classification"], "bearish")
+            self.assertEqual(s_bear["notification_title"], "AAPL is Bearish")
+            self.assertTrue(s_bear["triggered"])
+
+            s_hold_quiet = listener_nodes.run_listener_action(None, {
+                "action": "signal_notify",
+                "inputs": {"value": 0.10},
+                "params": {"product": "AAPL", "direction": "higher_is_bullish", "bullish_threshold": 0.75, "bearish_threshold": -0.75, "notify_on_hold": False, "send_notification": False},
+            })
+            self.assertEqual(s_hold_quiet["classification"], "hold")
+            self.assertEqual(s_hold_quiet["notification_title"], "AAPL is Hold")
+            self.assertFalse(s_hold_quiet["triggered"])
+
+            s_hold_alert = listener_nodes.run_listener_action(None, {
+                "action": "signal_notify",
+                "inputs": {"value": 0.10},
+                "params": {"product": "AAPL", "direction": "higher_is_bullish", "bullish_threshold": 0.75, "bearish_threshold": -0.75, "notify_on_hold": True, "send_notification": False},
+            })
+            self.assertTrue(s_hold_alert["triggered"])
+
+            # 3. Signal Notification: lower_is_bullish + explicit boolean condition override
+            s_vol_bull = listener_nodes.run_listener_action(None, {
+                "action": "signal_notify",
+                "inputs": {"value": 0.155},
+                "params": {"product": "QQQ", "direction": "lower_is_bullish", "bullish_threshold": 0.20, "bearish_threshold": 0.28, "send_notification": False},
+            })
+            self.assertEqual(s_vol_bull["classification"], "bullish")
+            self.assertEqual(s_vol_bull["notification_title"], "QQQ is Bullish")
+
+            s_bool_bear = listener_nodes.run_listener_action(None, {
+                "action": "signal_notify",
+                "inputs": {"value": 0.24, "bullish_condition": False, "bearish_condition": True},
+                "params": {"product": "QQQ", "direction": "lower_is_bullish", "bullish_threshold": 0.20, "bearish_threshold": 0.28, "send_notification": False},
+            })
+            self.assertEqual(s_bool_bear["classification"], "bearish")
+            self.assertEqual(s_bool_bear["notification_title"], "QQQ is Bearish")
+
+            # 4. Verify notify_on_state_change suppresses duplicate alerts on unchanged signal
+            with tempfile.TemporaryDirectory() as td:
+                svc = Service(Path(td))
+                rows = [{"date": f"2025-01-{i+1:02d}", "vol": 0.15} for i in range(5)]
+                ds = svc.store.save_dataset({"source_id": "local_test", "raw": {"demo": True}, "records": rows}, "Calm Vol")
+                g = {
+                    "schema": "quantlab2.research-graph.v1",
+                    "name": "QQQ Signal Notify Test",
+                    "nodes": [
+                        {"id": "src", "operation": "dataset", "request": {"dataset_id": ds["id"]}},
+                        {"id": "ext", "operation": "logic", "request": {"op": "series_extract", "params": {"column": "vol"}}},
+                        {"id": "sig", "operation": "listener_action", "request": {"action": "signal_notify", "params": {
+                            "product": "QQQ", "direction": "lower_is_bullish", "bullish_threshold": 0.20, "bearish_threshold": 0.28, "send_notification": True}}},
+                    ],
+                    "edges": [
+                        {"from": {"node": "src", "port": "dataset"}, "to": {"node": "ext", "port": "table"}},
+                        {"from": {"node": "ext", "port": "series"}, "to": {"node": "sig", "port": "value"}},
+                    ],
+                }
+                saved = svc.research_graphs(g)
+                lst = svc.save_listener({
+                    "name": "QQQ State Change Listener",
+                    "graph_id": saved["receipt"]["graph_id"],
+                    "listener_type": "signal",
+                    "product": "QQQ",
+                    "notify_on_state_change": True,
+                    "poll_interval_seconds": 60,
+                    "cooldown_seconds": 0,
+                    "notify_windows": True,
+                    "rule": {"mode": "node_graph"},
+                })
+                with patch.object(listeners, "send_windows_notification", return_value={"sent": True, "method": "native_cpp_winrt_toast", "source": "QuantLab2"}) as mock_toast:
+                    ev1 = svc.evaluate_listener(lst["id"], notify=True, force=False)
+                    self.assertTrue(ev1["event"]["triggered"])
+                    self.assertTrue(ev1["event"]["notified"])
+                    self.assertEqual(ev1["event"]["notification_title"], "QQQ is Bullish")
+                    self.assertEqual(mock_toast.call_count, 1)
+                    # Second evaluation with identical state must suppress duplicate toast
+                    ev2 = svc.evaluate_listener(lst["id"], notify=True, force=False)
+                    self.assertTrue(ev2["event"]["triggered"])
+                    self.assertFalse(ev2["event"]["notified"])
+                    self.assertTrue(ev2["event"]["in_cooldown"])
+                    self.assertEqual(mock_toast.call_count, 1)
+
+        # 5. Confirm zero PowerShell toast invocations remain in quantlab/listeners.py
+        src_text = Path(listeners.__file__).read_text(encoding="utf-8")
+        self.assertNotIn("powershell.exe", src_text.lower())
+        self.assertNotIn("toastnotificationmanager", src_text.lower())
+
 
 if __name__ == "__main__":
     unittest.main()

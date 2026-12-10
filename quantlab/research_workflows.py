@@ -35,7 +35,7 @@ _FIELDS = {
     "ml": {"op", "params", "inputs", "table", "model", "y_true", "y_pred", "dataset_id", "name"},
     "vision": {"op", "params", "inputs", "image", "image_b", "band_a", "band_b", "dataset_id", "name"},
     "nlp": {"op", "params", "inputs", "documents", "table", "text", "dataset_id", "name"},
-    "listener_action": {"action", "params", "inputs", "condition", "value", "title", "message", "severity", "name"},
+    "listener_action": {"action", "params", "inputs", "condition", "bullish_condition", "bearish_condition", "value", "title", "message", "severity", "name"},
     "data_value": {"data_type", "value", "literal", "file_path", "inline_text", "data_uri", "params", "name"},
     "display": {"input", "dataset_id", "view_mode", "chart_type", "title", "options", "name"},
     "model": {"method", "params", "dataset_id", "symbols", "as_of", "hypothesis", "value_field", "calibration_expiry", "calibration_selection",

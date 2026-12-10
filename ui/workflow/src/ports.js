@@ -5,11 +5,11 @@ const title=value=>String(value).replace(/_/g,' ').replace(/\b\w/g,letter=>lette
 export const portName=port=>({
  dataset:'Table',dataset_id:'Table',table:'Table',table_b:'Right Table',plot_data:'Table',
  series:'Series',series_b:'Series B',secondary:'Secondary',ohlcv:'OHLCV',
- a:'A',b:'B',condition:'Condition',if_true:'If True',if_false:'If False',
+ a:'A',b:'B',condition:'Condition',bullish_condition:'Bullish If',bearish_condition:'Bearish If',if_true:'If True',if_false:'If False',
  value:'Value',selector:'Selector',items:'Items',model:'Model',
  y_true:'Actual',y_pred:'Predicted',image:'Image',image_b:'Image B',
  band_a:'Band A',band_b:'Band B',documents:'Documents',text:'Text',
- script_id:'Run',experiment_id:'Model',result:'Result',signal:'Signal',
+ script_id:'Run',experiment_id:'Model',result:'Result',signal:'Signal',classification:'State',
  boolean:'Bool',triggered:'Triggered',output:'Output',outputs:'Outputs',
  train:'Train',test:'Test',detections:'Detections',predictions:'Predictions',
  plot_id:'Plot',plot:'Plot',preview_id:'Preview',preview_hash:'Preview hash',
@@ -98,6 +98,8 @@ export function inputPorts(node,caps,advanced=false){
  if(node.operation==='listener_action'){
   const act=String(r.action||'notify').toLowerCase();
   if(act==='threshold_trigger')add('value','series','Series / Value');
+  else if(act==='metric_notify'){add('value','any','Metric / Series');add('condition','boolean','Gate (Optional)');}
+  else if(act==='signal_notify'){add('value','any','Score / Series');add('bullish_condition','boolean','Bullish If');add('bearish_condition','boolean','Bearish If');add('condition','boolean','Gate (Optional)');}
   else {add('condition','boolean','Condition');add('value','any','Payload');}
  }
  if(node.operation==='data_value'){
@@ -109,7 +111,7 @@ export function inputPorts(node,caps,advanced=false){
  }
  // Expose ComfyUI-style typed input ports for every numeric slider parameter on parameterized nodes
  const SLIDER_OPS=new Set(['indicator','stats','ml','vision','nlp','data_op','logic','control','listener_action']);
- const INT_PARAMS=new Set(['period','fast','slow','signal','window','lag','periods','n_estimators','max_depth','hidden_units','max_iter','n_neighbors','n_clusters','n_components','nlags','max_lag','p','d','q','P','D','Q','seasonal_period','horizon','n_boot','limit','max_iterations','threshold1','threshold2','min_area','ksize','iterations','max_keypoints','n_topics','top_words','max_features','top_k','max_sentences','min_periods','hac_lags','ma_window','seed']);
+ const INT_PARAMS=new Set(['period','fast','slow','signal','window','lag','periods','n_estimators','max_depth','hidden_units','max_iter','n_neighbors','n_clusters','n_components','nlags','max_lag','p','d','q','P','D','Q','seasonal_period','horizon','n_boot','limit','max_iterations','threshold1','threshold2','min_area','ksize','iterations','max_keypoints','n_topics','top_words','max_features','top_k','max_sentences','min_periods','hac_lags','ma_window','seed','decimals']);
  if(SLIDER_OPS.has(node.operation)&&r.params&&typeof r.params==='object'&&!(node.operation==='logic'&&String(r.op||'').toLowerCase()==='constant')){
   for(const [k,v]of Object.entries(r.params)){
    if(typeof v==='number'&&Number.isFinite(v)){

@@ -1,6 +1,6 @@
 # QuantLab2 tutorial workbook
 
-This workbook provides step-by-step hands-on labs to master QuantLab2's visual Research workbench, typed Data/Variable nodes, Interactive Displays, Signal Listeners, C++20 compute engine, Custom Nodes, and CLI. Use an isolated workspace (`--home`) when practicing so your production state stays clean. For the six empirical real-data case studies, see [case studies](CASE_STUDIES.md).
+This workbook provides step-by-step hands-on labs to master QuantLab2's visual Research workbench, typed Data/Variable nodes, Interactive Displays, Signal Listeners, C++20 compute engine, Custom Nodes, and CLI. Use an isolated workspace (`--home`) when practicing so your production state stays clean. For the eight empirical real-data case studies, see [case studies](CASE_STUDIES.md).
 
 ## Lab 1. First workspace: frozen datasets and file imports
 
@@ -58,10 +58,12 @@ This workbook provides step-by-step hands-on labs to master QuantLab2's visual R
 ## Lab 6. Node-based signal listeners and Windows notifications
 
 1. Open **Listeners** in the navigation rail directly beneath **Research**.
-2. Open **Starter templates…** or build a listener graph from scratch: connect any **Data Source**, **Saved Dataset**, **Indicator**, **ML**, **Vision**, or **Logic** node into a **Threshold Trigger** or **Condition Gate** and a **Windows Notification** node (`Triggers & Outputs`).
-3. Adjust the trigger threshold using the in-node slider or by wiring a **Float Variable** node into `Threshold`.
-4. Click **Deploy Listener** in the toolbar, choose a polling interval and alert cooldown, and start the background `quantlab-listener.exe` daemon under **Service & History**.
-5. Click **Evaluate now** on the deployed listener card to run its graph immediately and verify trigger status, history logging, and native Windows notifications branded under **QuantLab2**.
+2. Open **Starter templates…** or build a listener graph from scratch: connect any **Data Source**, **Saved Dataset**, **Indicator**, **ML**, **Vision**, or **Logic** node into either:
+   - **Metric Notification (Value Threshold)** (`Listener Actions → Notifications`) to alert whenever a calculated metric crosses a threshold or range; or
+   - **Signal Notification (Bullish / Bearish / Hold)** (`Listener Actions → Notifications`) to classify a product as **Bullish**, **Bearish**, or **Hold** (via score thresholds or explicit `bullish_condition` / `bearish_condition` boolean wires) and send notifications such as `"QQQ is Bullish"`.
+3. Adjust thresholds using the in-node sliders or by wiring a **Float Variable** node into `Threshold` / `Bullish Threshold` / `Bearish Threshold`.
+4. Click **Deploy Listener** in the toolbar, choose a polling interval, alert cooldown, and **Notify only on state changes**, then start the background `quantlab-listener.exe` daemon under **Service & History** (and optionally toggle **Start listener engine at Windows sign-in** here or under **Setup → Signal Listener Engine & Windows Startup**).
+5. Click **Evaluate now** on the deployed listener card to run its graph immediately and verify trigger status, colored `BULLISH` / `BEARISH` / `HOLD` / `METRIC` history badges, and native C++20 WinRT Windows notifications delivered directly by **QuantLab2** (never PowerShell).
 
 ## Lab 7. Compute engine, GPU benchmark, custom C++20 nodes and CLI
 
@@ -88,10 +90,10 @@ python -m quantlab --home "build/lab-state" manual case-studies --output CASE_ST
 python -m quantlab --home "build/lab-state" backup --output "build/lab-backup.zip"
 ```
 
-## Lab 8. Running and reproducing the seven bundled case studies
+## Lab 8. Running and reproducing the eight bundled case studies
 
 1. Open **Projects** and scroll to **Bundled end-to-end studies** at the top of the page.
-2. Pick any of the seven bundled real-data studies (`shipping_brent`, `tlt_news`, `wheat_positioning`, `news_treasury_polarity`, `ta_beginner_crossover_disproved`, `ta_multi_indicator_stock_edge`, `oil_volatility_multisource`) and click **Install & Open Project**.
-3. Under **Linked Research graphs**, click **Open on Canvas** on the native C++20 companion graph and click **Run graph** to execute against the retained snapshots on `quantlab-core.exe` (no Docker or external API calls required during replay).
+2. Pick any of the eight bundled real-data studies (`shipping_brent`, `tlt_news`, `wheat_positioning`, `news_treasury_polarity`, `ta_beginner_crossover_disproved`, `ta_multi_indicator_stock_edge`, `oil_volatility_multisource`, `qqq_cash_regime`) and click **Install & Open Project**.
+3. Under **Linked Research graphs**, click **Open on Canvas** on the native C++20 companion graph (or **QQQ Cash Account · Signal & Metric Listener** inside `qqq_cash_regime`) and click **Run graph** to execute against the retained snapshots on `quantlab-core.exe` (no Docker or external API calls required during replay).
 4. To execute the econometric holdout, Clark-West, and purged nested Ridge CV graphs (including the optional Python output-formatting node), build the local research runtime once via **Projects → Code → Build research runtime**, then run the graph and click **Reproduce** to verify exact hash-matched replay.
-5. Follow the full science-notebook writeup and build-from-scratch canvas tutorial for every study in **[case studies](CASE_STUDIES.md)** (`CASE_STUDIES.pdf`).
+5. Follow the full science-notebook writeup and build-from-scratch Research + Listener canvas tutorials for every study in **[case studies](CASE_STUDIES.md)** (`CASE_STUDIES.pdf`).

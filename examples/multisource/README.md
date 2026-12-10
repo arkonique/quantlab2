@@ -6,7 +6,7 @@ provider responses, normalized records and transformation hashes are retained.
 Installing or replaying them makes no provider request and does not ask for a key. EIA, FRED, Tiingo, CFTC, and The Guardian required API keys when those retained series were collected.
 No example places an order.
 
-The measured write-up of every bundled study is the [case studies manual](../../docs/manuals/CASE_STUDIES.md). This folder keeps the retained files. All seven studies install from **Projects → Bundled end-to-end studies**.
+The measured write-up of every bundled study is the [case studies manual](../../docs/manuals/CASE_STUDIES.md). This folder keeps the retained files. All eight studies install from **Projects → Bundled end-to-end studies**.
 
 | Study | Question and sources | Fixed split |
 | --- | --- | --- |
@@ -17,6 +17,7 @@ The measured write-up of every bundled study is the [case studies manual](../../
 | `ta_beginner_crossover_disproved` | Do retail binary signals (EMA 9/21 crossover, RSI 14 30/70, MACD sign) beat a lagged-return baseline on 30 real Dow-30 US stocks? Yahoo Finance adjusted OHLCV. | 2012–2019 training; 2020–2025 holdout |
 | `ta_multi_indicator_stock_edge` | Does a cross-sectionally standardized 6-indicator pure technical ensemble beat the baseline on the exact same 30 Dow-30 stocks? Yahoo Finance adjusted OHLCV. | 2012–2019 training; 2020–2025 holdout |
 | `oil_volatility_multisource` | Do EIA physical crude & Cushing inventories, FRED CBOE OVX & BAA10Y credit spreads, Tiingo USO Parkinson intraday range, and CFTC WTI positioning forecast 21-trading-day crude oil realized volatility out of sample beyond both HAR-RV and HAR-RV + OVX? EIA API v2, FRED API, Tiingo EOD API, and CFTC COT API (2010–2026). | 2015–2021 training; 2022–2026 holdout |
+| `qqq_cash_regime` | Do FRED CBOE VXN, VIX/VXV term-structure slope, VXN/VIX tech spread, and Tiingo QQQ intraday Parkinson range forecast 21-trading-day QQQ volatility beyond both HAR-RV and HAR-RV + VXN—and drive a zero-margin QQQ/SHY retail cash-account Signal & Metric Listener? Tiingo EOD API (`QQQ`, `SHY`) and FRED API (`VXNCLS`, `VIXCLS`, `VXVCLS`, 2007–2026). | 2009–2021 training; 2022–2026 holdout |
 
 ## Open and run in Workflow
 
@@ -66,8 +67,9 @@ Standalone workflow bundles are in
 [`workflows/wheat_positioning.study.json`](workflows/wheat_positioning.study.json),
 [`workflows/news_treasury_polarity.study.json`](workflows/news_treasury_polarity.study.json),
 [`workflows/ta_beginner_crossover_disproved.study.json`](workflows/ta_beginner_crossover_disproved.study.json),
-[`workflows/ta_multi_indicator_stock_edge.study.json`](workflows/ta_multi_indicator_stock_edge.study.json), and
-[`workflows/oil_volatility_multisource.study.json`](workflows/oil_volatility_multisource.study.json).
+[`workflows/ta_multi_indicator_stock_edge.study.json`](workflows/ta_multi_indicator_stock_edge.study.json),
+[`workflows/oil_volatility_multisource.study.json`](workflows/oil_volatility_multisource.study.json), and
+[`workflows/qqq_cash_regime.study.json`](workflows/qqq_cash_regime.study.json).
 They bind the retained inputs and supplied processing steps. Ordinary graph
 exports without a study bundle do not contain copies of their datasets.
 
@@ -132,6 +134,8 @@ does not mean a proposed economic relationship passed its test.
 | CBOT wheat crowding (`wheat_positioning`) | 465 training / 101 held-out weeks: crowding coefficient **−0.01441** (Newey-West HAC(4) t = **−3.211**, p = **0.00132**). Holdout RMSE **0.052865** vs lagged-return baseline **0.056905** (**−7.10%** error; OOS R² vs baseline **+0.1370**). R² versus a zero forecast is **+0.1620** for the crowding model and **+0.0290** for the lag. R² versus this holdout's own mean is **+0.1101** and **−0.0311**. Direction **65.35%** vs **60.40%**. Pearson IC **+0.3345**. Clark-West HAC(4) p = **0.03077**. `edge_supported = true`. The scored regression is lag plus crowding. Drought is not in that regression. | **Supported, with moderate standalone skill on this sample.** RMSE is still 0.053 in decimal 4-week return. |
 | Segregated macro-news polarity (`news_treasury_polarity`) | 435 training / 96 held-out weeks: polarity coefficient **+0.00974** (HAC(2) t = **+2.175**, p = **0.02962**). Holdout RMSE **0.023761** vs baseline **0.024261** (**−2.06%**; OOS R² vs baseline **+0.0408**). R² versus a zero forecast is **+0.0463** for polarity and **+0.0057** for the baseline. Direction **59.38%** vs **56.25%**. Pearson IC **+0.2416**. Clark-West HAC(2) p = **0.04425**. `edge_supported = true`. | **A relative edge, not a useful predictor.** Beating the baseline by this margin leaves a weak forecast of two-week TLT returns. |
 | Unsegregated keyword-count control (`news_treasury_polarity`) | Same 435 / 96 weeks: holdout RMSE **0.024354** vs baseline **0.024261** (**+0.39%** worse; OOS R² vs baseline **−0.0077**). R² versus a zero forecast is **−0.0019**. Clark-West HAC(2) p = **0.87175**. `edge_supported = false`. | **Not supported.** Worse than the baseline and worse than predicting zero. |
+| Crude oil multi-source volatility (`oil_volatility_multisource`) | 361 training / 216 held-out weeks (2022–2026): standalone R² vs holdout mean **+40.72%** (+95.87% vs zero, Pearson IC **+0.645**). Beats HAR-RV by **+28.77%** (CW p = **0.00230**) and beats `HAR-RV + OVX` referee by **+8.20%** (CW p = **0.00189**) across all 5 split years 2020–2024; 25% vol-managed USO achieves **24.91%** vol and **3.03** kurtosis. | **Strongly supported.** High standalone volatility accuracy across four API sources. |
+| Nasdaq-100 (`QQQ`) cash-account risk regimes (`qqq_cash_regime`) | 674 training / 252 held-out weeks (2022–2026): standalone R² vs holdout mean **+43.36%** (+97.07% vs zero, Spearman IC **+0.692**). Beats HAR-RV by **+19.21%** (CW p < **0.00001**) and beats `HAR-RV + VXN` referee by **+7.71%** (CW p = **0.00326**) across all 6 split years 2019–2024 plus zero-overlap monthly (`CW p = 0.0439`). Zero-margin `QQQ/SHY` 3-State Signal Listener cuts max drawdown from **−31.43%** to **−18.20%** (Calmar **0.50**). | **Strongly supported.** Retail non-margin cash-account strategy with deploy-ready Signal & Metric Listener. |
 
 RMSE uses decimal-return units. R² versus a zero forecast is
 `1 - SSE(model) / SSE(a forecast of 0)`. R² versus the holdout mean uses that

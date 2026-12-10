@@ -266,9 +266,11 @@ export const BUILTINS=[
  {id:'script',name:'Python / SQL / C++ Script',group:'Code',topic:'Scripting',operation:'script',request:{name:'Custom script',language:'python',code:'',inputs:{},dataset_ids:[null],asset_selections:[],timeout_seconds:30}},
 
  // Listener Triggers & Actions (visible in Listener Studio mode)
+ {id:'lst_signal_notify',name:'Signal Notification (Bullish / Bearish / Hold)',group:'ListenerActions',topic:'Notifications',operation:'listener_action',request:{action:'signal_notify',params:{product:'QQQ',focus:'Volatility Regime',direction:'lower_is_bullish',bullish_threshold:0.20,bearish_threshold:0.28,units:'',decimals:3,notify_on_hold:false,send_notification:true}}},
+ {id:'lst_metric_notify',name:'Metric Notification (Value Threshold)',group:'ListenerActions',topic:'Notifications',operation:'listener_action',request:{action:'metric_notify',params:{product:'QQQ',metric_name:'21d Predicted Volatility',operator:'gt',threshold:0.28,units:'',decimals:3,severity:'warning',send_notification:true}}},
  {id:'lst_threshold',name:'Threshold Trigger',group:'ListenerActions',topic:'Triggers',operation:'listener_action',request:{action:'threshold_trigger',params:{operator:'gt',threshold:0}}},
  {id:'lst_gate',name:'Condition Gate',group:'ListenerActions',topic:'Triggers',operation:'listener_action',request:{action:'condition_gate',params:{}}},
- {id:'lst_notify',name:'Windows Notification',group:'ListenerActions',topic:'Outputs',operation:'listener_action',request:{action:'notify',params:{title:'QuantLab2 Alert',message:'',severity:'info',send_notification:true}}},
+ {id:'lst_notify',name:'Custom Windows Notification',group:'ListenerActions',topic:'Outputs',operation:'listener_action',request:{action:'notify',params:{title:'QuantLab2 Alert',message:'',severity:'info',send_notification:true}}},
  {id:'lst_log',name:'Log Event',group:'ListenerActions',topic:'Outputs',operation:'listener_action',request:{action:'log_event',params:{label:'Listener Event',message:''}}},
  {id:'lst_webhook',name:'Webhook Dispatch',group:'ListenerActions',topic:'Outputs',operation:'listener_action',request:{action:'webhook',params:{url:'',title:'QuantLab2 Alert',allow_send:false}}}
 ];

@@ -477,6 +477,7 @@
     const ibkr=state.ibkrGateway||{enabled:false,managed:false};
     $('#workspace').innerHTML=heading('Setup','',`<div class="form-actions">${button('Traffic feeds','id="settings-traffic"','ghost')}${button('Connection checks','id="settings-session-check"','ghost')}${button('Setup wizard','id="settings-wizard"','primary')}</div>`)+
       `<section class="panel" id="compute-settings-panel"><div class="panel-heading"><h2>Compute Engine, GPU &amp; C++20 Compiler</h2><div class="form-actions">${chip('C++20 · OPENMP · DIRECTCOMPUTE','accent')}${button('Run GPU vs CPU Benchmark','id="compute-benchmark" type="button"','ghost small')}</div></div><div class="panel-body"><div id="compute-hardware-badges" class="hardware-badges"><span class="hw-pill">Detecting hardware…</span></div><form id="compute-form"><div class="form-grid">${field('compute-threads','Max CPU threads (OpenMP)',7,'number','min="1" max="256" step="1" required')}${field('compute-memory','Max allowed memory (MB)',8192,'number','min="256" max="1048576" step="256" required')}<div class="field"><label for="compute-gpu-mode">GPU acceleration (DirectCompute)</label><select id="compute-gpu-mode"><option value="auto">Auto (Prefer Discrete GPU)</option><option value="gpu">Force GPU</option><option value="cpu_only">CPU Only (OpenMP + AVX2)</option></select></div><div class="field"><label for="compute-gpu-device">Selected GPU adapter</label><select id="compute-gpu-device"><option value="-1">Auto</option></select></div><div class="field full"><label class="check-label"><input id="compute-compile-python" type="checkbox" checked><span>Automatically compile user Python custom nodes &amp; scripts to native C++20 (/O2 /openmp /arch:AVX2)</span></label><small id="compute-compiler-note">Checking MSVC C++20 and optional Cython availability…</small></div></div><div class="form-actions">${button('Save compute budget','type="submit"','primary')}<span id="compute-save-status" class="small-text muted"></span></div></form><div id="compute-benchmark-output" class="fetch-result"></div></div></section>`+
+      `<section class="panel" id="listener-settings-panel"><div class="panel-heading"><h2>Signal Listener Engine &amp; Windows Startup</h2><div class="form-actions"><span id="settings-lst-badge">${chip('Checking…','neutral')}</span>${button('Start Engine','id="settings-lst-start" type="button"','ghost small')}${button('Stop Engine','id="settings-lst-stop" type="button"','ghost small')}</div></div><div class="panel-body"><label class="check-label"><input id="settings-lst-autostart" type="checkbox"><span>Start QuantLab2 Listener Engine automatically when Windows starts</span></label><p class="small-text muted">Runs native C++20 <code>quantlab-listener.exe</code> in the background so Metric and Signal notifications (e.g. &ldquo;QQQ is Bullish&rdquo;) fire natively from QuantLab2 even when the desktop window is closed.</p></div></section>`+
       `<section class="panel"><div class="panel-heading"><h2>IBKR</h2>${chip(ibkr.enabled?'Enabled':'Off','neutral')}</div><div class="panel-body"><label class="check-label"><input id="settings-ibkr-enabled" type="checkbox"${ibkr.enabled?' checked':''}><span>Use IBKR</span></label><p class="small-text muted">${ibkr.managed?'The installed Gateway starts with QuantLab2 when enabled. Complete IBKR login and MFA in its local page.':'To install the Gateway and private Java runtime, run the Windows installer and select IBKR.'}</p>${!ibkr.enabled?'<p class="small-text">IBKR startup and sign-in checks are off. Saved credentials are retained.</p>':''}</div></section>`+
       `<section id="traffic-settings" class="panel"></section>`+
       `<section class="panel"><div class="panel-heading"><h2>Provider keys and settings</h2><a href="#catalog">All sources</a></div><div class="table-wrap"><table><thead><tr><th>Provider</th><th>Access</th><th>Connection</th><th></th></tr></thead><tbody>${keyRows}</tbody></table></div></section>`+
@@ -532,6 +533,20 @@
       }catch(e){$('#compute-benchmark-output').innerHTML=`<div class="error-box">${escape(e.message)}</div>`;}finally{if(btn.isConnected)btn.disabled=false;}
     });
     $('#settings-ibkr-enabled').addEventListener('change',async event=>{const checkbox=event.currentTarget;checkbox.disabled=true;try{await api('/api/ibkr-gateway',{enabled:checkbox.checked});await refresh(true,false);await loadSessionSetup({probe:true,prompt:false});}catch(error){checkbox.checked=!checkbox.checked;toast(error.message,true);}finally{if(checkbox.isConnected)checkbox.disabled=false;}});
+    const syncListenerSettings=async()=>{
+      try{
+        const ov=await api('/api/listeners');const d=ov.daemon||{};
+        if(!$('#settings-lst-autostart'))return;
+        $('#settings-lst-autostart').checked=!!d.autostart;
+        $('#settings-lst-badge').innerHTML=d.running?chip(`RUNNING · PID ${d.pid}`,''):chip('STOPPED','neutral');
+        $('#settings-lst-start').disabled=!!d.running;
+        $('#settings-lst-stop').disabled=!d.running;
+      }catch{}
+    };
+    syncListenerSettings();
+    $('#settings-lst-autostart')?.addEventListener('change',async event=>{const cb=event.currentTarget;cb.disabled=true;try{await api('/api/listeners/daemon',{action:'autostart',enabled:cb.checked});await syncListenerSettings();toast(cb.checked?'Enabled QuantLab2 Listener Engine at Windows sign-in.':'Disabled Listener Engine Windows startup.');}catch(e){cb.checked=!cb.checked;toast(e.message,true);}finally{if(cb.isConnected)cb.disabled=false;}});
+    $('#settings-lst-start')?.addEventListener('click',async()=>{try{await api('/api/listeners/daemon',{action:'start'});await syncListenerSettings();toast('Started QuantLab2 Listener Engine.');}catch(e){toast(e.message,true);}});
+    $('#settings-lst-stop')?.addEventListener('click',async()=>{try{await api('/api/listeners/daemon',{action:'stop'});await syncListenerSettings();toast('Stopped QuantLab2 Listener Engine.');}catch(e){toast(e.message,true);}});
     window.QuantLabTrafficSetup?.mount($('#traffic-settings'),{catalog:state.catalog,onSaved:()=>refresh(false,false)});
     $('#settings-traffic').addEventListener('click',()=>$('#traffic-settings').scrollIntoView({behavior:'smooth',block:'start'}));
     wireSources();$('#settings-session-check').addEventListener('click',()=>{renderSessionSetup();if(!$('#setup-wizard-dialog')?.open)$('#session-setup-dialog').showModal();loadSessionSetup({probe:true}).catch(()=>{});});$('#settings-wizard').addEventListener('click',()=>openSetupWizard().catch(error=>toast(error.message,true)));
@@ -1107,7 +1122,43 @@
     const starterGraph=kind=>{
       const ds=state.datasets[0]?.id||null;
       const g={schema:'quantlab2.research-graph.v1',name:'Listener Graph',hypothesis:'',project_id:null,nodes:[],edges:[],layout:{nodes:{},viewport:{x:0,y:0,zoom:0.95}}};
-      if(kind==='ema_crossover'){
+      if(kind==='signal_bull_bear'){
+        g.name='Signal Notification Listener (Bullish / Bearish / Hold)';
+        g.nodes=[
+          {id:'src_1',operation:'dataset',label:'Market Dataset',request:{dataset_id:ds}},
+          {id:'ext_1',operation:'logic',label:'Extract Score / Price Series',request:{op:'series_extract',params:{column:'close',timestamp_column:'date'}}},
+          {id:'ema_fast',operation:'indicator',label:'EMA 50',request:{indicator:'ema',params:{period:50}}},
+          {id:'ema_slow',operation:'indicator',label:'EMA 200',request:{indicator:'ema',params:{period:200}}},
+          {id:'bull_cmp',operation:'logic',label:'Bullish: EMA 50 > EMA 200',request:{op:'compare',params:{operator:'gt'}}},
+          {id:'bear_cmp',operation:'logic',label:'Bearish: EMA 50 < EMA 200',request:{op:'compare',params:{operator:'lt'}}},
+          {id:'sig_1',operation:'listener_action',label:'Signal Notification',request:{action:'signal_notify',params:{product:'QQQ',focus:'Trend Regime (EMA 50/200)',direction:'higher_is_bullish',bullish_threshold:0.0,bearish_threshold:0.0,notify_on_hold:false,send_notification:true}}}
+        ];
+        g.edges=[
+          {from:{node:'src_1',port:'dataset'},to:{node:'ext_1',port:'table'}},
+          {from:{node:'ext_1',port:'series'},to:{node:'ema_fast',port:'series'}},
+          {from:{node:'ext_1',port:'series'},to:{node:'ema_slow',port:'series'}},
+          {from:{node:'ema_fast',port:'series'},to:{node:'bull_cmp',port:'a'}},
+          {from:{node:'ema_slow',port:'series'},to:{node:'bull_cmp',port:'b'}},
+          {from:{node:'ema_fast',port:'series'},to:{node:'bear_cmp',port:'a'}},
+          {from:{node:'ema_slow',port:'series'},to:{node:'bear_cmp',port:'b'}},
+          {from:{node:'ext_1',port:'series'},to:{node:'sig_1',port:'value'}},
+          {from:{node:'bull_cmp',port:'boolean'},to:{node:'sig_1',port:'bullish_condition'}},
+          {from:{node:'bear_cmp',port:'boolean'},to:{node:'sig_1',port:'bearish_condition'}}
+        ];
+        g.layout.nodes={src_1:{x:40,y:170},ext_1:{x:310,y:170},ema_fast:{x:590,y:80},ema_slow:{x:590,y:260},bull_cmp:{x:870,y:80},bear_cmp:{x:870,y:260},sig_1:{x:1170,y:170}};
+      }else if(kind==='metric_alert'){
+        g.name='Metric Notification Listener';
+        g.nodes=[
+          {id:'src_1',operation:'dataset',label:'Input Dataset',request:{dataset_id:ds}},
+          {id:'ext_1',operation:'logic',label:'Extract Metric Series',request:{op:'series_extract',params:{column:'close',timestamp_column:'date'}}},
+          {id:'met_1',operation:'listener_action',label:'Metric Notification',request:{action:'metric_notify',params:{product:'QQQ',metric_name:'21d Predicted Volatility',operator:'gt',threshold:0.28,units:'',decimals:3,severity:'warning',send_notification:true}}}
+        ];
+        g.edges=[
+          {from:{node:'src_1',port:'dataset'},to:{node:'ext_1',port:'table'}},
+          {from:{node:'ext_1',port:'series'},to:{node:'met_1',port:'value'}}
+        ];
+        g.layout.nodes={src_1:{x:40,y:140},ext_1:{x:350,y:140},met_1:{x:670,y:140}};
+      }else if(kind==='ema_crossover'){
         g.name='EMA Crossover Listener';
         g.nodes=[
           {id:'src_1',operation:'dataset',label:'Price Dataset',request:{dataset_id:ds}},
@@ -1171,7 +1222,7 @@
       `<button type="button" id="lst-tab-canvas" class="button primary small">Node Canvas</button>`+
       `<button type="button" id="lst-tab-active" class="button ghost small">Active Listeners <span id="lst-active-badge"></span></button>`+
       `<button type="button" id="lst-tab-service" class="button ghost small">Service &amp; History</button>`+
-      `<select id="lst-starter-select" class="lst-select" aria-label="Load starter listener graph"><option value="">Starter templates…</option><option value="ema_crossover">EMA Crossover Graph</option><option value="threshold">Numeric Threshold Graph</option><option value="anomaly">Anomaly Monitor Graph</option><option value="vision">Vision Detection Graph</option></select>`+
+      `<select id="lst-starter-select" class="lst-select" aria-label="Load starter listener graph"><option value="">Starter templates…</option><option value="signal_bull_bear">Signal Notification (Bullish / Bearish / Hold)</option><option value="metric_alert">Metric Notification (Value Threshold)</option><option value="ema_crossover">EMA Crossover Graph</option><option value="threshold">Numeric Threshold Graph</option><option value="anomaly">Anomaly Monitor Graph</option><option value="vision">Vision Detection Graph</option></select>`+
       `${button('Test Notification','id="lst-test-toast" type="button"','ghost small')}`+
       `${button('Check All Now','id="lst-tick-now" type="button"','ghost small')}`+
       `</div></div></div>`+
@@ -1189,19 +1240,27 @@
       const coolRaw=prompt('Alert cooldown in seconds (0–604800):','900');
       if(coolRaw===null)return;
       const cool=Math.max(0,Math.min(604800,Number(coolRaw)||900));
+      const actNode=(graph.nodes||[]).slice().reverse().find(n=>n.operation==='listener_action');
+      const act=String(actNode?.request?.action||'').toLowerCase();
+      const ltype=act==='metric_notify'?'metric':act==='signal_notify'?'signal':'node_graph';
+      const product=String(actNode?.request?.params?.product||'');
+      const onlyChange=ltype==='signal'?confirm('Notify only when Bullish / Bearish / Hold state changes? (Cancel = notify every cooldown)'):false;
       try{
         await api('/api/listeners',{
           name:graph.name||'Node Listener',
-          description:graph.hypothesis||'Node-graph signal listener',
+          description:graph.hypothesis||'Node-graph listener',
+          listener_type:ltype,
+          product,
           graph_id:saved.receipt.graph_id,
           poll_interval_seconds:poll,
           cooldown_seconds:cool,
           notify_windows:true,
+          notify_on_state_change:onlyChange,
           enabled:true,
-          rule:{mode:'node_graph'}
+          rule:{mode:'node_graph',listener_type:ltype}
         });
         await load();
-        toast(`Deployed listener "${graph.name}" (every ${poll}s).`);
+        toast(`Deployed ${ltype==='metric'?'Metric':'Signal'} listener "${graph.name}" (every ${poll}s).`);
         switchTab('active');
       }catch(e){toast(e.message,true);}
     };
@@ -1245,11 +1304,15 @@
       $('#lst-daemon-start').disabled=!!d.running;
       $('#lst-daemon-stop').disabled=!d.running;
       $('#lst-autostart').checked=!!d.autostart;
-      $('#listeners-grid').innerHTML=items.length?items.map(item=>`
-        <article class="listener-card signal-${escape(item.last_signal||'neutral')}">
+      $('#listeners-grid').innerHTML=items.length?items.map(item=>{
+        const sig=String(item.last_signal||'neutral').toLowerCase();
+        const ltype=item.listener_type==='metric'?'Metric Notification':item.listener_type==='signal'?'Signal Notification (Bullish/Bearish/Hold)':(item.graph_id?'Node Graph Listener':'Rule Listener');
+        const sigTone=(sig==='bullish'||sig==='positive'||sig==='triggered'||sig==='metric_triggered')?'':(sig==='bearish'||sig==='negative')?'danger':'neutral';
+        return `
+        <article class="listener-card signal-${escape(sig)}">
           <div class="listener-head">
-            <div><h3>${escape(item.name)}</h3><div class="small-text muted">${escape(item.graph_id?'Node Graph Listener':(item.rule?.mode==='numeric_metric'?'Numeric Rule':'Text Rule'))} · Poll ${escape(item.poll_interval_seconds)}s · Cooldown ${escape(item.cooldown_seconds)}s</div></div>
-            ${chip((item.last_signal||'neutral').toUpperCase(),item.last_signal==='triggered'||item.last_signal==='positive'?'':item.last_signal==='negative'?'danger':'neutral')}
+            <div><h3>${escape(item.name)}${item.product?` <span class="small-text muted">(${escape(item.product)})</span>`:''}</h3><div class="small-text muted">${escape(ltype)} · Poll ${escape(item.poll_interval_seconds)}s · Cooldown ${escape(item.cooldown_seconds)}s${item.notify_on_state_change?' · On state change':''}</div></div>
+            ${chip(sig.replace('_',' ').toUpperCase(),sigTone)}
           </div>
           <div class="listener-summary">${escape(item.last_summary||'Ready to evaluate')}</div>
           <div class="listener-meta">
@@ -1263,8 +1326,8 @@
             ${button(item.enabled?'Pause':'Resume',`type="button" data-lst-toggle="${escape(item.id)}"`,'ghost small')}
             ${button('Delete',`type="button" data-lst-del="${escape(item.id)}"`,'danger small')}
           </div>
-        </article>`).join(''):`<div class="empty-state full"><span>No active listeners deployed. Wire any nodes in the Listener Canvas and click Deploy Listener.</span></div>`;
-      $('#lst-events').innerHTML=events.length?paperTable(['Time','Listener','Signal','Notification','Summary'],events.map(ev=>`<tr><td class="mono">${when(ev.timestamp||ev.evaluated_at)}</td><td><strong>${escape(ev.listener_name)}</strong></td><td>${chip((ev.signal||'neutral').toUpperCase(),ev.triggered?'':'neutral')}</td><td>${ev.notified?chip('Sent',''):ev.in_cooldown?chip('Cooldown','neutral'):chip('Logged','neutral')}</td><td class="small-text">${escape(ev.summary)}</td></tr>`)):empty('No listener evaluations recorded yet.');
+        </article>`;}).join(''):`<div class="empty-state full"><span>No active listeners deployed. Wire a Signal Notification (Bullish / Bearish / Hold) or Metric Notification in the Listener Canvas and click Deploy Listener.</span></div>`;
+      $('#lst-events').innerHTML=events.length?paperTable(['Time','Listener','Type','State / Signal','Notification','Summary'],events.map(ev=>{const sig=String(ev.signal||'neutral').toLowerCase();const tone=(sig==='bullish'||sig==='positive'||sig==='triggered'||sig==='metric_triggered')?'':(sig==='bearish'||sig==='negative')?'danger':'neutral';return `<tr><td class="mono">${when(ev.timestamp||ev.evaluated_at)}</td><td><strong>${escape(ev.listener_name)}</strong></td><td>${chip((ev.listener_type||'signal').toUpperCase(),'neutral')}</td><td>${chip(sig.replace('_',' ').toUpperCase(),tone)}</td><td>${ev.notified?chip('Sent',''):ev.in_cooldown?chip('Cooldown','neutral'):chip('Logged','neutral')}</td><td class="small-text">${escape(ev.summary)}</td></tr>`;})):empty('No listener evaluations recorded yet.');
       $$('[data-lst-eval]').forEach(btn=>btn.addEventListener('click',async()=>{btn.disabled=true;try{const r=await api('/api/listeners/evaluate',{id:btn.dataset.lstEval,notify:true,force:true});await load();toast(r.event?.triggered?`Triggered: ${r.event.summary}`:'Evaluated (no trigger).');}catch(e){toast(e.message,true);}finally{if(btn.isConnected)btn.disabled=false;}}));
       $$('[data-lst-open]').forEach(btn=>btn.addEventListener('click',()=>{switchTab('canvas');window.QuantLabWorkflow?.openGraph(btn.dataset.lstOpen);}));
       $$('[data-lst-toggle]').forEach(btn=>btn.addEventListener('click',async()=>{const item=items.find(x=>x.id===btn.dataset.lstToggle);if(!item)return;btn.disabled=true;try{await api('/api/listeners',{...item,enabled:!item.enabled});await load();}catch(e){toast(e.message,true);}finally{if(btn.isConnected)btn.disabled=false;}}));

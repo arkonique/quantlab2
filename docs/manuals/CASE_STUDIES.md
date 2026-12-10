@@ -1,6 +1,6 @@
 # QuantLab2 case studies
 
-This notebook presents seven empirical studies built and evaluated in QuantLab2. Each chapter follows a uniform scientific notebook structure—**Aim**, **Hypothesis**, **Procedure**, **Results**, **Implementation**, and **Conclusion**—so you can read the research design like an empirical paper and then build the entire workflow yourself from a blank Research canvas.
+This notebook presents eight empirical studies built and evaluated in QuantLab2. Each chapter follows a uniform scientific notebook structure—**Aim**, **Hypothesis**, **Procedure**, **Results**, **Implementation**, and **Conclusion**—so you can read the research design like an empirical paper and then build the entire workflow—including live Signal and Metric Listeners—yourself from a blank canvas.
 
 **Outcome indicator legend:** 🟢 The augmented model beat its baseline out-of-sample under the prespecified Clark-West test (`edge_supported = true`) · 🔴 It did not (`edge_supported = false`). Because beating a weak baseline does not automatically make a model an accurate standalone predictor, every Results table also reports standalone out-of-sample $R^2$ against both a zero forecast and the holdout sample mean.
 
@@ -13,6 +13,7 @@ This notebook presents seven empirical studies built and evaluated in QuantLab2.
 | 5 | Short-Term Moving Average, RSI, and MACD Stock Signals | 30 Dow-30 US stocks OHLCV (2012–2025) | 🔴 Not supported |
 | 6 | Multi-Indicator Technical Stock Selection | 30 Dow-30 US stocks OHLCV (2012–2025) | 🟢 Supported |
 | 7 | Crude Oil Realized Volatility, Physical Inventories, and Credit Stress | Weekly USO 21d volatility · EIA/FRED/Tiingo/CFTC (2015–2026) | 🟢 Supported (strong) |
+| 8 | Nasdaq-100 (`QQQ`) Risk Regimes, Volatility Term Structure, and Cash-Account Defense | Weekly QQQ + SHY cash ETFs · Tiingo/FRED + Live Listener (2009–2026) | 🟢 Supported (strong) |
 
 ## 1. Panama Canal Shipping, Rainfall, and Brent Crude 🔴
 
@@ -58,6 +59,8 @@ The resulting 103 consecutive weekly observations are split chronologically into
 | Hypothesis supported (`edge_supported`) | — | `False` | 🔴 Rejected |
 
 ![Weekly Brent spot and the 2024 holdout error increase after adding shipping and rainfall](images/study-shipping-results.png)
+
+![Panama transit shock vs. next-week Brent return (wrong fitted sign) and 2024 holdout standalone R² vs. zero](images/study-shipping-diagnostics.png)
 
 ![Installed Panama shipping workflow](images/study-shipping-workflow.jpg)
 
@@ -140,6 +143,8 @@ In the attribution fit, the training 20-year yield coefficient is `-0.176771` pe
 
 ![Next-session statement counts fail to beat a zero return](images/study-tlt-news-results.png)
 
+![TLT price vs. 20-year Treasury yield regime (2022–2024) and next-session FOMC forecast scatter](images/study-tlt-fomc-diagnostics.png)
+
 ### Implementation
 
 Build the attribution and forecasting experiments as two separate **Research** graphs so same-day yield changes can never accidentally enter a forward forecast:
@@ -215,6 +220,8 @@ Weekly sampling of four-week forward returns induces a three-week overlap across
 
 ![CFTC Managed-Money Crowding Z-Score vs 4-Week WEAT Return and 2024–2025 Holdout Error Reduction](images/study-wheat-crowding-results.png)
 
+![CFTC wheat crowding regime history (2015–2025), 2024–2025 holdout return tracking, and purged nested walk-forward Ridge CV MSE by fold](images/study-wheat-diagnostics.png)
+
 ### Implementation
 
 Follow these steps to construct the full wheat crowding study on a blank **Research** canvas:
@@ -283,6 +290,8 @@ Observations are split chronologically into 435 training weeks (2015–2023, clo
 In training, `news_polarity_28d` carries $\beta = +0.00974$ (HAC(2) $t = +2.175, p = 0.02962$). Holdout directional accuracy rises from `56.25%` (baseline) to `59.38%` for segregated polarity, while the shared baseline itself explains only `+0.57%` versus a zero forecast.
 
 ![Holdout cumulative error gain for segregated polarity and the unsegregated control](images/study-news-polarity-results.png)
+
+![The Guardian 28-day segregated macro polarity vs. unsegregated volume (2015–2025) and relative vs. standalone holdout R² reality check](images/study-news-polarity-diagnostics.png)
 
 ### Implementation
 
@@ -356,7 +365,9 @@ The panel is split chronologically into 2,940 stock-date rows from 2012–2019 (
 | 20-day net-of-cost long/short Sharpe | — | **`-0.26`** | Negative net return |
 | Hypothesis supported (`edge_supported`) | — | **`False`** | 🔴 **Not supported** |
 
-*(See comparative equity curves and 3-split robustness chart in Chapter 6.)*
+![Retail EMA(9)/EMA(21) whipsaws and RSI(14) 30/70 thresholds on retained AAPL bars, plus out-of-sample failure across 2018, 2020, and 2022 splits](images/study-ta-beginner-results.png)
+
+*(See also the direct side-by-side equity curves against the 6-indicator ensemble in Chapter 6.)*
 
 ### Implementation
 
@@ -445,6 +456,8 @@ On each rebalance date $t$, every raw indicator is standardized *strictly within
 | Hypothesis supported (`edge_supported`) | — | **`True`** | 🟢 **Supported** |
 
 ![30 Dow-30 US Stocks: Short-Term Retail Rules vs 6-Indicator Pure TA Ensemble and 3-Split Robustness](images/study-stocks-ta-comparison.png)
+
+![Holdout realized annualized returns across predicted quintiles (Q1 to Q5), training indicator t-statistics, and monthly vs. zero-overlap quarterly verification](images/study-stocks-ta-quintiles.png)
 
 ![OHLCV indicator mechanics on retained AAPL daily bars (2020–2025)](images/study-stocks-ta-indicators.png)
 
@@ -598,6 +611,10 @@ Lagged HAR-RV reacts too slowly to sudden energy volatility spikes, overshooting
 
 ![Multi-source crude oil volatility holdout forecast, five-split stability, and squared-error advantage](images/study-oil-volatility-results.png)
 
+![Volatility-managed USO weekly return distribution (Gaussian kurtosis shift from 5.71 to 3.03), 2022–2026 drawdown curves, and 25% target volatility precision](images/study-oil-volatility-risk-control.png)
+
+![EIA physical crude inventory 5-year anomalies (Cushing bottleneck vs. national buffer), training HAC(4) t-statistics, and 14-fold purged nested walk-forward CV](images/study-oil-volatility-microstructure.png)
+
 ### Implementation
 
 Follow these steps from a blank **Research** canvas to build, verify, and extend this four-source study yourself:
@@ -635,3 +652,187 @@ Follow these steps from a blank **Research** canvas to build, verify, and extend
 ### Conclusion
 
 The hypothesis is **strongly supported out-of-sample (🟢)**—not just as a modest lift over a noisy mean, but as a genuinely accurate standalone volatility predictor built directly from four authenticated API feeds. On more than four untouched holdout years (`2022–2026`), the multi-source specification explains **40.72%** of forward 21-trading-day crude oil volatility variance relative to the holdout sample mean (`+95.87%` versus zero, Pearson IC `+0.645`, Spearman `+0.618`), cuts RMSE by `15.6%` relative to Corsi's HAR-RV (`relative OOS R² = +28.77%`, `CW p = 0.0023`), beats the stricter `HAR-RV + OVX` implied-volatility referee on all five independent chronological split years `2020–2024` (`+8.20%` to `+13.02%`, `CW p <= 0.0043`), passes strictly non-overlapping monthly sampling (`R² vs. mean = +31.05%`, `CW p = 0.0139`), lowers purged nested walk-forward Ridge MSE by `22.2%` (`-6.3%` vs. `HAR-RV + OVX`), and delivers near-exact `24.91%` volatility targeting with Gaussian (`3.03`) kurtosis in a volatility-managed `USO` overlay. Two empirical caveats remain: incremental significance from EIA physical inventories alone varies across split years (`2022–2023` significant, `2020–2021/2024` weaker), and retained historical observations remain retrospective current-vintage series without audited live vendor revision timestamps.
+
+## 8. Nasdaq-100 (QQQ) Risk Regimes, Implied-Volatility Term Structure, and Cash-Account Defense 🟢
+
+### Aim
+
+Build and validate a high-accuracy, multi-source risk-regime model on liquid retail ETFs that any self-directed investor on **Questrade or Interactive Brokers can hold inside a standard non-margin cash, TFSA, RRSP, or IRA account**—using strictly long-only positions in the Invesco Nasdaq-100 ETF (`QQQ`) and the iShares 1–3 Year Treasury Bond ETF (`SHY`), with zero margin, zero shorting, and zero leverage. Beyond establishing an unusually strong standalone volatility forecast (`+43.36%` OOS $R^2$ versus the holdout mean across `2022–2026`, passing 6 out of 6 independent split years against both HAR-RV and a `HAR-RV + VXN` referee), this chapter demonstrates how to wire a validated research model directly into QuantLab2's live **Signal Notification** (`"QQQ is Bullish"` / `"QQQ is Hold"` / `"QQQ is Bearish"`) and **Metric Notification** (`"QQQ · 21d Predicted Volatility"`) listener engine with native Windows notifications.
+
+### Hypothesis
+
+- **Null hypothesis ($H_0$):** Adding the CBOE Nasdaq-100 implied volatility index (`lvxn`), the S&P 500 implied-volatility term-structure slope (`vts = ln(VIX / VXV)`), the Nasdaq-versus-S&P implied-volatility spread (`vxn_vix = ln(VXN / VIX)`), and five-day intraday Parkinson range volatility (`lpk5`) does not reduce frozen holdout forecast error for forward 21-trading-day log realized `QQQ` volatility (`fwd_lrv21`) relative to Corsi's (2009) HAR-RV baseline (`lrv1`, `lrv5`, `lrv21`), nor relative to an options-augmented `HAR-RV + VXN` referee benchmark.
+- **Alternative hypothesis ($H_1$):** Forward `QQQ` volatility rises with Nasdaq-100 implied volatility ($\beta_{\text{lvxn}} > 0$), near-term options term-structure inversion ($\beta_{\text{vts}} > 0$, capturing acute hedging demand when 30-day VIX exceeds 3-month VIX3M), cross-index technology risk premia ($\beta_{\text{vxn\_vix}} > 0$), and intraday range turbulence ($\beta_{\text{lpk5}} > 0$), outperforming both HAR-RV and `HAR-RV + VXN` across six consecutive split years (`2019–2024`), strictly non-overlapping monthly horizons, and 25-fold purged nested walk-forward CV—and enabling a zero-margin `QQQ`/`SHY` cash-account regime rule that substantially cuts maximum drawdown.
+
+### Procedure
+
+#### Data and sample
+
+Two authenticated institutional API feeds configured via `.env` (`TIINGO_API_KEY` and `FRED_API_KEY`) span nearly nineteen years of real daily market history (`2007-12-01` through `2026-12-09`):
+
+- **Tiingo End-of-Day API (`TIINGO_API_KEY`):** Split- and dividend-adjusted daily OHLCV bars for `QQQ` (Invesco QQQ Trust) and `SHY` (iShares 1–3 Year Treasury Bond ETF), covering more than 4,700 trading sessions per ETF. Both funds are standard, commission-free or low-commission retail ETFs eligible in non-margin cash and registered accounts on Questrade and IBKR.
+- **FRED API (`FRED_API_KEY`):** Three daily CBOE implied-volatility indices—`VXNCLS` (CBOE Nasdaq-100 Volatility Index), `VIXCLS` (CBOE S&P 500 30-Day Volatility Index), and `VXVCLS` (CBOE S&P 500 3-Month Volatility Index, VIX3M).
+
+The entire `2008` calendar year serves solely to warm up long-horizon technical indicators—particularly `EMA(200)`—so no cold-start artifacts enter the research panel. Evaluation begins on the first Friday of 2009 (`2009-01-02`) and runs through `2026-10-30` (ensuring every row's forward 21-trading-day outcome has fully matured), producing **`N = 931` consecutive, strictly seven-day-spaced weekly Friday decision anchors** with zero missing weeks or spacing gaps.
+
+#### Feature and target construction
+
+All inputs are matched strictly on or before each Friday decision date $t$ (`event_time`, looking back at most three calendar days for market holidays on `QQQ`/`SHY` and four calendar days on FRED volatility quotes):
+
+1. **HAR-RV baseline and forward target (`qqq_har_ta`):** From daily split- and dividend-adjusted `QQQ` log returns $r_d = \ln(C_d / C_{d-1})$, we compute annualized realized volatilities over 1, 5, and 21 trading sessions and transform them into logs (`lrv1`, `lrv5`, `lrv21`, flooring rare unchanged closes at `0.5%` annualized). The target is the strictly forward 21-trading-day log realized volatility:
+
+$$\text{fwd\_lrv21}_t = \ln\!\left(\sqrt{\frac{252}{21}\sum_{k=1}^{21} r_{d(t)+k}^2}\right)$$
+
+with `label_end` stamped at the exact 21st forward trading date $d(t)+21$. Trailing 5-day log returns for `QQQ` and `SHY` (`qqq_fwd_ret5`, `shy_fwd_ret5`) are recorded exclusively for out-of-sample cash-account portfolio evaluation and never enter any regression feature set.
+
+2. **Intraday range and trend technicals (`qqq_har_ta`):** Five-day average annualized Parkinson high-low range volatility enters the volatility regression in logs (`lpk5`). Native C++20 TA-Lib `EMA(50)`, `EMA(200)`, `NATR(14)`, and `Bollinger Bandwidth(20)` are computed causally across the full `QQQ` series; the continuous trend spread $(\text{EMA}_{50} - \text{EMA}_{200}) / \text{EMA}_{200}$ (`ema50_200_spread`) combines with the volatility forecast inside the retail cash-account Signal Listener.
+3. **Cross-index implied-volatility term structure (`fred_vol_term`):** Rather than relying on a single implied-volatility index, we decompose equity options pricing into three orthogonal components:
+
+$$\text{lvxn}_t = \ln\!\left(\frac{\text{VXN}_t}{100}\right), \qquad \text{vts}_t = \ln\!\left(\frac{\text{VIX}_t}{\text{VXV}_t}\right), \qquad \text{vxn\_vix}_t = \ln\!\left(\frac{\text{VXN}_t}{\text{VIX}_t}\right)$$
+
+Here `lvxn` captures the headline level of 30-day Nasdaq-100 option risk; `vts` captures whether the S&P 500 volatility curve is in calm contango (`vts < 0`, 30-day below 3-month) or acute stress backwardation (`vts > 0`, immediate hedging panic); and `vxn_vix` measures how much extra implied turbulence options dealers are pricing into Nasdaq-100 growth stocks relative to the broader S&P 500.
+
+#### Estimation, referee tests, and non-margin cash-account rules
+
+The primary chronological boundary splits the 931 weekly observations at `2022-01-01T00:00:00Z`: **674 training weeks** across `2009–2021` (strictly requiring `label_end <= 2022-01-01` so no training outcome overlaps the holdout) and **252 untouched holdout weeks** across `2022–2026` (covering the 2022 technology bear market, the 2023–2024 rally, and the 2025–2026 volatility cycles). Models include an intercept and are estimated via OLS with Newey-West HAC(4) standard errors and small-sample correction, then frozen and evaluated with one-sided Clark-West tests (`hac_lags = 4`, $\alpha = 0.05$).
+
+Four validation layers guard against overfitting, overlapping windows, and implied-vol dominance:
+
+1. **Six-split chronological stability (`2019–2024`):** Re-estimate and freeze the entire model at every annual cutoff from `2019-01-01` through `2024-01-01`, testing against both HAR-RV and the `HAR-RV + VXN` referee.
+2. **Strictly non-overlapping monthly check (`step = 4` weeks, `N = 233`):** Keep every fourth Friday so consecutive 21-trading-day outcomes have zero calendar overlap, evaluated with `HAC(1)` on both `2020–2026` (`143` train / `89` holdout) and `2022–2026` (`169` train / `63` holdout).
+3. **25-fold purged nested walk-forward Ridge CV (`gap = 5`):** Native C++20 `nested_research` (`outer_train_size = 300`, `outer_test_size = 26`, `inner_splits = 3`, `ridge_alphas = [0.1, 1.0, 5.0, 20.0, 100.0]`) across 25 chronological outer folds spanning 2014–2026.
+4. **100% cash-account portfolio evaluation (net of 5 bps turnover cost):** Two strictly non-margin, long-only rules that hold only `QQQ` and `SHY` ($0 \le w_{\text{QQQ}} \le 1$, $w_{\text{SHY}} = 1 - w_{\text{QQQ}}$):
+   - **Cash-Account Volatility-Managed (`16%` target):** $w_{\text{QQQ}, t} = \min(1.0,\; 0.16 / \max(0.08,\; \exp(\hat{y}_t)))$, parking unallocated cash in `SHY`.
+   - **3-State Signal Listener Rule:** Maps directly to QuantLab2's `Signal Notification` classifications using predicted 21-day annualized volatility $\hat{\sigma}_t = \exp(\hat{y}_t)$ and `EMA(50/200)` trend:
+     - **`"QQQ is Bullish"`** ($\hat{\sigma}_t \le 20\%$ AND $\text{EMA}_{50} > \text{EMA}_{200}$) → **100% `QQQ`**.
+     - **`"QQQ is Bearish"`** ($\hat{\sigma}_t \ge 28\%$) → **100% `SHY`** (full defensive cash/T-bills).
+     - **`"QQQ is Hold"`** (transitional regime between calm uptrend and high-vol stress) → **50% `QQQ` / 50% `SHY`**.
+
+### Results
+
+| Metric (252 held-out weeks, 2022–2026) | HAR-RV baseline | Referee: HAR-RV + VXN | Full Multi-Source | Verdict |
+| --- | --- | --- | --- | --- |
+| Training $R^2$ (674 weeks, 2009–2021) | `0.3096` | `0.4625` | **`0.4848`** | Strong structural fit across 13 training years |
+| Holdout RMSE (log realized vol) | `0.3146` | `0.2943` | **`0.2828`** | `-10.1%` vs. HAR-RV; `-3.9%` vs. HAR+VXN |
+| **Standalone $R^2$ vs. holdout sample mean** | `+29.89%` | `+38.63%` | **`+43.36%`** | **Explains 43.4% of untouched holdout variance** |
+| **Standalone $R^2$ vs. zero forecast** | `+96.38%` | `+96.83%` | **`+97.07%`** | Very high absolute forecast accuracy |
+| Relative OOS $R^2$ vs. HAR-RV | — | `+12.46%` | **`+19.21%`** | Decisive variance reduction |
+| Relative OOS $R^2$ vs. HAR-RV + VXN | — | — | **`+7.71%`** | Clearly beats options-implied referee |
+| Holdout Pearson / Spearman IC | `+0.613 / +0.628` | `+0.684 / +0.686` | **`+0.688 / +0.692`** | Nearly `0.70` rank correlation out-of-sample |
+| Clark-West one-sided $p$ vs. HAR-RV (`HAC 4`) | — | — | **`< 0.00001`** | Overwhelming statistical significance |
+| Clark-West one-sided $p$ vs. HAR-RV + VXN | — | — | **`0.00326`** | Highly significant beyond VXN (`p < 0.005`) |
+| Hypothesis supported (`edge_supported`) | — | — | **`True`** | 🟢 Supported against both benchmarks |
+
+#### Training-sample parameter estimates (`2009–2021`, `674` rows, Newey-West HAC 4)
+
+| Predictor | API Source | Coef. $\hat{\beta}$ | HAC SE | HAC $t$ ($p$) | Economic interpretation |
+| --- | --- | --- | --- | --- | --- |
+| `intercept` | — | `-0.4606` | `0.0845` | `-5.45` (`< 0.0001`) | Baseline variance risk-premium adjustment |
+| `lrv1` | Tiingo (`TIINGO`) | `-0.0008` | `0.0119` | `-0.07` (`0.9432`) | Absorbed once options curve enters |
+| `lrv5` | Tiingo (`TIINGO`) | `+0.0138` | `0.0348` | `+0.40` (`0.6908`) | Absorbed by `lpk5` and `lvxn` |
+| `lrv21` | Tiingo (`TIINGO`) | `-0.1000` | `0.0680` | `-1.47` (`0.1414`) | Mild mean reversion conditional on VXN |
+| `lvxn` | FRED (`FRED`) | `+0.8320` | `0.1100` | **`+7.57`** (`< 0.0001`) | Dominant 30-day Nasdaq-100 implied vol |
+| `vts` | FRED (`FRED`) | `+0.9520` | `0.3634` | **`+2.62`** (`0.0088`) | VIX/VXV term inversion signals acute stress |
+| `vxn_vix` | FRED (`FRED`) | `+0.4572` | `0.2387` | `+1.91` (`0.0555`) | Tech-vs-broad-market risk premium |
+| `lpk5` | Tiingo TA (`TIINGO`) | `+0.0670` | `0.0670` | `+1.00` (`0.3172`) | Intraday high-low range confirmation |
+
+Every economic driver carries the exact prespecified positive sign: higher Nasdaq-100 implied volatility (`+0.832`, $t = +7.57$), steeper near-term volatility backwardation (`+0.952`, $t = +2.62$), wider tech-over-S&P implied spread (`+0.457`, $t = +1.91$), and wider intraday Parkinson range (`+0.067`) all forecast elevated forward realized `QQQ` volatility.
+
+#### Six-split chronological stability and referee ablation (`2019–2024`)
+
+| Split year | Train / Holdout | HAR-RV $R^2_{\mu}$ | HAR+VXN $R^2_{\mu}$ | **Full Multi-Source $R^2_{\mu}$** | Rel. $R^2$ vs. HAR-RV (`CW p`) | Rel. $R^2$ vs. HAR+VXN (`CW p`) | Both supported? |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `2019` | `517 / 409` | `+24.02%` | `+38.31%` | **`+42.68%`** | `+24.56%` (`< 0.00001`) | `+7.09%` (`0.00132`) | 🟢 / 🟢 |
+| `2020` | `570 / 357` | `+18.74%` | `+34.43%` | **`+38.87%`** | `+24.77%` (`< 0.00001`) | `+6.78%` (`0.00138`) | 🟢 / 🟢 |
+| `2021` | `622 / 305` | `+29.11%` | `+38.89%` | **`+43.34%`** | `+20.08%` (`< 0.00001`) | `+7.28%` (`0.00198`) | 🟢 / 🟢 |
+| `2022` | `674 / 252` | `+29.89%` | `+38.63%` | **`+43.36%`** | `+19.21%` (`< 0.00001`) | `+7.71%` (`0.00326`) | 🟢 / 🟢 |
+| `2023` | `726 / 200` | `+15.13%` | `+24.00%` | **`+28.65%`** | `+15.92%` (`0.00002`) | `+6.11%` (`0.01965`) | 🟢 / 🟢 |
+| `2024` | `778 / 148` | `+15.55%` | `+21.84%` | **`+27.74%`** | `+14.43%` (`0.00016`) | `+7.55%` (`0.01667`) | 🟢 / 🟢 |
+
+Six out of six independent annual splits (`2019` through `2024`) pass `edge_supported = true` against **both** HAR-RV (`p <= 0.00016`) and the stricter `HAR-RV + VXN` referee (`+6.11%` to `+7.71%` relative OOS $R^2$, `p <= 0.01965`), confirming that the VIX/VXV term slope and VXN/VIX spread provide persistent predictive structure beyond `VXN` alone.
+
+![QQQ untouched 2022–2026 volatility forecast vs. realized volatility, six-split stability (2019–2024), and cumulative squared-error gain against both benchmarks](images/study-qqq-volatility-results.png)
+
+#### Non-overlapping monthly check, 25-fold purged CV, and zero-margin retail cash-account utility
+
+- **Strictly non-overlapping 4-week monthly test (`step = 4`, zero horizon overlap, `HAC 1`):**
+  - `2022–2026` (`169` train / `63` holdout): Standalone $R^2$ vs. mean climbs from `+28.88%` (HAR-RV) to **`+44.98%`** (Pearson IC `+0.680`), beating HAR-RV by `+22.64%` (`CW p < 0.0001`) and beating `HAR-RV + VXN` by **`+5.98%` (`CW p = 0.0439`, `edge_supported = true`)**.
+  - `2020–2026` (`143` train / `89` holdout): Standalone $R^2$ vs. mean jumps from `+14.59%` to **`+35.88%`** (`IC +0.624`), beating HAR-RV by `+24.93%` (`CW p < 0.0001`) and `HAR-RV + VXN` by **`+5.41%` (`CW p = 0.0157`, `edge_supported = true`)**.
+- **25-fold purged nested walk-forward Ridge CV (`gap = 5`, `outer_train = 300`, `outer_test = 26`):** Out-of-sample MSE falls from `0.143630` (`RMSE 0.3790`) for HAR-RV and `0.114585` (`RMSE 0.3385`) for `HAR-RV + VXN` down to **`0.112954`** (`RMSE 0.3361`, **`-21.4%` MSE vs. HAR-RV**).
+- **100% Non-Margin Retail Cash Account (`QQQ + SHY`, zero shorting, zero leverage, net of 5 bps turnover, `2022–2026`, `n = 252` weeks):**
+
+| Strategy (Questrade / IBKR cash account, 2022–2026) | Ann. Return | Ann. Volatility | Excess Sharpe (over `SHY`) | Max Drawdown | Calmar Ratio | Return Kurtosis |
+| --- | --- | --- | --- | --- | --- | --- |
+| Buy & Hold `QQQ` (`100% QQQ`) | `+11.53%` | `21.71%` | `+0.43` | `-31.43%` | `0.37` | `3.13` |
+| Cash Vol-Managed `QQQ / SHY` (`16%` target, $w \le 1$) | `+10.22%` | `16.97%` | **`+0.47`** | `-25.75%` | `0.40` | **`2.82`** |
+| **3-State Signal Listener Cash Account (`Bullish / Hold / Bearish`)** | `+9.06%` | **`14.72%`** | `+0.46` | **`-18.20%`** | **`0.50`** | `2.98` |
+
+Across the 2022–2026 holdout, the 3-State Signal Listener spent 143 weeks in **`"QQQ is Bullish"`** (`100% QQQ`), 97 weeks in **`"QQQ is Hold"`** (`50% QQQ / 50% SHY`), and 12 high-stress weeks in **`"QQQ is Bearish"`** (`100% SHY`). Without touching margin, derivatives, or short sales, it compressed realized annualized volatility from `21.71%` down to `14.72%`, cut maximum drawdown nearly in half—from **`-31.43%` to `-18.20%`**—and raised the Calmar ratio by **+35%** (`0.37 → 0.50`) while improving Excess Sharpe over T-bills (`+0.43 → +0.46`). On the wider `2020–2026` holdout (`n = 357` weeks, including the 2020 crash), Cash Vol-Managed lifts Excess Sharpe to `+0.69` (`17.28%` vol, kurtosis cut from `3.96` to `3.29`) and the 3-State Signal Listener trims maximum drawdown from `-34.50%` to `-23.08%`.
+
+![100% non-margin cash account cumulative returns (QQQ + SHY), drawdown defense (−31.4% to −18.2%), and non-overlapping monthly plus 25-fold purged CV proof](images/study-qqq-cash-account.png)
+
+![Live QuantLab2 Signal Listener regimes (Bullish / Hold / Bearish) overlaid on QQQ, FRED VIX/VXV and VXN/VIX drivers, and training HAC(4) t-statistics](images/study-qqq-listener-regimes.png)
+
+### Implementation
+
+This tutorial has two parts: **Part A** builds and verifies the multi-source `QQQ` volatility study on the **Research** canvas; **Part B** turns that validated model into a live **Signal Notification** (`"QQQ is Bullish / Bearish / Hold"`) and **Metric Notification** (`"QQQ · 21d Predicted Volatility"`) listener running natively in the background on Windows.
+
+#### Part A — Build and verify the study on the Research canvas
+
+1. **Confirm your API keys in Setup.**
+   - Open **Setup → Connections** and verify that `TIINGO_API_KEY` and `FRED_API_KEY` are loaded (either via your workspace `.env` file or saved directly in **Setup**).
+2. **Fetch `QQQ`, `SHY`, and the three CBOE implied-volatility series.**
+   - Open the left **Node Library** in **Research**. Under **Data Sources → Market prices & trading**, drag two **Tiingo daily prices** nodes onto the canvas: one with `symbol = QQQ` and one with `symbol = SHY`, both from `2007-12-01` onward.
+   - Under **Data Sources → Economics & demographics**, drag three **FRED** nodes onto the canvas for `VXNCLS`, `VIXCLS`, and `VXVCLS` over the same date range.
+   - Click **Save & run** to snapshot all five raw series locally.
+3. **Compute HAR-RV, Parkinson range, TA-Lib trend spread, and implied-volatility ratios.**
+   - Expand **Code & Custom → Scripting**, place a **Python / SQL / C++ Script** node (`language = python`), and connect the five raw snapshots into `dataset_ids.0` through `dataset_ids.4`.
+   - Inside the script, compute daily adjusted `QQQ` log returns, HAR-RV log volatilities (`lrv1`, `lrv5`, `lrv21`), five-day log Parkinson range (`lpk5`), causal `EMA(50)` and `EMA(200)` (`ema50_200_spread = (EMA50 - EMA200) / EMA200`), and the forward 21-trading-day target (`fwd_lrv21` with `label_end` stamped on the 21st forward trading date); align weekly Friday anchors starting `2009-01-02` with `lvxn = ln(VXNCLS / 100)`, `vts = ln(VIXCLS / VXVCLS)`, and `vxn_vix = ln(VXNCLS / VIXCLS)`.
+   - Alternatively, output two clean weekly datasets (`qqq_har_ta` and `fred_vol_term`) and merge them explicitly on the canvas via **Data Engineering → Join & Group → Observation Join** (`keys = ["event_time"]`, `prefix = fred_vol_term`, `how = inner`).
+4. **Split chronologically and run the primary + `HAR-RV + VXN` referee tests.**
+   - Wire the joined table into two **Data Engineering → Transform & Clean → Filter Rows** (`prepare`) nodes: `Train (2009–2021)` with `event_time <= 2021-12-31T23:59:59Z` and `label_end <= 2022-01-01T00:00:00Z` (674 rows), and `Holdout (2022–2026)` with `event_time >= 2022-01-01T00:00:00Z` (252 rows).
+   - Expand **Quantitative Finance → Statistics & econometrics** and place two **Multifactor regression with Newey-West inference** (`factor_model`) nodes wired to `Train (2009–2021)` with `target_field = fwd_lrv21`, `decision_time_field = event_time`, `label_end_field = label_end`, `intercept = true`, `hac_lags = 4`, and `small_sample = true`.
+   - Set the baseline's `feature_fields` to `["lrv1", "lrv5", "lrv21"]` (or add `["fred_vol_term", "lvxn"]` on a second graph for the stricter `HAR-RV + VXN` referee check), and set the augmented model's `feature_fields` to all seven predictors (`lrv1`, `lrv5`, `lrv21`, `fred_vol_term.lvxn`, `fred_vol_term.vts`, `fred_vol_term.vxn_vix`, `lpk5`).
+   - Under **Quantitative Finance → Research validation**, wire both fitted models and `Holdout (2022–2026)` into two **Frozen linear prediction and price contributions** (`linear_prediction`) nodes, then connect both prediction and residual series into **Out-of-sample forecast edge comparison (Clark-West & Diebold-Mariano)** (`hac_lags = 4`, `alpha = 0.05`).
+   - Add the companion zero-overlap monthly branch (`step = 4` weeks, `hac_lags = 1`) and two **Nested purged ridge research protocol** (`nested_research`, `outer_train_size = 300`, `outer_test_size = 26`, `inner_splits = 3`, `gap = 5`) nodes to reproduce the 25-fold walk-forward proof.
+
+#### Part B — Build and deploy the live Signal & Metric Listener
+
+QuantLab2's Listener system uses the exact same typed node-graph architecture as **Research**, adding two dedicated notification types under **Listener Actions → Notifications**:
+
+- **Signal Notification (Bullish / Bearish / Hold):** Evaluates your upstream calculations (volatility, return forecasts, or technical rules) and classifies a product as **Bullish**, **Bearish**, or **Hold**, emitting native Windows notifications titled `"QQQ is Bullish"`, `"QQQ is Hold"`, or `"QQQ is Bearish"`.
+- **Metric Notification (Value Threshold):** Monitors any scalar or time-series metric you compute and alerts when it crosses your configured threshold or range (for example, `"QQQ · 21d Predicted Volatility"` reaching `>= 0.280`).
+
+Follow these steps to wire and deploy the live listener for `QQQ`:
+
+1. **Open the Listeners workspace.**
+   - Click **Listeners** in the left sidebar (directly beneath **Research**) and select **Signal Studio**. You can start from a blank Listener canvas or click the **Signal Notification (Bullish / Bearish / Hold)** starter button to inspect a minimal layout first.
+2. **Compute the live 21-day volatility forecast and trend indicator.**
+   - Place the two weekly datasets (`Tiingo · QQQ & SHY Panel` and `FRED · VXN, VIX & VIX3M`) and join them with **Data Engineering → Join & Group → Observation Join** (`keys = ["event_time"]`, `prefix = fred_vol_term`, `how = inner`).
+   - Wire the joined table into **Data Engineering → Feature Engineering → Train / Test Split** (`test_size = 0.27`, `shuffle = false`).
+   - Wire the `train` port into **Machine Learning & AI → Supervised Regression → LightGBM Regressor** (`n_estimators = 60`, `max_depth = 3`, `target = fwd_lrv21`, `features = ["lrv1", "lrv5", "lrv21", "lpk5", "fred_vol_term.lvxn", "fred_vol_term.vts", "fred_vol_term.vxn_vix"]`).
+   - Wire the fitted `model` and the split's `test` table into **Machine Learning & AI → Inference & Evaluation → Model Predict** to obtain the latest log-volatility series, then pass its `series` output into **Logic & Control Flow → Values & Math → Math Transform** (`function = exp`) to convert log volatility back into annualized volatility ($\hat{\sigma}_t$, e.g. `0.185` = `18.5%`).
+   - From the `Tiingo · QQQ & SHY Panel` node, branch into **Data Engineering → Series & OHLCV → Series Extract** (`column = ema50_200_spread`, `timestamp_column = event_time`).
+3. **Wire typed threshold sliders and boolean regime logic.**
+   - Open **Data & Variables → Typed Variables** and drop two **Float Variable** nodes onto the canvas: name the first `Bullish Vol Cap (20%)` (`literal = 0.20`) and the second `Bearish Vol Floor (28%)` (`literal = 0.28`).
+   - Under **Logic & Control Flow → Comparisons & Crossovers**, add three **Compare** nodes:
+     - `Predicted Vol <= 20%`: wire `Math Transform (exp) → a`, wire `Bullish Vol Cap (20%) → params.scalar`, and set `operator = lte`.
+     - `EMA(50) > EMA(200)`: wire `Series Extract → a` and set `operator = gt`, `scalar = 0.0`.
+     - `Bearish: Predicted Vol >= 28%`: wire `Math Transform (exp) → a`, wire `Bearish Vol Floor (28%) → params.scalar`, and set `operator = gte`.
+   - Under **Logic & Control Flow → Boolean Logic**, place an **AND** node (`Bullish: Calm Vol AND Uptrend`) and wire `Predicted Vol <= 20% → a` and `EMA(50) > EMA(200) → b`.
+4. **Attach both the Signal Notification and Metric Notification nodes.**
+   - Expand **Listener Actions → Notifications** and drag **Signal Notification (Bullish / Bearish / Hold)** onto the canvas. Set `product = QQQ`, `focus = 21d Volatility + EMA(50/200) Cash Regime`, `direction = lower_is_bullish`, `bullish_threshold = 0.20`, `bearish_threshold = 0.28`, `decimals = 3`, `notify_on_hold = false` (or `true` if you also want alerts when transitioning to 50/50 Hold), and `send_notification = true`. Wire `Math Transform (exp) → value`, `Bullish: Calm Vol AND Uptrend → bullish_condition`, and `Bearish: Predicted Vol >= 28% → bearish_condition`.
+   - From the same folder, drag **Metric Notification (Value Threshold)** onto the canvas. Set `product = QQQ`, `metric_name = 21d Predicted Volatility`, `operator = gte`, `threshold = 0.28`, `decimals = 3`, `severity = warning`, and `send_notification = true`. Wire `Math Transform (exp) → value` and wire `Bearish Vol Floor (28%) → params.threshold` so editing the float variable updates both nodes simultaneously.
+5. **Validate, test-run, and deploy the listener.**
+   - Click **Check** to confirm every typed port (`Table`, `Model`, `Series`, `Float`, `Bool`) matches cleanly, then click **Save & run**. The node result inspector prints the exact live classification (`"QQQ is Bullish"`, `"QQQ is Hold"`, or `"QQQ is Bearish"`) along with the latest predicted annualized volatility.
+   - Enter a listener name (e.g., `QQQ Cash-Account Regime Monitor`), pick your polling interval (such as `15 min` or `60 min`), keep **Notify only on state changes** checked so you receive alerts on regime transitions without duplicate spam, and click **Deploy listener**.
+6. **Confirm native QuantLab2 notifications and Windows startup.**
+   - Open **Listeners → Service & History** (or **Setup → Signal Listener Engine & Windows Startup**).
+   - Click **Start Listener Engine** if it is not already running, and check **Start listener engine at Windows sign-in** (this updates the same Windows Run key offered during installation and can be toggled on or off anytime).
+   - Click **Test now** on your deployed listener: a native Windows toast notification delivered directly by **QuantLab2** (via the C++20 `quantlab-listener.exe` WinRT notifier—never PowerShell) appears in Windows Action Center and logs a color-coded `BULLISH`, `HOLD`, `BEARISH`, or `METRIC` badge in **History**.
+
+*Reference check:* Open **Projects → Bundled end-to-end studies → QQQ Risk Regimes, Volatility Term Structure, and Cash-Account Defense** (`qqq_cash_regime`) and click **Install & open study** to inspect all six pre-wired graphs—including the deploy-ready **QQQ Cash Account · Signal & Metric Listener** workflow—directly inside your workspace.
+
+### Conclusion
+
+The hypothesis is **strongly supported out-of-sample (🟢)** on retail ETFs accessible in any standard non-margin Questrade or Interactive Brokers cash account. Across 931 consecutive weekly observations from 2009 through 2026 (`252` untouched holdout weeks in `2022–2026`), combining Tiingo `QQQ` realized and Parkinson range volatilities with FRED's CBOE implied-volatility curve (`VXN`, `VIX/VXV` term slope, and `VXN/VIX` tech spread) explains **`43.36%`** of held-out volatility variance relative to the holdout sample mean (`+97.07%` vs. zero, Spearman IC `+0.692`), beats Corsi's HAR-RV by `+19.21%` (`CW p < 0.00001`), beats the stricter `HAR-RV + VXN` referee across **all six annual splits `2019–2024`** (`+6.11%` to `+7.71%`, `CW p <= 0.0197`), passes strictly non-overlapping monthly checks (`R² vs. mean = +44.98%`, beating `HAR-RV + VXN` at `p = 0.0439`), and cuts 25-fold purged nested walk-forward Ridge MSE by `21.4%`. Translated into a zero-margin `QQQ`/`SHY` cash-account regime rule and deployed as a live QuantLab2 Signal Listener (`"QQQ is Bullish / Hold / Bearish"`), the model slashes maximum drawdown from **`-31.43%` to `-18.20%`** and lifts Calmar ratio by 35% (`0.37 → 0.50`) without borrowing a dollar or shorting a single share.

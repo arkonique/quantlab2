@@ -1,6 +1,6 @@
 # QuantLab2 research manual
 
-This manual defines the quantitative research methodology enforced across QuantLab2: how to formulate falsifiable hypotheses, prevent lookahead and publication-clock leakage, structure cross-sectional and time-series transformations, run statistically valid out-of-sample tests, and preserve reproducible evidence. For software controls see the [user manual](USER_MANUAL.md); for the six bundled empirical studies see [case studies](CASE_STUDIES.md); for hands-on workflow exercises see the [tutorial workbook](TUTORIAL_WORKBOOK.md).
+This manual defines the quantitative research methodology enforced across QuantLab2: how to formulate falsifiable hypotheses, prevent lookahead and publication-clock leakage, structure cross-sectional and time-series transformations, run statistically valid out-of-sample tests, and preserve reproducible evidence. For software controls see the [user manual](USER_MANUAL.md); for the eight bundled empirical studies see [case studies](CASE_STUDIES.md); for hands-on workflow exercises see the [tutorial workbook](TUTORIAL_WORKBOOK.md).
 
 ## 1. Research design and falsifiable hypotheses
 

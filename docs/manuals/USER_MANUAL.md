@@ -1,6 +1,6 @@
 # QuantLab2 user manual
 
-This manual covers QuantLab2 Desktop (`QuantLab2.exe`), Terminal CLI (`python -m quantlab`), the C++20 Windows Signal Listener service (`quantlab-listener.exe`), and the local Python SDK. See the [research manual](RESEARCH_MANUAL.md) for study design, the [case studies](CASE_STUDIES.md) for the six bundled experiments, the [reference manual](REFERENCE_MANUAL.md) for complete model/source/CLI contracts, the [tutorial workbook](TUTORIAL_WORKBOOK.md) for guided exercises, the [custom nodes guide](pdf/CUSTOM_NODES_GUIDE.pdf) for extending the node library, and [limitations](LIMITATIONS.md) for scope boundaries.
+This manual covers QuantLab2 Desktop (`QuantLab2.exe`), Terminal CLI (`python -m quantlab`), the C++20 Windows Signal Listener service (`quantlab-listener.exe`), and the local Python SDK. See the [research manual](RESEARCH_MANUAL.md) for study design, the [case studies](CASE_STUDIES.md) for the eight bundled experiments, the [reference manual](REFERENCE_MANUAL.md) for complete model/source/CLI contracts, the [tutorial workbook](TUTORIAL_WORKBOOK.md) for guided exercises, the [custom nodes guide](pdf/CUSTOM_NODES_GUIDE.pdf) for extending the node library, and [limitations](LIMITATIONS.md) for scope boundaries.
 
 ## 1. Installation, workspace and compute engine
 
@@ -12,6 +12,7 @@ Run the Windows installer (`QuantLab2-setup.exe` or `Install-QuantLab2.ps1`) as 
 2. **Native C++20 libraries**: Automatically verifies and installs the required runtime libraries alongside `quantlab-core.exe` (`opencv_world4120.dll`, `lib_lightgbm.dll`, `onnxruntime.dll`, and Microsoft Visual C++ Redistributable), paired with statically linked **Eigen 3.4**, **Boost.Math 1.87**, and **TA-Lib 0.6.4**.
 3. **Private Python environment and toolchains**: Configures an isolated Python 3.12+ environment, checks for **Microsoft Edge WebView2 Runtime** and **MSVC C++20 Build Tools**, and offers an optional checkbox to install **Cython**.
 4. **Optional IBKR Client Portal Gateway**: Unchecked by default on a new install. Selecting it downloads Gateway and a private Java runtime, generates a private localhost certificate and pin, and enables IBKR without changing Windows certificate stores or Registry entries. On reinstall, **Keep existing IBKR choice** preserves your current setting.
+5. **Windows Sign-In Startup for the Listener Engine**: Offers a checkbox (**Start QuantLab2 Listener Engine at Windows sign-in**) to register `quantlab-listener.exe` under your user Run key (`HKCU\Software\Microsoft\Windows\CurrentVersion\Run\QuantLab2SignalListener`) and register the native `QuantLab2.Desktop` notification AppUserModelID. You can change this choice at any time later under **Setup → Signal Listener Engine & Windows Startup** or **Listeners → Service & History**.
 
 For a source checkout, run `./scripts/build-core.ps1`, `./scripts/build-desktop.ps1`, and `./scripts/build-listener.ps1`, then verify the environment with `python -m quantlab doctor`.
 
@@ -177,7 +178,7 @@ Partial and repeatable execution controls:
 
 ### Bundled real-source studies
 
-Seven complete real-data studies ship with QuantLab2 under **Projects → Bundled end-to-end studies**. Installing a study loads its retained snapshots, project revision, econometric evaluation graphs, and native C++20 companion workflow locally so you can inspect and replay every step without calling external providers. To refresh or recollect the underlying raw series from EIA, FRED, Tiingo, CFTC, or The Guardian, configure those provider keys under **Setup → Connections**.
+Eight complete real-data studies ship with QuantLab2 under **Projects → Bundled end-to-end studies**. Installing a study loads its retained snapshots, project revision, econometric evaluation graphs, and native C++20 companion workflows locally so you can inspect and replay every step without calling external providers. To refresh or recollect the underlying raw series from EIA, FRED, Tiingo, CFTC, or The Guardian, configure those provider keys under **Setup → Connections**.
 
 | Study | Bundle ID | Outcome |
 | --- | --- | --- |
@@ -188,6 +189,7 @@ Seven complete real-data studies ship with QuantLab2 under **Projects → Bundle
 | Short-Term Moving Average, RSI, and MACD Stock Signals | `ta_beginner_crossover_disproved` | 🔴 |
 | Multi-Indicator Technical Stock Selection | `ta_multi_indicator_stock_edge` | 🟢 |
 | Crude Oil Realized Volatility, Physical Inventories, and Credit Stress | `oil_volatility_multisource` | 🟢 |
+| Nasdaq-100 (`QQQ`) Risk Regimes, Volatility Term Structure, and Cash-Account Defense | `qqq_cash_regime` | 🟢 |
 
 Read the complete science-notebook writeup—**Aim**, **Hypothesis**, **Procedure**, **Results**, step-by-step **Implementation** tutorial, and **Conclusion**—for every study in [case studies](CASE_STUDIES.md) (`CASE_STUDIES.pdf`), or follow Lab 8 in the [tutorial workbook](TUTORIAL_WORKBOOK.md).
 
@@ -257,21 +259,23 @@ Open **Listeners** (second item in the navigation rail) to build, deploy, and mo
 
 ![Signal Listeners studio and background service controls](images/listeners-dashboard.png)
 
-### Listener canvas and starter templates
+### Listener canvas, two notification types, and starter templates
 
-The **Node Canvas** tab embeds the full typed node workbench with dedicated **Listener Actions** nodes:
+The **Node Canvas** tab embeds the full typed node workbench with dedicated **Listener Actions** nodes supporting two first-class notification types:
 
-- Wire **any** combination of Data Sources, Saved Datasets, Technical Indicators, Logic/Crossovers, Statistical tests, ML/ONNX predictions, Vision object detectors, or NLP nodes into trigger and action nodes: **Threshold Trigger**, **Condition Gate**, **Windows Notification**, **Log Event**, and **Webhook Dispatch**.
-- Use the **Starter templates…** selector in the header to load an editable starting graph (**EMA Crossover Graph**, **Numeric Threshold Graph**, **Anomaly Monitor Graph**, or **Vision Detection Graph**) onto the canvas and customize any node.
+1. **Metric Notification (`Metric Notification (Value Threshold)`)**: Alerts whenever any metric or series you compute—predicted volatility, RSI, inventory anomaly, drawdown, or custom ML score—hits your configured threshold or range (`>`, `>=`, `<`, `<=`, `==`, `between`, `outside`), sending a native QuantLab2 toast such as `"QQQ · 21d Predicted Volatility"`.
+2. **Signal Notification (`Signal Notification (Bullish / Bearish / Hold)`)**: Classifies any chosen product as **Bullish**, **Bearish**, or **Hold** using either numeric score thresholds (with `higher_is_bullish` or `lower_is_bullish` direction—for example, low volatility + uptrend = Bullish, stress volatility = Bearish) or explicit upstream boolean condition wires (`bullish_condition`, `bearish_condition`). Emits native Windows notifications titled `"QQQ is Bullish"`, `"QQQ is Bearish"`, or `"QQQ is Hold"` (configurable via `notify_on_hold`), alongside color-coded `BULLISH` / `BEARISH` / `HOLD` badges in the listener history.
 
-### Deploying listeners and managing the background service
+Wire **any** combination of Data Sources, Saved Datasets, Technical Indicators, Logic/Crossovers, Statistical tests, ML/ONNX predictions, Vision object detectors, or NLP nodes into **Signal Notification (Bullish / Bearish / Hold)**, **Metric Notification (Value Threshold)**, **Threshold Trigger**, **Condition Gate**, **Custom Windows Notification**, **Log Event**, and **Webhook Dispatch**. Use the **Starter templates…** selector in the header to load an editable starting graph (**Signal Notification (Bullish/Bearish/Hold)**, **Metric Notification (Value Threshold)**, **EMA Crossover Graph**, **Anomaly Monitor Graph**, or **Vision Detection Graph**) onto the canvas and customize any node.
+
+### Deploying listeners, Windows startup, and native QuantLab2 notifications
 
 1. Build and test your graph on the **Node Canvas**, then click **Deploy Listener** in the canvas toolbar.
-2. Specify the **poll interval** (15–86,400 seconds) and **alert cooldown** (0–604,800 seconds).
+2. Specify the **poll interval** (15–86,400 seconds), **alert cooldown** (0–604,800 seconds), and whether to **Notify only on state changes** (recommended for Signal Notifications so QuantLab2 notifies on regime transitions such as `Hold → Bullish` or `Hold → Bearish` without repeating identical alerts).
 3. Switch to **Active Listeners** to evaluate any listener immediately (**Evaluate now**), reopen its graph (**Open graph**), pause/resume, or delete it.
-4. Switch to **Service & History** to start or stop the detached C++20 Windows background daemon (`quantlab-listener.exe`), toggle **Launch background listener on Windows sign-in**, dispatch a **Test Notification**, run **Check All Now**, and inspect full trigger and notification history.
+4. Switch to **Service & History** (or open **Setup → Signal Listener Engine & Windows Startup**) to start or stop the detached C++20 Windows background daemon (`quantlab-listener.exe`), toggle **Start listener engine at Windows sign-in** (modifiable at any time even if you skipped it during installation), dispatch a **Test Notification**, run **Check All Now**, and inspect full trigger and notification history.
 
-Notifications are dispatched natively through Windows under the **QuantLab2** application identity (`QuantLab2.Desktop`) with the QuantLab2 icon rather than PowerShell.
+All Windows notifications are dispatched natively from C++20 (`quantlab-listener.exe`) using the Windows Runtime Toast API (`IToastNotificationManagerStatics::CreateToastNotifierWithId(L"QuantLab2.Desktop")`) with a registered Start Menu shortcut and HKCU `AppUserModelId\QuantLab2.Desktop`—never through PowerShell—so Windows Action Center always displays **QuantLab2** as the sender. See Chapter 8 of [case studies](CASE_STUDIES.md) for a complete walkthrough building and deploying both notification types on `QQQ`.
 
 ## 8. Data explorer: charts, maps and imagery
 

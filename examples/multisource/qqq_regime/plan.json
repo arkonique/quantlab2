@@ -1,0 +1,79 @@
+{
+  "augmented_features": [
+    "lrv1",
+    "lrv5",
+    "lrv21",
+    "lvxn",
+    "vts",
+    "vxn_vix",
+    "lpk5"
+  ],
+  "baseline_features": [
+    "lrv1",
+    "lrv5",
+    "lrv21"
+  ],
+  "directional_hypothesis": "Forward 21-trading-day QQQ log realized volatility rises with Nasdaq-100 implied volatility (lvxn > 0), VIX term-structure backwardation (vts = log(VIX/VXV) > 0), elevated Nasdaq-vs-S&P implied vol spread (vxn_vix = log(VXN/VIX) > 0), and 5-day intraday Parkinson range volatility (lpk5 > 0).",
+  "evaluation": [
+    "Fit Corsi HAR-RV baseline and 7-predictor multi-source OLS model with Newey-West HAC(4) on 2009–2021 (674 rows) and freeze weights before scoring untouched 2022–2026 holdout (252 rows).",
+    "Run companion referee ablation against HAR-RV + VXN across all 6 independent chronological split years (2019–2024).",
+    "Run companion strictly non-overlapping monthly test (step=4 weeks, zero overlap, HAC 1) and purged nested walk-forward Ridge CV (25 chronological outer folds, gap=5).",
+    "Deploy a companion QuantLab2 node-based Listener workflow emitting both Signal Notifications ('QQQ is Bullish' / 'QQQ is Hold' / 'QQQ is Bearish') and Metric Notifications when predicted 21d volatility crosses 28%."
+  ],
+  "first_feature_date": "2009-01-02",
+  "fit": {
+    "hac_lags": 4,
+    "intercept": true,
+    "method": "factor_model",
+    "small_sample": true
+  },
+  "forecast_comparison": {
+    "alpha": 0.05,
+    "hac_lags": 4
+  },
+  "frequency": "Weekly Friday decision anchors (2009-01-02 to 2026-10-30, N=931, strict 7-day spacing); forward 21-trading-day realized volatility horizon",
+  "holdout": "Weekly observations starting on or after 2022-01-01T00:00:00Z (2022–2026, 252 rows)",
+  "id": "qqq_cash_regime",
+  "limitations": [
+    "Retained snapshots preserve unknown historical vendor revision clocks (available_at is null); strict historical point-in-time binding explicitly rejects them.",
+    "Overlapping 21-trading-day horizons sampled weekly induce residual autocorrelation; Newey-West HAC(4) and the strictly non-overlapping 4-week monthly companion graph are both verified.",
+    "Cash-account QQQ/SHY allocation simulations assume 5 bps proportional turnover cost and fractional rebalancing at Friday closes without modeling bid-ask spikes or taxes.",
+    "QuantLab2 listeners emit local Windows notifications only and never transmit orders to Questrade, IBKR, or any broker."
+  ],
+  "name": "Nasdaq-100 (QQQ) Risk Regimes, Implied-Volatility Term Structure, and Cash-Account Defense",
+  "nested_controls": {
+    "gap": 5,
+    "inner_splits": 3,
+    "outer_test_size": 26,
+    "outer_train_size": 300,
+    "ridge_alphas": [
+      0.1,
+      1.0,
+      5.0,
+      20.0,
+      100.0
+    ]
+  },
+  "question": "Does combining CBOE Nasdaq-100 implied volatility (VXN), S&P 500 VIX term-structure slope (VIX/VXV), the Nasdaq-vs-S&P implied volatility spread (VXN/VIX), and 5-day intraday Parkinson range volatility forecast 21-trading-day QQQ realized volatility beyond both Corsi HAR-RV and HAR-RV + VXN—and power a long-only cash-account Signal Listener (QQQ/SHY, zero margin) that cuts maximum drawdown?",
+  "raw_end": "2026-12-09",
+  "raw_start": "2007-12-01",
+  "schema": "quantlab2.multisource-study-plan.v1",
+  "scope": "Retrospective chronological evaluation using real authenticated Tiingo EOD (QQQ, SHY) and FRED API (VXNCLS, VIXCLS, VXVCLS) observations across 18 years (2009–2026, N=931 strictly 7-day-spaced weekly anchors).",
+  "sources": [
+    "Tiingo End-of-Day API: QQQ (Invesco Nasdaq-100 ETF) and SHY (iShares 1–3Y Treasury Bond ETF) daily adjusted OHLCV via TIINGO_API_KEY",
+    "FRED API: CBOE Nasdaq-100 Volatility Index (VXNCLS), CBOE VIX (VIXCLS), and CBOE 3-Month Volatility Index VIX3M (VXVCLS) via FRED_API_KEY"
+  ],
+  "target": "fwd_lrv21",
+  "training": "21-trading-day volatility outcomes maturing on or before 2022-01-01T00:00:00Z (2009–2021, 674 rows)",
+  "transformations": [
+    "Compute QQQ daily log returns and Corsi (2009) HAR-RV components (lrv1 with 0.5% annualized floor on unchanged closes, lrv5, lrv21), 5-day average Parkinson intraday range (lpk5), C++20 TA-Lib EMA(50), EMA(200), NATR(14), Bollinger Bandwidth(20), and forward 21-trading-day log realized volatility (fwd_lrv21) with exact trading-day label_end.",
+    "Align FRED daily VXNCLS, VIXCLS, and VXVCLS on or before each Friday decision anchor and compute lvxn = log(VXN/100), vts = log(VIX/VXV), and vxn_vix = log(VXN/VIX).",
+    "Attach subsequent 5-trading-day QQQ and SHY log returns (qqq_fwd_ret5, shy_fwd_ret5) for unlevered, non-margin retail cash-account evaluation (100% QQQ when Bullish, 50/50 QQQ+SHY when Hold, 100% SHY when Bearish; 5 bps per-unit turnover cost)."
+  ],
+  "vxn_baseline_features": [
+    "lrv1",
+    "lrv5",
+    "lrv21",
+    "lvxn"
+  ]
+}

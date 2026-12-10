@@ -7,20 +7,20 @@ Local C++20 quantitative research workstation for Windows Desktop and Terminal.
 - **C++20 Compute Core (`quantlab-core.exe`)**: Compiled with `/O2 /openmp /arch:AVX2` and DirectCompute D3D11 HLSL GPU support, linked against **Eigen 3.4**, **Boost.Math 1.87**, **TA-Lib 0.6.4**, **OpenCV 4.12 C++**, **Microsoft LightGBM 4.7**, and **Microsoft ONNX Runtime 1.32**. Two optimization methods (`cvar_optimize`, `convex_calibrate`) use native HiGHS through the pinned solver adapter.
 - **Research Canvas (`Research`)**: Node-based research workbench supporting up to **100 nodes** and **500 edges** with strict color-coded typed sockets (`Table`, `Series`, `OHLCV`, `Float`, `Int`, `Bool`, `Text`, `Array`, `Image`, `Model`, `Plot`, `Signal`).
 - **Node Library**: Balanced divisions for **Data Sources** (140 catalog entries), **Data Engineering**, **Logic & Control Flow** (`AND`/`OR`/`NOT`/`XOR`, comparisons, crossovers, arithmetic, `If / Else`, `Switch`, `Condition Gate`, `For Each`, `While Loop`), **Technical Analysis** (112 C++20 TA-Lib & Eigen indicators), **Statistics & Econometrics**, **Machine Learning & AI** (LightGBM, OpenCV ML, Eigen PCA/K-Means/GMM/Anomaly Detection, ONNX Runtime inference), **Computer Vision & Imagery** (object detection, auto-labeling, segmentation, contours, optical flow, spectral NDVI), **Natural Language & Text** (TF-IDF, NMF topics, similarity, sentiment, reviewed extraction), **Quantitative Finance** (60 methods), **Visualizations** (32 presets), and **Code & Custom**.
-- **Node-Based Signal Listeners (`Listeners`)**: Wire any research nodes into trigger and output actions (**Threshold Trigger**, **Condition Gate**, **Windows Notification**, **Log Event**, **Webhook Dispatch**), evaluated on schedule by `quantlab-listener.exe` with native Windows notifications (`QuantLab2.Desktop`).
+- **Node-Based Signal Listeners (`Listeners`)**: Wire any research nodes into two dedicated notification types—**Metric Notification** (threshold/range alerts on any calculated metric) and **Signal Notification** (classifying products as **Bullish**, **Bearish**, or **Hold** with notifications like `"QQQ is Bullish"`)—plus **Threshold Trigger**, **Condition Gate**, **Log Event**, and **Webhook Dispatch**, evaluated on schedule by `quantlab-listener.exe` with 100% native C++20 WinRT Windows notifications (`QuantLab2.Desktop`, zero PowerShell) and optional Windows sign-in startup configurable during installation or in **Setup** / **Listeners**.
 - **Custom Nodes (`custom_nodes/`)**: Import `.py` or `.cpp` functions; typed Python nodes compile to cached native C++20 binaries via AST-to-C++20 + MSVC (`<UserData>\cache\compiled_nodes\`).
-- **One-Click Bundled End-to-End Studies**: Load 7 real-data studies from **Projects**. Four are supported out of sample and three are not. The case-studies manual records each result.
+- **One-Click Bundled End-to-End Studies**: Load 8 real-data studies from **Projects**. Five are supported out of sample and three are not. The case-studies manual records each result with full diagnostic plots and build-from-scratch tutorials (including live Signal & Metric Listener deployment).
 - **Desktop & Terminal**: Native WebView2 host (`QuantLab2.exe`) with integrated top bar, plus a 116-command CLI (`python -m quantlab`) and Python SDK (`LocalClient` / `APIClient`).
 
 Single-user local workstation; broker order submission is not implemented. See [limitations](docs/manuals/LIMITATIONS.md).
 
 ## Install
 
-Download `QuantLab2-2.10.4-setup.exe`, the portable ZIP, or the NuGet package from the [latest release](https://github.com/arkonique/quantlab2/releases/latest) and verify checksums against `QuantLab2-2.10.4-SHA256SUMS.txt`.
+Download `QuantLab2-2.11.0-setup.exe`, the portable ZIP, or the NuGet package from the [latest release](https://github.com/arkonique/quantlab2/releases/latest) and verify checksums against `QuantLab2-2.11.0-SHA256SUMS.txt`.
 
-The installer provisions native C++20 runtime DLLs (`opencv_world4120.dll`, `lib_lightgbm.dll`, `onnxruntime.dll`, Visual C++ Redistributable), checks for 64-bit Python 3.12+, MSVC C++20 Build Tools, and WebView2 Runtime, configures your **User Data Folder** (`%LOCALAPPDATA%\QuantLab2\state`) and CPU/GPU/memory budget, and optionally installs Cython and IBKR Client Portal Gateway (unchecked by default; no admin rights required).
+The installer provisions native C++20 runtime DLLs (`opencv_world4120.dll`, `lib_lightgbm.dll`, `onnxruntime.dll`, Visual C++ Redistributable), checks for 64-bit Python 3.12+, MSVC C++20 Build Tools, and WebView2 Runtime, configures your **User Data Folder** (`%LOCALAPPDATA%\QuantLab2\state`), CPU/GPU/memory budget, and optional **Windows sign-in startup for the Listener Engine** (editable later in **Setup** or **Listeners**), and optionally installs Cython and IBKR Client Portal Gateway (unchecked by default; no admin rights required).
 
-Release notes: [2.10.4](docs/releases/2.10.4.md) (previous: [2.10.3](docs/releases/2.10.3.md)).
+Release notes: [2.11.0](docs/releases/2.11.0.md) (previous: [2.10.4](docs/releases/2.10.4.md)).
 
 ## Build from source
 

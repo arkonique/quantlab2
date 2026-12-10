@@ -6,6 +6,7 @@ import importlib.util
 import io
 import json
 import math
+import os
 from pathlib import Path
 import shutil
 import tempfile
@@ -397,6 +398,100 @@ class BundledStudyTests(unittest.TestCase):
             strict = deepcopy(fit_exp["data_binding"]["selection"])
             strict.pop("analysis_mode")
             strict.update(as_of="2026-03-01T00:00:00Z", feature_available_field="available_at", target_available_field="available_at")
+            with self.assertRaisesRegex(ValueError, "At least three mature, decision-available rows"):
+                self.service.run({"method": "factor_model", "params": {"intercept": True, "hac_lags": 4, "small_sample": True},
+                                  "research_selection": strict, "hypothesis": "Strict publication rejection"})
+
+    @unittest.skipUnless(native.available(), "Build the existing C++ engine first")
+    def test_qqq_cash_regime_beats_har_rv_and_vxn_referee_and_drives_signal_listener(self):
+        with offline(), patch.dict(os.environ, {"QUANTLAB_DISABLE_TOASTS": "1"}), patch(
+            "quantlab.research_runtime.run_script", side_effect=AssertionError("Native evaluation must not run Docker")
+        ):
+            s8 = self.service.install_bundled_study("qqq_cash_regime")
+            self.assertEqual(len(s8["datasets"]), 4)
+            self.assertEqual(len(s8["graphs"]), 6)
+            primary, vxn_ablation, nested_g, monthly_g, listener_g, v2_g = s8["graphs"]
+            for g in (primary, vxn_ablation, nested_g, monthly_g, listener_g, v2_g):
+                self.assertTrue(self.service.validate_graph(g["graph"])["ready"])
+
+            # 1. Primary HAR-RV vs 7-feature Multi-Source (2022-2026 holdout)
+            r_prim = self.service.graph_run({"graph_id": primary["receipt"]["graph_id"], "revision": 1,
+                                             "expected_receipt_hash": primary["receipt"]["receipt_hash"],
+                                             "node_id": "compare_forecasts"})
+            self.assertEqual(r_prim["status"], "completed")
+            wf_prim = self.service.workflow(r_prim["workflow_id"])
+            fit_step = next(s for s in wf_prim["steps"] if s["step_id"] == "fit_augmented")
+            fit_exp = self.service.store.experiment(fit_step["output"]["experiment_id"])
+            self.assertGreater(fit_exp["result"]["coefficients"][4], 0)   # lvxn > 0
+            self.assertGreater(fit_exp["result"]["coefficients"][5], 0)   # vts > 0
+            self.assertGreater(fit_exp["result"]["coefficients"][6], 0)   # vxn_vix > 0
+            cmp_prim = self.service.store.experiment(next(s for s in wf_prim["steps"] if s["step_id"] == "compare_forecasts")["output"]["experiment_id"])["result"]
+            self.assertTrue(cmp_prim["edge_supported"])
+            self.assertGreater(cmp_prim["augmented_r_squared_vs_mean"], 0.40)
+            self.assertGreater(cmp_prim["oos_r_squared_vs_baseline"], 0.15)
+            self.assertGreater(cmp_prim["augmented_pearson_ic"], 0.65)
+            self.assertLess(cmp_prim["clark_west_p_value_one_sided"], 0.001)
+            self.assertTrue(self.service.reproduce_pipeline(wf_prim["id"])["matches"])
+
+            # 2. Referee ablation vs HAR-RV + VXN
+            r_vxn = self.service.graph_run({"graph_id": vxn_ablation["receipt"]["graph_id"], "revision": 1,
+                                            "expected_receipt_hash": vxn_ablation["receipt"]["receipt_hash"],
+                                            "node_id": "compare_forecasts"})
+            self.assertEqual(r_vxn["status"], "completed")
+            wf_vxn = self.service.workflow(r_vxn["workflow_id"])
+            cmp_vxn = self.service.store.experiment(next(s for s in wf_vxn["steps"] if s["step_id"] == "compare_forecasts")["output"]["experiment_id"])["result"]
+            self.assertTrue(cmp_vxn["edge_supported"])
+            self.assertGreater(cmp_vxn["oos_r_squared_vs_baseline"], 0.05)
+            self.assertLess(cmp_vxn["clark_west_p_value_one_sided"], 0.01)
+
+            # 3. Purged nested walk-forward Ridge CV (25 outer folds)
+            r_nest = self.service.graph_run({"graph_id": nested_g["receipt"]["graph_id"], "revision": 1,
+                                             "expected_receipt_hash": nested_g["receipt"]["receipt_hash"]})
+            self.assertEqual(r_nest["status"], "completed")
+            wf_nest = self.service.workflow(r_nest["workflow_id"])
+            nb = self.service.store.experiment(next(s for s in wf_nest["steps"] if s["step_id"] == "nested_baseline")["output"]["experiment_id"])["result"]
+            na = self.service.store.experiment(next(s for s in wf_nest["steps"] if s["step_id"] == "nested_augmented")["output"]["experiment_id"])["result"]
+            self.assertLess(na["out_of_sample_mse"], nb["out_of_sample_mse"])
+
+            # 4. Strictly non-overlapping 4-week monthly test
+            r_mo = self.service.graph_run({"graph_id": monthly_g["receipt"]["graph_id"], "revision": 1,
+                                           "expected_receipt_hash": monthly_g["receipt"]["receipt_hash"],
+                                           "node_id": "compare_forecasts"})
+            self.assertEqual(r_mo["status"], "completed")
+            wf_mo = self.service.workflow(r_mo["workflow_id"])
+            cmp_mo = self.service.store.experiment(next(s for s in wf_mo["steps"] if s["step_id"] == "compare_forecasts")["output"]["experiment_id"])["result"]
+            self.assertTrue(cmp_mo["edge_supported"])
+            self.assertGreater(cmp_mo["augmented_r_squared_vs_mean"], 0.40)
+            self.assertLess(cmp_mo["clark_west_p_value_one_sided"], 0.01)
+
+            # 5. Companion deployable QQQ Cash-Account Signal & Metric Listener graph
+            lst = self.service.save_listener({
+                "name": "QQQ Cash-Account Regime Listener",
+                "graph_id": listener_g["receipt"]["graph_id"],
+                "listener_type": "signal",
+                "product": "QQQ",
+                "notify_on_state_change": True,
+                "poll_interval_seconds": 300,
+                "cooldown_seconds": 900,
+                "notify_windows": False,
+                "rule": {"mode": "node_graph"},
+            })
+            ev = self.service.evaluate_listener(lst["id"], notify=False, force=True)
+            self.assertEqual(ev["evaluation"]["listener_type"], "signal")
+            self.assertEqual(ev["evaluation"]["product"], "QQQ")
+            cls = ev["evaluation"]["classification"]
+            self.assertIn(cls, {"bullish", "bearish", "hold"})
+            self.assertEqual(ev["evaluation"]["notification_title"], f"QQQ is {cls.title()}")
+
+            # 6. Native C++20 v2 companion graph (QQQ Candles, TA-Lib, typed vars, LightGBM, Anomaly Detection)
+            r_v2 = self.service.graph_run({"graph_id": v2_g["receipt"]["graph_id"], "revision": 1,
+                                           "expected_receipt_hash": v2_g["receipt"]["receipt_hash"]})
+            self.assertEqual(r_v2["status"], "completed")
+
+            # 7. Strict point-in-time binding rejects unknown vendor revision clocks
+            strict = deepcopy(fit_exp["data_binding"]["selection"])
+            strict.pop("analysis_mode")
+            strict.update(as_of="2026-11-01T00:00:00Z", feature_available_field="available_at", target_available_field="available_at")
             with self.assertRaisesRegex(ValueError, "At least three mature, decision-available rows"):
                 self.service.run({"method": "factor_model", "params": {"intercept": True, "hac_lags": 4, "small_sample": True},
                                   "research_selection": strict, "hypothesis": "Strict publication rejection"})

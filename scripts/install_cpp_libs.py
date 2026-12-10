@@ -40,8 +40,8 @@ def check_vc_runtime_present() -> bool:
     return (sys32 / "vcruntime140.dll").is_file() and (sys32 / "msvcp140.dll").is_file()
 
 
-def ensure_cpp_runtime_libraries(build_dir: Path, progress=print) -> dict:
-    """Ensure all required C++20 DLLs exist in build_dir; download any missing ones."""
+def ensure_cpp_runtime_libraries(build_dir: Path, progress=print, *, allow_download: bool = True) -> dict:
+    """Ensure all required C++20 DLLs exist in build_dir; download any missing ones when allowed."""
     build_dir.mkdir(parents=True, exist_ok=True)
     installed: list[str] = []
     downloaded: list[str] = []
@@ -51,7 +51,7 @@ def ensure_cpp_runtime_libraries(build_dir: Path, progress=print) -> dict:
             installed.append(dll)
 
     missing = [d for d in REQUIRED_CPP_DLLS if d not in installed]
-    if missing:
+    if missing and allow_download:
         with tempfile.TemporaryDirectory(prefix="ql2-cpp-libs-") as tmp_str:
             tmp = Path(tmp_str)
             if "lib_lightgbm.dll" in missing:
@@ -87,7 +87,7 @@ def ensure_cpp_runtime_libraries(build_dir: Path, progress=print) -> dict:
                 downloaded.append("opencv_world4120.dll")
 
     vc_ok = check_vc_runtime_present()
-    if not vc_ok:
+    if not vc_ok and allow_download:
         progress("Installing missing Microsoft Visual C++ x64 Redistributable...")
         with tempfile.TemporaryDirectory(prefix="ql2-vcredist-") as tmp_str:
             vc_exe = Path(tmp_str) / "vc_redist.x64.exe"

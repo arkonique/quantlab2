@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(QuantLab2 VERSION 2.10.4 LANGUAGES C CXX)
+project(QuantLab2 VERSION 2.11.0 LANGUAGES C CXX)
 
 set(QL_DEPS_DIR "${CMAKE_SOURCE_DIR}/build/cpp-deps" CACHE PATH "C++20 dependencies root")
 

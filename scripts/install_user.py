@@ -589,13 +589,13 @@ def install(args):
     try:
         from install_cpp_libs import ensure_cpp_runtime_libraries
         _progress("Verifying and installing required C++20 native libraries (OpenCV, LightGBM, ONNX Runtime)...")
-        cpp_libs_status = ensure_cpp_runtime_libraries(installed / "build", progress=_progress)
+        cpp_libs_status = ensure_cpp_runtime_libraries(installed / "build", progress=_progress, allow_download=not args.skip_solver)
     except Exception:
         # Try relative import if invoked as scripts.install_user
         try:
             from scripts.install_cpp_libs import ensure_cpp_runtime_libraries
             _progress("Verifying and installing required C++20 native libraries (OpenCV, LightGBM, ONNX Runtime)...")
-            cpp_libs_status = ensure_cpp_runtime_libraries(installed / "build", progress=_progress)
+            cpp_libs_status = ensure_cpp_runtime_libraries(installed / "build", progress=_progress, allow_download=not args.skip_solver)
         except Exception as exc:
             _progress(f"Note: C++20 runtime library auto-fetch skipped ({exc}); bundled libraries remain active.")
     python = ensure_environment(installed)
@@ -618,6 +618,7 @@ def install(args):
     want_start_menu = (not args.no_shortcuts) and (not getattr(args, "no_start_menu", False))
     want_desktop = (not args.no_shortcuts) and (not getattr(args, "no_desktop_shortcut", False))
     shortcuts = False if (not want_start_menu and not want_desktop) else create_shortcuts(installed, release.version, start_menu=want_start_menu, desktop=want_desktop)
+    listener_autostart = _configure_listener_autostart(installed, python, state, getattr(args, "listener_autostart", "keep"))
     desktop = (installed / "build/QuantLab2.exe").is_file()
     _remember_state(install_root, state)
     if not args.no_launch:
@@ -632,8 +633,56 @@ def install(args):
             "desktop_available": desktop, "solver_installed": solver, "cython_installed": cython_installed,
             "cpp_libraries": cpp_libs_status,
             "compute_config": compute_saved,
+            "listener_autostart": listener_autostart,
             "config_imported": imported, "shortcuts_created": shortcuts, "ibkr": ibkr,
             "launched": not args.no_launch}
+
+
+def _configure_listener_autostart(installed: Path, python: Path, state: Path, mode: str) -> dict:
+    """Register or remove QuantLab2SignalListener under HKCU Run and register QuantLab2.Desktop AUMID."""
+    if os.name != "nt":
+        return {"mode": mode, "enabled": False, "supported": False}
+    import winreg
+    # Always ensure AppUserModelId is registered so Windows notifications show QuantLab2 (never PowerShell)
+    try:
+        ico = installed / "desktop" / "quantlab2.ico"
+        with winreg.CreateKey(winreg.HKEY_CURRENT_USER, r"Software\Classes\AppUserModelId\QuantLab2.Desktop") as aumid_key:
+            winreg.SetValueEx(aumid_key, "DisplayName", 0, winreg.REG_SZ, "QuantLab2")
+            winreg.SetValueEx(aumid_key, "IconBackgroundColor", 0, winreg.REG_SZ, "FF0B0F1C")
+            if ico.is_file():
+                winreg.SetValueEx(aumid_key, "IconUri", 0, winreg.REG_SZ, str(ico))
+    except OSError:
+        pass
+    value_name = "QuantLab2SignalListener"
+    run_path = r"Software\Microsoft\Windows\CurrentVersion\Run"
+    if mode in {"enable", "disable"}:
+        _progress("Configuring QuantLab2 Listener Engine Windows startup preference.")
+        try:
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, run_path, 0, winreg.KEY_SET_VALUE) as key:
+                if mode == "enable":
+                    exe = installed / "build" / "quantlab-listener.exe"
+                    if exe.is_file():
+                        cmd = f'"{exe}" --home "{state}" --python "{python}" --app-root "{installed}"'
+                    else:
+                        pyw = python.with_name("pythonw.exe")
+                        interp = pyw if pyw.is_file() else python
+                        cmd = f'"{interp}" -m quantlab --home "{state}" listener-daemon'
+                    winreg.SetValueEx(key, value_name, 0, winreg.REG_SZ, cmd)
+                else:
+                    try:
+                        winreg.DeleteValue(key, value_name)
+                    except FileNotFoundError:
+                        pass
+        except OSError:
+            pass
+    enabled = False
+    try:
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, run_path, 0, winreg.KEY_READ) as key:
+            winreg.QueryValueEx(key, value_name)
+            enabled = True
+    except OSError:
+        enabled = False
+    return {"mode": mode, "enabled": enabled, "supported": True}
 
 
 def _configure_compute(state: Path, args) -> dict:
@@ -695,6 +744,8 @@ def parser():
     result.add_argument("--gpu-name", help="Display name of selected GPU adapter")
     result.add_argument("--ibkr", choices=("install", "disabled", "keep"), default="keep",
                         help="Install managed IBKR Gateway, disable IBKR, or keep the existing choice")
+    result.add_argument("--listener-autostart", choices=("enable", "disable", "keep"), default="keep",
+                        help="Enable, disable, or keep QuantLab2 Listener Engine Windows startup registration")
     result.add_argument("--skip-solver", action="store_true", help="Offline QA: leave optional solver uninstalled")
     result.add_argument("--install-cython", action="store_true", help="Install optional Cython C++ accelerator in private venv")
     result.add_argument("--no-launch", action="store_true")

@@ -18,7 +18,9 @@ param(
     [int]$MaxMemoryMB = 0,
     [ValidateSet('auto','gpu','cpu_only')][string]$GpuMode = 'auto',
     [int]$GpuDevice = -1,
-    [switch]$InstallCython
+    [switch]$InstallCython,
+    [switch]$ListenerAutostart,
+    [switch]$NoListenerAutostart
 )
 
 $ErrorActionPreference = 'Stop'
@@ -134,7 +136,8 @@ function Invoke-InstallerHelper([string]$Executable, [string]$Helper, [string]$R
     [ValidateSet('install','disabled','keep')][string]$IBKRMode = 'keep',
     [int]$Threads = 0, [int]$MemoryMB = 0, [string]$SelectedGpuMode = 'auto',
     [int]$SelectedGpuDevice = -1, [string]$SelectedGpuName = 'Auto', [bool]$WithCython = $false,
-    [bool]$AddStartMenu = $true, [bool]$AddDesktopShortcut = $true) {
+    [bool]$AddStartMenu = $true, [bool]$AddDesktopShortcut = $true,
+    [ValidateSet('enable','disable','keep')][string]$ListenerStartupMode = 'keep') {
     $arguments = @($Helper, '--archive', $ReleaseArchive, '--install-root', $Destination, '--state-directory', $DataDirectory)
     if ($ConfigFile) { $arguments += @('--api-config', [System.IO.Path]::GetFullPath($ConfigFile)) }
     if (-not $InstallSolver) { $arguments += '--skip-solver' }
@@ -145,7 +148,7 @@ function Invoke-InstallerHelper([string]$Executable, [string]$Helper, [string]$R
         if (-not $AddStartMenu) { $arguments += '--no-start-menu' }
         if (-not $AddDesktopShortcut) { $arguments += '--no-desktop-shortcut' }
     }
-    $arguments += @('--ibkr', $IBKRMode)
+    $arguments += @('--ibkr', $IBKRMode, '--listener-autostart', $ListenerStartupMode)
     if ($Threads -gt 0) { $arguments += @('--cpu-threads', [string]$Threads) }
     if ($MemoryMB -ge 256) { $arguments += @('--max-memory-mb', [string]$MemoryMB) }
     if ($SelectedGpuMode) { $arguments += @('--gpu-mode', $SelectedGpuMode) }
@@ -236,7 +239,9 @@ function Get-InstallerStateDirectory([string]$Root) {
 
 try {
     if ($InstallIBKR -and $SkipIBKR) { throw 'Choose either -InstallIBKR or -SkipIBKR, not both.' }
+    if ($ListenerAutostart -and $NoListenerAutostart) { throw 'Choose either -ListenerAutostart or -NoListenerAutostart, not both.' }
     $ibkrMode = if ($InstallIBKR) { 'install' } elseif ($SkipIBKR) { 'disabled' } else { 'keep' }
+    $listenerStartupMode = if ($ListenerAutostart) { 'enable' } elseif ($NoListenerAutostart) { 'disable' } else { 'keep' }
     if (-not $env:LOCALAPPDATA -and (-not $InstallRoot -or -not $StateDirectory)) { throw 'The current Windows user has no local application-data directory.' }
     if (-not $InstallRoot) { $InstallRoot = Join-Path $env:LOCALAPPDATA 'QuantLab2' }
     if (-not $StateDirectory) { $StateDirectory = Get-InstallerStateDirectory $InstallRoot }
@@ -247,7 +252,7 @@ try {
     $helperPath = Find-InstallerHelper
     if ($Quiet) {
         $pythonPath = Find-InstallerPython
-        $run = Invoke-InstallerHelper $pythonPath $helperPath $releaseArchive ([System.IO.Path]::GetFullPath($InstallRoot)) ([System.IO.Path]::GetFullPath($StateDirectory)) $ApiConfig (-not $SkipSolver) { param($line) [Console]::Error.WriteLine($line) } -IBKRMode $ibkrMode -Threads $CpuThreads -MemoryMB $MaxMemoryMB -SelectedGpuMode $GpuMode -SelectedGpuDevice $GpuDevice -WithCython ([bool]$InstallCython) -AddStartMenu (-not $NoStartMenu -and -not $NoShortcuts) -AddDesktopShortcut (-not $NoDesktopShortcut -and -not $NoShortcuts)
+        $run = Invoke-InstallerHelper $pythonPath $helperPath $releaseArchive ([System.IO.Path]::GetFullPath($InstallRoot)) ([System.IO.Path]::GetFullPath($StateDirectory)) $ApiConfig (-not $SkipSolver) { param($line) [Console]::Error.WriteLine($line) } -IBKRMode $ibkrMode -Threads $CpuThreads -MemoryMB $MaxMemoryMB -SelectedGpuMode $GpuMode -SelectedGpuDevice $GpuDevice -WithCython ([bool]$InstallCython) -AddStartMenu (-not $NoStartMenu -and -not $NoShortcuts) -AddDesktopShortcut (-not $NoDesktopShortcut -and -not $NoShortcuts) -ListenerStartupMode $listenerStartupMode
         [Console]::Out.WriteLine($run.Output.TrimEnd())
         exit $run.ExitCode
     }
@@ -263,6 +268,8 @@ try {
         if ($SkipSolver) { $arguments += '-SkipSolver' }
         if ($InstallIBKR) { $arguments += '-InstallIBKR' }
         if ($SkipIBKR) { $arguments += '-SkipIBKR' }
+        if ($ListenerAutostart) { $arguments += '-ListenerAutostart' }
+        if ($NoListenerAutostart) { $arguments += '-NoListenerAutostart' }
         $info = [System.Diagnostics.ProcessStartInfo]::new()
         $info.FileName = $shell
         $info.Arguments = [string]::Join(' ', @($arguments | ForEach-Object { ConvertTo-ProcessArgument $_ }))
@@ -277,7 +284,7 @@ try {
     [System.Windows.Forms.Application]::EnableVisualStyles()
     $form = [System.Windows.Forms.Form]::new()
     $form.Text = 'QuantLab2 Desktop Setup'
-    $form.ClientSize = [System.Drawing.Size]::new(700, 956)
+    $form.ClientSize = [System.Drawing.Size]::new(700, 990)
     $icoFile = Join-Path $PSScriptRoot 'desktop\quantlab2.ico'
     if (Test-Path -LiteralPath $icoFile -PathType Leaf) { try { $form.Icon = [System.Drawing.Icon]::new($icoFile) } catch {} }
     $form.FormBorderStyle = 'FixedDialog'
@@ -429,18 +436,25 @@ try {
     $desktopBox.Checked = (-not $NoShortcuts) -and (-not $NoDesktopShortcut)
     $form.Controls.AddRange(@($startMenuBox, $desktopBox))
 
+    $listenerStartupBox = [System.Windows.Forms.CheckBox]::new()
+    $listenerStartupBox.Text = 'Start QuantLab2 Listener Engine at Windows sign-in (change anytime in Setup or Listeners)'
+    $listenerStartupBox.AutoSize = $true; $listenerStartupBox.Location = [System.Drawing.Point]::new(24, 582)
+    $listenerStartupBox.ForeColor = [System.Drawing.ColorTranslator]::FromHtml('#6ee7f9')
+    $listenerStartupBox.Checked = -not $NoListenerAutostart
+    $form.Controls.Add($listenerStartupBox)
+
     $solver = [System.Windows.Forms.CheckBox]::new()
     $solver.Text = 'Install optional Python interface dependencies'; $solver.AutoSize = $true
-    $solver.Location = [System.Drawing.Point]::new(24, 584); $solver.Checked = -not $SkipSolver
+    $solver.Location = [System.Drawing.Point]::new(24, 610); $solver.Checked = -not $SkipSolver
     $form.Controls.Add($solver)
     $ibkr = [System.Windows.Forms.CheckBox]::new()
     $ibkr.Text = "Use IBKR: install Gateway + private Java and start with QuantLab2.`nLocal HTTPS uses a private certificate; login stays manual."
-    $ibkr.Location = [System.Drawing.Point]::new(24, 612); $ibkr.Size = [System.Drawing.Size]::new(646, 42)
+    $ibkr.Location = [System.Drawing.Point]::new(24, 638); $ibkr.Size = [System.Drawing.Size]::new(646, 42)
     $ibkr.Checked = [bool]$InstallIBKR
     $ibkrKeep = [System.Windows.Forms.CheckBox]::new()
     $ibkrKeep.Text = 'Keep existing IBKR choice'; $ibkrKeep.AutoSize = $true
-    $ibkrKeep.Location = [System.Drawing.Point]::new(24, 696); $ibkrKeep.Visible = $false
-    $ibkrHelp = Add-InstallerLabel "Personal read-only research/storage/display; no orders. Login/MFA stay manual.`nNo certificate-store or registry changes. Leave unchecked to keep IBKR off." 656
+    $ibkrKeep.Location = [System.Drawing.Point]::new(24, 722); $ibkrKeep.Visible = $false
+    $ibkrHelp = Add-InstallerLabel "Personal read-only research/storage/display; no orders. Login/MFA stay manual.`nNo certificate-store or registry changes. Leave unchecked to keep IBKR off." 682
     $form.Controls.AddRange(@($ibkr, $ibkrKeep))
     $script:QuantLabIBKRChoiceTouched = [bool]($InstallIBKR -or $SkipIBKR)
     $script:QuantLabIBKRReadFor = $null
@@ -470,19 +484,19 @@ try {
     $ibkrKeep.Add_Click({ $script:QuantLabIBKRChoiceTouched = $true; $ibkr.Enabled = -not $ibkrKeep.Checked })
     $stateField.Input.Add_Leave({ Update-InstallerIBKRChoice })
     Update-InstallerIBKRChoice
-    $progressLabel = Add-InstallerLabel 'Ready to install. Provider setup opens on first launch.' 726
+    $progressLabel = Add-InstallerLabel 'Ready to install. Provider setup opens on first launch.' 754
     $progressBar = [System.Windows.Forms.ProgressBar]::new()
-    $progressBar.Location = [System.Drawing.Point]::new(24, 748); $progressBar.Size = [System.Drawing.Size]::new(650, 6); $progressBar.Style = 'Continuous'
+    $progressBar.Location = [System.Drawing.Point]::new(24, 776); $progressBar.Size = [System.Drawing.Size]::new(650, 6); $progressBar.Style = 'Continuous'
     $log = [System.Windows.Forms.TextBox]::new()
-    $log.Location = [System.Drawing.Point]::new(24, 764); $log.Size = [System.Drawing.Size]::new(650, 124)
+    $log.Location = [System.Drawing.Point]::new(24, 792); $log.Size = [System.Drawing.Size]::new(650, 128)
     $log.Multiline = $true; $log.ReadOnly = $true; $log.ScrollBars = 'Vertical'
     $log.Font = [System.Drawing.Font]::new('Consolas', 9); $log.BackColor = [System.Drawing.ColorTranslator]::FromHtml('#0b0f1c'); $log.ForeColor = [System.Drawing.ColorTranslator]::FromHtml('#cbd5e1')
     $install = [System.Windows.Forms.Button]::new()
-    $install.Text = 'Install'; $install.Location = [System.Drawing.Point]::new(562, 902); $install.Size = [System.Drawing.Size]::new(112, 34)
+    $install.Text = 'Install'; $install.Location = [System.Drawing.Point]::new(562, 934); $install.Size = [System.Drawing.Size]::new(112, 34)
     $install.BackColor = [System.Drawing.ColorTranslator]::FromHtml('#38bdf8'); $install.ForeColor = [System.Drawing.ColorTranslator]::FromHtml('#090d16')
     $install.FlatStyle = 'Flat'; $install.FlatAppearance.BorderSize = 0; $install.UseVisualStyleBackColor = $false
     $close = [System.Windows.Forms.Button]::new()
-    $close.Text = 'Cancel'; $close.Location = [System.Drawing.Point]::new(440, 902); $close.Size = [System.Drawing.Size]::new(112, 34)
+    $close.Text = 'Cancel'; $close.Location = [System.Drawing.Point]::new(440, 934); $close.Size = [System.Drawing.Size]::new(112, 34)
     $form.Controls.AddRange(@($progressBar, $log, $install, $close)); $form.AcceptButton = $install; $form.CancelButton = $close
     $script:QuantLabInstallBusy = $false; $script:QuantLabInstallExitCode = 0
     $close.Add_Click({ if (-not $script:QuantLabInstallBusy) { $form.Close() } })
@@ -492,16 +506,17 @@ try {
         try {
             if (-not $locationField.Input.Text.Trim() -or -not $stateField.Input.Text.Trim()) { throw 'Choose an install folder and a user data folder.' }
             $script:QuantLabInstallBusy = $true
-            foreach ($control in @($locationField.Input, $locationField.Browse, $stateField.Input, $stateField.Browse, $configField.Input, $configField.Browse, $numThreads, $numMem, $cmbGpu, $cythonBox, $startMenuBox, $desktopBox, $solver, $ibkr, $ibkrKeep, $install, $close)) { $control.Enabled = $false }
+            foreach ($control in @($locationField.Input, $locationField.Browse, $stateField.Input, $stateField.Browse, $configField.Input, $configField.Browse, $numThreads, $numMem, $cmbGpu, $cythonBox, $startMenuBox, $desktopBox, $listenerStartupBox, $solver, $ibkr, $ibkrKeep, $install, $close)) { $control.Enabled = $false }
             $progressBar.Style = 'Marquee'; $progressBar.MarqueeAnimationSpeed = 25; $progressLabel.Text = 'Checking Python...'; $log.Clear()
             [System.Windows.Forms.Application]::DoEvents()
             $pythonPath = Find-InstallerPython
             $progressLabel.Text = 'Installing QuantLab2 Desktop...'
             $selectedIBKRMode = if ($ibkrKeep.Checked) { 'keep' } elseif ($ibkr.Checked) { 'install' } else { 'disabled' }
+            $selectedListenerStartup = if ($listenerStartupBox.Checked) { 'enable' } else { 'disable' }
             $selGpuIdx = -1; $selGpuMode = 'auto'; $selGpuName = 'Auto'
             if ($cmbGpu.SelectedIndex -eq ($cmbGpu.Items.Count - 1)) { $selGpuMode = 'cpu_only'; $selGpuName = 'CPU Only' }
             elseif ($cmbGpu.SelectedIndex -gt 0) { $selGpuMode = 'gpu'; $selGpuIdx = $cmbGpu.SelectedIndex - 1; $selGpuName = $detectedGpus[$selGpuIdx] }
-            $run = Invoke-InstallerHelper $pythonPath $helperPath $releaseArchive ([System.IO.Path]::GetFullPath($locationField.Input.Text.Trim())) ([System.IO.Path]::GetFullPath($stateField.Input.Text.Trim())) $configField.Input.Text.Trim() $solver.Checked { param($line) $log.AppendText($line + [Environment]::NewLine) } $true -IBKRMode $selectedIBKRMode -Threads ([int]$numThreads.Value) -MemoryMB ([int]$numMem.Value) -SelectedGpuMode $selGpuMode -SelectedGpuDevice $selGpuIdx -SelectedGpuName $selGpuName -WithCython $cythonBox.Checked -AddStartMenu $startMenuBox.Checked -AddDesktopShortcut $desktopBox.Checked
+            $run = Invoke-InstallerHelper $pythonPath $helperPath $releaseArchive ([System.IO.Path]::GetFullPath($locationField.Input.Text.Trim())) ([System.IO.Path]::GetFullPath($stateField.Input.Text.Trim())) $configField.Input.Text.Trim() $solver.Checked { param($line) $log.AppendText($line + [Environment]::NewLine) } $true -IBKRMode $selectedIBKRMode -Threads ([int]$numThreads.Value) -MemoryMB ([int]$numMem.Value) -SelectedGpuMode $selGpuMode -SelectedGpuDevice $selGpuIdx -SelectedGpuName $selGpuName -WithCython $cythonBox.Checked -AddStartMenu $startMenuBox.Checked -AddDesktopShortcut $desktopBox.Checked -ListenerStartupMode $selectedListenerStartup
             $result = Get-InstallerResult $run
             $progressLabel.Text = 'Installed. QuantLab2 Desktop is ready.'
             $log.AppendText('Installed: ' + $result.installed_dir + [Environment]::NewLine)
@@ -510,7 +525,7 @@ try {
         } catch {
             $script:QuantLabInstallExitCode = 1; $progressLabel.Text = 'Setup needs attention.'
             $log.AppendText($_.Exception.Message + [Environment]::NewLine)
-            foreach ($control in @($locationField.Input, $locationField.Browse, $stateField.Input, $stateField.Browse, $configField.Input, $configField.Browse, $numThreads, $numMem, $cmbGpu, $cythonBox, $startMenuBox, $desktopBox, $solver, $ibkrKeep, $install)) { $control.Enabled = $true }
+            foreach ($control in @($locationField.Input, $locationField.Browse, $stateField.Input, $stateField.Browse, $configField.Input, $configField.Browse, $numThreads, $numMem, $cmbGpu, $cythonBox, $startMenuBox, $desktopBox, $listenerStartupBox, $solver, $ibkrKeep, $install)) { $control.Enabled = $true }
             $ibkr.Enabled = -not $ibkrKeep.Checked
         } finally {
             $script:QuantLabInstallBusy = $false; $close.Enabled = $true; $progressBar.Style = 'Continuous'; $progressBar.Value = 0

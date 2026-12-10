@@ -13,7 +13,7 @@ $objectFile = Join-Path $buildDirectory 'listener_main.obj'
 $resourceSource = Join-Path $projectRoot 'desktop\app.rc'
 $resourceFile = Join-Path $buildDirectory 'listener.res'
 $resourceDirectory = Join-Path $projectRoot 'desktop'
-$buildCommand = 'call "{0}" -no_logo -arch=x64 && rc.exe /nologo /I"{4}" /fo"{5}" "{6}" && cl.exe /nologo /std:c++20 /EHsc /W4 /O2 /DNDEBUG /MT "{1}" /Fo"{2}" /Fe"{3}" /link /SUBSYSTEM:WINDOWS "{5}" user32.lib shell32.lib shlwapi.lib advapi32.lib' -f $devCmd,$sourceFile,$objectFile,$binaryFile,$resourceDirectory,$resourceFile,$resourceSource
+$buildCommand = 'call "{0}" -no_logo -arch=x64 && rc.exe /nologo /I"{4}" /fo"{5}" "{6}" && cl.exe /nologo /std:c++20 /EHsc /W4 /O2 /DNDEBUG /MT "{1}" /Fo"{2}" /Fe"{3}" /link /SUBSYSTEM:WINDOWS "{5}" user32.lib shell32.lib shlwapi.lib advapi32.lib ole32.lib propsys.lib runtimeobject.lib' -f $devCmd,$sourceFile,$objectFile,$binaryFile,$resourceDirectory,$resourceFile,$resourceSource
 & $env:ComSpec /d /s /c $buildCommand
 if ($LASTEXITCODE -ne 0) { throw 'QuantLab2 listener daemon build failed.' }
 Write-Output 'QuantLab2 C++20 Windows Signal Listener daemon built successfully.'
