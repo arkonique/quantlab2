@@ -80,6 +80,15 @@ class LearningTests(unittest.TestCase):
         self.assertIn('### export-strategy',reference)
         self.assertNotIn(learning.REFERENCE_MARKER,reference)
 
+    def test_manual_images_stay_inside_the_manual_image_folder(self):
+        name, data, mime = learning.manual_image('study-shipping-results.png')
+        self.assertEqual(name, 'study-shipping-results.png')
+        self.assertEqual(mime, 'image/png')
+        self.assertTrue(data.startswith(b'\x89PNG'))
+        for bad in ('../USER_MANUAL.md', '..\\USER_MANUAL.md', 'nope.png', '.env', 'study-shipping-results.png/../../.env'):
+            with self.subTest(name=bad), self.assertRaises(KeyError):
+                learning.manual_image(bad)
+
     def test_manual_filename_cannot_escape_bundled_folder(self):
         manifest={'manuals':[{'id':'bad','title':'Bad','filename':'../../.env'}]}
         with patch.object(learning,'content',return_value=manifest),self.assertRaises(RuntimeError):self.service.learning_manual('bad')

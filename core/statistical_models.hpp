@@ -341,6 +341,16 @@ inline Value forecast_comparison(const Value& p) {
     double dm_p2 = std::isfinite(dm_stat) ? 2.0 * cdf(-std::abs(dm_stat)) : std::numeric_limits<double>::quiet_NaN();
     double pearson = correlation(aug_pred, y);
     double spearman = correlation(ranks(aug_pred), ranks(y));
+    double base_pearson = correlation(base_pred, y);
+    double base_spearman = correlation(ranks(base_pred), ranks(y));
+    double y_sq = 0, y_sum = 0;
+    for (double value : y) { y_sq += value * value; y_sum += value; }
+    double y_mean = y_sum / static_cast<double>(n);
+    double mean_sq = 0;
+    for (double value : y) { double dev = value - y_mean; mean_sq += dev * dev; }
+    auto skill_ratio = [](double sse, double denom) -> Value {
+        return denom > 0 && std::isfinite(sse) ? Value(1.0 - sse / denom) : Value();
+    };
     double dir_sd = std::sqrt(variance(dir_returns));
     bool supported = (aug_mse < base_mse) && std::isfinite(cw_p1) && (cw_p1 <= alpha) && std::isfinite(pearson) && (pearson > 0);
     Value result = Value::object();
@@ -357,8 +367,16 @@ inline Value forecast_comparison(const Value& p) {
     result["augmented_mae"] = aug_abs / n;
     result["baseline_direction_accuracy"] = base_dir / n;
     result["augmented_direction_accuracy"] = aug_dir / n;
+    result["baseline_pearson_ic"] = std::isfinite(base_pearson) ? Value(base_pearson) : Value();
+    result["baseline_spearman_ic"] = std::isfinite(base_spearman) ? Value(base_spearman) : Value();
     result["augmented_pearson_ic"] = std::isfinite(pearson) ? Value(pearson) : Value();
     result["augmented_spearman_ic"] = std::isfinite(spearman) ? Value(spearman) : Value();
+    result["zero_forecast_rmse"] = std::sqrt(y_sq / static_cast<double>(n));
+    result["mean_forecast_rmse"] = std::sqrt(mean_sq / static_cast<double>(n));
+    result["baseline_r_squared_vs_zero"] = skill_ratio(base_sq, y_sq);
+    result["augmented_r_squared_vs_zero"] = skill_ratio(aug_sq, y_sq);
+    result["baseline_r_squared_vs_mean"] = skill_ratio(base_sq, mean_sq);
+    result["augmented_r_squared_vs_mean"] = skill_ratio(aug_sq, mean_sq);
     result["clark_west_statistic"] = std::isfinite(cw_stat) ? Value(cw_stat) : Value();
     result["clark_west_p_value_one_sided"] = std::isfinite(cw_p1) ? Value(cw_p1) : Value();
     result["diebold_mariano_statistic"] = std::isfinite(dm_stat) ? Value(dm_stat) : Value();
@@ -366,7 +384,7 @@ inline Value forecast_comparison(const Value& p) {
     result["directional_sharpe_per_obs"] = dir_sd > 0 ? Value(mean(dir_returns) / dir_sd) : Value();
     result["edge_supported"] = supported;
     result["inference_assumption"] = "Bartlett Newey-West HAC asymptotic normal inference for Clark-West (2007) nested MSPE-adjusted test (one-sided upper tail) and Diebold-Mariano (1995) squared-error differential (two-sided).";
-    result["scope"] = "Evaluates frozen out-of-sample forecast errors on identical targets; does not adjust for multiple hypothesis searches or transaction costs.";
+    result["scope"] = "Evaluates frozen out-of-sample forecast errors on identical targets. Skill versus zero uses a forecast of 0. Skill versus the mean uses this holdout sample's own mean, which is a diagnostic constant and not a forecast known in advance. edge_supported requires lower augmented MSE, positive augmented Pearson correlation, and a Clark-West one-sided p-value at or below alpha. This does not adjust for multiple hypothesis searches or transaction costs.";
     return result;
 }
 

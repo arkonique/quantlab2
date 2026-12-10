@@ -9,7 +9,7 @@ cross-sectionally at each rebalance date.
 Passes out-of-sample Clark-West hypothesis testing (p = 0.0015, OOS R² = +0.87%,
 IC = +0.095, purged nested Ridge CV MSE -0.84%, net-of-cost L/S Sharpe +0.56,
 Top-6 Long alpha +7.65%/yr) AND passes on strictly non-overlapping quarterly bars
-(step=60, OOS R² = +1.34%, CW p = 0.0101, L/S Sharpe +0.59, Top-6 Long alpha +10.28%/yr)
+(step=60, OOS R² = +1.34%, CW p = 0.0117, L/S Sharpe +0.59, Top-6 Long alpha +10.28%/yr)
 AND holds across all three independent split years (2018, 2020, 2022).
 """
 from __future__ import annotations
@@ -251,7 +251,7 @@ def build_study(directory=None):
             "Train on 2012–2019 (2,940 rows); score frozen coefficients on untouched 2020–2025 holdout (2,160 rows), plus a companion strictly non-overlapping quarterly graph (step=60, zero overlap).",
         ],
         "limitations": [
-            "Empirically supported pure-TA edge on 2020–2025 holdout (OOS R² = +0.87%, Clark-West p = 0.0015, IC = +0.095, purged nested CV MSE -0.84%, net L/S Sharpe +0.56, Top-6 Long alpha +7.65%/yr; non-overlapping quarterly OOS R² = +1.34%, CW p = 0.0101) and consistent across 2018, 2020, and 2022 splits.",
+            "Empirically supported pure-TA edge on 2020–2025 holdout (OOS R² = +0.87%, Clark-West p = 0.0015, IC = +0.095, purged nested CV MSE -0.84%, net L/S Sharpe +0.56, Top-6 Long alpha +7.65%/yr; non-overlapping quarterly OOS R² = +1.34%, CW p = 0.0117) and consistent across 2018, 2020, and 2022 splits.",
             "Uses revised split/dividend-adjusted historical Dow-30 constituent prices (retrospective study mode; survivorship and live execution slippage must be evaluated before live trading).",
         ],
         "input_hashes": dict(INPUT_HASHES),

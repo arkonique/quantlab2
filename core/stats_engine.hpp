@@ -524,61 +524,368 @@ static Value granger_causality(const Value& p) {
     return z;
 }
 
-static Value arima_forecast(const Value& p) {
-    Eigen::VectorXd raw = to_eigen_vec(p.at("x"), "x", 10);
-    int order_p = integer(p, "p", 2, 1, 12);
-    int order_d = integer(p, "d", 1, 0, 2);
-    int horizon = integer(p, "horizon", 10, 1, 200);
+struct ArmaTerm {
+    int lag = 0;
+    bool moving_average = false;
+    bool seasonal = false;
+    bool cross = false;
+    int regular_order = 0;
+    int seasonal_order = 0;
+    std::string name;
+};
 
-    std::vector<double> last_levels;
-    Eigen::VectorXd series = raw;
-    for (int d = 0; d < order_d; ++d) {
-        last_levels.push_back(series[series.size() - 1]);
-        Eigen::VectorXd diffed(series.size() - 1);
-        for (Eigen::Index i = 1; i < series.size(); ++i) diffed[i - 1] = series[i] - series[i - 1];
-        series = diffed;
+static void add_arma_lag(std::vector<ArmaTerm>& terms, int lag, bool moving_average, bool seasonal, bool cross,
+                         int regular_order, int seasonal_order, const std::string& name) {
+    if (lag <= 0) return;
+    for (const auto& term : terms) if (term.lag == lag && term.moving_average == moving_average) return;
+    terms.push_back(ArmaTerm{lag, moving_average, seasonal, cross, regular_order, seasonal_order, name});
+}
+
+static bool solve_full_rank(const Eigen::MatrixXd& X, const Eigen::VectorXd& Y, Eigen::VectorXd& beta) {
+    Eigen::ColPivHouseholderQR<Eigen::MatrixXd> qr(X);
+    // A moving-average column can be numerically zero on the first pass. Keep the
+    // identifiable coefficients and leave the dependent ones at zero.
+    if (qr.rank() <= 0) return false;
+    beta = qr.solve(Y);
+    for (Eigen::Index i = 0; i < beta.size(); ++i) if (!std::isfinite(beta[i])) return false;
+    return true;
+}
+
+static std::vector<double> difference_polynomial(int d, int D, int season) {
+    std::vector<double> poly(1, 1.0);
+    for (int step = 0; step < d; ++step) {
+        std::vector<double> next(poly.size() + 1, 0.0);
+        for (size_t i = 0; i < poly.size(); ++i) { next[i] += poly[i]; next[i + 1] -= poly[i]; }
+        poly.swap(next);
     }
-    require(series.size() > order_p + 2, "Series too short for AR order");
-    Eigen::Index n = series.size() - order_p;
-    Eigen::MatrixXd X(n, order_p + 1);
-    X.col(0).setOnes();
-    for (int l = 1; l <= order_p; ++l) X.col(l) = series.segment(order_p - l, n);
-    Eigen::VectorXd Y = series.tail(n);
-    Eigen::VectorXd phi = X.colPivHouseholderQr().solve(Y);
-    Eigen::VectorXd resid = Y - X * phi;
-    double sigma = std::sqrt(resid.squaredNorm() / std::max(1.0, static_cast<double>(n - order_p - 1)));
+    for (int step = 0; step < D; ++step) {
+        std::vector<double> next(poly.size() + static_cast<size_t>(season), 0.0);
+        for (size_t i = 0; i < poly.size(); ++i) {
+            next[i] += poly[i];
+            next[i + static_cast<size_t>(season)] -= poly[i];
+        }
+        poly.swap(next);
+    }
+    return poly;
+}
 
-    std::vector<double> hist(series.data(), series.data() + series.size());
-    Vec diff_fc;
+// Conditional least squares, not state-space MLE. Intervals ignore parameter uncertainty.
+static Value fit_sarima(const Value& p, bool seasonal_model) {
+    Eigen::VectorXd raw = to_eigen_vec(p.at("x"), "x", 4);
+    int order_p = integer(p, "p", seasonal_model ? 1 : 2, 0, 12);
+    int order_d = integer(p, "d", 1, 0, 2);
+    int order_q = integer(p, "q", seasonal_model ? 1 : 0, 0, 6);
+    int order_P = seasonal_model ? integer(p, "P", 1, 0, 2) : 0;
+    int order_D = seasonal_model ? integer(p, "D", 0, 0, 2) : 0;
+    int order_Q = seasonal_model ? integer(p, "Q", 1, 0, 2) : 0;
+    int season = seasonal_model ? integer(p, "seasonal_period", 5, 2, 366) : 0;
+    int horizon = integer(p, "horizon", 10, 1, 252);
+    bool intercept = boolean(p, "intercept", true);
+
+    std::vector<ArmaTerm> terms;
+    for (int i = 1; i <= order_p; ++i) add_arma_lag(terms, i, false, false, false, i, 0, "ar" + std::to_string(i));
+    for (int j = 1; j <= order_P; ++j) add_arma_lag(terms, j * season, false, true, false, 0, j, "sar" + std::to_string(j));
+    for (int i = 1; i <= order_p; ++i) for (int j = 1; j <= order_P; ++j)
+        add_arma_lag(terms, i + j * season, false, false, true, i, j, "ar" + std::to_string(i) + "_sar" + std::to_string(j));
+    for (int i = 1; i <= order_q; ++i) add_arma_lag(terms, i, true, false, false, i, 0, "ma" + std::to_string(i));
+    for (int j = 1; j <= order_Q; ++j) add_arma_lag(terms, j * season, true, true, false, 0, j, "sma" + std::to_string(j));
+    for (int i = 1; i <= order_q; ++i) for (int j = 1; j <= order_Q; ++j)
+        add_arma_lag(terms, i + j * season, true, false, true, i, j, "ma" + std::to_string(i) + "_sma" + std::to_string(j));
+    bool has_ma = false;
+    int max_lag = 0;
+    for (const auto& term : terms) { has_ma = has_ma || term.moving_average; max_lag = std::max(max_lag, term.lag); }
+
+    Eigen::VectorXd series = raw;
+    std::vector<double> regular_levels;
+    for (int step = 0; step < order_d; ++step) {
+        require(series.size() > 1, "Series too short for the requested orders");
+        regular_levels.push_back(series[series.size() - 1]);
+        Eigen::VectorXd next(series.size() - 1);
+        for (Eigen::Index i = 1; i < series.size(); ++i) next[i - 1] = series[i] - series[i - 1];
+        series = std::move(next);
+    }
+    std::vector<std::vector<double>> seasonal_tails;
+    for (int step = 0; step < order_D; ++step) {
+        require(series.size() > season, "Series too short for the requested orders");
+        std::vector<double> tail;
+        for (Eigen::Index i = series.size() - season; i < series.size(); ++i) tail.push_back(series[i]);
+        seasonal_tails.push_back(std::move(tail));
+        Eigen::VectorXd next(series.size() - season);
+        for (Eigen::Index i = season; i < series.size(); ++i) next[i - season] = series[i] - series[i - season];
+        series = std::move(next);
+    }
+    const Eigen::VectorXd z = series;
+    const int n = static_cast<int>(z.size());
+    require(n >= 1, "Series too short for the requested orders");
+    const int start = max_lag;
+    const int rows = n - start;
+    const int cols = (intercept ? 1 : 0) + static_cast<int>(terms.size());
+    if (cols > 0) require(rows > cols, "Series too short for the requested orders");
+
+    std::vector<double> resid(static_cast<size_t>(n), 0.0);
+    if (has_ma) {
+        int long_order = std::min(std::max(max_lag, 10), std::min(n / 4, 24));
+        while (long_order > 0 && (n - long_order) <= (long_order + 1)) --long_order;
+        bool armed = false;
+        if (long_order >= 1 && (n - long_order) > (long_order + 1)) {
+            int rows_l = n - long_order;
+            Eigen::MatrixXd XL(rows_l, long_order + 1);
+            Eigen::VectorXd YL(rows_l);
+            for (int r = 0; r < rows_l; ++r) {
+                int t = long_order + r;
+                XL(r, 0) = 1.0;
+                for (int lag = 1; lag <= long_order; ++lag) XL(r, lag) = z[t - lag];
+                YL[r] = z[t];
+            }
+            Eigen::VectorXd b;
+            if (solve_full_rank(XL, YL, b)) {
+                for (int r = 0; r < rows_l; ++r) {
+                    int t = long_order + r;
+                    double pred = b[0];
+                    for (int lag = 1; lag <= long_order; ++lag) pred += b[lag] * z[t - lag];
+                    resid[static_cast<size_t>(t)] = z[t] - pred;
+                }
+                armed = true;
+            }
+        }
+        if (!armed) {
+            double mu = z.mean();
+            for (int t = 0; t < n; ++t) resid[static_cast<size_t>(t)] = z[t] - mu;
+        }
+    }
+
+    auto design_row = [&](int t, const std::vector<double>& errors, const Eigen::VectorXd& coef, double& pred) {
+        pred = 0.0;
+        int c = 0;
+        if (intercept) pred += coef[c++];
+        for (const auto& term : terms) {
+            double weight = coef[c++];
+            if (term.moving_average) {
+                int src = t - term.lag;
+                if (src >= 0 && src < n) pred += weight * errors[static_cast<size_t>(src)];
+            } else pred += weight * z[t - term.lag];
+        }
+    };
+
+    Eigen::VectorXd beta;
+    int iterations = 0;
+    if (cols == 0) {
+        for (int t = 0; t < n; ++t) resid[static_cast<size_t>(t)] = z[t];
+    } else {
+        bool solved = false;
+        const int limit = has_ma ? 12 : 1;
+        for (int iter = 0; iter < limit; ++iter) {
+            Eigen::MatrixXd X(rows, cols);
+            Eigen::VectorXd Y(rows);
+            for (int r = 0; r < rows; ++r) {
+                int t = start + r;
+                int c = 0;
+                if (intercept) X(r, c++) = 1.0;
+                for (const auto& term : terms) {
+                    if (term.moving_average) {
+                        int src = t - term.lag;
+                        X(r, c++) = (src >= 0 && src < n) ? resid[static_cast<size_t>(src)] : 0.0;
+                    } else X(r, c++) = z[t - term.lag];
+                }
+                Y[r] = z[t];
+            }
+            Eigen::VectorXd next;
+            if (!solve_full_rank(X, Y, next)) {
+                if (!solved) throw std::invalid_argument("reduce p, q, or the seasonal orders");
+                break;
+            }
+            double delta = 0.0;
+            if (solved) for (Eigen::Index i = 0; i < next.size(); ++i) delta = std::max(delta, std::abs(next[i] - beta[i]));
+            beta = next;
+            solved = true;
+            iterations = iter + 1;
+            std::vector<double> updated(static_cast<size_t>(n), 0.0);
+            for (int r = 0; r < rows; ++r) {
+                int t = start + r;
+                double pred = 0.0;
+                design_row(t, resid, beta, pred);
+                updated[static_cast<size_t>(t)] = z[t] - pred;
+            }
+            resid.swap(updated);
+            if (!has_ma || (iter > 0 && delta < 1e-8)) break;
+        }
+    }
+
+    std::vector<double> hist(z.data(), z.data() + z.size());
+    std::vector<double> errors = resid;
+    std::vector<double> diff_fc;
+    diff_fc.reserve(static_cast<size_t>(horizon));
     for (int h = 0; h < horizon; ++h) {
-        double pred = phi[0];
-        for (int l = 1; l <= order_p; ++l) pred += phi[l] * hist[hist.size() - static_cast<size_t>(l)];
+        double pred = 0.0;
+        int t = static_cast<int>(hist.size());
+        int c = 0;
+        if (cols > 0 && intercept) pred += beta[c++];
+        if (cols > 0) for (const auto& term : terms) {
+            double weight = beta[c++];
+            if (term.moving_average) {
+                int src = t - term.lag;
+                if (src >= 0 && src < static_cast<int>(errors.size())) pred += weight * errors[static_cast<size_t>(src)];
+            } else pred += weight * hist[static_cast<size_t>(t - term.lag)];
+        }
+        if (!std::isfinite(pred)) throw std::invalid_argument("forecast is not finite; reduce the orders or horizon");
         hist.push_back(pred);
+        errors.push_back(0.0);
         diff_fc.push_back(pred);
     }
-    // Re-integrate differences back to original scale
-    Vec fc = diff_fc;
-    for (int d = order_d - 1; d >= 0; --d) {
-        double acc = last_levels[static_cast<size_t>(d)];
-        for (double& v : fc) { acc += v; v = acc; }
+
+    auto integrate = [&](const std::vector<double>& diff_path) {
+        std::vector<double> path = diff_path;
+        for (int step = order_D - 1; step >= 0; --step) {
+            std::vector<double> acc = seasonal_tails[static_cast<size_t>(step)];
+            std::vector<double> next;
+            next.reserve(path.size());
+            for (double value : path) {
+                double level = value + acc[acc.size() - static_cast<size_t>(season)];
+                acc.push_back(level);
+                next.push_back(level);
+            }
+            path.swap(next);
+        }
+        for (int step = order_d - 1; step >= 0; --step) {
+            double acc = regular_levels[static_cast<size_t>(step)];
+            for (double& value : path) { acc += value; value = acc; }
+        }
+        return path;
+    };
+    std::vector<double> forecast = integrate(diff_fc);
+    std::vector<double> phi(static_cast<size_t>(horizon), 0.0), theta(static_cast<size_t>(horizon), 0.0);
+    if (cols > 0) {
+        int c = intercept ? 1 : 0;
+        for (const auto& term : terms) {
+            double weight = beta[c++];
+            if (term.lag > 0 && term.lag < horizon) {
+                if (term.moving_average) theta[static_cast<size_t>(term.lag)] += weight;
+                else phi[static_cast<size_t>(term.lag)] += weight;
+            }
+        }
     }
-    Vec lo, hi;
+    std::vector<double> psi(static_cast<size_t>(horizon), 0.0);
+    psi[0] = 1.0;
+    for (int k = 1; k < horizon; ++k) {
+        double value = theta[static_cast<size_t>(k)];
+        for (int lag = 1; lag <= k; ++lag) value += phi[static_cast<size_t>(lag)] * psi[static_cast<size_t>(k - lag)];
+        psi[static_cast<size_t>(k)] = value;
+    }
+    std::vector<double> zero = integrate(std::vector<double>(static_cast<size_t>(horizon), 0.0));
+    std::vector<double> variance(static_cast<size_t>(horizon), 0.0);
+    for (int j = 0; j < horizon; ++j) {
+        std::vector<double> shock(static_cast<size_t>(horizon), 0.0);
+        for (int k = 0; k < horizon - j; ++k) shock[static_cast<size_t>(j + k)] = psi[static_cast<size_t>(k)];
+        std::vector<double> response = integrate(shock);
+        for (int h = j; h < horizon; ++h) {
+            double effect = response[static_cast<size_t>(h)] - zero[static_cast<size_t>(h)];
+            variance[static_cast<size_t>(h)] += effect * effect;
+        }
+    }
+    double rss = 0.0;
+    const int used = cols == 0 ? n : rows;
+    for (int t = (cols == 0 ? 0 : start); t < n; ++t) rss += resid[static_cast<size_t>(t)] * resid[static_cast<size_t>(t)];
+    double sigma = std::sqrt(rss / std::max(1.0, static_cast<double>(used - cols)));
+    double loglik = -0.5 * static_cast<double>(used) * (std::log(2.0 * 3.14159265358979323846) + std::log(std::max(rss / static_cast<double>(used), 1e-30)) + 1.0);
+    double aic = 2.0 * static_cast<double>(cols) - 2.0 * loglik;
+    double bic = std::log(static_cast<double>(std::max(used, 1))) * static_cast<double>(cols) - 2.0 * loglik;
+
+    Vec fc, lo, hi;
     for (int h = 0; h < horizon; ++h) {
-        double band = 1.959963984540054 * sigma * std::sqrt(static_cast<double>(h + 1));
-        lo.push_back(fc[static_cast<size_t>(h)] - band);
-        hi.push_back(fc[static_cast<size_t>(h)] + band);
+        double point = forecast[static_cast<size_t>(h)];
+        if (!std::isfinite(point)) throw std::invalid_argument("forecast is not finite; reduce the orders or horizon");
+        double band = 1.959963984540054 * sigma * std::sqrt(std::max(0.0, variance[static_cast<size_t>(h)]));
+        fc.push_back(point);
+        lo.push_back(point - band);
+        hi.push_back(point + band);
     }
-    Value z = Value::object();
-    z["p"] = order_p;
-    z["d"] = order_d;
-    z["ar_coefficients"] = Vec(phi.data(), phi.data() + phi.size());
-    z["residual_std"] = sigma;
-    z["forecast"] = fc;
-    z["ci95_lower"] = lo;
-    z["ci95_upper"] = hi;
-    z["engine"] = "C++20/Eigen+Boost.Math";
-    return z;
+
+    std::vector<double> poly = difference_polynomial(order_d, order_D, std::max(season, 1));
+    int offset = order_d + order_D * season;
+    std::vector<double> zhat(static_cast<size_t>(n), 0.0);
+    std::vector<char> zhat_ok(static_cast<size_t>(n), 0);
+    if (cols == 0) {
+        for (int t = 0; t < n; ++t) zhat_ok[static_cast<size_t>(t)] = 1;
+    } else for (int t = start; t < n; ++t) {
+        zhat[static_cast<size_t>(t)] = z[t] - resid[static_cast<size_t>(t)];
+        zhat_ok[static_cast<size_t>(t)] = 1;
+    }
+    Value fitted = Value::array();
+    for (Eigen::Index i = 0; i < raw.size(); ++i) {
+        int di = static_cast<int>(i) - offset;
+        if (di < 0 || di >= n || !zhat_ok[static_cast<size_t>(di)]) { fitted.a.emplace_back(); continue; }
+        double yhat = zhat[static_cast<size_t>(di)];
+        bool ok = std::isfinite(yhat);
+        for (size_t j = 1; ok && j < poly.size(); ++j) {
+            if (poly[j] == 0.0) continue;
+            Eigen::Index src = i - static_cast<Eigen::Index>(j);
+            if (src < 0) { ok = false; break; }
+            yhat -= poly[j] * raw[src];
+        }
+        if (!ok || !std::isfinite(yhat)) fitted.a.emplace_back();
+        else fitted.a.emplace_back(yhat);
+    }
+
+    Value names = Value::array(), coefs = Value::array(), ar = Value::array(), ma = Value::array();
+    if (cols > 0) {
+        int c = 0;
+        if (intercept) { names.a.emplace_back(std::string("intercept")); coefs.a.emplace_back(beta[c++]); }
+        for (const auto& term : terms) { names.a.emplace_back(term.name); coefs.a.emplace_back(beta[c++]); }
+        if (!seasonal_model && order_q == 0) {
+            for (Eigen::Index i = 0; i < beta.size(); ++i) ar.a.emplace_back(beta[i]);
+        } else {
+            c = intercept ? 1 : 0;
+            for (const auto& term : terms) {
+                double weight = beta[c++];
+                if (!term.seasonal && !term.cross && !term.moving_average && term.regular_order > 0) ar.a.emplace_back(weight);
+            }
+            c = intercept ? 1 : 0;
+            for (const auto& term : terms) {
+                double weight = beta[c++];
+                if (!term.seasonal && !term.cross && term.moving_average && term.regular_order > 0) ma.a.emplace_back(weight);
+            }
+        }
+    }
+    std::string model = seasonal_model
+        ? "SARIMA(" + std::to_string(order_p) + "," + std::to_string(order_d) + "," + std::to_string(order_q) + ")("
+            + std::to_string(order_P) + "," + std::to_string(order_D) + "," + std::to_string(order_Q) + ")[" + std::to_string(season) + "]"
+        : "ARIMA(" + std::to_string(order_p) + "," + std::to_string(order_d) + "," + std::to_string(order_q) + ")";
+    Value result = Value::object();
+    result["model"] = model;
+    result["estimator"] = "conditional least squares";
+    result["interval_note"] = "95% intervals use the residual scale and undifferenced psi-weights. They ignore parameter uncertainty. This fit is conditional least squares, not state-space maximum likelihood.";
+    result["p"] = order_p;
+    result["d"] = order_d;
+    result["q"] = order_q;
+    result["P"] = order_P;
+    result["D"] = order_D;
+    result["Q"] = order_Q;
+    result["seasonal"] = seasonal_model;
+    if (seasonal_model) result["seasonal_period"] = season;
+    else result["seasonal_period"] = Value();
+    result["include_intercept"] = intercept;
+    if (cols > 0 && intercept) result["intercept"] = beta[0];
+    else result["intercept"] = Value();
+    result["regression_coefficients"] = coefs;
+    result["coefficient_names"] = names;
+    result["ar_coefficients"] = ar;
+    result["ma_coefficients"] = ma;
+    result["residual_std"] = sigma;
+    result["css_iterations"] = iterations;
+    result["aic"] = aic;
+    result["bic"] = bic;
+    result["observations"] = used;
+    result["fitted"] = fitted;
+    result["forecast"] = fc;
+    result["ci95_lower"] = lo;
+    result["ci95_upper"] = hi;
+    result["engine"] = "C++20/Eigen+Boost.Math";
+    return result;
 }
+
+static Value arima_forecast(const Value& p) { return fit_sarima(p, false); }
+
+static Value sarima_forecast(const Value& p) { return fit_sarima(p, true); }
 
 static Value bootstrap_ci(const Value& p) {
     Eigen::VectorXd x = to_eigen_vec(p.at("x"), "x", 3);
@@ -632,6 +939,7 @@ static Value stats_compute(const Value& p) {
     if (op == "acf_pacf") return acf_pacf(p);
     if (op == "granger") return granger_causality(p);
     if (op == "arima") return arima_forecast(p);
+    if (op == "sarima") return sarima_forecast(p);
     if (op == "bootstrap") return bootstrap_ci(p);
     throw std::invalid_argument("Unknown stats_compute operation: " + op);
 }

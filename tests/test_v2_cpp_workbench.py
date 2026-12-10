@@ -4,6 +4,7 @@ and node-based signal listeners."""
 from __future__ import annotations
 
 from pathlib import Path
+import math
 import tempfile
 import unittest
 
@@ -114,7 +115,30 @@ class V2CppWorkbenchTests(unittest.TestCase):
         self.assertGreater(ols["r_squared"], 0.999)
 
         fc = stats_nodes.run_stats_node("arima", {"x": x}, {"p": 2, "d": 1, "horizon": 5})
-        self.assertEqual(len(fc["forecast"]), 5)
+        self.assertEqual(fc["q"], 0)
+        self.assertEqual(fc["estimator"], "conditional least squares")
+        self.assertEqual(fc["forecast"]["kind"], "series")
+        self.assertEqual(len(fc["forecast"]["values"]), 5)
+        self.assertTrue(all(math.isfinite(value) for value in fc["forecast"]["values"]))
+        self.assertNotIn(None, fc["fitted"]["values"])
+
+        geometric = [8, 4, 2, 1, 0.5, 0.25, 0.125, 0.0625]
+        ar = stats_nodes.run_stats_node("arima", {"x": geometric}, {"p": 1, "d": 0, "q": 0, "horizon": 1, "intercept": False})
+        self.assertAlmostEqual(ar["ar_coefficients"][0], 0.5, places=12)
+        self.assertAlmostEqual(ar["forecast"]["values"][0], 0.03125, places=12)
+
+        seasonal = [10, 11, 12, 13, 14, 11, 12, 13, 14, 15, 12, 13, 14, 15, 16]
+        sarima = stats_nodes.run_stats_node("sarima", {"x": seasonal}, {
+            "p": 0, "d": 0, "q": 0, "P": 0, "D": 1, "Q": 0, "seasonal_period": 5, "horizon": 5, "intercept": True})
+        self.assertEqual(sarima["model"], "SARIMA(0,0,0)(0,1,0)[5]")
+        for actual, expected in zip(sarima["forecast"]["values"], [13, 14, 15, 16, 17]):
+            self.assertAlmostEqual(actual, expected, places=8)
+
+        moving = [float(i) + (0.1 if i % 2 else -0.1) for i in range(36)]
+        arma = stats_nodes.run_stats_node("arima", {"x": moving}, {"p": 1, "d": 1, "q": 1, "horizon": 3, "intercept": True})
+        self.assertEqual(arma["model"], "ARIMA(1,1,1)")
+        self.assertEqual(len(arma["forecast"]["values"]), 3)
+        self.assertTrue(all(math.isfinite(value) for value in arma["forecast"]["values"]))
 
     def test_cpp_ml_lightgbm_opencv_eigen(self):
         rows = [{"x1": float(i), "x2": float((i % 7) * 2), "y": 5.0 + 2.0 * i - 0.5 * (i % 7)} for i in range(60)]

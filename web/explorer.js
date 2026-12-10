@@ -5,6 +5,12 @@
   const own=(value,key)=>value!==null&&typeof value==='object'&&Object.hasOwn(value,key);
   const text=value=>value===null||value===undefined?'':typeof value==='object'?JSON.stringify(value):String(value);
   const html=value=>text(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function chartLegend(value){
+    let label=text(value).replace(/\s+/g,' ').trim();
+    const token=/^(?:TA-?Lib|C\+\+\s*20|Eigen|Boost(?:\.Math)?|LightGBM|OpenCV|ONNX(?:\s+Runtime)?|HiGHS)\b[\s,·&/+-]*/i;
+    for(let i=0;i<8&&token.test(label);i++)label=label.replace(token,'').trim();
+    return label||text(value).trim();
+  }
   const pathName=path=>path.length?'/'+path.map(v=>String(v).replace(/~/g,'~0').replace(/\//g,'~1')).join('/'):'(value)';
   const samePath=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
   const pathOK=path=>Array.isArray(path)&&path.length<=24&&path.every(key=>(typeof key==='string'&&key.length>0&&key.length<=256&&!/[\x00-\x1f]/.test(key)&&!UNSAFE.has(key))||(Number.isInteger(key)&&key>=0&&key<=200000));
@@ -162,9 +168,9 @@
     if(o.sort_x&&has('x'))accepted.sort((a,b)=>{const av=a.values.x,bv=b.values.x;return (numeric(av)??dateValue(av)??text(av))<(numeric(bv)??dateValue(bv)??text(bv))?-1:(numeric(av)??dateValue(av)??text(av))>(numeric(bv)??dateValue(bv)??text(bv))?1:a.index-b.index;});
     const valid=accepted.filter(e=>!e.gap),groups=new Map();
     if(type==='mesh3d'&&valid.length>5000)throw Error('Inferred meshes are limited to 5,000 points; reduce Maximum examined rows.');
-    for(const entry of accepted){const key=has('group')?text(entry.values.group):'Observations';if(!groups.has(key))groups.set(key,[]);groups.get(key).push(entry);}
+    for(const entry of accepted){const key=has('group')?chartLegend(entry.values.group):'Observations';if(!groups.has(key))groups.set(key,[]);groups.get(key).push(entry);}
     if(groups.size>80)throw Error('More than 80 series; choose a field with fewer groups or use a smaller collection.');
-    const title=html(o.title||TYPES[type].name),layout={title:{text:title},xaxis:{title:{text:html(has('x')?pathName(m.x):'')},type:o.x_scale||'linear'},yaxis:{title:{text:html(has('y')?pathName(m.y):'')},type:o.y_scale||'linear'},hovermode:'closest'};
+    const title=html(chartLegend(o.title||TYPES[type].name)),layout={title:{text:title},xaxis:{title:{text:html(chartLegend(has('x')?pathName(m.x):''))},type:o.x_scale||'linear'},yaxis:{title:{text:html(chartLegend(has('y')?pathName(m.y):''))},type:o.y_scale||'linear'},hovermode:'closest'};
     if(has('x')&&dateValue(valid[0]?.values.x)!==null&&o.x_scale!=='log')layout.xaxis.type='date';
     else if(has('x')&&numeric(valid[0]?.values.x)===null&&o.x_scale!=='log')layout.xaxis.type='category';
     if(type==='heatmap'&&numeric(valid[0]?.values.y)===null&&o.y_scale!=='log')layout.yaxis.type=dateValue(valid[0]?.values.y)!==null?'date':'category';
@@ -173,8 +179,8 @@
     const clockFields=discoverFields(rows).filter(field=>/^(symbol|source|source_id|event_time|available_at|retrieved_at|fetched_at|units?|currency|instrument_id|observation_date)$/.test(String(field.path.at(-1)))).slice(0,14);
     const custom=entry=>'Row '+entry.index+'<br>Dataset '+html(spec.dataset_id)+(metadata.source_id?'<br>Provider '+html(metadata.source_id):'')+(metadata.fetched_at?'<br>Retrieved '+html(metadata.fetched_at):'')+'<br>'+clockFields.map(field=>html(field.label)+': '+html(text(readPath(entry.row,field.path)).slice(0,240)||'unknown')).join('<br>');
     const colorscale=o.palette==='viridis'?'Viridis':[[0,'#fff4df'],[.45,'#ee702a'],[1,'#6b2400']];
-    if(['scatter3d','mesh3d','surface'].includes(type))layout.scene={xaxis:{title:{text:html(pathName(m.x))},type:o.x_scale||'linear'},yaxis:{title:{text:html(pathName(m.y))},type:o.y_scale||'linear'},zaxis:{title:{text:html(pathName(m.z))}}};
-    if(type==='histogram'){layout.xaxis={title:{text:html(pathName(m.y))},type:o.x_scale||'linear'};layout.yaxis.title={text:'Examined observations'};}
+    if(['scatter3d','mesh3d','surface'].includes(type))layout.scene={xaxis:{title:{text:html(chartLegend(pathName(m.x)))},type:o.x_scale||'linear'},yaxis:{title:{text:html(chartLegend(pathName(m.y)))},type:o.y_scale||'linear'},zaxis:{title:{text:html(chartLegend(pathName(m.z)))}}};
+    if(type==='histogram'){layout.xaxis={title:{text:html(chartLegend(pathName(m.y)))},type:o.x_scale||'linear'};layout.yaxis.title={text:'Examined observations'};}
     if(type==='polar')layout.polar={radialaxis:{type:o.y_scale||'linear'}};
     let data=[];
     if(MAP_TYPES.has(type)){

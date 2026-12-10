@@ -1,15 +1,15 @@
 # QuantLab2 case studies
 
-Each chapter in this notebook documents one bundled real-data empirical study shipped inside QuantLab2. All six studies use retained public datasets and execute locally with zero API keys required.
+Each chapter in this notebook documents one bundled real-data empirical study shipped inside QuantLab2. Installing or replaying a study reads the retained files and does not call a provider, so that run does not ask for a key. Collecting or refreshing the original series is separate. Guardian, FRED, and Tiingo required a free registered key. IMF PortWatch, Open-Meteo, Bank of Canada, CFTC public files, Federal Reserve statement pages, and the unofficial Yahoo chart used for the retained stock bars did not. A retained file is not permission to redistribute Guardian or Tiingo content.
 
-**Outcome indicator legend:** 🟢 Hypothesis supported out-of-sample (`edge_supported = true`) · 🔴 Hypothesis not supported out-of-sample (`edge_supported = false`).
+**Outcome indicator legend:** 🟢 The augmented model beat its baseline under the prespecified Clark-West rule (`edge_supported = true`) · 🔴 It did not (`edge_supported = false`). That flag is not a statement that the forecast is accurate on its own. Each results table also reports $R^2$ versus a forecast of zero and versus the holdout sample mean.
 
 | Chapter | Study | Bundle ID | Universe & horizon | Outcome |
 | --- | --- | --- | --- | --- |
 | 1 | Panama Canal Shipping, Rainfall, and Brent Crude | `shipping_brent` | Weekly Brent crude (2023–2024) | 🔴 Not supported |
 | 2 | Treasury ETF Returns, Interest Rates, and Federal Reserve Statements | `tlt_news` | Daily TLT & FOMC statements (2022–2024) | 🔴 Not supported (forecast) |
 | 3 | CFTC Wheat Positioning, Plains Weather, and WEAT Returns | `wheat_positioning` | Weekly CBOT Wheat / WEAT (2015–2025) | 🟢 Supported |
-| 4 | Financial News Polarity and Long-Duration Treasury Returns | `news_treasury_polarity` | Bi-weekly TLT & 4,400 Guardian articles (2016–2025) | 🟢 Supported |
+| 4 | Financial News Polarity and Long-Duration Treasury Returns | `news_treasury_polarity` | Weekly Friday TLT anchors, 2-week forward return, 4,400 Guardian articles (2015–2025) | 🟢 Supported |
 | 5 | Short-Term Moving Average, RSI, and MACD Stock Signals | `ta_beginner_crossover_disproved` | 30 Dow-30 US stocks OHLCV (2012–2025) | 🔴 Not supported |
 | 6 | Multi-Indicator Technical Stock Selection | `ta_multi_indicator_stock_edge` | 30 Dow-30 US stocks OHLCV (2012–2025) | 🟢 Supported |
 
@@ -40,23 +40,26 @@ Determine whether physical chokepoint disruption signals—weekly declines in Pa
 | Metric (52 held-out 2024 weeks) | Lagged-oil baseline | Augmented (shipping + rainfall) | Verdict |
 | --- | --- | --- | --- |
 | Holdout RMSE (decimal return) | `0.037737` | `0.038537` | Worse (`+2.12%` error) |
-| Directional accuracy | `50.00%` | `51.92%` | Insufficient to overcome RMSE loss |
+| $R^2$ versus a zero forecast | `+0.49%` | `-3.78%` | Augmented is worse than predicting 0 |
+| $R^2$ versus this holdout's own mean | `+0.42%` | `-3.85%` | That mean is a diagnostic constant, not a forecast known in advance |
+| Directional accuracy | `50.00%` | `51.92%` | Near a coin toss |
+| Pearson correlation with the outcome | `+0.202` | `+0.094` | The added features weaken the correlation |
 | Fitted `shipping_shock` coefficient | — | `-0.136275` | Opposite of prespecified positive sign |
 | Hypothesis supported (`edge_supported`) | — | `False` | 🔴 Rejected |
 
-![Panama Canal transits, ERA5 rainfall, and 52-week Brent holdout error comparison](images/study-shipping-results.png)
+![Weekly Brent spot and the 2024 holdout error increase after adding shipping and rainfall](images/study-shipping-results.png)
 
-![Installed Panama shipping workflow and 52-observation holdout scatter](images/study-shipping-workflow.jpg)
+![Installed Panama shipping workflow](images/study-shipping-workflow.jpg)
 
 ### Implementation
 
 1. Open **Projects → Bundled end-to-end studies** and install **Panama shipping disruption and subsequent Brent prices** (`shipping_brent`).
-2. Open **C++20 TA-Lib, Crossover & LightGBM**. It runs on the native core with no Docker. The canvas includes the Brent EMA and holdout-prediction displays.
-3. Open **Shipping return prediction** for the frozen train and holdout errors.
+2. Open the saved graph **Panama Brent · C++20 TA-Lib, Crossover & LightGBM**. It runs on the native core with no Docker and does not call a provider. The canvas includes the Brent EMA and holdout-prediction displays. Brent in this study is a single spot series, so this graph does not draw candlesticks.
+3. Open **Panama shipping disruption and subsequent Brent prices** for the frozen train and holdout errors.
 
 ### Conclusion
 
-The prespecified hypothesis is **not supported (🔴)**. On the untouched 2024 holdout, adding Panama Canal transit shocks and Gatun rainfall degraded Brent forecast RMSE (`0.037737 → 0.038537`) and produced a negative shipping coefficient (`-0.136275`), opposite the hypothesized physical-disruption direction. Retaining this null result prevents survivorship bias and illustrates proper falsification without post-hoc lag or feature tuning.
+The prespecified hypothesis is **not supported (🔴)**. On the untouched 2024 holdout, adding Panama Canal transit shocks and Gatun rainfall degraded Brent forecast RMSE (`0.037737 → 0.038537`) and produced a negative shipping coefficient (`-0.136275`), opposite the hypothesized physical-disruption direction. Neither specification is a useful predictor on its own. The lagged-oil baseline explains `0.49%` of holdout squared returns versus a forecast of zero, and the shipping model is worse than predicting zero (`R^2 = -3.78%`). Directional accuracy stays near `50%`. Retaining this null result prevents survivorship bias and illustrates proper falsification without post-hoc lag or feature tuning.
 
 ## 2. Treasury ETF Returns, Interest Rates, and Federal Reserve Statements 🔴
 
@@ -78,25 +81,29 @@ Separate two distinct empirical questions on the long-duration US Treasury ETF (
 
 ### Results
 
-| Experiment (494 train 2022–2023 / 247 holdout 2024) | Baseline RMSE | Augmented RMSE | Key statistic | Verdict |
+| Experiment (494 train 2022–2023 / 247 holdout 2024) | Baseline RMSE | Augmented RMSE | $R^2$ versus a zero return | Verdict |
 | --- | --- | --- | --- | --- |
-| Contemporaneous rate attribution (non-forecast) | `0.002209` | `0.002156` | Train $R^2 = 0.9261$, $\beta_{20\text{y}} = -0.1768$ / pp | Expected duration identity |
-| **Next-session FOMC statement forecast** | **`0.008928`** | **`0.008939`** | Error worsens (`+0.12%`) | 🔴 **Not supported** |
+| Contemporaneous rate attribution (non-forecast) | `0.002209` | `0.002156` | `+93.87%` → `+94.16%` | Strong same-session description |
+| **Next-session FOMC statement forecast** | **`0.008928`** | **`0.008939`** | **`-0.69%` → `-0.92%`** | 🔴 **Not a useful forecast** |
 
-![TLT rate attribution across 247 held-out 2024 sessions](images/study-tlt-attribution-results.png)
+The attribution $R^2$ uses the same session's yield change to describe that session's return. Holdout direction is `91.1%` and Pearson correlation is `+0.973` for the two-rate model. Skill versus this holdout's own mean is `+94.15%`, almost the same as skill versus zero, because the mean session return is small beside the day-to-day move. That fit is not a prediction of the next session.
 
-![Next-session Fed statement feature holdout error comparison](images/study-tlt-news-results.png)
+The next-session market-control model and the statement-count model are both worse than predicting a zero return. Directional accuracy is `47.4%` for the market controls and `45.7%` after the statement counts. Pearson correlation with the next session is about `+0.06`.
+
+![Same-session 20-year yield change against the TLT return, and holdout skill versus predicting zero](images/study-tlt-attribution-results.png)
+
+![Next-session statement counts fail to beat a zero return](images/study-tlt-news-results.png)
 
 ### Implementation
 
 1. Open **Projects → Bundled end-to-end studies** and install **TLT: Treasury-rate attribution and incremental Fed-statement features** (`tlt_news`).
-2. Open **Rate attribution** for the same-session duration fit, then **News prediction** for the next-session text test.
-3. Open **Review original Fed statements** for the retained passages and numeric spans.
-4. Open **C++20 TA-Lib, Crossover & NLP**. It runs on the native core with no Docker.
+2. Open **TLT · rate and price attribution** for the same-session duration fit, then **TLT · incremental news prediction** for the next-session text test.
+3. Open **TLT · review original Fed statements** for the retained passages and numeric spans.
+4. Open **TLT & FOMC · C++20 TA-Lib, Crossover & NLP**. It runs on the native core with no Docker and does not call a provider. The attribution graph already includes a candlestick view of unadjusted TLT prices.
 
 ### Conclusion
 
-The predictive FOMC keyword-count hypothesis is **not supported (🔴)**. While contemporaneous 20-year yield changes explain `92.6%` of same-session `TLT` return variance (`-1.77%` modeled return per `+10 bps`), high contemporaneous attribution does not translate into next-session forecasting power: raw unsegregated statement term counts degraded 2024 holdout RMSE.
+The predictive FOMC keyword-count hypothesis is **not supported (🔴)**. Contemporaneous 20-year yield changes explain `92.6%` of same-session `TLT` return variance in the training window (`-1.77%` modeled return per `+10 bps`), and the frozen two-rate description still has holdout $R^2$ of `+94.16%` versus a zero return. That is a same-session identity, not a forecast. Raw statement term counts do not predict the next session: both the market-control forecast and the statement-count forecast have negative $R^2$ versus predicting zero.
 
 ## 3. CFTC Wheat Positioning, Plains Weather, and WEAT Returns 🟢
 
@@ -106,8 +113,8 @@ Test whether extreme speculative crowding by Managed Money accounts in CBOT Soft
 
 ### Hypothesis
 
-- **Null hypothesis ($H_0$):** Adding CFTC Managed-Money crowding (`managed_money_crowding_z`) and Kansas weather (`plains_drought_anomaly`) does not reduce 4-week `WEAT` forecast error relative to a lagged-return baseline (`lag_weat_return`).
-- **Alternative hypothesis ($H_1$):** Because non-commercial funds do not take physical delivery, crowded net-long positioning creates subsequent unwind pressure ($\beta_{\text{crowding}} < 0$), reducing out-of-sample forecast error with statistical significance under Newey-West HAC(4) Clark-West testing and purged nested Ridge cross-validation.
+- **Null hypothesis ($H_0$):** Adding CFTC Managed-Money crowding (`managed_money_crowding_z`) does not reduce 4-week `WEAT` forecast error relative to a lagged-return baseline (`lag_weat_return`).
+- **Alternative hypothesis ($H_1$):** Because non-commercial funds do not take physical delivery, crowded net-long positioning creates subsequent unwind pressure ($\beta_{\text{crowding}} < 0$), reducing out-of-sample forecast error with statistical significance under Newey-West HAC(4) Clark-West testing and purged nested Ridge cross-validation. Kansas drought is retained on the dataset and used by the companion anomaly and LightGBM nodes. It is not a regressor in the frozen factor model.
 
 ### Procedure
 
@@ -121,12 +128,14 @@ Test whether extreme speculative crowding by Managed Money accounts in CBOT Soft
 
 ### Results
 
-| Metric | Baseline (`lag_weat_return`) | Augmented (crowding + weather) | Significance / change |
+| Metric | Baseline (`lag_weat_return`) | Augmented (lag + crowding) | Significance / change |
 | --- | --- | --- | --- |
 | Training `managed_money_crowding_z` $\beta$ (HAC 4) | — | `-0.01441` | $t = -3.211, \; p = 0.00132$ |
 | 2024–2025 Holdout RMSE (`n = 101`) | `0.056905` | `0.052865` | **`-7.10%` error reduction** |
-| Holdout Out-of-Sample $R^2$ | `0.00%` | **`+13.70%`** | Clark-West HAC(4) **$p = 0.0308$** |
-| Holdout Information Coefficient (IC) | — | **`+0.3345`** | Directional accuracy `60.4% → 65.4%` |
+| Holdout $R^2$ versus the lagged baseline | `0.00%` | **`+13.70%`** | Clark-West HAC(4) **$p = 0.03077$** |
+| $R^2$ versus a zero forecast | `+2.90%` | **`+16.20%`** | Zero-forecast RMSE `0.05775` |
+| $R^2$ versus this holdout's own mean | `-3.11%` | **`+11.01%`** | Mean-forecast RMSE `0.05604`. The mean is a diagnostic constant, not a forecast known in advance |
+| Pearson correlation with the outcome | `-0.013` | **`+0.3345`** | Directional accuracy `60.40% → 65.35%` |
 | Purged Nested Ridge CV MSE | `0.005349` | **`0.005319`** | Lower OOS CV error |
 | Hypothesis supported (`edge_supported`) | — | **`True`** | 🟢 **Supported** |
 
@@ -135,12 +144,12 @@ Test whether extreme speculative crowding by Managed Money accounts in CBOT Soft
 ### Implementation
 
 1. Open **Projects → Bundled end-to-end studies** and install **CBOT wheat positioning crowding and subsequent WEAT prices** (`wheat_positioning`).
-2. Open **C++20 TA-Lib, Boolean Gate & LightGBM**. It runs on the native core with no Docker.
-3. Open **CFTC wheat crowding prediction** and **Purged nested Ridge walk-forward** for the Clark-West and nested-CV receipts.
+2. Open **Wheat Crowding · C++20 TA-Lib, Boolean Gate & LightGBM**. It runs on the native core with no Docker and does not call a provider. The crowding series is not an OHLC bar, so this graph does not draw candlesticks.
+3. Open **CBOT wheat positioning crowding and subsequent WEAT prices** and **CBOT wheat positioning crowding and subsequent WEAT prices · purged nested Ridge walk-forward** for the Clark-West and nested-CV receipts.
 
 ### Conclusion
 
-The hypothesis is **supported out-of-sample (🟢)**. Speculative Managed Money crowding exhibits the exact prespecified negative sign (`t = -3.21, p = 0.0013`), reduces frozen 2024–2025 holdout RMSE by `7.10%` (`OOS R² = +13.70%`, `Clark-West HAC(4) p = 0.0308`, `IC = +0.3345`), and lowers purged nested Ridge walk-forward MSE without lookahead leakage.
+The hypothesis is **supported out-of-sample (🟢)**. Speculative Managed Money crowding has the prespecified negative sign (`t = -3.211, p = 0.00132`), cuts frozen 2024–2025 holdout RMSE by `7.10%` relative to the lag, and has standalone skill on this sample: holdout $R^2$ is `+16.20%` versus a zero forecast and `+11.01%` versus the holdout's own mean. Directional accuracy is `65.35%` and Pearson correlation is `+0.3345`. RMSE remains `0.0529` in decimal 4-week return, so the model is a moderate statistical predictor, not a precise one. Adding the retained drought series to this regression leaves the crowding coefficient unchanged and the drought term itself is indistinguishable from zero (`p = 0.97`).
 
 ## 4. Financial News Polarity and Long-Duration Treasury Returns 🟢
 
@@ -155,33 +164,33 @@ Evaluate whether separating macroeconomic business-news headlines into explicit 
 
 ### Procedure
 
-1. **Datasets:** 4,400 dated Guardian business articles (2016–2025), FRED 20-year Treasury yields (`DGS20`), and Tiingo `TLT` adjusted daily prices.
+1. **Datasets:** 4,400 dated Guardian business articles searched from 2015-01-01 through 2025-12-31 (up to 400 relevance-ranked business articles per year, not a complete archive), FRED 20-year Treasury yields (`DGS20`), and Tiingo `TLT` adjusted daily prices. The review graph shows 200 holdout articles, not all 4,400.
 2. **Directional segregation vs. ablation control:**
-   - Primary feature (`news_polarity_28d`): 28-day rolling difference between bond-supportive (growth slowdown / dovish) and bond-negative (inflation surge / hawkish) lexicon counts.
-   - Negative control (`unsegregated_control` companion graph): uses the exact same 4,400 articles, dates, and baseline controls, but collapses the lexicon into an unsegregated total keyword count (`news_volume_28d`) to isolate whether directional segregation—not mere headline attention—drives predictability.
-3. **Chronological split & estimation:** **435 training windows (2016–2023)** and **96 untouched holdout windows (2024–2025)** evaluated with Newey-West **HAC(2)** standard errors and Clark-West (2007) nested forecast tests.
+   - Primary feature (`news_polarity_28d`): `(positive_hits - negative_hits) / (positive_hits + negative_hits + 1)` over 28 days.
+   - Negative control (`unsegregated_term_rate_28d`): `(positive_hits + negative_hits) / (articles + 1)` on the exact same articles and dates. It is a rate, not a raw count named `news_volume_28d`.
+3. **Chronological split & estimation:** Weekly Friday anchors with a 2-week forward return. The first usable feature week is 2015-08-21. **435 training windows (2015–2023)** and **96 untouched holdout windows (2024–2025)** are evaluated with Newey-West **HAC(2)** standard errors and Clark-West (2007) nested forecast tests.
 4. **Companion C++20 workbench pipeline:** Runs TA-Lib `EMA(9w)`/`EMA(21w)` crossovers on `TLT`, wires a typed `Float` variable (`0.10`) into a `Threshold Trigger` node on `news_polarity_28d`, extracts Eigen TF-IDF keywords on 200 retained Guardian articles, fits a C++20 LightGBM regressor, and plots `28d Guardian News Polarity` in an interactive `Display` node.
 
 ### Results
 
-| Specification (`435 train / 96 holdout`) | Baseline RMSE | Augmented RMSE | OOS $R^2$ | IC | Clark-West HAC(2) $p$ | Verdict |
-| --- | --- | --- | --- | --- | --- | --- |
-| **Segregated polarity (`news_polarity_28d`)** | `0.024261` | **`0.023761`** (`-2.06%`) | **`+4.08%`** | **`+0.2416`** | **`0.04425`** | 🟢 **Supported** |
-| Unsegregated count control (ablation) | `0.024261` | `0.024354` (`+0.38%`) | `-0.77%` | — | `> 0.50` | 🔴 Fails (as expected) |
+| Specification (`435 train / 96 holdout`) | Baseline RMSE | Augmented RMSE | $R^2$ vs baseline | $R^2$ vs zero | Pearson IC | Clark-West HAC(2) $p$ | Verdict |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **Segregated polarity (`news_polarity_28d`)** | `0.024261` | **`0.023761`** (`-2.06%`) | **`+4.08%`** | **`+4.63%`** | **`+0.2416`** | **`0.04425`** | Relative edge only |
+| Unsegregated count control (ablation) | `0.024261` | `0.024354` (`+0.39%`) | `-0.77%` | `-0.19%` | `+0.029` | `0.87175` | Worse than predicting zero |
 
-Training `news_polarity_28d` coefficient: $\beta = +0.00974$ (HAC(2) $t = +2.175, \; p = 0.02962$); holdout directional accuracy rises from `56.3%` to `59.4%`.
+The shared lag-and-yield baseline has holdout $R^2$ of `+0.57%` versus a zero forecast. Skill versus this holdout's own mean is the same at two decimals, because the mean two-week return is about zero. That mean is a diagnostic constant, not a forecast known in advance. Training `news_polarity_28d` coefficient: $\beta = +0.00974$ (HAC(2) $t = +2.175, \; p = 0.02962$). Holdout directional accuracy moves from `56.25%` to `59.38%` for polarity and to `57.29%` for the unsegregated control.
 
-![4,400 Guardian Articles vs TLT: Holdout Cumulative Error Gain and Segregated vs Unsegregated Ablation](images/study-news-polarity-results.png)
+![Holdout cumulative error gain for segregated polarity and the unsegregated control](images/study-news-polarity-results.png)
 
 ### Implementation
 
 1. Open **Projects → Bundled end-to-end studies** and install **Segregated macro-news polarity and subsequent TLT returns** (`news_treasury_polarity`).
-2. Open **C++20 NLP, TA-Lib & LightGBM**. It runs on the native core with no Docker.
-3. Open **Segregated macro-news polarity prediction** and **Unsegregated keyword-count control** on the same articles and dates.
+2. Open **Guardian Macro News · C++20 NLP, TA-Lib & LightGBM**. It runs on the native core with no Docker and does not call a provider. Polarity is a weekly series, so this graph does not draw candlesticks.
+3. Open **Segregated macro-news polarity and subsequent TLT returns**, **TLT · unsegregated keyword-count control**, and **Guardian · review segregated macro-news polarity**.
 
 ### Conclusion
 
-The directional news-polarity hypothesis is **supported out-of-sample (🟢)**. Segregated macro-news polarity reduces holdout RMSE by `2.06%` (`OOS R² = +4.08%`, `Clark-West p = 0.0443`, `IC = +0.2416`). Crucially, the companion unsegregated ablation fails on the identical sample (`OOS R² = -0.77%`), confirming that separating opposing directional signals—rather than counting headline volume—is essential.
+The relative comparison is **supported (🟢)**: segregated polarity beats the lag-and-yield baseline (`RMSE -2.06%`, $R^2$ versus that baseline `+4.08%`, Clark-West `p = 0.04425`, Pearson IC `+0.2416`), and the unsegregated control on the same articles does not. Polarity is still a weak predictor of the return itself. Its holdout $R^2$ versus a zero forecast is only `+4.63%`, directional accuracy is `59.38%`, and the unsegregated control is worse than predicting zero. Beating the other specification does not make the polarity model a useful standalone forecast of two-week TLT returns.
 
 ## 5. Short-Term Moving Average, RSI, and MACD Stock Signals 🔴
 
@@ -197,7 +206,7 @@ Rigorously test whether popular retail technical-analysis rules—short-term `EM
 ### Procedure
 
 1. **Universe & data (pure stocks, OHLCV only):** 30 real Dow-30 blue-chip US stocks (`AAPL`, `MSFT`, `AMZN`, `JPM`, `UNH`, `GS`, `HD`, `CAT`, `V`, `CVX`, etc.) spanning **2011–2025** (`dow30-ohlcv.json`), strictly daily Open/High/Low/Close/Volume bars with zero fundamental, macro, or news inputs.
-2. **Target (market-neutral stock selection):** On each monthly rebalance date $t$, each stock's forward 60-trading-day return minus the equal-weight 30-stock average (`next_60d_rel_return`). Subtracting cross-sectional market beta prevents a bull market from masquerading as indicator skill.
+2. **Target:** On each monthly rebalance date $t$, each stock's forward 60-trading-day return minus that date's equal-weight 30-stock average (`next_60d_rel_return`). This removes the common equal-weight move. It is an implicit beta of 1 against that cross-section, not a fitted market beta. The 30 names are the current Dow constituents held fixed over 2011–2025, not a survivorship-free historical membership list.
 3. **Retail rule construction:**
    - `ema9_21_cross`: `+1` if `EMA(9) > EMA(21)`, else `-1`.
    - `rsi14_30_70`: `+1` if `RSI(14) < 30` (oversold), `-1` if `RSI(14) > 70` (overbought), else `0`.
@@ -205,17 +214,19 @@ Rigorously test whether popular retail technical-analysis rules—short-term `EM
 4. **Chronological & walk-forward protocol:**
    - Primary split: **2,940 training rows (2012–2019)** and **2,160 untouched holdout rows (2020–2025)** spanning COVID-19, the 2022 bear market, and the 2023–2025 rally.
    - Evaluated via C++20 `factor_model`, `forecast_comparison` (Clark-West HAC(3)), **Purged Nested Ridge Walk-Forward CV** (`nested_research`, 90-row purge gap), and 20-day net-of-cost long/short Sharpe.
-   - Companion **C++20 TA-Lib graph** wires a typed `Int` variable (`9`) into live TA-Lib `EMA(9)`, `EMA(21)`, `RSI(14)`, and `MACD(12,26,9)` on retained AAPL daily bars, evaluates `EMA(9) crosses above EMA(21) AND RSI(14) < 30`, and renders an interactive `Display AAPL RSI(14)` chart.
+   - Companion **C++20 TA-Lib graph** wires a typed `Int` variable (`9`) into live TA-Lib `EMA(9)`, `EMA(21)`, `RSI(14)`, and `MACD(12,26,9)` on retained AAPL daily bars, evaluates `EMA(9) crosses above EMA(21) AND RSI(14) < 30`, and renders **Display AAPL RSI(14)** plus **Display AAPL Candles**.
 
 ### Results
 
 | Metric (30 Dow-30 stocks, 2020–2025 holdout, `n = 2,160`) | Baseline | Retail EMA 9/21 + RSI 14 + MACD | Verdict |
 | --- | --- | --- | --- |
-| Training individual indicator $p$-values | — | `0.49` to `0.53` (all noise) | No in-sample signal |
+| Training individual indicator $p$-values | — | `0.49` to `0.53` | No coefficient rejected the null at 5% |
 | Holdout RMSE | `0.12003` | `0.12007` | Worse |
-| Holdout Out-of-Sample $R^2$ | `0.000%` | **`-0.077%`** | Negative OOS skill |
+| $R^2$ versus the lagged baseline | `0.000%` | **`-0.077%`** | Negative relative skill |
+| $R^2$ versus a zero forecast | `+0.004%` | `-0.074%` | Neither predicts the relative return |
+| $R^2$ versus this holdout's own mean | `+0.004%` | `-0.074%` | The demeaned target has a holdout mean of about zero |
 | Clark-West (2007) HAC(3) $p$-value | — | **`0.646`** | Cannot reject null |
-| Holdout Information Coefficient (IC) | — | `-0.007` | Slightly negative |
+| Pearson correlation with the outcome | `+0.007` | `-0.008` | Directional accuracy `48.0%` → `48.8%` |
 | Purged Nested Ridge CV MSE | `0.013327` | `0.013342` (`+0.11%`) | Worsens CV error |
 | 20-day net-of-cost L/S Sharpe | — | **`-0.26`** | Loses money net of costs |
 | Hypothesis supported (`edge_supported`) | — | **`False`** | 🔴 **Not supported** |
@@ -225,12 +236,12 @@ Rigorously test whether popular retail technical-analysis rules—short-term `EM
 ### Implementation
 
 1. Open **Projects → Bundled end-to-end studies** and install **Short-Term Moving Average, RSI, and MACD Stock Signals** (`ta_beginner_crossover_disproved`).
-2. Open **C++20 TA-Lib EMA, RSI, and MACD**. It runs on the native core with no Docker.
-3. Open **Short-term moving average, RSI, and MACD test** and **Purged nested Ridge walk-forward**.
+2. Open **Stocks TA · C++20 TA-Lib Beginner Rule Disproof**. It runs on the native core with no Docker and does not call a provider. The canvas includes the AAPL candlestick display.
+3. Open **Short-Term Moving Average, RSI, and MACD Stock Signals** and **Short-Term Moving Average, RSI, and MACD Stock Signals · purged nested Ridge walk-forward**.
 
 ### Conclusion
 
-The hypothesis is **not supported (🔴)**. Popular binary retail rules (`EMA 9/21`, `RSI 14` 30/70, `MACD` sign) exhibit zero statistically significant predictive power on real Dow-30 US stocks across in-sample fits, frozen holdouts, purged nested CV, and all tested split years (`2018`, `2020`, `2022`). Collapsing continuous price dynamics into arbitrary binary thresholds discards volatility scaling, regime context, and cross-sectional rank.
+The hypothesis is **not supported (🔴)**. The prespecified retail rules do not beat the lagged-return baseline on the frozen holdout, the purged nested CV, or the reported split years (`2018`, `2020`, `2022`). They are also not useful on their own: holdout $R^2$ versus a zero forecast is `-0.074%`, and directional accuracy stays under `50%`. Training coefficients in the reported band do not reject a zero effect at 5%.
 
 ## 6. Multi-Indicator Technical Stock Selection 🟢
 
@@ -264,23 +275,24 @@ Test whether a continuous, volatility-aware, cross-sectionally standardized ense
 
 | Verification test | Baseline | 6-Indicator Pure TA Ensemble | Statistical / economic readout |
 | --- | --- | --- | --- |
-| Primary holdout (`2020–2025, n = 2,160`) RMSE | `0.12003` | **`0.11951`** (`-0.44%`) | **OOS $R^2 = +0.872\%$**, **Clark-West $p = 0.00151$** |
-| Primary holdout IC & directional accuracy | `48.0%` dir | **`52.3%` dir**, **IC `+0.095`** | Net L/S Sharpe **`+0.56`**, Top-6 Long alpha **`+7.65%/yr`** |
-| **Non-overlapping quarterly (`step = 60`, zero overlap)** | — | **OOS $R^2 = +1.341\%$** | **Clark-West $p = 0.0101$**, IC `+0.097`, L/S Sharpe **`+0.59`**, Top-6 alpha **`+10.28%/yr`** |
+| Primary holdout (`2020–2025, n = 2,160`) RMSE | `0.12003` | **`0.11951`** (`-0.44%`) | Relative OOS $R^2 = +0.872\%$, Clark-West $p = 0.00151$ |
+| Primary $R^2$ versus a zero forecast | `+0.004%` | **`+0.876%`** | Skill versus the holdout mean matches this, because the demeaned target averages about zero |
+| Primary direction and Pearson IC | `48.0%`, IC `+0.007` | **`52.2%`**, IC **`+0.095`** | Net L/S Sharpe **`+0.56`**, Top-6 Long alpha **`+7.65%/yr`** are portfolio constructions on these scores, not the regression $R^2$ |
+| **Non-overlapping quarterly (`step = 60`, `n = 720`)** | RMSE `0.12048` | RMSE **`0.11967`** (`-0.67%`) | Relative OOS $R^2 = +1.341\%$, $R^2$ vs zero **`+0.926%`**, Clark-West HAC(3) $p = 0.0117$, IC `+0.097` |
 | **Purged Nested Ridge CV MSE** | `0.013327` | **`0.013303`** (`-0.18%`) | Strictly beats baseline across rolling folds |
 | **3-Split Robustness (`2018`, `2020`, `2022`)** | — | Passes all 3 splits | `edge_supported = True` across every regime split |
 | Hypothesis supported (`edge_supported`) | — | **`True`** | 🟢 **Supported** |
 
 ![30 Dow-30 US Stocks: Short-Term Retail Rules vs 6-Indicator Pure TA Ensemble and 3-Split Robustness](images/study-stocks-ta-comparison.png)
 
-![Live TA-Lib Pure OHLCV Indicator Mechanics on Retained Real AAPL Daily Bars (2020–2025)](images/study-stocks-ta-indicators.png)
+![OHLCV indicator mechanics on retained AAPL daily bars (2020–2025)](images/study-stocks-ta-indicators.png)
 
 ### Implementation
 
 1. Open **Projects → Bundled end-to-end studies** and install **Multi-Indicator Technical Stock Selection** (`ta_multi_indicator_stock_edge`).
-2. Open **C++20 Multi-Indicator TA-Lib & LightGBM**. It runs on the native core with no Docker.
-3. Open **6-Indicator Pure TA stock selection**, **Strictly non-overlapping quarterly test**, and **Purged nested Ridge walk-forward**.
+2. Open **Stocks TA · C++20 6-Indicator Pure Technical Ensemble**. It runs on the native core with no Docker and does not call a provider. The canvas includes the AAPL candlestick display.
+3. Open **Multi-Indicator Technical Stock Selection**, **Stocks TA · 6-Indicator Pure Technical (Non-Overlapping Quarterly)**, and **Multi-Indicator Technical Stock Selection · purged nested Ridge walk-forward**.
 
 ### Conclusion
 
-The hypothesis is **supported out-of-sample (🟢)**. On the exact same 30 Dow-30 stocks where binary retail crossover/oscillator rules fail (Chapter 5), a continuous, volatility-scaled, cross-sectionally standardized 6-indicator pure-OHLCV technical ensemble delivers positive out-of-sample $R^2$ (`+0.872%`, `Clark-West p = 0.00151`), strengthens under strictly non-overlapping quarterly evaluation (`OOS R² = +1.341%`, `CW p = 0.0101`), lowers purged nested Ridge CV error, and passes across `2018`, `2020`, and `2022` holdout splits.
+The relative hypothesis is **supported (🟢)**. On the same 30 stocks where the binary retail rules fail, the six-indicator model beats the lagged relative return (`relative OOS R² = +0.872%`, Clark-West `p = 0.00151`). Its standalone skill is small: holdout $R^2$ versus a zero forecast is `+0.876%`, directional accuracy is `52.2%`, and Pearson IC is `+0.095`. The quarterly check is the same kind of result (`relative OOS R² = +1.341%`, $R^2$ versus zero `+0.926%`, Clark-West HAC(3) `p = 0.0117`). Those figures say the scores rank names slightly. They do not say each stock's 60-day relative return is accurately predicted. The reported long-short Sharpe and top-6 results are portfolio constructions on the scores.

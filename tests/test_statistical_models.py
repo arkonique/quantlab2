@@ -215,6 +215,12 @@ class StatisticalTests(unittest.TestCase):
         self.assertGreater(res["oos_r_squared_vs_baseline"], 0.8)
         self.assertLess(res["clark_west_p_value_one_sided"], 0.01)
         self.assertAlmostEqual(res["augmented_pearson_ic"], 1.0, places=6)
+        self.assertAlmostEqual(res["augmented_r_squared_vs_zero"], 0.84, places=6)
+        self.assertAlmostEqual(res["baseline_r_squared_vs_zero"], 0.0, places=6)
+        self.assertAlmostEqual(res["baseline_rmse"], res["zero_forecast_rmse"], places=8)
+        self.assertIsNone(res["baseline_pearson_ic"])
+        self.assertGreater(res["augmented_r_squared_vs_mean"], res["baseline_r_squared_vs_mean"])
+        self.assertGreater(res["mean_forecast_rmse"], 0)
         worse_pred = [-0.5 * yi for yi in y]
         worse_res = [yi - pi for yi, pi in zip(y, worse_pred)]
         bad = run("forecast_comparison", {
@@ -224,6 +230,7 @@ class StatisticalTests(unittest.TestCase):
         })
         self.assertFalse(bad["edge_supported"])
         self.assertLess(bad["oos_r_squared_vs_baseline"], 0)
+        self.assertAlmostEqual(bad["augmented_r_squared_vs_zero"], -1.25, places=6)
         with self.assertRaisesRegex(ValueError, "same target observations"):
             run("forecast_comparison", {
                 "baseline_predictions": base_pred, "baseline_residuals": base_res,

@@ -151,3 +151,20 @@ def manual(service,identifier):
     elif REFERENCE_START in markdown:
         markdown=re.sub(re.escape(REFERENCE_START)+r'.*?'+re.escape(REFERENCE_END),lambda _:reference_appendix(service),markdown,flags=re.S)
     return {'id':identifier,'title':entry['title'],'filename':filename,'markdown':markdown}
+
+_IMAGE_NAME=re.compile(r'[A-Za-z0-9][A-Za-z0-9_.-]{0,127}\Z')
+_IMAGE_MIME={'.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.gif':'image/gif'}
+
+def manual_image(name):
+    if not isinstance(name,str) or not _IMAGE_NAME.fullmatch(name) or name.startswith('.'):
+        raise KeyError('Manual image not found')
+    folder=(ROOT/'docs/manuals/images').resolve()
+    path=(folder/name).resolve()
+    if not path.is_relative_to(folder) or not path.is_file():
+        raise KeyError('Manual image not found')
+    mime=_IMAGE_MIME.get(path.suffix.lower())
+    if mime is None:
+        raise KeyError('Manual image not found')
+    if path.stat().st_size>12*1024*1024:
+        raise RuntimeError('Manual image exceeds its display size')
+    return name, path.read_bytes(), mime

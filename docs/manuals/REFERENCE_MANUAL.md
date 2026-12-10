@@ -3006,12 +3006,14 @@ Hypothetical complete sample:
 
 ### forecast_comparison — Out-of-sample forecast edge comparison (Clark-West & Diebold-Mariano)
 
-Compare frozen baseline and augmented holdout forecasts on identical targets using OOS R-squared, IC, directional accuracy, and Bartlett HAC Clark-West and Diebold-Mariano tests.
+Compare frozen baseline and augmented holdout forecasts on identical targets. Reports each model's RMSE, directional accuracy, correlation, skill versus a zero forecast, and skill versus the holdout-mean constant, plus relative OOS R-squared and Bartlett HAC Clark-West and Diebold-Mariano tests.
 
 Parameters: `baseline_predictions`, `baseline_residuals`, `augmented_predictions`, `augmented_residuals`, `hac_lags`, `alpha`.
 
 - Both models must evaluate identical held-out target observations using frozen ex-ante coefficients.
 - Set hac_lags to reflect multi-step overlapping forecast horizons (e.g., h for h-period overlapping returns).
+- edge_supported requires lower augmented MSE, a positive augmented Pearson correlation, and a Clark-West one-sided p-value at or below alpha.
+- Skill versus the holdout mean uses that sample's own mean. It is a diagnostic constant, not a forecast that was known in advance.
 - Tests predictive accuracy on supplied holdout errors; does not adjust for multiple hypothesis testing or trading costs.
 
 Hypothetical complete sample:

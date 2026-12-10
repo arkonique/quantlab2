@@ -5,7 +5,7 @@ This workbook provides step-by-step hands-on labs to master QuantLab2's visual R
 ## Lab 1. First workspace: frozen datasets and file imports
 
 1. Launch **QuantLab2 Desktop** (or open a clean workspace with `python -m quantlab --home build/lab-state serve`).
-2. Complete or defer the **Setup wizard** in **Setup → Setup wizard**. Choose **Local-only** if you want to practice without external API keys.
+2. Complete or defer the **Setup wizard** in **Setup → Setup wizard**. Check **Use local data only** if you want to practice without configuring providers. When connections are already saved, the same control reads **Keep existing sources; skip provider setup**.
 3. Open **Sources** and click **Import file** (or **Research → Import file** at the bottom of the left node library).
 4. Select any local `.csv`, `.json`, `.parquet`, `.png`/`.jpg`, `.txt`, or `.pdf` file up to 64 MiB:
    - Verify the previewed columns and data types.
@@ -30,7 +30,7 @@ This workbook provides step-by-step hands-on labs to master QuantLab2's visual R
 1. Add a **Saved Dataset** containing OHLCV or price data (or use a **Numeric Series Data** node from **Data & Variables** with comma-separated prices).
 2. If starting from a `Table`, add **Series Extract** from **Data Engineering → Series & OHLCV**, connect `Table → Table`, and type the price column name (e.g., `close`) right inside the node.
 3. Add two **EMA** nodes and one **RSI** node from **Technical Analysis**:
-   - Adjust the fast and slow EMA lookback periods directly using the **in-node sliders** (defaults: `20` and `14`).
+   - Adjust the fast and slow EMA lookback periods directly using the **in-node sliders**. Both EMA nodes default to period `20`. The RSI node defaults to period `14`.
    - Add an **Integer Variable** node from **Data & Variables**, set its value to `10`, and wire its lime-green `Int` output directly into the first EMA node's `Period` (`Int`) input socket. Notice the slider converts cleanly to a **`Wired`** state driven by the upstream variable; deleting the wire restores the interactive slider.
 4. Add **Crosses Above** from **Logic & Control Flow → Comparisons & Crossovers**, wire fast EMA to `A` and slow EMA to `B`.
 5. Add **Compare** (`lt`, scalar `35`) on the RSI series, combine both `Bool` outputs with an **AND** gate, and wire the result into an **If / Else** or **Condition Gate** control-flow node.
@@ -92,6 +92,6 @@ python -m quantlab --home "build/lab-state" backup --output "build/lab-backup.zi
 
 1. Open **Projects** and scroll to **Bundled end-to-end studies** at the top of the page.
 2. Pick any of the six bundled real-data studies (`shipping_brent`, `tlt_news`, `wheat_positioning`, `news_treasury_polarity`, `ta_beginner_crossover_disproved`, `ta_multi_indicator_stock_edge`) and click **Install & Open Project**.
-3. Under **Linked Research graphs**, click **Open on Canvas** on the native C++20 companion graph (runs immediately on `quantlab-core.exe` with zero Docker and zero API keys) and click **Run graph** to inspect the live interactive Display cards and typed Data parameter wiring.
+3. Under **Linked Research graphs**, open the native C++20 companion graph and click **Run graph**. That graph uses the retained snapshots on `quantlab-core.exe`. It does not call a provider and it does not need Docker. It does not run until you click **Run graph**. Collecting Guardian, FRED, or Tiingo again requires the key those providers issued; the retained replay does not.
 4. To execute the econometric holdout / Clark-West / purged nested Ridge CV graphs end-to-end (including the optional Python output-formatting node), build the local research runtime once via **Projects → Code → Build research runtime** (requires Docker), then click **Run graph** and **Reproduce** to verify exact hash-matched cold replay.
 5. Read the full science-notebook writeup—**Aim, Hypothesis, Procedure, Results, Implementation, and Conclusion**—for all six studies in **[case studies](CASE_STUDIES.md)** (`CASE_STUDIES.pdf`).

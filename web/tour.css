@@ -7,6 +7,15 @@
 .tour-error:not(:empty) { color: var(--red); font-size: 13px; overflow-wrap: anywhere; }
 .tour-error > .button { margin: 7px 0 0 9px; }
 #quantlab-tour { position: fixed; z-index: 1000; right: 24px; bottom: 24px; width: min(490px,calc(100vw - 32px)); max-height: calc(100vh - 90px); overflow: auto; background: var(--glass-strong); backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat)); -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat)); border: 1px solid var(--control-border); border-top: 3px solid var(--primary-2); border-radius: 24px; box-shadow: var(--shadow-raised), inset 0 1px 0 var(--highlight); animation: glass-enter .32s var(--ease-spring) both; }
+html[data-ql-sheet] #quantlab-tour { z-index: 30; }
+#tour-pdfs.tour-pdf-dialog { width: min(1140px, calc(100% - 30px)); }
+.tour-pdf-layout { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 18px; min-height: 0; }
+#tour-pdf-list { display: flex; flex-direction: column; align-items: stretch; gap: 4px; max-height: 62vh; overflow: auto; padding-right: 8px; }
+#tour-pdf-list > button { text-align: left; white-space: normal; }
+.tour-pdf-view { min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+#tour-pdf-canvas { display: block; max-width: 100%; height: auto; background: #fff; border: 1px solid var(--border); border-radius: 8px; }
+.tour-pdf-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+#tour-pdf-status { margin: 0; flex: 1; text-align: center; }
 .tour-panel-heading { display: flex; align-items: center; gap: 12px; padding: 16px 22px; border-bottom: 1px solid var(--border); background: linear-gradient(120deg, rgba(99,102,241,.10), rgba(34,211,238,.06)); }
 .tour-eyebrow { flex: 1; color: var(--accent); font-size: 12px; font-weight: 600; }
 .tour-panel-content { padding: 22px; }
@@ -39,11 +48,24 @@
 #tour-manual-content pre { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-control); padding: 18px; max-width: 100%; overflow: auto; font: 13px/1.65 var(--mono); white-space: pre; }
 #tour-manual-content blockquote { margin: 18px 0; padding: 12px 18px; border-left: 4px solid var(--accent); color: var(--muted); }
 #tour-manual-content p, #tour-manual-content li { overflow-wrap: anywhere; }
+#tour-manual-content a { color: var(--accent); }
+#tour-manual-content code { font-family: var(--mono); font-size: .92em; background: var(--surface); padding: 0 4px; border-radius: 4px; }
+#tour-manual-content pre code { background: transparent; padding: 0; }
+#tour-manual-content table.tour-manual-table { width: 100%; border-collapse: collapse; margin: 12px 0 18px; font-size: 13px; line-height: 1.45; }
+#tour-manual-content table.tour-manual-table th, #tour-manual-content table.tour-manual-table td { border: 1px solid var(--border); padding: 7px 9px; text-align: left; vertical-align: top; }
+#tour-manual-content table.tour-manual-table th { background: var(--surface); }
+#tour-manual-content .tour-manual-figure { margin: 16px 0 22px; }
+#tour-manual-content .tour-manual-figure img { display: block; width: 100%; height: auto; border: 1px solid var(--border); border-radius: 8px; background: #fff; }
+#tour-manual-content figcaption { color: var(--muted); font-size: 12px; margin-top: 6px; }
+#tour-manual-content .tour-math { font-variant-numeric: tabular-nums; }
+#tour-manual-content hr { border: 0; border-top: 1px solid var(--border); margin: 18px 0; }
 @media (max-width:650px) {
   .topbar { flex-wrap: wrap; padding-top: 8px; padding-bottom: 8px; }
   .topbar-right { flex-wrap: wrap; justify-content: flex-end; }
   #quantlab-tour { right: 10px; bottom: 10px; max-height: 76vh; width: calc(100% - 20px); }
-  #tour-manuals { padding: 20px; }
+  #tour-manuals, #tour-pdfs { padding: 20px; }
+  .tour-pdf-layout { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  #tour-pdf-list { flex-direction: row; max-height: 120px; }
   .tour-manual-layout { grid-template-columns: minmax(0,1fr); gap: 12px; }
   #tour-manual-index { flex-direction: row; max-height: 120px; padding: 0 0 10px; border-right: 0; border-bottom: 1px solid var(--border); }
   #tour-manual-index > button { flex: 0 0 150px; }

@@ -153,6 +153,11 @@ def _outputs(node):
             return {"train": {"type": "table", "path": ["train"]}, "test": {"type": "table", "path": ["test"]}, "result": {"type": "json", "path": []}}
         return {"table": {"type": "table", "path": []}, "result": {"type": "json", "path": []}}
     if operation == "stats":
+        op_name = str(request.get("op", "")).lower()
+        if op_name in {"arima", "sarima"}:
+            return {"result": {"type": "json", "path": []},
+                    "forecast": {"type": "series", "path": ["forecast"]},
+                    "fitted": {"type": "series", "path": ["fitted"]}}
         return {"result": {"type": "json", "path": []}, "series": {"type": "series", "path": ["fitted"]}}
     if operation == "ml":
         op_name = str(request.get("op", "train")).lower()
@@ -312,7 +317,7 @@ def _input(node, port):
     if kind is None and operation in {"indicator", "stats", "ml", "vision", "nlp", "data_op", "logic", "control", "listener_action"} and len(parts) == 2 and parts[0] == "params":
         int_keys = {"period", "fast", "slow", "signal", "window", "lag", "periods", "n_estimators", "max_depth",
                     "hidden_units", "max_iter", "n_neighbors", "n_clusters", "n_components", "nlags", "max_lag",
-                    "p", "d", "horizon", "n_boot", "limit", "max_iterations", "threshold1", "threshold2",
+                    "p", "d", "q", "P", "D", "Q", "seasonal_period", "horizon", "n_boot", "limit", "max_iterations", "threshold1", "threshold2",
                     "min_area", "ksize", "iterations", "max_keypoints", "n_topics", "top_words", "max_features",
                     "top_k", "max_sentences", "min_periods", "hac_lags", "ma_window", "seed"}
         kind = "integer" if parts[1] in int_keys else "number"

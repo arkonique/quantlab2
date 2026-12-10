@@ -188,6 +188,10 @@ def make_server(port=8765, home=None):
                     from .manual_pdfs import read
                     filename, data = read(path[len("/api/manual-pdfs/"):])
                     return self.respond(200, data, "application/pdf", {"Content-Disposition": 'inline; filename="' + filename + '"'})
+                if path.startswith("/api/manual-images/"):
+                    from .learning import manual_image
+                    filename, data, mime = manual_image(urllib.parse.unquote(path[len("/api/manual-images/"):]))
+                    return self.respond(200, data, mime, {"Content-Disposition": 'inline; filename="' + filename + '"'})
                 if path.startswith("/api/manuals/"):
                     return self.respond(200, service.learning_manual(urllib.parse.unquote(path[len("/api/manuals/"):])) )
                 if path == "/api/strategy-exports":

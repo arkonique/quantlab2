@@ -88,7 +88,7 @@ Open **Setup → Setup wizard** (or run it on first launch) to configure data co
 2. Enter required credentials for each selected provider. Saved secrets are never disclosed in the UI; leaving a saved field blank retains the stored value.
 3. Configure browser sign-in instructions for providers requiring interactive login. Never paste browser cookies or brokerage passwords into API key fields.
 4. Confirm personal research, storage, and display permissions.
-5. Review and finish. You can complete **local-only** setup without connecting any provider and work exclusively with imported files or bundled studies.
+5. Review and finish. Check **Use local data only** (or **Keep existing sources; skip provider setup** when connections are already saved) to finish without adding a provider and work with imported files or the retained bundled studies.
 
 For repeatable setup from a JSON config and `.env` file, preview with `python -m quantlab setup --config PATH --dry-run` before running `python -m quantlab setup --config PATH`. See [SETUP_CONFIG.md](../SETUP_CONFIG.md) for the schema. In file-based imports, `<UserData>\.env` takes precedence over the config's referenced environment file.
 
@@ -177,7 +177,7 @@ Partial and repeatable execution controls:
 
 ### Bundled real-source studies
 
-Load any of the six bundled real-source studies from **Projects → Bundled end-to-end studies**. Each install keeps the retained datasets, the project revision, the econometric graph, and a native C++20 companion graph. No API key is required for the companion graph.
+Load any of the six bundled real-source studies from **Projects → Bundled end-to-end studies**. Each install keeps the retained datasets, the project revision, the econometric graph, and a native C++20 companion graph. Replaying those retained files does not call a provider and does not ask for a key. Guardian, FRED, and Tiingo required a key when the retained series were collected. Refreshing those sources asks for the key again.
 
 | Study | Bundle id | Outcome |
 | --- | --- | --- |
@@ -194,7 +194,7 @@ In **Projects**, click **Install & Open Project**, then **Open on Canvas**, **Op
 
 ### Technical analysis indicators (C++20 TA-Lib & Eigen)
 
-The **Technical Analysis** division provides 105+ native C++20 indicators executed by **TA-Lib 0.6.4** and **Eigen 3.4**:
+The **Technical Analysis** division provides 112 native C++20 indicators executed by **TA-Lib 0.6.4** and **Eigen 3.4**:
 
 - **Overlap & moving averages**: SMA, EMA, WMA, DEMA, TEMA, TRIMA, KAMA, MAMA, T3, Bollinger Bands, Keltner Channels, Donchian Channels, Parabolic SAR, Ichimoku, VWAP, Supertrend, Hull MA.
 - **Momentum & oscillators**: RSI, MACD, Stochastic (`STOCH`, `STOCHF`, `STOCHRSI`), ADX, ADXR, AROON, CCI, CMO, MFI, MOM, PPO, ROC, TRIX, Ultimate Oscillator, Williams %R.

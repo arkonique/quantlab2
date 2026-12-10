@@ -206,7 +206,7 @@ class CalloutBox(Flowable):
 
 
 class FramedImage(Flowable):
-    def __init__(self, path, max_width=WIDTH, max_height=315):
+    def __init__(self, path, max_width=WIDTH, max_height=315, keep_with_next=True):
         super().__init__()
         self.img = Image(str(path))
         pad = 6
@@ -218,7 +218,7 @@ class FramedImage(Flowable):
         self.box_h = self.img.drawHeight + 2 * pad
         self.width = max_width
         self.height = self.box_h + 4
-        self.keepWithNext = True
+        self.keepWithNext = keep_with_next
 
     def draw(self):
         c = self.canv
@@ -503,7 +503,11 @@ def table(lines, source, sheet):
 
 
 def screenshot(path, caption, sheet):
-    return [FramedImage(path, max_width=WIDTH, max_height=315), Paragraph(caption, sheet["caption"]), Spacer(1, 6)]
+    study_figure = Path(path).name.startswith("study-")
+    # Letter content height is 674 pt. A study figure uses most of that page; UI screenshots stay compact.
+    height = 560 if study_figure else 315
+    return [FramedImage(path, max_width=WIDTH, max_height=height, keep_with_next=not study_figure),
+            Paragraph(caption, sheet["caption"]), Spacer(1, 8 if study_figure else 6)]
 
 
 def markdown_story(markdown, source, sheet, images):

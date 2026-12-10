@@ -360,7 +360,7 @@ nav > a:hover .nav-icon { transform: scale(1.1); }
 .topbar {
   position: sticky;
   top: 0;
-  z-index: 20;
+  z-index: 1200;
   min-height: 54px;
   flex-shrink: 0;
   border-bottom: 1px solid var(--border);
@@ -908,6 +908,34 @@ dialog {
   animation: glass-enter .3s var(--ease-spring) both;
 }
 dialog::backdrop { background: rgba(7, 11, 24, .56); backdrop-filter: blur(8px); }
+/* showModal is patched to show(). The sheet starts under the title bar so Minimize, Maximize, and Close stay clickable. */
+dialog.ql-window-safe {
+  position: fixed;
+  z-index: 45;
+  top: calc(var(--ql-titlebar-h, 54px) + 12px);
+  right: 0;
+  left: 0;
+  bottom: auto;
+  margin: 0 auto 12px;
+  max-height: calc(100vh - var(--ql-titlebar-h, 54px) - 28px);
+}
+#tour-manuals.ql-window-safe,
+#tour-pdfs.ql-window-safe,
+#setup-wizard-dialog.ql-window-safe,
+#session-setup-dialog.ql-window-safe {
+  max-height: calc(100vh - var(--ql-titlebar-h, 54px) - 28px);
+}
+#ql-sheet-backdrop {
+  position: fixed;
+  z-index: 35;
+  top: var(--ql-titlebar-h, 54px);
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: rgba(7, 11, 24, .56);
+  backdrop-filter: blur(8px);
+}
+#ql-sheet-backdrop[hidden] { display: none !important; }
 .dialog-heading { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 24px; }
 .dialog-heading h2 { font-size: 24px; }
 .dialog-actions { display: flex; gap: 12px; justify-content: flex-end; border-top: 1px solid var(--border); margin-top: 26px; padding-top: 20px; }

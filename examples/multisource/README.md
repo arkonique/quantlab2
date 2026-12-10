@@ -3,7 +3,7 @@
 These examples include bounded, retained observations and populated workflows.
 They use real source values, not invented market history. Their original plans,
 provider responses, normalized records and transformation hashes are retained.
-Installing or replaying them makes no provider request and needs no API keys.
+Installing or replaying them makes no provider request and does not ask for a key. Guardian, FRED, and Tiingo required a key when those retained series were collected.
 No example places an order.
 
 The measured write-up of every bundled study is the [case studies manual](../../docs/manuals/CASE_STUDIES.md). This folder keeps the retained files. The two stock studies, `ta_beginner_crossover_disproved` and `ta_multi_indicator_stock_edge`, install from the same Projects list.
@@ -120,17 +120,19 @@ does not mean a proposed economic relationship passed its test.
 
 | Test | Frozen result | Interpretation |
 | --- | --- | --- |
-| TLT contemporaneous rate attribution | 494 training observations, training R² **0.926112**; 20-year-yield coefficient **−0.176771 per percentage point**. On 247 held-out observations, augmented RMSE **0.00215594**, one-rate baseline **0.00220876**. | Supports the expected negative same-session relationship in this retained sample. This is attribution, not a next-session forecast. |
-| TLT incremental statement features | 247 held-out observations: news-augmented RMSE **0.00893872**, market-control baseline **0.00892846**. | The news extension was worse; incremental prediction was not established. |
-| Panama shipping and Brent | 51 training/52 held-out weeks: augmented RMSE **0.03853700**, lagged-oil baseline **0.03773651**. Shipping coefficient **−0.136275**, against the prespecified positive direction. | The directional hypothesis and holdout improvement were not supported. Directional accuracy was 51.923% versus 50%, which does not overturn the worse error metric. |
-| CBOT wheat crowding (`wheat_positioning`) | 465 training / 101 held-out weeks: crowding coefficient **−0.01441** (Newey-West HAC(4) t = **−3.211**, p = **0.00132**). Holdout RMSE **0.052865** vs lagged-return baseline **0.056905** (**−7.10%** error reduction; OOS R² vs baseline **+0.1370**; directional accuracy **65.35%** vs **60.40%**; Pearson IC **+0.3345**; Spearman IC **+0.3129**; Clark-West HAC(4) t = **+1.870**, p = **0.03077**; `edge_supported = true`). Purged nested Ridge CV also lowers OOS MSE (**0.005319** vs **0.005349**). | **Supported.** Confirms the prespecified negative crowding-unwind hypothesis on frozen 2024–2025 holdout and purged walk-forward CV. |
-| Segregated macro-news polarity (`news_treasury_polarity`) | 435 training / 96 held-out weeks: `news_polarity_28d` coefficient **+0.00974** (HAC(2) t = **+2.175**, p = **0.02962**). Holdout RMSE **0.023761** vs rate-and-return baseline **0.024261** (**−2.06%** error reduction; OOS R² vs baseline **+0.0408**; directional accuracy **59.38%** vs **56.25%**; Pearson IC **+0.2416**; Spearman IC **+0.2421**; Clark-West HAC(2) t = **+1.703**, p = **0.04425**; `edge_supported = true`). | **Supported.** Segregating positive/calm vs negative/stress press language adds statistically significant out-of-sample forecast skill beyond lagged TLT returns and 20-year yield changes. |
-| Unsegregated keyword-count control (`news_treasury_polarity`) | Same 435 training / 96 held-out weeks using combined unsigned counts of the exact same words: holdout RMSE **0.024354** vs baseline **0.024261** (**+0.39%** worse; OOS R² **−0.0077**; Clark-West HAC(2) t = **−1.135**, p = **0.87175**; `edge_supported = false`). | **Not supported (control).** Demonstrates directly why directional segregation is essential for unstructured news features. |
+| TLT contemporaneous rate attribution | 494 training observations, training R² **0.926112**; 20-year-yield coefficient **−0.176771 per percentage point**. On 247 held-out observations, two-rate RMSE **0.00215594** and one-rate RMSE **0.00220876**. Holdout R² versus a zero return is **+0.941556** (two-rate) and **+0.938657** (one-rate). Direction is **91.1%**. Pearson correlation is **+0.973**. | This is a strong description of the same session. It is not a next-session forecast. |
+| TLT incremental statement features | 247 held-out observations: statement-count RMSE **0.00893872**, market-control RMSE **0.00892846**. R² versus a zero return is **−0.00918** and **−0.00687**. Direction is **45.7%** and **47.4%**. | Neither forecast is useful. Both are worse than predicting a zero return. |
+| Panama shipping and Brent | 51 training/52 held-out weeks: augmented RMSE **0.03853700**, lagged-oil baseline **0.03773651**. R² versus a zero forecast is **−0.03777** (augmented) and **+0.00489** (baseline). Shipping coefficient **−0.136275**, against the prespecified positive direction. Directional accuracy **51.92%** versus **50%**. | Not supported, and not a useful predictor. The shipping model is worse than predicting zero. |
+| CBOT wheat crowding (`wheat_positioning`) | 465 training / 101 held-out weeks: crowding coefficient **−0.01441** (Newey-West HAC(4) t = **−3.211**, p = **0.00132**). Holdout RMSE **0.052865** vs lagged-return baseline **0.056905** (**−7.10%** error; OOS R² vs baseline **+0.1370**). R² versus a zero forecast is **+0.1620** for the crowding model and **+0.0290** for the lag. R² versus this holdout's own mean is **+0.1101** and **−0.0311**. Direction **65.35%** vs **60.40%**. Pearson IC **+0.3345**. Clark-West HAC(4) p = **0.03077**. `edge_supported = true`. The scored regression is lag plus crowding. Drought is not in that regression. | **Supported, with moderate standalone skill on this sample.** RMSE is still 0.053 in decimal 4-week return. |
+| Segregated macro-news polarity (`news_treasury_polarity`) | 435 training / 96 held-out weeks: polarity coefficient **+0.00974** (HAC(2) t = **+2.175**, p = **0.02962**). Holdout RMSE **0.023761** vs baseline **0.024261** (**−2.06%**; OOS R² vs baseline **+0.0408**). R² versus a zero forecast is **+0.0463** for polarity and **+0.0057** for the baseline. Direction **59.38%** vs **56.25%**. Pearson IC **+0.2416**. Clark-West HAC(2) p = **0.04425**. `edge_supported = true`. | **A relative edge, not a useful predictor.** Beating the baseline by this margin leaves a weak forecast of two-week TLT returns. |
+| Unsegregated keyword-count control (`news_treasury_polarity`) | Same 435 / 96 weeks: holdout RMSE **0.024354** vs baseline **0.024261** (**+0.39%** worse; OOS R² vs baseline **−0.0077**). R² versus a zero forecast is **−0.0019**. Clark-West HAC(2) p = **0.87175**. `edge_supported = false`. | **Not supported.** Worse than the baseline and worse than predicting zero. |
 
-RMSE uses decimal-return units. TLT's reported holdout skill **0.941556** is
-relative to a zero-return prediction, not ordinary mean-centered R². Its return
-series includes the retained distribution/adjustment convention; it is not a
-bare close-price change. The [validation receipt](../../docs/evidence/multisource-studies-validation.json)
+RMSE uses decimal-return units. R² versus a zero forecast is
+`1 - SSE(model) / SSE(a forecast of 0)`. R² versus the holdout mean uses that
+sample's own mean, which was not known in advance. TLT's attribution skill
+**0.941556** is the same-session two-rate model versus a zero return, not a
+next-session forecast. Its return series includes the retained
+distribution/adjustment convention. The [validation receipt](../../docs/evidence/multisource-studies-validation.json)
 binds these results to the actual graph/native/runtime/source receipts.
 
 ![Retained TLT rate attribution and 2024 holdout](../../docs/manuals/images/study-tlt-attribution-results.png)

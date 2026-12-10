@@ -1,9 +1,25 @@
 """Thin bridge to C++20/Eigen + Boost.Math Statistics & Econometrics engine."""
 from __future__ import annotations
 
+import math
 from typing import Any
 
 from . import native
+
+
+def _finite_series(values: Any, name: str) -> dict[str, Any]:
+    """Series port values are finite numbers. Leading null fitted points stay out of the plot."""
+    kept: list[float] = []
+    times: list[int] = []
+    for index, value in enumerate(values or []):
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            continue
+        number = float(value)
+        if not math.isfinite(number):
+            continue
+        kept.append(number)
+        times.append(index)
+    return {"kind": "series", "name": name, "values": kept, "timestamps": times}
 
 
 def _extract_numeric_list(val: Any) -> list[float]:
@@ -125,12 +141,27 @@ def run_stats_node(operation: str, inputs: dict[str, Any], params: dict[str, Any
         y = _extract_numeric_list(inputs.get("y") or inputs.get("series_b"))
         return native.run("stats_compute", {"operation": "granger", "x": x, "y": y, "max_lag": int(p.get("max_lag", 2))})
 
-    if op == "arima":
+    if op in ("arima", "sarima"):
         x = _extract_numeric_list(inputs.get("series") or inputs.get("x"))
-        return native.run("stats_compute", {
-            "operation": "arima", "x": x,
-            "p": int(p.get("p", 2)), "d": int(p.get("d", 1)), "horizon": int(p.get("horizon", 10)),
-        })
+        seasonal = op == "sarima"
+        payload = {
+            "operation": op, "x": x,
+            "p": int(p.get("p", 1 if seasonal else 2)),
+            "d": int(p.get("d", 1)),
+            "q": int(p.get("q", 1 if seasonal else 0)),
+            "horizon": int(p.get("horizon", 10)),
+            "intercept": bool(p.get("intercept", True)),
+        }
+        if seasonal:
+            payload.update({
+                "P": int(p.get("P", 1)), "D": int(p.get("D", 0)), "Q": int(p.get("Q", 1)),
+                "seasonal_period": int(p.get("seasonal_period", 5)),
+            })
+        result = native.run("stats_compute", payload)
+        label = "SARIMA" if seasonal else "ARIMA"
+        result["forecast"] = _finite_series(result.get("forecast"), label + " forecast")
+        result["fitted"] = _finite_series(result.get("fitted"), label + " fitted")
+        return result
 
     if op == "bootstrap":
         x = _extract_numeric_list(inputs.get("series") or inputs.get("x"))

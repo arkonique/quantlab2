@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from quantlab import indicators, native
-from examples.multisource import ta_beginner_study, ta_proven_study, wheat_study, news_polarity_study
+from examples.multisource import bond_study, news_polarity_study, shipping_study, ta_beginner_study, ta_proven_study, wheat_study
 
 OUT = ROOT / "docs" / "manuals" / "images"
 OUT.mkdir(parents=True, exist_ok=True)
@@ -129,7 +129,7 @@ def plot_stocks_ta_comparison():
         p_cw.append(pr["clark_west_p_value_one_sided"])
         b_cw.append(br["clark_west_p_value_one_sided"])
 
-    fig, axes = plt.subplots(1, 3, figsize=(13.5, 4.2), dpi=240)
+    fig, axes = plt.subplots(3, 1, figsize=(7.6, 11.4), dpi=160)
 
     # Panel A: Market-Neutral L/S Cumulative Return (Net of 5 bps)
     ax = axes[0]
@@ -173,7 +173,7 @@ def plot_stocks_ta_comparison():
     ax.set_ylabel("Out-of-Sample R² (%)")
     ax.legend(loc="upper right")
 
-    fig.suptitle("30 Dow-30 US Stocks (OHLCV Only): Beginner Retail Rules Disproved vs 6-Indicator Pure TA Proven Edge", fontsize=11.5, fontweight="bold", y=1.01)
+    fig.suptitle("30 Dow-30 stocks: retail rules fail; the 6-indicator model explains about 0.9% of holdout variance", fontsize=11, fontweight="bold", y=1.01)
     fig.tight_layout()
     fig.savefig(OUT / "study-stocks-ta-comparison.png", dpi=240, bbox_inches="tight")
     plt.close(fig)
@@ -196,18 +196,18 @@ def plot_stocks_ta_indicators():
     idx = [i for i, d in enumerate(s["d"]) if d >= "2020-01-01"]
     dx = [dates[i] for i in idx]
 
-    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(12.0, 5.4), dpi=240, sharex=True, gridspec_kw={"height_ratios": [2.1, 1.0]})
+    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(7.6, 9.4), dpi=160, sharex=True, gridspec_kw={"height_ratios": [2.1, 1.0]})
     ax1.plot(dx, [s["c"][i] for i in idx], color=INK, lw=1.2, label="AAPL Adjusted Close")
-    ax1.plot(dx, [ema50[i] for i in idx], color=INDIGO, lw=1.3, label="TA-Lib EMA(50)")
-    ax1.plot(dx, [ema200[i] for i in idx], color=AMBER, lw=1.4, label="TA-Lib EMA(200)")
-    ax1.plot(dx, [donch[i] for i in idx], color=TEAL, lw=1.1, ls="--", label="TA-Lib 52-Week Donchian High (252d)")
+    ax1.plot(dx, [ema50[i] for i in idx], color=INDIGO, lw=1.3, label="EMA(50)")
+    ax1.plot(dx, [ema200[i] for i in idx], color=AMBER, lw=1.4, label="EMA(200)")
+    ax1.plot(dx, [donch[i] for i in idx], color=TEAL, lw=1.1, ls="--", label="52-week Donchian high (252d)")
     ax1.set_title("Pure OHLCV Indicator Mechanics on Retained Real AAPL Daily Bars (2020–2025 Holdout)")
     ax1.set_ylabel("Adjusted Price (USD)")
     ax1.legend(loc="upper left", ncol=2)
 
-    ax2.plot(dx, [natr[i] for i in idx], color=ROSE, lw=1.3, label="TA-Lib NATR(14) %")
+    ax2.plot(dx, [natr[i] for i in idx], color=ROSE, lw=1.3, label="NATR(14) %")
     ax2_r = ax2.twinx()
-    ax2_r.plot(dx, [bbw[i] for i in idx], color=CYAN, lw=1.2, alpha=0.85, label="TA-Lib Bollinger Bandwidth(20)")
+    ax2_r.plot(dx, [bbw[i] for i in idx], color=CYAN, lw=1.2, alpha=0.85, label="Bollinger bandwidth (20)")
     ax2_r.grid(False)
     ax2.set_ylabel("NATR(14) (%)", color=ROSE)
     ax2_r.set_ylabel("Bollinger Bandwidth", color=CYAN)
@@ -240,23 +240,24 @@ def plot_wheat_study():
     tr = [r for r in rows if r["t"] <= st["split"]["train_end"] and r["le"] <= sp]
     te = [r for r in rows if r["t"] >= sp]
     fb = native.run("factor_model", {"factors": [[r["lag"]] for r in tr], "y": [r["y"] for r in tr], "intercept": True, "hac_lags": 4, "small_sample": True})
-    fa = native.run("factor_model", {"factors": [[r["lag"], r["z"], r["dr"]] for r in tr], "y": [r["y"] for r in tr], "intercept": True, "hac_lags": 4, "small_sample": True})
+    fa = native.run("factor_model", {"factors": [[r["lag"], r["z"]] for r in tr], "y": [r["y"] for r in tr], "intercept": True, "hac_lags": 4, "small_sample": True})
     eb = native.run("linear_prediction", {"factors": [[r["lag"]] for r in te], "y": [r["y"] for r in te], "coefficients": fb["coefficients"], "intercept": True, "baseline_value": 0.0})
-    ea = native.run("linear_prediction", {"factors": [[r["lag"], r["z"], r["dr"]] for r in te], "y": [r["y"] for r in te], "coefficients": fa["coefficients"], "intercept": True, "baseline_value": 0.0})
+    ea = native.run("linear_prediction", {"factors": [[r["lag"], r["z"]] for r in te], "y": [r["y"] for r in te], "coefficients": fa["coefficients"], "intercept": True, "baseline_value": 0.0})
     fc = native.run("forecast_comparison", {
         "baseline_predictions": eb["predictions"], "baseline_residuals": eb["residuals"],
         "augmented_predictions": ea["predictions"], "augmented_residuals": ea["residuals"],
         "hac_lags": 4, "alpha": 0.05,
     })
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.2, 4.3), dpi=240)
+    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(7.6, 9.2), dpi=160)
     # Panel A: Crowding Z vs 4w WEAT forward return (Train + Holdout)
     ax1.scatter([r["z"] for r in tr], [r["y"]*100 for r in tr], s=14, alpha=0.4, color=SLATE, label="Train (2015–2023)")
     ax1.scatter([r["z"] for r in te], [r["y"]*100 for r in te], s=22, alpha=0.85, color=INDIGO, label="Holdout (2024–2025)")
     xs = [-2.5, 2.5]
     slope = fa["coefficients"][2]
-    b0 = fa["coefficients"][0]
-    ax1.plot(xs, [(b0 + slope * x)*100 for x in xs], color=ROSE, lw=2.0, label=f"HAC(4) slope β={slope:.4f} (p=0.0013)")
+    lag_mean = statistics.mean(r["lag"] for r in tr)
+    level = fa["coefficients"][0] + fa["coefficients"][1] * lag_mean
+    ax1.plot(xs, [(level + slope * x)*100 for x in xs], color=ROSE, lw=2.0, label=f"Partial slope at mean lag, β={slope:.4f} (p={fa['p_values_normal'][2]:.4f})")
     ax1.axhline(0, color=INK, lw=0.7, alpha=0.5)
     ax1.axvline(0, color=INK, lw=0.7, alpha=0.5)
     ax1.set_title("A. Managed-Money Crowding Z vs 4-Week WEAT Return")
@@ -280,7 +281,7 @@ def plot_wheat_study():
     ax2.xaxis.set_major_formatter(mdates.DateFormatter("%Y-%m"))
     ax2.legend(loc="upper left")
 
-    fig.suptitle("CFTC Wheat Crowding & Kansas Drought vs WEAT ETF (Supported Edge: RMSE -7.10%, IC +0.335)", fontsize=11, fontweight="bold", y=1.01)
+    fig.suptitle("CFTC crowding vs 4-week WEAT: RMSE −7.10% vs the lag, R² vs a zero forecast +16.2%", fontsize=11, fontweight="bold", y=1.01)
     fig.tight_layout()
     fig.savefig(OUT / "study-wheat-crowding-results.png", dpi=240, bbox_inches="tight")
     plt.close(fig)
@@ -310,7 +311,7 @@ def plot_news_polarity_study():
     fcp = native.run("forecast_comparison", {"baseline_predictions": eb["predictions"], "baseline_residuals": eb["residuals"], "augmented_predictions": ep["predictions"], "augmented_residuals": ep["residuals"], "hac_lags": 2, "alpha": 0.05})
     fcu = native.run("forecast_comparison", {"baseline_predictions": eb["predictions"], "baseline_residuals": eb["residuals"], "augmented_predictions": eu["predictions"], "augmented_residuals": eu["residuals"], "hac_lags": 2, "alpha": 0.05})
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.2, 4.3), dpi=240)
+    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(7.6, 9.2), dpi=160)
     dates_te = [_dt(r["t"]) for r in te]
     gp, gu, ap, au = [], [], 0.0, 0.0
     for rb, rp, ru in zip(eb["residuals"], ep["residuals"], eu["residuals"]):
@@ -341,11 +342,139 @@ def plot_news_polarity_study():
     ax2.set_title("B. Direct Ablation on Identical 2024–2025 Holdout")
     ax2.set_ylabel("Out-of-Sample R² vs Rate/Return Baseline (%)")
 
-    fig.suptitle("4,400 Guardian Articles vs TLT Bond ETF: Why Directional Segregation Matters", fontsize=11, fontweight="bold", y=1.01)
+    fig.suptitle("Guardian polarity vs 2-week TLT: a small relative edge, and only +4.6% R² versus predicting zero", fontsize=11, fontweight="bold", y=1.01)
     fig.tight_layout()
     fig.savefig(OUT / "study-news-polarity-results.png", dpi=240, bbox_inches="tight")
     plt.close(fig)
     print("Wrote study-news-polarity-results.png")
+
+
+def _calendar_split(study):
+    train_end = study["split"]["train_end"]
+    holdout_start = study["split"]["holdout_start"]
+    rows = study["records"]
+    training = [row for row in rows if row["event_time"] <= train_end and row["label_end"] <= holdout_start]
+    holdout = [row for row in rows if row["event_time"] >= holdout_start]
+    return training, holdout
+
+
+def _fit_pair(training, holdout, baseline, augmented, target, fit_params, hac):
+    y_train = [row[target] for row in training]
+    y_hold = [row[target] for row in holdout]
+    fits, evals = {}, {}
+    for name, fields in (("baseline", baseline), ("augmented", augmented)):
+        fit = native.run("factor_model", {**fit_params, "factors": [[row[field] for field in fields] for row in training], "y": y_train})
+        evaluation = native.run("linear_prediction", {
+            "factors": [[row[field] for field in fields] for row in holdout],
+            "y": y_hold, "coefficients": fit["coefficients"], "intercept": True, "baseline_value": 0.0,
+        })
+        fits[name] = fit
+        evals[name] = evaluation
+    comparison = native.run("forecast_comparison", {
+        "baseline_predictions": evals["baseline"]["predictions"],
+        "baseline_residuals": evals["baseline"]["residuals"],
+        "augmented_predictions": evals["augmented"]["predictions"],
+        "augmented_residuals": evals["augmented"]["residuals"],
+        "hac_lags": hac, "alpha": 0.05,
+    })
+    return fits, evals, comparison
+
+
+def plot_shipping_results():
+    study = shipping_study.build_study()
+    training, holdout = _calendar_split(study)
+    fit_params = {key: value for key, value in study["model_params"].items() if key != "method"}
+    _, evals, comparison = _fit_pair(
+        training, holdout, study["baseline_features"], study["features"], study["target"], fit_params, 4)
+    dates = [_dt(row["event_time"]) for row in study["records"]]
+    prices = [row["brent_usd_per_barrel"] for row in study["records"]]
+    holdout_start = _dt(study["split"]["holdout_start"])
+
+    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(7.6, 9.2), dpi=160)
+    ax1.plot(dates, prices, color=INK, lw=1.6, label="Weekly Brent spot (USD/barrel)")
+    ax1.axvline(holdout_start, color=ROSE, lw=1.0, ls="--", label="2024 holdout")
+    ax1.set_title("A. Brent is one spot price, not an OHLC bar")
+    ax1.set_ylabel("USD per barrel")
+    ax1.legend(loc="upper left")
+
+    gain, total = [], 0.0
+    for base, aug in zip(evals["baseline"]["residuals"], evals["augmented"]["residuals"]):
+        total += (base * base - aug * aug) * 10000.0
+        gain.append(total)
+    ax2.plot([_dt(row["event_time"]) for row in holdout], gain, color=ROSE, lw=2.0,
+             label=f"R² vs zero {comparison['augmented_r_squared_vs_zero']*100:+.2f}%")
+    ax2.axhline(0, color=INK, lw=0.8)
+    ax2.set_title("B. Adding shipping and rainfall increases 2024 holdout squared error")
+    ax2.set_ylabel("Cumulative squared-error gain (bps²)")
+    ax2.legend(loc="lower left")
+    fig.suptitle("Panama shipping does not improve a next-week Brent forecast", fontsize=12, fontweight="bold", y=1.01)
+    fig.tight_layout()
+    fig.savefig(OUT / "study-shipping-results.png", dpi=240, bbox_inches="tight")
+    plt.close(fig)
+    print("Wrote study-shipping-results.png")
+
+
+def plot_tlt_results():
+    study = bond_study.build_study()
+    training, holdout = _calendar_split(study)
+    fit_params = {key: value for key, value in study["model_params"].items() if key != "method"}
+    attr_fits, _, attr = _fit_pair(
+        training, holdout, ["change_20y_pp"], ["change_20y_pp", "change_curve_pp"], "tlt_total_return", fit_params, 0)
+    _, news_evals, news = _fit_pair(
+        training, holdout, study["baseline_features"], study["features"], study["target"], fit_params, 0)
+
+    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(7.6, 9.2), dpi=160)
+    x = [row["change_20y_pp"] for row in holdout]
+    y = [row["tlt_total_return"] * 100.0 for row in holdout]
+    ax1.scatter(x, y, s=16, color=INDIGO, alpha=0.75, label="2024 holdout sessions")
+    slope = attr_fits["baseline"]["coefficients"][1]
+    level = attr_fits["baseline"]["coefficients"][0] * 100.0
+    xs = [min(x), max(x)]
+    ax1.plot(xs, [level + slope * 100.0 * value for value in xs], color=ROSE, lw=2.0,
+             label=f"One-rate fit, R² vs zero {attr['baseline_r_squared_vs_zero']*100:.1f}%")
+    ax1.axhline(0, color=INK, lw=0.6)
+    ax1.axvline(0, color=INK, lw=0.6)
+    ax1.set_title("A. Same-session attribution: 20-year yield change and TLT return")
+    ax1.set_xlabel("Same-session 20-year yield change (percentage points)")
+    ax1.set_ylabel("Same-session TLT total return (%)")
+    ax1.legend(loc="upper right")
+
+    labels = ["Predict 0", "One-rate model", "Two-rate model"]
+    values = [0.0, attr["baseline_r_squared_vs_zero"] * 100.0, attr["augmented_r_squared_vs_zero"] * 100.0]
+    bars = ax2.bar(labels, values, color=[SLATE, TEAL, INDIGO], width=0.62)
+    for bar in bars:
+        ax2.text(bar.get_x() + bar.get_width() / 2, bar.get_height() + 0.8, f"{bar.get_height():.1f}%",
+                 ha="center", va="bottom", fontsize=8.5, fontweight="bold")
+    ax2.set_ylim(0, 110)
+    ax2.set_title("B. This describes the same session. It is not a next-session forecast")
+    ax2.set_ylabel("Holdout R² versus a zero return (%)")
+    fig.suptitle("TLT duration attribution is strong because the yield change is contemporaneous", fontsize=11, fontweight="bold", y=1.01)
+    fig.tight_layout()
+    fig.savefig(OUT / "study-tlt-attribution-results.png", dpi=240, bbox_inches="tight")
+    plt.close(fig)
+    print("Wrote study-tlt-attribution-results.png")
+
+    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(7.6, 9.2), dpi=160)
+    gain, total = [], 0.0
+    for base, aug in zip(news_evals["baseline"]["residuals"], news_evals["augmented"]["residuals"]):
+        total += (base * base - aug * aug) * 10000.0
+        gain.append(total)
+    ax1.plot([_dt(row["event_time"]) for row in holdout], gain, color=ROSE, lw=1.8, label="Statement counts minus market controls")
+    ax1.axhline(0, color=INK, lw=0.8)
+    ax1.set_title("A. Next-session statement counts do not reduce holdout squared error")
+    ax1.set_ylabel("Cumulative squared-error gain (bps²)")
+    ax1.legend(loc="lower left")
+    labels = ["Predict 0", "Market controls", "Statement counts"]
+    values = [0.0, news["baseline_r_squared_vs_zero"] * 100.0, news["augmented_r_squared_vs_zero"] * 100.0]
+    ax2.bar(labels, values, color=[SLATE, TEAL, ROSE], width=0.62)
+    ax2.axhline(0, color=INK, lw=0.8)
+    ax2.set_title("B. Both next-session models are worse than predicting a zero return")
+    ax2.set_ylabel("Holdout R² versus a zero return (%)")
+    fig.suptitle("Next-session TLT forecasts from FOMC word counts are not useful predictors", fontsize=11, fontweight="bold", y=1.01)
+    fig.tight_layout()
+    fig.savefig(OUT / "study-tlt-news-results.png", dpi=240, bbox_inches="tight")
+    plt.close(fig)
+    print("Wrote study-tlt-news-results.png")
 
 
 if __name__ == "__main__":
@@ -353,3 +482,5 @@ if __name__ == "__main__":
     plot_stocks_ta_indicators()
     plot_wheat_study()
     plot_news_polarity_study()
+    plot_shipping_results()
+    plot_tlt_results()

@@ -212,8 +212,8 @@
   "assets": [
     {
       "path": "workflow.js",
-      "bytes": 687396,
-      "sha256": "4a2495e431f42e4f27c2602605578d7442ea47e8c305247905c55a6eaa3cb24e"
+      "bytes": 690434,
+      "sha256": "00621f23bb1440768c33a30bdf771f8dfccb7a80528425308e85e58b5576300e"
     },
     {
       "path": "workflow.css",

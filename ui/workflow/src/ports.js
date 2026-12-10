@@ -109,7 +109,7 @@ export function inputPorts(node,caps,advanced=false){
  }
  // Expose ComfyUI-style typed input ports for every numeric slider parameter on parameterized nodes
  const SLIDER_OPS=new Set(['indicator','stats','ml','vision','nlp','data_op','logic','control','listener_action']);
- const INT_PARAMS=new Set(['period','fast','slow','signal','window','lag','periods','n_estimators','max_depth','hidden_units','max_iter','n_neighbors','n_clusters','n_components','nlags','max_lag','p','d','horizon','n_boot','limit','max_iterations','threshold1','threshold2','min_area','ksize','iterations','max_keypoints','n_topics','top_words','max_features','top_k','max_sentences','min_periods','hac_lags','ma_window','seed']);
+ const INT_PARAMS=new Set(['period','fast','slow','signal','window','lag','periods','n_estimators','max_depth','hidden_units','max_iter','n_neighbors','n_clusters','n_components','nlags','max_lag','p','d','q','P','D','Q','seasonal_period','horizon','n_boot','limit','max_iterations','threshold1','threshold2','min_area','ksize','iterations','max_keypoints','n_topics','top_words','max_features','top_k','max_sentences','min_periods','hac_lags','ma_window','seed']);
  if(SLIDER_OPS.has(node.operation)&&r.params&&typeof r.params==='object'&&!(node.operation==='logic'&&String(r.op||'').toLowerCase()==='constant')){
   for(const [k,v]of Object.entries(r.params)){
    if(typeof v==='number'&&Number.isFinite(v)){
@@ -147,7 +147,11 @@ export function outputPorts(node,caps,advanced=false){
   if(String(r.op||'')==='train_test_split')return [addMeta({port:'train',type:'table',label:'Train'}),addMeta({port:'test',type:'table',label:'Test'})];
   return [addMeta({port:'table',type:'table',label:'Table'})];
  }
- if(node.operation==='stats')return [addMeta({port:'result',type:'json',label:'Stats'}),...(advanced?[addMeta({port:'series',type:'series',label:'Series'})]:[])];
+ if(node.operation==='stats'){
+  const op=String(r.op||'').toLowerCase();
+  if(op==='arima'||op==='sarima')return [addMeta({port:'result',type:'json',label:'Stats'}),addMeta({port:'forecast',type:'series',label:'Forecast'}),addMeta({port:'fitted',type:'series',label:'Fitted'})];
+  return [addMeta({port:'result',type:'json',label:'Stats'}),...(advanced?[addMeta({port:'series',type:'series',label:'Series'})]:[])];
+ }
  if(node.operation==='ml'){
   const op=String(r.op||'train').toLowerCase();
   if(op==='train')return [addMeta({port:'model',type:'model',label:'Model'}),addMeta({port:'predictions',type:'series',label:'Preds'})];

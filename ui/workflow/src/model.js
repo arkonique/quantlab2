@@ -193,7 +193,8 @@ export const BUILTINS=[
  {id:'stat_ols',name:'OLS Regression',group:'Stats',topic:'Multivariate & Regression',operation:'stats',request:{op:'ols',params:{target:'',intercept:true,alpha:0.0}}},
  {id:'stat_acf',name:'ACF & PACF',group:'Stats',topic:'Time Series Econometrics',operation:'stats',request:{op:'acf_pacf',params:{nlags:20}}},
  {id:'stat_granger',name:'Granger Causality',group:'Stats',topic:'Time Series Econometrics',operation:'stats',request:{op:'granger',params:{max_lag:2}}},
- {id:'stat_arima',name:'ARIMA Forecast',group:'Stats',topic:'Time Series Econometrics',operation:'stats',request:{op:'arima',params:{p:2,d:1,horizon:10}}},
+ {id:'stat_arima',name:'ARIMA',group:'Stats',topic:'Time Series Econometrics',operation:'stats',request:{op:'arima',params:{p:1,d:1,q:1,horizon:10,intercept:true}}},
+ {id:'stat_sarima',name:'SARIMA',group:'Stats',topic:'Time Series Econometrics',operation:'stats',request:{op:'sarima',params:{p:1,d:1,q:1,seasonal_period:5,horizon:10,P:1,D:0,Q:1,intercept:true}}},
  {id:'stat_boot',name:'Bootstrap CI',group:'Stats',topic:'Summary & Distributions',operation:'stats',request:{op:'bootstrap',params:{statistic:'mean',n_boot:2000,confidence:0.95,seed:42}}},
 
  // Machine Learning & AI (OpenCV ML + LightGBM + Eigen + ONNX Runtime C++20)
@@ -247,6 +248,8 @@ export const BUILTINS=[
  {id:'display_auto',name:'Interactive Display',group:'Visualize',topic:'Interactive Displays',operation:'display',request:{view_mode:'auto',chart_type:'auto',title:'Interactive Display',options:{show_trendline:false,show_ma:false,ma_window:10,show_bands:false,show_points:false,show_grid:true,log_y:false,save_to_disk:false}}},
  {id:'display_table',name:'Interactive Table Display',group:'Visualize',topic:'Interactive Displays',operation:'display',request:{view_mode:'table',chart_type:'table',title:'Interactive Table',options:{save_to_disk:false}}},
  {id:'display_plot',name:'Interactive Plot Display',group:'Visualize',topic:'Interactive Displays',operation:'display',request:{view_mode:'chart',chart_type:'line',title:'Interactive Chart',options:{show_trendline:true,show_ma:false,ma_window:10,show_bands:false,show_points:false,show_grid:true,log_y:false,save_to_disk:false}}},
+ {id:'display_candlestick',name:'Candlestick Display',group:'Visualize',topic:'Interactive Displays',operation:'display',request:{view_mode:'chart',chart_type:'candlestick',title:'Candlestick + Volume',options:{show_trendline:false,show_ma:true,ma_window:20,show_bands:false,show_points:false,show_grid:true,log_y:false,save_to_disk:false}}},
+ {id:'display_ohlc',name:'OHLC Display',group:'Visualize',topic:'Interactive Displays',operation:'display',request:{view_mode:'chart',chart_type:'ohlc',title:'OHLC Chart',options:{show_trendline:false,show_ma:false,ma_window:20,show_bands:false,show_points:false,show_grid:true,log_y:false,save_to_disk:false}}},
  {id:'plot',name:'Chart / Map / Globe',group:'Visualize',topic:'Charts',operation:'plot',request:{name:'Research plot',spec:{schema:'quantlab2.plot.v1',dataset_id:null,records_hash:null,raw_hash:null,collection:'records',collection_path:[],type:'table',mappings:{},options:{limit:5000}}}},
 
  // Code & Custom

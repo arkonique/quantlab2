@@ -192,7 +192,8 @@ function InteractiveChart({rows,columns,numericColumns,mappings,chartType,option
     open:toNum(row?.open),
     high:toNum(row?.high),
     low:toNum(row?.low),
-    close:toNum(row?.close)
+    close:toNum(row?.close),
+    volume:toNum(row?.volume)
    });
   }
   return out;
@@ -203,8 +204,9 @@ function InteractiveChart({rows,columns,numericColumns,mappings,chartType,option
   let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity,sumY=0;
   for(const p of points){
    if(p.ix<minX)minX=p.ix;if(p.ix>maxX)maxX=p.ix;
-   const lo=chartType==='candlestick'&&p.low!==null?(logY&&p.low>0?Math.log10(p.low):p.low):p.yPlot;
-   const hi=chartType==='candlestick'&&p.high!==null?(logY&&p.high>0?Math.log10(p.high):p.high):p.yPlot;
+   const market=chartType==='candlestick'||chartType==='ohlc';
+   const lo=market&&p.low!==null?(logY&&p.low>0?Math.log10(p.low):p.low):p.yPlot;
+   const hi=market&&p.high!==null?(logY&&p.high>0?Math.log10(p.high):p.high):p.yPlot;
    if(lo<minY)minY=lo;if(hi>maxY)maxY=hi;
    sumY+=p.yPlot;
   }
@@ -218,16 +220,25 @@ function InteractiveChart({rows,columns,numericColumns,mappings,chartType,option
   return {minX,maxX,minY:minY-pad,maxY:maxY+pad,mean,std,ols:showTrend?computeOLS(points.map(p=>({ix:p.ix,y:p.yPlot}))):null,ma:showMA?computeMA(points.map(p=>({ix:p.ix,y:p.yPlot})),maWin):[]};
  },[points,chartType,logY,showBands,showTrend,showMA,maWin]);
 
- const W=compact?430:680,H=compact?220:320;
+ const marketChart=chartType==='candlestick'||chartType==='ohlc';
+ const volumeValues=chartType==='candlestick'?points.map(p=>p.volume).filter(v=>v!==null&&Number.isFinite(v)&&v>=0):[];
+ const showVolume=volumeValues.length>0;
+ const maxVol=showVolume?Math.max(...volumeValues):1;
+ const W=compact?430:680;
+ const H=marketChart?(showVolume?(compact?340:480):(compact?280:420)):(compact?220:320);
  const padL=48,padR=14,padT=14,padB=28;
  const plotW=W-padL-padR,plotH=H-padT-padB;
+ const volH=showVolume?Math.round(plotH*0.22):0;
+ const volGap=showVolume?10:0;
+ const priceH=plotH-volH-volGap;
+ const priceBottom=padT+priceH;
 
  if(!points.length||!stats){
   return <div className="wf-disp-empty-cell">No numeric values available for chart ({activeY}). Switch to Table or pick another Y column.</div>;
  }
 
  const sx=x=>padL+((x-stats.minX)/(stats.maxX-stats.minX))*plotW;
- const sy=y=>padT+plotH-((y-stats.minY)/(stats.maxY-stats.minY))*plotH;
+ const sy=y=>padT+priceH-((y-stats.minY)/(stats.maxY-stats.minY))*priceH;
  const yTicks=[0,0.25,0.5,0.75,1].map(t=>{
   const v=stats.minY+t*(stats.maxY-stats.minY);
   return {y:sy(v),label:fmtNum(logY?10**v:v)};
@@ -273,8 +284,8 @@ function InteractiveChart({rows,columns,numericColumns,mappings,chartType,option
   <div className="wf-disp-svg-host" onMouseMove={handleMove} onMouseLeave={()=>setHoverIdx(null)}>
    <svg viewBox={`0 0 ${W} ${H}`} className="wf-disp-svg" preserveAspectRatio="xMidYMid meet">
     {showGrid&&yTicks.map((t,i)=><line key={'gy'+i} x1={padL} y1={t.y} x2={W-padR} y2={t.y} stroke="rgba(148,163,184,0.16)" strokeWidth="1"/>)}
-    <line x1={padL} y1={padT} x2={padL} y2={padT+plotH} stroke="rgba(148,163,184,0.35)" strokeWidth="1"/>
-    <line x1={padL} y1={padT+plotH} x2={W-padR} y2={padT+plotH} stroke="rgba(148,163,184,0.35)" strokeWidth="1"/>
+    <line x1={padL} y1={padT} x2={padL} y2={priceBottom} stroke="rgba(148,163,184,0.35)" strokeWidth="1"/>
+    <line x1={padL} y1={priceBottom} x2={W-padR} y2={priceBottom} stroke="rgba(148,163,184,0.35)" strokeWidth="1"/>
     {yTicks.map((t,i)=><text key={'yt'+i} x={padL-5} y={t.y+3} textAnchor="end" fontSize="9.5" fill="var(--muted)">{t.label}</text>)}
     {xTicks.map((t,i)=><text key={'xt'+i} x={t.x} y={H-8} textAnchor={i===0?'start':i===xTicks.length-1?'end':'middle'} fontSize="9.5" fill="var(--muted)">{t.label}</text>)}
 
@@ -285,6 +296,14 @@ function InteractiveChart({rows,columns,numericColumns,mappings,chartType,option
 
     {chartType==='bar'||chartType==='histogram'?
      points.map((p,i)=><rect key={i} x={sx(p.ix)-barW/2} y={Math.min(sy(p.yPlot),sy(Math.max(stats.minY,0)))} width={barW} height={Math.max(1.5,Math.abs(sy(p.yPlot)-sy(Math.max(stats.minY,0))))} fill={hoverIdx===i?'#38BDF8':'#3B82F6'} opacity="0.85" rx="1.5"/>):
+     chartType==='ohlc'?
+     points.map((p,i)=>{
+      const o=p.open??p.y,c=p.close??p.y,h=p.high??Math.max(o,c),l=p.low??Math.min(o,c);
+      const col=c>=o?'#10B981':'#F43F5E';
+      const x=sx(p.ix),tick=Math.max(3,barW*0.62);
+      const yo=sy(logY&&o>0?Math.log10(o):o),yc=sy(logY&&c>0?Math.log10(c):c),yh=sy(logY&&h>0?Math.log10(h):h),yl=sy(logY&&l>0?Math.log10(l):l);
+      return <g key={i}><line x1={x} y1={yh} x2={x} y2={yl} stroke={col} strokeWidth="1.25"/><line x1={x-tick} y1={yo} x2={x} y2={yo} stroke={col} strokeWidth="1.25"/><line x1={x} y1={yc} x2={x+tick} y2={yc} stroke={col} strokeWidth="1.25"/></g>;
+     }):
      chartType==='candlestick'?
      points.map((p,i)=>{
       const o=p.open??p.y,c=p.close??p.y,h=p.high??Math.max(o,c),l=p.low??Math.min(o,c);
@@ -301,6 +320,13 @@ function InteractiveChart({rows,columns,numericColumns,mappings,chartType,option
      </>
     }
 
+    {showVolume&&points.map((p,i)=>{
+      if(!(p.volume>=0))return null;
+      const h=Math.max(1,(p.volume/maxVol)*volH);
+      const up=(p.close??p.y)>=(p.open??p.y);
+      return <rect key={'vol'+i} x={sx(p.ix)-barW/2} y={padT+plotH-h} width={barW} height={h} fill={up?'rgba(16,185,129,0.55)':'rgba(244,63,94,0.55)'}/>;
+    })}
+
     {showMA&&maPath&&<path d={maPath} fill="none" stroke="#A855F7" strokeWidth="1.6" strokeDasharray="3,2"/>}
     {showTrend&&stats.ols&&<line x1={sx(stats.minX)} y1={sy(stats.ols.slope*stats.minX+stats.ols.intercept)} x2={sx(stats.maxX)} y2={sy(stats.ols.slope*stats.maxX+stats.ols.intercept)} stroke="#F59E0B" strokeWidth="1.8" strokeDasharray="5,3"/>}
 
@@ -312,7 +338,7 @@ function InteractiveChart({rows,columns,numericColumns,mappings,chartType,option
    {hovered&&<div className="wf-disp-tooltip" style={{left:sx(hovered.ix)>W*0.62?'10px':'auto',right:sx(hovered.ix)>W*0.62?'auto':'10px'}}>
     <div><strong>{activeX}:</strong> {hovered.xLabel}</div>
     <div><strong>{activeY}:</strong> {fmtNum(hovered.y)}</div>
-    {chartType==='candlestick'&&hovered.open!=null&&<div>O:{fmtNum(hovered.open)} H:{fmtNum(hovered.high)} L:{fmtNum(hovered.low)} C:{fmtNum(hovered.close)}</div>}
+    {(chartType==='candlestick'||chartType==='ohlc')&&hovered.open!=null&&<div>O:{fmtNum(hovered.open)} H:{fmtNum(hovered.high)} L:{fmtNum(hovered.low)} C:{fmtNum(hovered.close)}{hovered.volume!=null?` V:${fmtNum(hovered.volume)}`:''}</div>}
     {showTrend&&stats.ols&&<div><strong>Trend:</strong> {fmtNum(logY?10**(stats.ols.slope*hovered.ix+stats.ols.intercept):stats.ols.slope*hovered.ix+stats.ols.intercept)}</div>}
    </div>}
   </div>
@@ -330,7 +356,8 @@ export function InteractiveDisplay({payload,request,onUpdateRequest,compact=true
  const [jsonSearch,setJsonSearch]=useState('');
 
  const mode=viewOverride||payload?.mode||(request?.view_mode&&request.view_mode!=='auto'?request.view_mode:'table');
- const chartType=(viewOverride&&['line','bar','scatter','area','candlestick'].includes(viewOverride))?viewOverride:(payload?.chart_type&&payload.chart_type!=='table'?payload.chart_type:'line');
+ const chartModes=['line','bar','scatter','area','candlestick','ohlc'];
+ const chartType=(viewOverride&&chartModes.includes(viewOverride))?viewOverride:(payload?.chart_type&&payload.chart_type!=='table'?payload.chart_type:'line');
  const options={...(payload?.options||{}),...(request?.options||{})};
 
  const handleOpt=(key,val)=>{
@@ -347,7 +374,7 @@ export function InteractiveDisplay({payload,request,onUpdateRequest,compact=true
  }
 
  const hasRows=Array.isArray(payload.rows)&&payload.rows.length>0;
- const isChartMode=['chart','line','bar','scatter','area','candlestick'].includes(mode);
+ const isChartMode=['chart','line','bar','scatter','area','candlestick','ohlc'].includes(mode);
 
  return <div className="wf-display-box nodrag nowheel" onMouseDown={e=>e.stopPropagation()}>
   <div className="wf-disp-topbar">
@@ -358,6 +385,8 @@ export function InteractiveDisplay({payload,request,onUpdateRequest,compact=true
      <button type="button" className={isChartMode&&chartType==='line'?'active':''} onClick={()=>setViewOverride('line')}>Line</button>
      <button type="button" className={isChartMode&&chartType==='bar'?'active':''} onClick={()=>setViewOverride('bar')}>Bar</button>
      <button type="button" className={isChartMode&&chartType==='scatter'?'active':''} onClick={()=>setViewOverride('scatter')}>Scatter</button>
+     <button type="button" className={isChartMode&&chartType==='candlestick'?'active':''} onClick={()=>setViewOverride('candlestick')}>Candles</button>
+     <button type="button" className={isChartMode&&chartType==='ohlc'?'active':''} onClick={()=>setViewOverride('ohlc')}>OHLC</button>
     </>}
     {payload.image_uri&&<button type="button" className={mode==='image'?'active':''} onClick={()=>setViewOverride('image')}>Image</button>}
     <button type="button" className={mode==='json'?'active':''} onClick={()=>setViewOverride('json')}>JSON</button>

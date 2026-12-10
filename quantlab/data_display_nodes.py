@@ -6,6 +6,7 @@ import csv
 import io
 import json
 import math
+import re
 from pathlib import Path
 from typing import Any
 
@@ -329,6 +330,23 @@ def _detect_columns(rows: list[dict[str, Any]]) -> tuple[list[str], list[str]]:
     return cols, numeric_cols
 
 
+_LIBRARY_PREFIX = re.compile(
+    r"^(?:TA-?Lib|C\+\+\s*20|Eigen|Boost(?:\.Math)?|LightGBM|OpenCV|ONNX(?:\s+Runtime)?|HiGHS)\b[\s,·&/+-]*",
+    re.IGNORECASE,
+)
+
+
+def chart_legend(value: Any) -> str:
+    """Drop an implementation-library prefix from a chart title or series name."""
+    label = re.sub(r"\s+", " ", str(value or "")).strip()
+    for _ in range(8):
+        nxt = _LIBRARY_PREFIX.sub("", label).strip()
+        if nxt == label:
+            break
+        label = nxt
+    return label or str(value or "").strip()
+
+
 def run_display_node(service, body: dict[str, Any]) -> dict[str, Any]:
     """Normalize any visualization or raw data input into an interactive in-workspace Display payload."""
     from . import plots as plots_mod
@@ -410,7 +428,7 @@ def run_display_node(service, body: dict[str, Any]) -> dict[str, Any]:
                 "close": c[i],
                 "volume": v[i] if i < len(v) else None,
             })
-        mappings = {"x": ["x"], "y": ["close"], "open": ["open"], "high": ["high"], "low": ["low"], "close": ["close"]}
+        mappings = {"x": ["x"], "y": ["close"], "open": ["open"], "high": ["high"], "low": ["low"], "close": ["close"], "volume": ["volume"]}
     elif isinstance(inp, dict) and (inp.get("kind") == "series" or (isinstance(inp.get("values"), list) and not isinstance(inp.get("rows"), list))):
         source_kind = "series"
         mode = "chart"
@@ -499,7 +517,7 @@ def run_display_node(service, body: dict[str, Any]) -> dict[str, Any]:
     result: dict[str, Any] = {
         "kind": "display",
         "source_kind": source_kind,
-        "title": title,
+        "title": chart_legend(title) or "Interactive Display",
         "mode": mode,
         "chart_type": chart_type,
         "plot_id": plot_id,

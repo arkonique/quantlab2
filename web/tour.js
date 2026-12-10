@@ -1,7 +1,7 @@
 'use strict';
 (() => {
   const $ = (selector, root=document) => root.querySelector(selector);
-  const state = {manifest:null,steps:[],progress:{status:'new',step_id:null,visited_step_ids:[]},visited:new Set(),loading:null,index:0,open:false,opening:false,pausing:false,completing:false,offered:false,chain:Promise.resolve(),failed:new Map(),saveError:'',highlight:null,navigation:0,offerTimer:null,manualRequest:0,manualId:null,manualDocument:null,returnFocus:null};
+  const state = {manifest:null,steps:[],progress:{status:'new',step_id:null,visited_step_ids:[]},visited:new Set(),loading:null,index:0,open:false,opening:false,pausing:false,completing:false,offered:false,chain:Promise.resolve(),failed:new Map(),saveError:'',highlight:null,navigation:0,offerTimer:null,manualRequest:0,manualId:null,manualDocument:null,returnFocus:null,pdfRequest:0,pdfDoc:null,pdfPage:1,pdfPages:0,pdfTitle:''};
   const routes = new Set(['overview','research','explorer','models','surface','rates','catalog','pricing','risk','backtest','paper','planning','fx','monitoring','experiments','settings','operations','security']);
   async function request(path, body) {
     const response=await fetch(path,{method:body===undefined?'GET':'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-QuantLab-Client':'dashboard'},...(body===undefined?{}:{body:JSON.stringify(body)})});
@@ -150,19 +150,93 @@
       const actions=element('div',undefined,'tour-help-actions');actions.append(button(state.visited.size?'Resume / revisit tour':'Start guided tour',open,'primary'),button('Manuals',()=>showManuals(),'ghost'));if(state.visited.size)actions.append(button('Restart tour',restart,'ghost'));content.append(actions);
     }catch(error){content.replaceChildren(element('p',error.message,'tour-error'),button('Retry',()=>showHelp(),'ghost'));}
   }
+  const GREEK={alpha:'α',beta:'β',gamma:'γ',delta:'δ',epsilon:'ε',varepsilon:'ε',theta:'θ',lambda:'λ',mu:'μ',nu:'ν',pi:'π',rho:'ρ',sigma:'σ',tau:'τ',phi:'φ',chi:'χ',psi:'ψ',omega:'ω',Delta:'Δ',Sigma:'Σ',Omega:'Ω',infty:'∞',times:'×',cdot:'·',pm:'±',mp:'∓',le:'≤',ge:'≥',ne:'≠',neq:'≠',to:'→',rightarrow:'→',leftarrow:'←',ln:'ln',log:'log',exp:'exp',sum:'∑',prod:'∏'};
+  function appendMath(parent, source){
+    const span=document.createElement('span');span.className='tour-math';
+    const s=String(source);let i=0;
+    const readGroup=()=>{if(s[i]!=='{')return '';i++;let depth=1,out='';while(i<s.length&&depth){const ch=s[i++];if(ch==='{'){depth++;out+='{';}else if(ch==='}'){depth--;if(depth)out+='}';}else out+=ch;}return out;};
+    while(i<s.length){
+      const ch=s[i];
+      if(ch==='\\'){
+        i++;let cmd='';while(i<s.length&&/[A-Za-z]/.test(s[i]))cmd+=s[i++];
+        if(cmd==='text'||cmd==='mathrm'||cmd==='operatorname'||cmd==='textbf')appendMath(span,readGroup());
+        else if(cmd==='frac'){const top=document.createElement('span');appendMath(top,readGroup());const bottom=document.createElement('span');appendMath(bottom,readGroup());span.append(top,document.createTextNode('/'),bottom);}
+        else if(cmd==='hat'||cmd==='tilde'||cmd==='bar')appendMath(span,readGroup()||(s[i]||''));
+        else span.append(document.createTextNode(Object.prototype.hasOwnProperty.call(GREEK,cmd)?GREEK[cmd]:cmd));
+        continue;
+      }
+      if(ch==='_'||ch==='^'){
+        i++;const tag=document.createElement(ch==='^'?'sup':'sub');
+        if(s[i]==='{')appendMath(tag,readGroup());
+        else if(s[i]==='\\'){i++;let cmd='';while(i<s.length&&/[A-Za-z]/.test(s[i]))cmd+=s[i++];tag.textContent=Object.prototype.hasOwnProperty.call(GREEK,cmd)?GREEK[cmd]:cmd;}
+        else if(s[i])tag.textContent=s[i++];
+        span.append(tag);continue;
+      }
+      if(ch!=='{'&&ch!=='}')span.append(document.createTextNode(ch));
+      i++;
+    }
+    parent.append(span);
+  }
+  function appendLink(parent, label, href){
+    if(/^(https?:\/\/|mailto:)/i.test(href)&&!/[\s<>"']/.test(href)){
+      const link=document.createElement('a');link.href=href;link.target='_blank';link.rel='noreferrer noopener';appendInline(link,label);parent.append(link);return;
+    }
+    parent.append(document.createTextNode(label));
+  }
+  function appendInline(parent, source){
+    const input=String(source);
+    const pattern=/(\*\*([^*]+)\*\*|`([^`]+)`|(?<!\*)\*([^*\n]+)\*(?!\*)|\[([^\]]+)\]\(([^)\s]+)\)|\$([^$\n]+)\$)/g;
+    let last=0,match;
+    while((match=pattern.exec(input))){
+      if(match.index>last)parent.append(document.createTextNode(input.slice(last,match.index)));
+      if(match[2]!==undefined){const strong=document.createElement('strong');strong.textContent=match[2];parent.append(strong);}
+      else if(match[3]!==undefined){const code=document.createElement('code');code.textContent=match[3];parent.append(code);}
+      else if(match[4]!==undefined){const em=document.createElement('em');em.textContent=match[4];parent.append(em);}
+      else if(match[5]!==undefined)appendLink(parent,match[5],match[6]);
+      else if(match[7]!==undefined)appendMath(parent,match[7]);
+      last=match.index+match[0].length;
+    }
+    if(last<input.length)parent.append(document.createTextNode(input.slice(last)));
+  }
+  function rich(tag, source, className){
+    const node=document.createElement(tag);if(className)node.className=className;appendInline(node,source);return node;
+  }
+  function manualImage(alt, target){
+    const figure=document.createElement('figure');figure.className='tour-manual-figure';
+    const name=/^images\/([A-Za-z0-9][A-Za-z0-9_.-]{0,127})$/.exec(String(target).trim());
+    if(!name){figure.append(element('p','Bundled image path is not available.','small-text muted'));return figure;}
+    const img=document.createElement('img');img.alt=alt||name[1];img.src='/api/manual-images/'+encodeURIComponent(name[1]);figure.append(img);
+    if(alt)figure.append(element('figcaption',alt));return figure;
+  }
+  function markdownTable(rows){
+    const parsed=rows.map(line=>line.trim().replace(/^\|/,'').replace(/\|$/,'').split('|').map(cell=>cell.trim()));
+    const bodyRows=parsed.filter(cells=>!cells.every(cell=>/^:?-{3,}:?$/.test(cell.replace(/\s/g,''))));
+    const table=document.createElement('table');table.className='tour-manual-table';
+    if(!bodyRows.length)return table;
+    const head=document.createElement('thead'),body=document.createElement('tbody');
+    bodyRows.forEach((cells,index)=>{
+      const tr=document.createElement('tr');
+      cells.forEach(cell=>{const td=document.createElement(index===0?'th':'td');appendInline(td,cell);tr.append(td);});
+      (index===0?head:body).append(tr);
+    });
+    table.append(head,body);return table;
+  }
   function markdown(documentText) {
     const fragment=document.createDocumentFragment(),lines=String(documentText).split(/\r?\n/);let paragraph=[],code=null,list=null,table=[];
-    const flush=()=>{if(paragraph.length){fragment.append(element('p',paragraph.join(' ')));paragraph=[];}list=null;};
-    const flushTable=()=>{if(table.length){fragment.append(element('pre',table.join('\n'),'tour-manual-table'));table=[];}};
+    const flush=()=>{if(paragraph.length){fragment.append(rich('p',paragraph.join(' ')));paragraph=[];}list=null;};
+    const flushTable=()=>{if(table.length){fragment.append(markdownTable(table));table=[];}};
     for(const line of lines){
       if(/^\s*```/.test(line)){flush();flushTable();if(code){fragment.append(element('pre',code.join('\n'),'tour-manual-code'));code=null;}else code=[];continue;}
       if(code){code.push(line);continue;}
       if(/^\s*\|.*\|\s*$/.test(line)){flush();table.push(line);continue;}flushTable();
+      const image=/^\s*!\[([^\]]*)\]\(([^)]+)\)\s*$/.exec(line);
       const heading=/^(#{1,6})\s+(.+)$/.exec(line),bullet=/^\s*(?:[-*+]\s+|\d+[.)]\s+)(.+)$/.exec(line);
-      if(heading){flush();fragment.append(element('h'+Math.min(heading[1].length+1,6),heading[2]));}
-      else if(bullet){if(paragraph.length){fragment.append(element('p',paragraph.join(' ')));paragraph=[];}if(!list){list=element(/^\s*\d/.test(line)?'ol':'ul');fragment.append(list);}list.append(element('li',bullet[1]));}
+      if(image){flush();fragment.append(manualImage(image[1],image[2]));}
+      else if(/^---+\s*$/.test(line)||/^\*\*\*+\s*$/.test(line)){flush();fragment.append(document.createElement('hr'));}
+      else if(heading){flush();fragment.append(rich('h'+Math.min(heading[1].length+1,6),heading[2]));}
+      else if(bullet){if(paragraph.length){fragment.append(rich('p',paragraph.join(' ')));paragraph=[];}if(!list){list=element(/^\s*\d/.test(line)?'ol':'ul');fragment.append(list);}list.append(rich('li',bullet[1]));}
       else if(!line.trim()){flush();}
-      else if(/^>\s?/.test(line)){flush();fragment.append(element('blockquote',line.replace(/^>\s?/,'')));}
+      else if(/^>\s?/.test(line)){flush();fragment.append(rich('blockquote',line.replace(/^>\s?/,'')));}
       else{list=null;paragraph.push(line);}
     }
     flush();flushTable();if(code)fragment.append(element('pre',code.join('\n'),'tour-manual-code'));return fragment;
@@ -176,10 +250,60 @@
     try{const value=await request('/api/manuals/'+encodeURIComponent(id));if(version!==state.manualRequest||state.manualId!==id)return;state.manualDocument=value;content.replaceChildren(element('h2',value.title),markdown(value.markdown));$('#tour-manual-download').disabled=false;content.scrollTop=0;content.focus({preventScroll:true});}
     catch(error){if(version===state.manualRequest)content.replaceChildren(element('p',error.message,'tour-error'),button('Retry',()=>readManual(id),'ghost'));}
   }
+  let pdfjsLoading=null;
+  function ensurePdfJs(){
+    if(window.pdfjsLib)return Promise.resolve(window.pdfjsLib);
+    if(pdfjsLoading)return pdfjsLoading;
+    pdfjsLoading=new Promise((resolve,reject)=>{
+      const script=document.createElement('script');script.src='/vendor/pdfjs/3.11.174/pdf.min.js';
+      script.onload=()=>{if(!window.pdfjsLib){reject(Error('The PDF renderer did not load.'));return;}window.pdfjsLib.GlobalWorkerOptions.workerSrc='/vendor/pdfjs/3.11.174/pdf.worker.min.js';resolve(window.pdfjsLib);};
+      script.onerror=()=>reject(Error('The PDF renderer did not load.'));
+      document.head.append(script);
+    }).catch(error=>{pdfjsLoading=null;throw error;});
+    return pdfjsLoading;
+  }
+  function pdfStatus(text){const node=$('#tour-pdf-status');if(node)node.textContent=text;const prev=$('#tour-pdf-prev'),next=$('#tour-pdf-next');if(prev)prev.disabled=state.pdfPage<=1;if(next)next.disabled=!state.pdfPages||state.pdfPage>=state.pdfPages;}
+  async function renderPdfPage(){
+    const version=state.pdfRequest,doc=state.pdfDoc,canvas=$('#tour-pdf-canvas');if(!doc||!canvas)return;
+    pdfStatus(state.pdfTitle+' · page '+state.pdfPage+' of '+state.pdfPages);
+    try{
+      const page=await doc.getPage(state.pdfPage);if(version!==state.pdfRequest)return;
+      const base=page.getViewport({scale:1}),width=Math.max(280,Math.floor(($('#tour-pdf-view')?.clientWidth||base.width)-2));
+      const viewport=page.getViewport({scale:width/base.width}),ratio=window.devicePixelRatio||1;
+      canvas.width=Math.floor(viewport.width*ratio);canvas.height=Math.floor(viewport.height*ratio);canvas.style.width=Math.floor(viewport.width)+'px';canvas.style.height=Math.floor(viewport.height)+'px';
+      const context=canvas.getContext('2d');context.setTransform(1,0,0,1,0,0);context.clearRect(0,0,canvas.width,canvas.height);
+      await page.render({canvasContext:context,viewport,transform:ratio===1?null:[ratio,0,0,ratio,0,0]}).promise;
+      if(version===state.pdfRequest)pdfStatus(state.pdfTitle+' · page '+state.pdfPage+' of '+state.pdfPages);
+    }catch(error){if(version===state.pdfRequest)pdfStatus(error.message||'This page could not be drawn.');}
+  }
+  function stepPdf(delta){if(!state.pdfDoc)return;const page=Math.min(state.pdfPages,Math.max(1,state.pdfPage+delta));if(page===state.pdfPage)return;state.pdfPage=page;renderPdfPage();}
+  async function openPdfManual(entry){
+    const version=++state.pdfRequest;state.pdfTitle=entry.title||entry.filename||'PDF manual';state.pdfPage=1;state.pdfPages=0;pdfStatus('Opening '+state.pdfTitle+'…');
+    for(const node of $('#tour-pdf-list').querySelectorAll('button'))node.setAttribute('aria-current',String(node.dataset.pdfId===entry.id));
+    try{
+      const response=await fetch(entry.url,{credentials:'same-origin'});if(!response.ok)throw Error('PDF is unavailable; repair the application installation.');
+      const data=await response.arrayBuffer();if(version!==state.pdfRequest)return;
+      const lib=await ensurePdfJs();if(version!==state.pdfRequest)return;
+      const options={data,standardFontDataUrl:'/vendor/pdfjs/3.11.174/standard_fonts/',disableRange:true,disableStream:true};
+      let doc;try{doc=await lib.getDocument(options).promise;}catch{doc=await lib.getDocument({...options,disableWorker:true}).promise;}
+      if(version!==state.pdfRequest){doc.destroy?.();return;}
+      state.pdfDoc?.destroy?.();state.pdfDoc=doc;state.pdfPages=doc.numPages;state.pdfPage=1;await renderPdfPage();
+    }catch(error){if(version===state.pdfRequest)pdfStatus(error.message||'The PDF could not be opened.');}
+  }
   async function showPDFManuals(){
-    closeModal('#tour-manuals');let dialog=$('#tour-pdfs');if(!dialog){dialog=makeDialog('tour-pdfs','Illustrated PDF manuals');dialog.append(element('p','Open a downloaded PDF on your other screen while you work in QuantLab2.','small-text muted'));const list=element('div',undefined,'tour-manual-index');list.id='tour-pdf-list';dialog.append(list,button('Close',()=>dialog.close(),'primary'));}
+    closeModal('#tour-manuals');let dialog=$('#tour-pdfs');
+    if(!dialog){
+      dialog=makeDialog('tour-pdfs','Illustrated PDF manuals');dialog.classList.add('tour-pdf-dialog');
+      dialog.append(element('p','Read a PDF manual here. The page stays inside QuantLab2.','small-text muted'));
+      const layout=element('div',undefined,'tour-pdf-layout'),list=element('div',undefined,'tour-manual-index');list.id='tour-pdf-list';
+      const view=element('div',undefined,'tour-pdf-view');view.id='tour-pdf-view';const canvas=document.createElement('canvas');canvas.id='tour-pdf-canvas';
+      const nav=element('div',undefined,'tour-pdf-nav'),prev=button('Previous page',()=>stepPdf(-1),'ghost'),next=button('Next page',()=>stepPdf(1),'ghost'),status=element('p','Choose a manual.','small-text muted');
+      prev.id='tour-pdf-prev';next.id='tour-pdf-next';status.id='tour-pdf-status';prev.disabled=true;next.disabled=true;nav.append(prev,status,next);view.append(canvas,nav);layout.append(list,view);
+      dialog.append(layout,button('Close',()=>dialog.close(),'primary'));
+      dialog.addEventListener('close',()=>{state.pdfRequest++;state.pdfDoc?.destroy?.();state.pdfDoc=null;state.pdfPages=0;});
+    }
     if(!dialog.open)dialog.showModal();const list=$('#tour-pdf-list');list.replaceChildren(element('p','Loading PDFs…'));
-    try{const entries=await request('/api/manual-pdfs');list.replaceChildren();for(const entry of entries){const control=button(entry.title,async()=>{control.disabled=true;try{const response=await fetch(entry.url,{credentials:'same-origin'});if(!response.ok)throw Error('PDF is unavailable; repair the application installation.');const blob=await response.blob(),url=URL.createObjectURL(blob),link=element('a');link.href=url;link.download=entry.filename;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);}catch(error){list.append(element('p',error.message,'tour-error'));}finally{control.disabled=false;}},'ghost');control.disabled=!entry.available;if(!entry.available)control.textContent+=' · unavailable';list.append(control);}}
+    try{const entries=await request('/api/manual-pdfs');list.replaceChildren();for(const entry of entries){const control=button(entry.title,()=>openPdfManual(entry),'ghost');control.dataset.pdfId=entry.id;control.disabled=!entry.available;if(!entry.available)control.textContent+=' · unavailable';list.append(control);}}
     catch(error){list.replaceChildren(element('p',error.message,'tour-error'));}
   }
   async function showManuals(id) {
