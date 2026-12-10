@@ -59,32 +59,59 @@ def _study(identifier):
     return study
 
 
+_WORKFLOW_NAMES = {
+    "tlt_news": ["Rate attribution", "News prediction", "Review original Fed statements", "C++20 TA-Lib, Crossover & NLP"],
+    "wheat_positioning": ["CFTC wheat crowding prediction", "Purged nested Ridge walk-forward", "C++20 TA-Lib, Boolean Gate & LightGBM"],
+    "news_treasury_polarity": ["Segregated macro-news polarity prediction", "Unsegregated keyword-count control", "Review Guardian news polarity", "C++20 NLP, TA-Lib & LightGBM"],
+    "ta_beginner_crossover_disproved": ["Short-term moving average, RSI, and MACD test", "Purged nested Ridge walk-forward", "C++20 TA-Lib EMA, RSI, and MACD"],
+    "ta_multi_indicator_stock_edge": ["6-Indicator Pure TA stock selection", "Purged nested Ridge walk-forward", "Strictly non-overlapping quarterly test", "C++20 Multi-Indicator TA-Lib & LightGBM"],
+    "shipping_brent": ["Shipping return prediction", "C++20 TA-Lib, Crossover & LightGBM"],
+}
+_INVENTORY_CACHE = {"stamp": None, "payload": None}
+
+
 def inventory():
+    """List bundled studies from the saved workflow files.
+
+    Rebuilding each study from its raw inputs takes several seconds and blocked
+    the study picker. Install still rebuilds and checks the file against that code.
+    """
+    stamp = []
+    for identifier in BUILDERS:
+        path = DIRECTORY / "workflows" / (identifier + ".study.json")
+        if path.is_file():
+            stat = path.stat()
+            stamp.append((str(path), stat.st_mtime_ns, stat.st_size))
+        else:
+            stamp.append((str(path), None, None))
+    stamp = tuple(stamp)
+    if _INVENTORY_CACHE["stamp"] == stamp and _INVENTORY_CACHE["payload"] is not None:
+        return deepcopy(_INVENTORY_CACHE["payload"])
     examples = []
     for identifier in BUILDERS:
-        try:
-            study = _study(identifier)
-            workflow_names = (
-                ["Rate attribution", "News prediction", "Review original Fed statements", "C++20 TA-Lib, Crossover & NLP"] if identifier == "tlt_news"
-                else ["CFTC wheat crowding prediction", "Purged nested Ridge walk-forward", "C++20 TA-Lib, Boolean Gate & LightGBM"] if identifier == "wheat_positioning"
-                else ["Segregated macro-news polarity prediction", "Unsegregated keyword-count control", "Review Guardian news polarity", "C++20 NLP, TA-Lib & LightGBM"] if identifier == "news_treasury_polarity"
-                else ["Short-term moving average, RSI, and MACD test", "Purged nested Ridge walk-forward", "C++20 TA-Lib EMA, RSI, and MACD"] if identifier == "ta_beginner_crossover_disproved"
-                else ["6-Indicator Pure TA stock selection", "Purged nested Ridge walk-forward", "Strictly non-overlapping quarterly test", "C++20 Multi-Indicator TA-Lib & LightGBM"] if identifier == "ta_multi_indicator_stock_edge"
-                else ["Shipping return prediction", "C++20 TA-Lib, Crossover & LightGBM"]
-            )
-            examples.append({"id": identifier, "name": study["name"], "question": study["question"],
-                "summary": "Real retained observations with chronological holdout tests and native C++20 TA-Lib, Logic, ML, and NLP graphs.",
-                "sources": [{"name": source["name"], "source_id": source["source_id"],
-                             "role": ROLES[source["key"]]}
-                            for source in study["sources"]],
-                "limitations": ["Uses revised historical observations. Results are retrospective; original historical availability is not established.",
-                                "The manual records the source coverage, price conventions and measured outcome of each test."],
-                "install_mode": "bundled_retained", "available": True,
-                "workflow_names": workflow_names,
-                "requirements": ["Built C++20 engine (quantlab-core.exe)"]})
-        except FileNotFoundError:
+        path = DIRECTORY / "workflows" / (identifier + ".study.json")
+        if not path.is_file():
             continue
-    return {"schema": "quantlab2.bundled-studies.v1", "examples": examples}
+        document = json.loads(path.read_text(encoding="utf-8"))
+        study = document.get("study") if isinstance(document, dict) else None
+        if not isinstance(study, dict) or study.get("id") != identifier or not isinstance(study.get("sources"), list):
+            raise ValueError("Bundled study list could not be read from " + path.name)
+        if identifier not in _WORKFLOW_NAMES:
+            raise ValueError("Bundled study workflows are not listed for " + identifier)
+        examples.append({"id": identifier, "name": study["name"], "question": study["question"],
+            "summary": "Real retained observations with chronological holdout tests and native C++20 TA-Lib, Logic, ML, and NLP graphs.",
+            "sources": [{"name": source["name"], "source_id": source["source_id"],
+                         "role": ROLES[source["key"]]}
+                        for source in study["sources"]],
+            "limitations": ["Uses revised historical observations. Results are retrospective; original historical availability is not established.",
+                            "The manual records the source coverage, price conventions and measured outcome of each test."],
+            "install_mode": "bundled_retained", "available": True,
+            "workflow_names": list(_WORKFLOW_NAMES[identifier]),
+            "requirements": ["Built C++20 engine (quantlab-core.exe)"]})
+    payload = {"schema": "quantlab2.bundled-studies.v1", "examples": examples}
+    _INVENTORY_CACHE["stamp"] = stamp
+    _INVENTORY_CACHE["payload"] = payload
+    return deepcopy(payload)
 
 
 def recipe(study):
