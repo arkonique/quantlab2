@@ -12,7 +12,8 @@ export const portName=port=>({
  script_id:'Run',experiment_id:'Model',result:'Result',signal:'Signal',
  boolean:'Bool',triggered:'Triggered',output:'Output',outputs:'Outputs',
  train:'Train',test:'Test',detections:'Detections',predictions:'Predictions',
- plot_id:'Plot',plot:'Plot',preview_id:'Preview',preview_hash:'Preview hash'
+ plot_id:'Plot',plot:'Plot',preview_id:'Preview',preview_hash:'Preview hash',
+ input:'Input',display:'Display'
 }[port]||port.replace(/^params\./,'').replace(/^research_selection\./,'').replace(/_/g,' '));
 
 export function inputPorts(node,caps,advanced=false){
@@ -99,6 +100,23 @@ export function inputPorts(node,caps,advanced=false){
   if(act==='threshold_trigger')add('value','series','Series / Value');
   else {add('condition','boolean','Condition');add('value','any','Payload');}
  }
+ if(node.operation==='data_value'){
+  const dt=r.data_type||r.params?.data_type||'number';
+  add('value',dt,portMeta(dt).label);
+ }
+ if(node.operation==='display'){
+  add('input','any','Viz / Data');
+ }
+ // Expose ComfyUI-style typed input ports for every numeric slider parameter on parameterized nodes
+ const SLIDER_OPS=new Set(['indicator','stats','ml','vision','nlp','data_op','logic','control','listener_action']);
+ const INT_PARAMS=new Set(['period','fast','slow','signal','window','lag','periods','n_estimators','max_depth','hidden_units','max_iter','n_neighbors','n_clusters','n_components','nlags','max_lag','p','d','horizon','n_boot','limit','max_iterations','threshold1','threshold2','min_area','ksize','iterations','max_keypoints','n_topics','top_words','max_features','top_k','max_sentences','min_periods','hac_lags','ma_window','seed']);
+ if(SLIDER_OPS.has(node.operation)&&r.params&&typeof r.params==='object'&&!(node.operation==='logic'&&String(r.op||'').toLowerCase()==='constant')){
+  for(const [k,v]of Object.entries(r.params)){
+   if(typeof v==='number'&&Number.isFinite(v)){
+    add('params.'+k,INT_PARAMS.has(k)?'integer':'number',title(k));
+   }
+  }
+ }
  return output;
 }
 
@@ -139,6 +157,13 @@ export function outputPorts(node,caps,advanced=false){
  if(node.operation==='vision')return [addMeta({port:'image',type:'image',label:'Image'}),addMeta({port:'detections',type:'array',label:'Detections'}),...(advanced?[addMeta({port:'result',type:'json',label:'Metadata'})]:[])];
  if(node.operation==='nlp')return [addMeta({port:'result',type:'json',label:'Result'})];
  if(node.operation==='listener_action')return [addMeta({port:'signal',type:'signal',label:'Signal'}),addMeta({port:'triggered',type:'boolean',label:'Triggered'})];
+ if(node.operation==='data_value'){
+  const dt=r.data_type||r.params?.data_type||'number';
+  return [addMeta({port:'value',type:dt,label:portMeta(dt).label})];
+ }
+ if(node.operation==='display'){
+  return [addMeta({port:'display',type:'plot',label:'Display'})];
+ }
 
  const descriptors=caps.operations?.[node.operation]?.outputs||{};
  let ports=Object.entries(descriptors).map(([port,info])=>addMeta({port,...info,label:portName(port)}));

@@ -171,7 +171,7 @@ class V2CppWorkbenchTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as td:
             svc = Service(Path(td))
-            ds = svc.store.save_dataset({"source_id": "local_test", "name": "Demo", "records": rows}, {"demo": True})
+            ds = svc.store.save_dataset({"source_id": "local_test", "raw": {"demo": True}, "records": rows}, "Demo")
             graph = {
                 "schema": "quantlab2.research-graph.v1",
                 "name": "Node Listener Verification",
@@ -212,6 +212,65 @@ class V2CppWorkbenchTests(unittest.TestCase):
             }
             with self.assertRaises(ValueError):
                 research_graphs.validate_graph(bad)
+
+            # Verify Plot node save_to_disk option (both line chart & table visualization)
+            p_no_save = svc.plots({"name": "Display Only Line", "spec": {
+                "schema": "quantlab2.plot.v1", "dataset_id": ds["id"], "records_hash": ds["records_hash"],
+                "collection": "records", "collection_path": [], "type": "line",
+                "mappings": {"x": ["date"], "y": ["close"]}, "options": {"save_to_disk": False}}})
+            self.assertNotIn("exported_files", p_no_save)
+            p_saved = svc.plots({"name": "Saved Table Viz", "spec": {
+                "schema": "quantlab2.plot.v1", "dataset_id": ds["id"], "records_hash": ds["records_hash"],
+                "collection": "records", "collection_path": [], "type": "table",
+                "mappings": {}, "options": {"save_to_disk": True, "export_filename": "my_table_viz"}}})
+            self.assertEqual(len(p_saved.get("exported_files", [])), 3)
+            for fpath in p_saved["exported_files"]:
+                self.assertTrue(Path(fpath).is_file())
+            self.assertTrue(any(f.endswith(".svg") for f in p_saved["exported_files"]))
+            self.assertTrue(any(f.endswith(".csv") for f in p_saved["exported_files"]))
+            self.assertTrue(any(f.endswith(".json") for f in p_saved["exported_files"]))
+
+            # Verify Typed Data Nodes (matching dynamic ports), ComfyUI slider-param wiring, and Interactive Display Nodes
+            dv_graph = {
+                "schema": "quantlab2.research-graph.v1",
+                "name": "Typed Data, Slider Port & Display Verification",
+                "nodes": [
+                    {"id": "src", "operation": "dataset", "request": {"dataset_id": ds["id"]}},
+                    {"id": "ext", "operation": "logic", "request": {"op": "series_extract", "params": {"column": "close", "timestamp_column": "date"}}},
+                    {"id": "p_var", "operation": "data_value", "request": {"data_type": "integer", "literal": 5, "file_path": ""}},
+                    {"id": "p_pass", "operation": "data_value", "request": {"data_type": "integer", "literal": 99, "file_path": ""}},
+                    {"id": "ema_n", "operation": "indicator", "request": {"indicator": "ema", "params": {"period": 20}}},
+                    {"id": "disp_s", "operation": "display", "request": {"view_mode": "chart", "chart_type": "line", "title": "Live EMA", "options": {"show_trendline": True}}},
+                    {"id": "tbl_var", "operation": "data_value", "request": {"data_type": "table", "inline_text": "sym,px\nAAPL,210.5\nMSFT,420.0", "file_path": ""}},
+                    {"id": "disp_t", "operation": "display", "request": {"view_mode": "table", "title": "CSV Table Display", "options": {"save_to_disk": True, "export_filename": "disp_csv"}}},
+                ],
+                "edges": [
+                    {"from": {"node": "src", "port": "dataset"}, "to": {"node": "ext", "port": "table"}},
+                    {"from": {"node": "p_var", "port": "value"}, "to": {"node": "p_pass", "port": "value"}},
+                    {"from": {"node": "ext", "port": "series"}, "to": {"node": "ema_n", "port": "series"}},
+                    {"from": {"node": "p_pass", "port": "value"}, "to": {"node": "ema_n", "port": "params.period"}},
+                    {"from": {"node": "ema_n", "port": "series"}, "to": {"node": "disp_s", "port": "input"}},
+                    {"from": {"node": "tbl_var", "port": "value"}, "to": {"node": "disp_t", "port": "input"}},
+                ],
+            }
+            saved_dv = svc.research_graphs(dv_graph)
+            dv_run = svc.graph_run({
+                "graph_id": saved_dv["receipt"]["graph_id"],
+                "revision": saved_dv["receipt"]["revision"],
+                "expected_receipt_hash": saved_dv["receipt"]["receipt_hash"],
+            })
+            self.assertEqual(dv_run["status"], "completed")
+            pass_out = svc.workflow_step_output(dv_run["workflow_id"], "p_pass")["payload"]
+            self.assertEqual(pass_out["value"], 5)
+            self.assertEqual(pass_out["source"], "wire")
+            disp_s_out = svc.workflow_step_output(dv_run["workflow_id"], "disp_s")["payload"]
+            self.assertEqual(disp_s_out["kind"], "display")
+            self.assertEqual(disp_s_out["mode"], "chart")
+            self.assertEqual(disp_s_out["row_count"], 25)
+            disp_t_out = svc.workflow_step_output(dv_run["workflow_id"], "disp_t")["payload"]
+            self.assertEqual(disp_t_out["mode"], "table")
+            self.assertEqual(disp_t_out["row_count"], 2)
+            self.assertEqual(len(disp_t_out.get("exported_files", [])), 3)
 
 
 if __name__ == "__main__":

@@ -1322,6 +1322,25 @@ class Service:
         from . import listener_nodes
         return listener_nodes.run_listener_action(self, body)
 
+    def run_data_value_step(self, body):
+        from . import data_display_nodes
+        return data_display_nodes.run_data_value_node(self, body)
+
+    def run_display_step(self, body):
+        from . import data_display_nodes
+        return data_display_nodes.run_display_node(self, body)
+
+    def workflow_step_output(self, workflow_id, step_id):
+        from .research_workflows import get as get_workflow, _original_result
+        wf = get_workflow(self.store, workflow_id)
+        step = next((s for s in wf.get("steps") or [] if s.get("step_id") == step_id), None)
+        if step is None:
+            raise KeyError("Workflow step not found")
+        if step.get("status") != "completed" or not step.get("output"):
+            return {"step_id": step_id, "operation": step.get("operation"), "status": step.get("status"), "payload": None}
+        payload = _original_result(self.store, step["operation"], step["output"])
+        return {"step_id": step_id, "operation": step["operation"], "status": step["status"], "payload": payload}
+
     def listeners_overview(self):
         from . import listeners
         return listeners.overview(self.store.home)

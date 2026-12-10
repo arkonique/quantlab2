@@ -13,10 +13,10 @@ Keep registry credentials outside the repository and scripts. With an authorized
 source configured, retrieve the exact version:
 
 ```powershell
-nuget install QuantLab2.Windows -Version 2.9.3 -Source https://nuget.pkg.github.com/arkonique/index.json -OutputDirectory packages
+nuget install QuantLab2.Windows -Version 2.9.4 -Source https://nuget.pkg.github.com/arkonique/index.json -OutputDirectory packages
 ```
 
-Open `packages/QuantLab2.Windows.2.9.3/tools/QuantLab2/README.md` and use the
+Open `packages/QuantLab2.Windows.2.9.4/tools/QuantLab2/README.md` and use the
 included Windows installer/launcher instructions. A supported 64-bit Python and
 WebView2 Runtime are required; optional pinned solvers and the optional managed IBKR Gateway are set up by
 the explicit application installer. IBKR setup includes private Java and a

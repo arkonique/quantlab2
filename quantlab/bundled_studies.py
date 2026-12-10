@@ -265,10 +265,12 @@ def _v2_analysis_recipe(identifier, study):
     if identifier == "shipping_brent":
         node("brent_series", "logic", {"op": "series_extract", "params": {"column": "brent_usd_per_barrel", "timestamp_column": "event_time"}}, "Extract Brent Spot Series", 310, 420)
         edge("oil", "dataset", "brent_series", "table")
+        node("var_fast_w", "data_value", {"data_type": "integer", "literal": 6, "file_path": ""}, "Fast EMA Period (Int)", 310, 260)
         node("ema_fast", "indicator", {"indicator": "ema", "params": {"period": 6}}, "TA-Lib EMA (6w)", 620, 320)
         node("ema_slow", "indicator", {"indicator": "ema", "params": {"period": 16}}, "TA-Lib EMA (16w)", 620, 480)
         node("rsi_14", "indicator", {"indicator": "rsi", "params": {"period": 14}}, "TA-Lib RSI (14w)", 620, 640)
         edge("brent_series", "series", "ema_fast", "series")
+        edge("var_fast_w", "value", "ema_fast", "params.period")
         edge("brent_series", "series", "ema_slow", "series")
         edge("brent_series", "series", "rsi_14", "series")
         node("cross_up", "logic", {"op": "crosses_above", "params": {}}, "EMA 6 Crosses Above EMA 16", 940, 380)
@@ -278,6 +280,8 @@ def _v2_analysis_recipe(identifier, study):
         edge("rsi_14", "series", "brent_stats", "series")
         node("log_cross", "listener_action", {"action": "log_event", "params": {"label": "Brent EMA Crossover", "message": "EMA(6) crossed above EMA(16) on retained Brent series"}}, "Log Crossover Signal", 1260, 380)
         edge("cross_up", "boolean", "log_cross", "condition")
+        node("disp_brent", "display", {"view_mode": "chart", "chart_type": "line", "title": "Brent EMA(6w) Interactive Chart", "options": {"show_trendline": True, "show_ma": False, "show_grid": True}}, "Display Brent EMA", 1260, 560)
+        edge("ema_fast", "series", "disp_brent", "input")
         node("split", "data_op", {"op": "train_test_split", "params": {"test_ratio": 0.3, "shuffle": False}}, "Chronological 70/30 Split", x0, 60)
         edge(previous, "dataset", "split", "table")
         node("lgbm_fit", "ml", {"op": "train", "params": {"algorithm": "lightgbm_regressor", "n_estimators": 40, "max_depth": 3,
@@ -286,16 +290,20 @@ def _v2_analysis_recipe(identifier, study):
         node("lgbm_pred", "ml", {"op": "predict", "params": {}}, "Predict Holdout (C++20)", x0 + 620, 60)
         edge("lgbm_fit", "model", "lgbm_pred", "model")
         edge("split", "test", "lgbm_pred", "table")
+        node("disp_preds", "display", {"view_mode": "chart", "chart_type": "line", "title": "Brent Holdout Predictions", "options": {"show_trendline": True, "show_grid": True}}, "Display Holdout Preds", x0 + 930, 60)
+        edge("lgbm_pred", "series", "disp_preds", "input")
         name = "Panama Brent · C++20 TA-Lib, Crossover & LightGBM"
-        hyp = "Native C++20 v2 workflow combining TA-Lib EMA/RSI, crossover logic, Boost.Math statistics, and LightGBM regression on retained shipping, weather, and Brent data."
+        hyp = "Native C++20 v2 workflow combining typed Data variables, TA-Lib EMA/RSI, crossover logic, Boost.Math statistics, LightGBM regression, and live interactive Display nodes on retained shipping, weather, and Brent data."
 
     elif identifier == "tlt_news":
         node("tlt_series", "logic", {"op": "series_extract", "params": {"column": "tlt_close", "timestamp_column": "event_time"}}, "Extract TLT Close Series", 310, 480)
         edge("prices", "dataset", "tlt_series", "table")
+        node("var_ema_fast", "data_value", {"data_type": "integer", "literal": 12, "file_path": ""}, "Fast EMA Period (Int)", 310, 320)
         node("ema_12", "indicator", {"indicator": "ema", "params": {"period": 12}}, "TA-Lib EMA (12d)", 620, 380)
         node("ema_26", "indicator", {"indicator": "ema", "params": {"period": 26}}, "TA-Lib EMA (26d)", 620, 530)
         node("rsi_14", "indicator", {"indicator": "rsi", "params": {"period": 14}}, "TA-Lib RSI (14d)", 620, 680)
         edge("tlt_series", "series", "ema_12", "series")
+        edge("var_ema_fast", "value", "ema_12", "params.period")
         edge("tlt_series", "series", "ema_26", "series")
         edge("tlt_series", "series", "rsi_14", "series")
         node("cross_dn", "logic", {"op": "crosses_below", "params": {}}, "EMA 12 Crosses Below EMA 26", 940, 440)
@@ -311,16 +319,20 @@ def _v2_analysis_recipe(identifier, study):
         node("fomc_docs", "dataset", {"dataset_id": "@news_documents"}, "24 Original FOMC Statements", 0, 780)
         node("fomc_tfidf", "nlp", {"op": "tfidf", "params": {"text_column": "text", "max_features": 120, "top_k": 10}}, "Eigen TF-IDF Keywords (C++20)", 360, 780)
         edge("fomc_docs", "dataset", "fomc_tfidf", "table")
+        node("disp_tlt", "display", {"view_mode": "chart", "chart_type": "line", "title": "TLT Close Interactive Chart", "options": {"show_trendline": True, "show_ma": True, "ma_window": 12, "show_grid": True}}, "Display TLT Series", 1250, 680)
+        edge("tlt_series", "series", "disp_tlt", "input")
         name = "TLT & FOMC · C++20 TA-Lib, Crossover & NLP"
-        hyp = "Native C++20 v2 workflow running TA-Lib EMA/RSI, crossover condition gating, Boost.Math statistics, and Eigen TF-IDF analysis on retained TLT prices and FOMC statements."
+        hyp = "Native C++20 v2 workflow running typed Data parameters, TA-Lib EMA/RSI, crossover condition gating, Boost.Math statistics, Eigen TF-IDF, and interactive Display views on retained TLT prices and FOMC statements."
 
     elif identifier == "wheat_positioning":
         node("weat_series", "logic", {"op": "series_extract", "params": {"column": "weat_adjusted_close", "timestamp_column": "event_time"}}, "Extract WEAT Close Series", 310, 420)
         edge("wheat_prices", "dataset", "weat_series", "table")
         node("rsi_14", "indicator", {"indicator": "rsi", "params": {"period": 14}}, "TA-Lib RSI (14w)", 620, 420)
         edge("weat_series", "series", "rsi_14", "series")
+        node("var_rsi_cut", "data_value", {"data_type": "number", "literal": 45.0, "file_path": ""}, "RSI Cutoff (Float)", 620, 280)
         node("rsi_low", "logic", {"op": "compare", "params": {"operator": "lt", "scalar": 45.0}}, "RSI < 45", 930, 420)
         edge("rsi_14", "series", "rsi_low", "a")
+        edge("var_rsi_cut", "value", "rsi_low", "params.scalar")
         node("crowd_series", "logic", {"op": "series_extract", "params": {"column": "managed_money_crowding_z", "timestamp_column": "event_time"}}, "Extract Crowding Z-Score", 310, 620)
         edge("positioning", "dataset", "crowd_series", "table")
         node("crowd_low", "logic", {"op": "compare", "params": {"operator": "lt", "scalar": -0.5}}, "Crowding Z < -0.5", 620, 620)
@@ -334,6 +346,8 @@ def _v2_analysis_recipe(identifier, study):
         edge("rsi_14", "series", "branch", "if_false")
         node("log_crowd", "listener_action", {"action": "log_event", "params": {"label": "Wheat Crowding Setup", "message": "Evaluated WEAT RSI + CFTC crowding boolean rule"}}, "Log Crowding Signal", 1830, 520)
         edge("both_cond", "boolean", "log_crowd", "condition")
+        node("disp_crowd", "display", {"view_mode": "chart", "chart_type": "line", "title": "CFTC Crowding Z-Score (Interactive)", "options": {"show_bands": True, "show_grid": True}}, "Display Crowding Z", 930, 660)
+        edge("crowd_series", "series", "disp_crowd", "input")
         node("split", "data_op", {"op": "train_test_split", "params": {"test_ratio": 0.3, "shuffle": False}}, "Chronological 70/30 Split", x0, 60)
         edge(previous, "dataset", "split", "table")
         node("lgbm_fit", "ml", {"op": "train", "params": {"algorithm": "lightgbm_regressor", "n_estimators": 50, "max_depth": 3,
@@ -345,17 +359,19 @@ def _v2_analysis_recipe(identifier, study):
         node("anom", "ml", {"op": "anomaly_detection", "params": {"contamination": 0.05, "features": ["managed_money_crowding_z", "plains_weather.plains_drought_anomaly"]}}, "Eigen Anomaly Detection", x0 + 310, 200)
         edge(previous, "dataset", "anom", "table")
         name = "Wheat Crowding · C++20 TA-Lib, Boolean Gate & LightGBM"
-        hyp = "Native C++20 v2 workflow combining TA-Lib RSI, boolean AND / If-Else control flow, Eigen anomaly detection, and LightGBM regression on retained CFTC wheat, Kansas drought, and WEAT data."
+        hyp = "Native C++20 v2 workflow combining typed threshold variables, TA-Lib RSI, boolean AND / If-Else control flow, Eigen anomaly detection, LightGBM regression, and interactive Display views on retained CFTC wheat, Kansas drought, and WEAT data."
 
     elif identifier == "ta_beginner_crossover_disproved":
         node("aapl_ohlcv", "dataset", {"dataset_id": "@aapl_ohlcv"}, "AAPL · Daily Adjusted OHLCV (2018–2025)", 0, 260)
         node("aapl_close", "logic", {"op": "series_extract", "params": {"column": "close", "timestamp_column": "session_date"}}, "Extract AAPL Close Series", 310, 260)
         edge("aapl_ohlcv", "dataset", "aapl_close", "table")
+        node("var_fast_p", "data_value", {"data_type": "integer", "literal": 9, "file_path": ""}, "Retail Fast EMA (Int)", 310, 100)
         node("ema_9", "indicator", {"indicator": "ema", "params": {"period": 9}}, "TA-Lib EMA (9d)", 620, 140)
         node("ema_21", "indicator", {"indicator": "ema", "params": {"period": 21}}, "TA-Lib EMA (21d)", 620, 280)
         node("rsi_14", "indicator", {"indicator": "rsi", "params": {"period": 14}}, "TA-Lib RSI (14d)", 620, 420)
         node("macd_12_26", "indicator", {"indicator": "macd", "params": {"fast_period": 12, "slow_period": 26, "signal_period": 9}}, "TA-Lib MACD (12,26,9)", 620, 560)
         edge("aapl_close", "series", "ema_9", "series")
+        edge("var_fast_p", "value", "ema_9", "params.period")
         edge("aapl_close", "series", "ema_21", "series")
         edge("aapl_close", "series", "rsi_14", "series")
         edge("aapl_close", "series", "macd_12_26", "series")
@@ -371,6 +387,8 @@ def _v2_analysis_recipe(identifier, study):
         edge("retail_and", "boolean", "log_retail", "condition")
         node("rsi_stats", "stats", {"op": "descriptive", "params": {}}, "Boost.Math RSI Distribution", 940, 560)
         edge("rsi_14", "series", "rsi_stats", "series")
+        node("disp_rsi", "display", {"view_mode": "chart", "chart_type": "line", "title": "AAPL RSI(14) Interactive Chart", "options": {"show_bands": True, "show_grid": True}}, "Display AAPL RSI(14)", 1250, 560)
+        edge("rsi_14", "series", "disp_rsi", "input")
         node("split", "data_op", {"op": "train_test_split", "params": {"test_ratio": 0.42, "shuffle": False}}, "Chronological Train/Holdout Split", x0, 0)
         edge(previous, "dataset", "split", "table")
         node("lgbm_fit", "ml", {"op": "train", "params": {"algorithm": "lightgbm_regressor", "n_estimators": 40, "max_depth": 3,
@@ -380,7 +398,7 @@ def _v2_analysis_recipe(identifier, study):
         edge("lgbm_fit", "model", "lgbm_pred", "model")
         edge("split", "test", "lgbm_pred", "table")
         name = "Stocks TA · C++20 TA-Lib Beginner Rule Disproof"
-        hyp = "Live C++20 TA-Lib computation of EMA(9)/EMA(21) crossover, RSI(14) 30/70, and MACD(12,26,9) on real Dow-30 US stocks demonstrating lack of out-of-sample predictive edge."
+        hyp = "Live C++20 TA-Lib computation of EMA(9)/EMA(21) crossover, RSI(14) 30/70, and MACD(12,26,9) with typed Data variables and interactive Display inspection on real Dow-30 US stocks demonstrating lack of out-of-sample predictive edge."
 
     elif identifier == "ta_multi_indicator_stock_edge":
         node("aapl_ohlcv", "dataset", {"dataset_id": "@aapl_ohlcv"}, "AAPL · Daily Adjusted OHLCV (2018–2025)", 0, 280)
@@ -388,6 +406,7 @@ def _v2_analysis_recipe(identifier, study):
         node("aapl_bars", "logic", {"op": "ohlcv_extract", "params": {"open": "open", "high": "high", "low": "low", "close": "close", "volume": "volume", "timestamp": "session_date"}}, "Extract AAPL OHLCV Bars", 310, 440)
         edge("aapl_ohlcv", "dataset", "aapl_close", "table")
         edge("aapl_ohlcv", "dataset", "aapl_bars", "table")
+        node("var_ema_50", "data_value", {"data_type": "integer", "literal": 50, "file_path": ""}, "Trend Fast EMA (Int)", 310, 80)
         node("ema_50", "indicator", {"indicator": "ema", "params": {"period": 50}}, "TA-Lib EMA (50d)", 620, 140)
         node("ema_200", "indicator", {"indicator": "ema", "params": {"period": 200}}, "TA-Lib EMA (200d)", 620, 260)
         node("bb_bw", "indicator", {"indicator": "bollinger_bandwidth", "params": {"period": 20, "std_dev": 2.0}}, "TA-Lib Bollinger Bandwidth (20d)", 620, 380)
@@ -395,6 +414,7 @@ def _v2_analysis_recipe(identifier, study):
         node("donch_252", "indicator", {"indicator": "donchian_channels", "params": {"period": 252}}, "TA-Lib 52W Donchian (252d)", 620, 620)
         node("roc_126", "indicator", {"indicator": "roc", "params": {"period": 126}}, "TA-Lib ROC (126d)", 620, 740)
         edge("aapl_close", "series", "ema_50", "series")
+        edge("var_ema_50", "value", "ema_50", "params.period")
         edge("aapl_close", "series", "ema_200", "series")
         edge("aapl_close", "series", "bb_bw", "series")
         edge("aapl_close", "series", "roc_126", "series")
@@ -407,6 +427,10 @@ def _v2_analysis_recipe(identifier, study):
         edge("natr_14", "series", "vol_stats", "series")
         node("log_regime", "listener_action", {"action": "log_event", "params": {"label": "Multi-Indicator Stock Regime", "message": "Evaluated 6-indicator pure technical trend and volatility regime on retained Dow-30 stock data"}}, "Log Technical Regime", 1250, 200)
         edge("trend_up", "boolean", "log_regime", "condition")
+        node("disp_ohlcv", "display", {"view_mode": "chart", "chart_type": "candlestick", "title": "AAPL Daily Candlestick + Trend", "options": {"show_trendline": True, "show_ma": True, "ma_window": 20, "show_grid": True}}, "Display AAPL Chart", 940, 680)
+        edge("aapl_bars", "ohlcv", "disp_ohlcv", "input")
+        node("disp_panel", "display", {"view_mode": "table", "chart_type": "table", "title": "Dow-30 6-Indicator Panel (Search/Sort/Filter)", "options": {"save_to_disk": False}}, "Display Stock Panel", x0 + 930, 0)
+        edge(previous, "dataset", "disp_panel", "input")
         node("split", "data_op", {"op": "train_test_split", "params": {"test_ratio": 0.42, "shuffle": False}}, "Chronological Train/Holdout Split", x0, 0)
         edge(previous, "dataset", "split", "table")
         node("lgbm_fit", "ml", {"op": "train", "params": {"algorithm": "lightgbm_regressor", "n_estimators": 60, "max_depth": 3,
@@ -417,7 +441,7 @@ def _v2_analysis_recipe(identifier, study):
         edge("lgbm_fit", "model", "lgbm_pred", "model")
         edge("split", "test", "lgbm_pred", "table")
         name = "Stocks TA · C++20 6-Indicator Pure Technical Ensemble"
-        hyp = "Live C++20 TA-Lib multi-indicator workflow computing EMA(50)/EMA(200), Bollinger Bandwidth, NATR(14), 52-week Donchian Channels, ROC(126), Boost.Math regime statistics, and LightGBM regression on 30 real Dow-30 US stocks."
+        hyp = "Live C++20 TA-Lib multi-indicator workflow with typed parameter variables, interactive Candlestick & Table Display nodes, EMA(50)/EMA(200), Bollinger Bandwidth, NATR(14), 52-week Donchian Channels, ROC(126), Boost.Math regime statistics, and LightGBM regression on 30 real Dow-30 US stocks."
 
     else:
         node("tlt_series", "logic", {"op": "series_extract", "params": {"column": "tlt_adjusted_close", "timestamp_column": "event_time"}}, "Extract TLT Adj Close", 310, 400)
@@ -431,12 +455,16 @@ def _v2_analysis_recipe(identifier, study):
         edge("ema_21", "series", "cross_up", "b")
         node("pol_series", "logic", {"op": "series_extract", "params": {"column": "news_polarity_28d", "timestamp_column": "event_time"}}, "Extract 28d News Polarity", 310, 620)
         edge("macro_news", "dataset", "pol_series", "table")
+        node("var_pol_thr", "data_value", {"data_type": "number", "literal": 0.1, "file_path": ""}, "Polarity Threshold (Float)", 310, 740)
         node("pol_trig", "listener_action", {"action": "threshold_trigger", "params": {"operator": "gt", "threshold": 0.1}}, "Polarity > 0.10 Trigger", 620, 620)
         edge("pol_series", "series", "pol_trig", "value")
+        edge("var_pol_thr", "value", "pol_trig", "params.threshold")
         node("log_pol", "listener_action", {"action": "log_event", "params": {"label": "Guardian Polarity Signal", "message": "Evaluated Guardian macro-news polarity threshold"}}, "Log Polarity Signal", 930, 620)
         edge("pol_trig", "triggered", "log_pol", "condition")
-        node("docs", "dataset", {"dataset_id": "@news_documents"}, "200 Guardian Business Articles", 0, 780)
-        node("tfidf", "nlp", {"op": "tfidf", "params": {"text_column": "text", "max_features": 150, "top_k": 10}}, "Eigen TF-IDF (C++20)", 360, 780)
+        node("disp_pol", "display", {"view_mode": "chart", "chart_type": "bar", "title": "28d Guardian News Polarity (Interactive)", "options": {"show_bands": True, "show_grid": True}}, "Display Polarity Bars", 1250, 620)
+        edge("pol_series", "series", "disp_pol", "input")
+        node("docs", "dataset", {"dataset_id": "@news_documents"}, "200 Guardian Business Articles", 0, 860)
+        node("tfidf", "nlp", {"op": "tfidf", "params": {"text_column": "text", "max_features": 150, "top_k": 10}}, "Eigen TF-IDF (C++20)", 360, 860)
         edge("docs", "dataset", "tfidf", "table")
         node("split", "data_op", {"op": "train_test_split", "params": {"test_ratio": 0.3, "shuffle": False}}, "Chronological 70/30 Split", x0, 60)
         edge(previous, "dataset", "split", "table")
@@ -447,7 +475,7 @@ def _v2_analysis_recipe(identifier, study):
         edge("lgbm_fit", "model", "lgbm_pred", "model")
         edge("split", "test", "lgbm_pred", "table")
         name = "Guardian Macro News · C++20 NLP, TA-Lib & LightGBM"
-        hyp = "Native C++20 v2 workflow combining Eigen TF-IDF, TA-Lib EMA crossovers, threshold listener triggers, and LightGBM regression on retained Guardian news, DGS20, and TLT data."
+        hyp = "Native C++20 v2 workflow combining typed threshold variables, Eigen TF-IDF, TA-Lib EMA crossovers, threshold listener triggers, interactive Polarity Display, and LightGBM regression on retained Guardian news, DGS20, and TLT data."
 
     return {"schema": "quantlab2.research-graph.v1", "name": name, "hypothesis": hyp, "project_id": None,
             "nodes": nodes, "edges": edges, "layout": {"nodes": positions, "viewport": {"x": 30, "y": 30, "zoom": .6}}}

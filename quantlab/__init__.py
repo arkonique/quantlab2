@@ -1,2 +1,2 @@
 """QuantLab2 local research platform."""
-__version__ = "2.9.3"
+__version__ = "2.9.4"

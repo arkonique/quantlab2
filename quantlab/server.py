@@ -374,10 +374,13 @@ def make_server(port=8765, home=None):
                 if path == "/api/workflows":
                     return self.respond(200, service.store.workflows())
                 if path.startswith("/api/workflows/"):
-                    identifier = path[len("/api/workflows/"):]
-                    if "/" in identifier:
+                    rest = path[len("/api/workflows/"):]
+                    parts = rest.split("/")
+                    if len(parts) == 3 and parts[1] == "step-output" and parts[0] and parts[2]:
+                        return self.respond(200, service.workflow_step_output(parts[0], parts[2]))
+                    if "/" in rest:
                         raise ValueError("Select an exact saved workflow ID")
-                    return self.respond(200, service.workflow(identifier))
+                    return self.respond(200, service.workflow(rest))
                 if path.startswith("/api/experiments/"):
                     return self.respond(200, service.store.experiment(path.rsplit("/", 1)[1]))
                 return self.respond(404, {"error": "Unknown API endpoint"})

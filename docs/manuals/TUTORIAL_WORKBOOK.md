@@ -70,6 +70,14 @@ Install **both** `ta_beginner_crossover_disproved` and `ta_multi_indicator_stock
    - Run **Purged nested Ridge walk-forward** (`nested_research`): confirms rolling regularized refits beat baseline (`MSE 0.013327 → 0.013303`).
    - Run **C++20 6-Indicator Pure Technical Ensemble**: computes all six TA-Lib/Eigen indicators, Boost.Math regime statistics, and LightGBM regression natively without Docker.
 
+![30 Dow-30 US Stocks: Beginner Retail Rules Disproved vs 6-Indicator Pure TA Proven Edge](images/study-stocks-ta-comparison.png)
+
+![Pure OHLCV Indicator Mechanics on Retained Real AAPL Daily Bars (2020–2025)](images/study-stocks-ta-indicators.png)
+
+![CFTC Wheat Crowding Empirical Scatter and 2024–2025 Holdout Forecast-Error Reduction](images/study-wheat-crowding-results.png)
+
+![Guardian Macro News Polarity: Segregated Polarity vs Unsegregated Keyword-Count Control](images/study-news-polarity-results.png)
+
 ### TLT: rate attribution, published text and a CAD reporting lens
 
 The stronger economic question is whether changes in long Treasury yields

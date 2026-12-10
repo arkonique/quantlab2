@@ -36,10 +36,12 @@ _FIELDS = {
     "vision": {"op", "params", "inputs", "image", "image_b", "band_a", "band_b", "dataset_id", "name"},
     "nlp": {"op", "params", "inputs", "documents", "table", "text", "dataset_id", "name"},
     "listener_action": {"action", "params", "inputs", "condition", "value", "title", "message", "severity", "name"},
+    "data_value": {"data_type", "value", "literal", "file_path", "inline_text", "data_uri", "params", "name"},
+    "display": {"input", "dataset_id", "view_mode", "chart_type", "title", "options", "name"},
     "model": {"method", "params", "dataset_id", "symbols", "as_of", "hypothesis", "value_field", "calibration_expiry", "calibration_selection",
               "surface_selection", "surface_fit_id", "dated_trade", "rate_selection", "rate_curve_fit_id", "fixing_dataset_ids", "fx_selection", "planning_selection", "research_selection"},
 }
-_BLOB_OPERATIONS = {"logic", "control", "indicator", "data_op", "stats", "ml", "vision", "nlp", "listener_action"}
+_BLOB_OPERATIONS = {"logic", "control", "indicator", "data_op", "stats", "ml", "vision", "nlp", "listener_action", "data_value", "display"}
 _SOURCE_HASH = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
 
 
@@ -249,7 +251,9 @@ def run(service, specification):
                "ml": service.run_ml_step,
                "vision": service.run_vision_step,
                "nlp": service.run_nlp_step,
-               "listener_action": service.run_listener_action_step}
+               "listener_action": service.run_listener_action_step,
+               "data_value": service.run_data_value_step,
+               "display": service.run_display_step}
     for step in specification["steps"]:
         operation = step.get("operation", "model")
         evidence = {"step_id": step["id"], "operation": operation, "status": "failed"}

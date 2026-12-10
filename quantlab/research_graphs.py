@@ -167,6 +167,14 @@ def _outputs(node):
         return {"result": {"type": "json", "path": []}}
     if operation == "listener_action":
         return {"signal": {"type": "signal", "path": []}, "triggered": {"type": "boolean", "path": ["triggered"]}, "result": {"type": "json", "path": []}}
+    if operation == "data_value":
+        from .node_types import normalize_port_type
+        dtype = normalize_port_type(request.get("data_type") or (request.get("params") or {}).get("data_type") or "number")
+        if dtype in {"series", "table", "image"}:
+            return {"value": {"type": dtype, "path": []}, "result": {"type": "json", "path": []}}
+        return {"value": {"type": dtype, "path": ["value"]}, "result": {"type": "json", "path": []}}
+    if operation == "display":
+        return {"display": {"type": "plot", "path": []}, "result": {"type": "json", "path": []}}
     return {"plot_id": {"type": "plot_id", "path": ["id"]}, "plot": {"type": "plot", "path": []}}
 
 
@@ -294,6 +302,21 @@ def _input(node, port):
             kind = "boolean"
         elif port == "value":
             kind = "any"
+    elif operation == "data_value":
+        if port == "value":
+            from .node_types import normalize_port_type
+            kind = normalize_port_type(request.get("data_type") or (request.get("params") or {}).get("data_type") or "number")
+    elif operation == "display":
+        if port in {"input", "viz", "data", "dataset_id"}:
+            kind = "any"
+    if kind is None and operation in {"indicator", "stats", "ml", "vision", "nlp", "data_op", "logic", "control", "listener_action"} and len(parts) == 2 and parts[0] == "params":
+        int_keys = {"period", "fast", "slow", "signal", "window", "lag", "periods", "n_estimators", "max_depth",
+                    "hidden_units", "max_iter", "n_neighbors", "n_clusters", "n_components", "nlags", "max_lag",
+                    "p", "d", "horizon", "n_boot", "limit", "max_iterations", "threshold1", "threshold2",
+                    "min_area", "ksize", "iterations", "max_keypoints", "n_topics", "top_words", "max_features",
+                    "top_k", "max_sentences", "min_periods", "hac_lags", "ma_window", "seed"}
+        kind = "integer" if parts[1] in int_keys else "number"
+        return {"type": kind, "paths": [parts], "override_default": True}
     if operation == "text_features" and request.get("action", "preview") == "publish":
         raise ValueError("Reviewed text publication uses literal retained preview/review fields, not live edges")
     if kind is None:
@@ -312,12 +335,12 @@ def _get(value, parts):
     return deepcopy(value)
 
 
-def _put(value, parts, item):
+def _put(value, parts, item, *, allow_override=False):
     for index, part in enumerate(parts):
         final = index == len(parts) - 1
         if isinstance(value, dict):
             if final:
-                if value.get(part) is not None:
+                if value.get(part) is not None and not allow_override:
                     raise ValueError("A wire cannot overwrite a literal control; clear the input first")
                 value[part] = deepcopy(item)
                 return
@@ -413,7 +436,7 @@ def _structure(graph):
             if after["port"] == "plot_data":
                 origin_path = origin["path"] + ["id" if path[-1] == "dataset_id" else path[-1]]
             reference = {"$ref": ".".join([before["node"], *origin_path])}
-            _put(requests[after["node"]], path, reference)
+            _put(requests[after["node"]], path, reference, allow_override=bool(target.get("override_default")))
             bindings.append({"from_node": before["node"], "from_path": origin_path, "to_node": after["node"], "to_path": path,
                              "type": "dataset_id" if path[-1] == "dataset_id" else "sha256" if after["port"] == "plot_data" else target["type"]})
         incoming[after["node"]].add(before["node"])
@@ -604,6 +627,8 @@ def capabilities():
         "vision": {"op": "object_detect", "params": {"backend": "salient_regions", "confidence": 0.35}},
         "nlp": {"op": "tfidf", "params": {"max_features": 200, "top_k": 5}},
         "listener_action": {"action": "notify", "params": {"title": "QuantLab2 Alert", "severity": "info"}},
+        "data_value": {"data_type": "number", "literal": 10.0, "file_path": ""},
+        "display": {"view_mode": "auto", "chart_type": "auto", "title": "Interactive Display", "options": {"show_trendline": False, "show_ma": False, "ma_window": 10, "show_bands": False, "show_points": False, "show_grid": True, "log_y": False, "save_to_disk": False}},
     }
     inputs = {
         "dataset": [("dataset_id", "dataset_id")], "fetch": [("params.FIELD", "json")],
@@ -628,6 +653,8 @@ def capabilities():
         "vision": [("image", "image"), ("image_b", "image"), ("band_a", "series"), ("band_b", "series")],
         "nlp": [("table", "table"), ("documents", "string")],
         "listener_action": [("condition", "boolean"), ("value", "any")],
+        "data_value": [("value", "number")],
+        "display": [("input", "any")],
     }
     from .indicators import list_indicators
     for operation, fields in _FIELDS.items():

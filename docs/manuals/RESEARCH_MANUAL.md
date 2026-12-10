@@ -167,15 +167,23 @@ Each bundled study is designed the way a quantitative researcher approaches a re
   3. **Purged Nested Ridge Walk-Forward CV (`nested_research`)**: Confirms regularized rolling refits beat the baseline across expanding windows (`MSE 0.013327 → 0.013303`).
   4. **Split-year stability**: The same 6-indicator specification passes `edge_supported = true` across all three independent holdout splits (`2018`, `2020`, and `2022`), proving it is not a single-crisis artifact.
 
+![30 Dow-30 US Stocks: Holdout L/S Equity Curve, Top-Quintile Long vs Benchmark, and 3-Split Robustness](images/study-stocks-ta-comparison.png)
+
+![Live TA-Lib Pure OHLCV Indicator Mechanics on Retained Real AAPL Daily Bars (2020–2025)](images/study-stocks-ta-indicators.png)
+
 #### 3. Wheat · Managed-Money Crowding & Kansas Weather (`wheat_positioning`)
 
 - **Economic logic**: In agricultural futures, large speculative funds (`Managed Money` in CFTC Disaggregated COT reports) must eventually unwind extreme one-sided positioning because they do not take physical delivery, while commercial producers hedge physical supply. Extreme speculative crowding (`managed_money_crowding_z`, rolling z-score of net managed-money open interest) therefore creates asymmetric mean-reversion pressure over the subsequent 4 weeks, interacting with physical supply shocks measured by Kansas Plains ERA5 drought/evapotranspiration anomalies.
 - **Statistical discipline**: Because weekly 4-week forward WEAT returns overlap by 3 weeks, ordinary standard errors are overstated; the study applies **Newey-West HAC(4)** standard errors in both training (`t = -3.211, p = 0.00132`, negative sign matching the prespecified crowding-unwind mechanism) and holdout **Clark-West** (`p = 0.0308`, `OOS R² = +13.70%`, `IC = +0.3345`). A companion **Purged Nested Ridge CV** graph verifies that rolling regularized fits preserve the edge without leaking overlapping 4-week labels.
 
+![CFTC Managed-Money Crowding Z-Score vs Subsequent 4-Week WEAT Return and 2024–2025 Holdout Error Reduction](images/study-wheat-crowding-results.png)
+
 #### 4. News · Segregated Guardian Polarity vs TLT (`news_treasury_polarity`)
 
 - **Economic logic**: Why do naïve "news volume" or unsegregated keyword-count signals usually fail? Because a surge in headlines containing `"inflation"` or `"rates"` occurs during *both* hawkish selloffs and dovish rallies—summing them mixes opposite return signs into noise. Separating 4,400 dated Guardian business articles into explicit directional positive versus negative macro-policy lexicons (`news_polarity_28d`) isolates net directional tone while controlling for contemporaneous 20-year Treasury yield changes (`FRED DGS20`) and lagged TLT returns.
 - **Why the unsegregated control graph matters**: A quant never trusts a complex feature without testing a simpler ablation on the exact same sample. Running the companion **Unsegregated keyword-count control** on identical train/holdout windows fails completely (`OOS R² = -0.77%`, `edge_supported = false`), whereas the directional segregated polarity passes (`OOS R² = +4.08%`, `Clark-West HAC(2) p = 0.0443`, `IC = +0.2416`), isolating *directional segregation* as the causal source of improvement.
+
+![4,400 Guardian Articles vs TLT: Holdout Cumulative Error Gain and Segregated vs Unsegregated Ablation](images/study-news-polarity-results.png)
 
 #### 5. TLT · Rate Attribution vs Incremental FOMC Statement Prediction (`tlt_news`)
 

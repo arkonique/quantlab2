@@ -2,6 +2,7 @@ import {BUILTINS,clone,defaultsForMethod,defaultsForSource,eligibleSources} from
 import {customLibraryNodes} from './custom-nodes.js';
 
 export const RESEARCH_GROUPS=[
+ ['Variables','Data & Variables'],
  ['Sources','Data Sources'],
  ['DataOps','Data Engineering'],
  ['Logic','Logic & Control Flow'],
@@ -62,6 +63,8 @@ export function sourceTopic(source){
 
 export const PLOT_PRESETS=[
  ['table','Data table','Tables'],
+ ['table_sorted','Sorted data table','Tables',{type:'table',options:{sort_x:true}}],
+ ['table_summary','Summary aggregated table','Tables',{type:'table',options:{aggregation:'mean'}}],
  ['line','Line & Indicator Overlay','2D plots'],
  ['area','Area chart','2D plots'],['bar','Bar chart','2D plots'],
  ['scatter','Scatter plot','2D plots'],['bubble','Bubble plot','2D plots'],
@@ -126,10 +129,12 @@ export function buildLibrary(catalog,methods,includePaid=false,customNodes=[],in
  }));
 
  const plot=BUILTINS.find(item=>item.id==='plot');
- const plots=allowedGroupIds.has('Visualize')?PLOT_PRESETS.map(([type,name,topic])=>{
-  const request=clone(plot.request);request.name=name;request.spec.type=type;
-  if(type==='globe')request.spec.options.projection='globe';
-  return {id:'plot:'+type,name,group:'Visualize',path:[labels.Visualize,topic],operation:'plot',request,aliases:'chart visualization plot '+type};
+ const plots=allowedGroupIds.has('Visualize')?PLOT_PRESETS.map(([presetId,name,topic,extra])=>{
+  const specType=extra?.type||presetId;
+  const request=clone(plot.request);request.name=name;request.spec.type=specType;
+  if(specType==='globe')request.spec.options.projection='globe';
+  if(extra?.options)Object.assign(request.spec.options,extra.options);
+  return {id:'plot:'+presetId,name,group:'Visualize',path:[labels.Visualize,topic],operation:'plot',request,aliases:'chart visualization plot table '+presetId+' '+specType};
  }):[];
 
  const finance=methods.map(method=>({

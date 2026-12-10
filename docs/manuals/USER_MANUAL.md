@@ -142,6 +142,7 @@ While dragging a wire from any socket, incompatible sockets dim automatically an
 
 The left **Node library** organizes all operations into balanced divisions:
 
+- **Data & Variables**: Typed intermediate and variable nodes (**Data Node**, **Float**, **Int**, **Bool**, **Text**, **Numeric Series**, **Table / CSV**, **JSON Object**, and **Image File**). Selecting a type dynamically matches both the input and output socket types and colors; provide values via inline fields, local file pickers, or an upstream wire.
 - **Data Sources**: Configured provider connectors, **Saved Dataset**, and **Import File**.
 - **Data Engineering**: Column selection, renaming, filtering, sorting, joins, publication-aware as-of joins, grouped aggregations, returns/labels, lagged rolling features, imputation, normalization, and train/test splitting.
 - **Logic & Control Flow**: Boolean gates, comparisons, series crossovers, scalar arithmetic, conditionals, and loops.
@@ -151,8 +152,10 @@ The left **Node library** organizes all operations into balanced divisions:
 - **Computer Vision & Imagery**: Object detection, auto-labeling, segmentation, contours, morphology, optical flow, and satellite spectral/NDVI indices.
 - **Natural Language & Text**: Document extraction, sentiment, TF-IDF, keywords, tokenization, and human-reviewed text evidence.
 - **Quantitative Finance**: Pricing, volatility surfaces, rates, risk, portfolio optimization, factor models, and backtesting.
-- **Visualizations**: 2D plots, financial charts, 3D plots, maps & globes, hierarchy/flows, images/rasters, and tables.
+- **Visualizations**: **Interactive Displays** (`Interactive Display`, `Interactive Table Display`, `Interactive Plot Display`) that render live inside the Research workspace—with searchable, sortable, column-filterable tables and hover data-tips, OLS trendlines, moving averages, and ±1σ bands on charts—plus 2D plots, financial charts, 3D plots, maps & globes, hierarchy/flows, images/rasters, and **Tables** (`Data table`, `Sorted data table`, `Summary aggregated table`). Every visualization node always renders its output, and includes an optional **Save plot/table to user folder** toggle to export standalone `.svg`, `.csv`, and `.json` files directly into `<UserData>\exports\plots\`.
 - **Code & Custom**: Sandboxed Python/SQL/C++20 code nodes plus imported Python and C++20 custom nodes.
+
+Parameterized nodes across Technical Analysis, Statistics, Machine Learning, Vision, NLP, Data Engineering, Logic, Control Flow, and Listeners render compact **in-node sliders and controls** with sensible defaults, and expose every numeric slider parameter as a typed `Int` or `Float` input socket so values can also be driven dynamically from upstream **Data & Variables** nodes.
 
 Use the search box to filter by name or category, star frequent nodes into **Favorites**, and use **Filters** to narrow by division or include paid/BYO providers. Double-click empty canvas space (or click **Add node**) for keyboard quick-search; drag a socket onto empty canvas space to search only compatible nodes and insert-and-connect in one step.
 
