@@ -1,8 +1,10 @@
 #define NOMINMAX
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
+#include <windowsx.h>
 #include <shellapi.h>
 #include <shlobj.h>
+#include <shobjidl.h>
 #include <winhttp.h>
 #include <bcrypt.h>
 #include <dwmapi.h>
@@ -23,7 +25,25 @@ namespace fs = std::filesystem;
 
 namespace {
 constexpr wchar_t kRuntimeUrl[] = L"https://developer.microsoft.com/en-us/microsoft-edge/webview2/";
+constexpr wchar_t kAppUserModelId[] = L"QuantLab2.Desktop";
 constexpr UINT kPollTimer = 1;
+
+void RegisterDesktopAppId(const fs::path& appRoot) {
+    SetCurrentProcessExplicitAppUserModelID(kAppUserModelId);
+    HKEY key = nullptr;
+    if (RegCreateKeyExW(HKEY_CURRENT_USER, L"Software\\Classes\\AppUserModelId\\QuantLab2.Desktop",
+                        0, nullptr, 0, KEY_SET_VALUE, nullptr, &key, nullptr) == ERROR_SUCCESS) {
+        const wchar_t display[] = L"QuantLab2";
+        RegSetValueExW(key, L"DisplayName", 0, REG_SZ, reinterpret_cast<const BYTE*>(display), sizeof(display));
+        fs::path ico = appRoot / L"desktop" / L"quantlab2.ico";
+        if (fs::is_regular_file(ico)) {
+            std::wstring uri = ico.wstring();
+            RegSetValueExW(key, L"IconUri", 0, REG_SZ, reinterpret_cast<const BYTE*>(uri.c_str()),
+                           static_cast<DWORD>((uri.size() + 1) * sizeof(wchar_t)));
+        }
+        RegCloseKey(key);
+    }
+}
 
 struct Handle {
     HANDLE value = nullptr;
@@ -254,7 +274,17 @@ struct App {
         MessageBoxW(window, text, L"QuantLab2", MB_OK | MB_ICONERROR);
     }
     void Resize() {
-        if (controller && window) { RECT bounds{}; GetClientRect(window, &bounds); controller->put_Bounds(bounds); }
+        if (controller && window) {
+            RECT bounds{};
+            GetClientRect(window, &bounds);
+            controller->put_Bounds(bounds);
+            if (web) {
+                std::wstring script = IsZoomed(window)
+                    ? L"document.documentElement.dataset.qlMaximized='1';window.dispatchEvent(new CustomEvent('ql-window-state',{detail:{maximized:true}}));"
+                    : L"document.documentElement.dataset.qlMaximized='0';window.dispatchEvent(new CustomEvent('ql-window-state',{detail:{maximized:false}}));";
+                web->ExecuteScript(script.c_str(), nullptr);
+            }
+        }
     }
     void Drain() {
         if (!output.value) return;
@@ -331,22 +361,40 @@ struct App {
         auto result = CreateCoreWebView2EnvironmentWithOptions(nullptr, options.profile.c_str(), nullptr,
             Callback<ICoreWebView2CreateCoreWebView2EnvironmentCompletedHandler>([this](HRESULT hr, ICoreWebView2Environment* environment) -> HRESULT {
                 if (closing) return S_OK;
-                if (FAILED(hr) || !environment) { Error(L"The desktop browser could not start. Update Microsoft WebView2 or use QuantLab2 Web."); return S_OK; }
+                if (FAILED(hr) || !environment) { Error(L"The desktop view could not start. Update Microsoft Edge WebView2 Runtime."); return S_OK; }
                 return environment->CreateCoreWebView2Controller(window,
                     Callback<ICoreWebView2CreateCoreWebView2ControllerCompletedHandler>([this](HRESULT error, ICoreWebView2Controller* created) -> HRESULT {
                         if (closing) return S_OK;
-                        if (FAILED(error) || !created) { Error(L"The desktop view could not open. Restart QuantLab2 or use QuantLab2 Web."); return S_OK; }
+                        if (FAILED(error) || !created) { Error(L"The desktop view could not open. Restart QuantLab2."); return S_OK; }
                         controller = created; controller->get_CoreWebView2(&web);
                         if (!web) { Error(L"The desktop view is unavailable."); return S_OK; }
                         ComPtr<ICoreWebView2Settings> settings; web->get_Settings(&settings);
-                        settings->put_AreHostObjectsAllowed(FALSE); settings->put_IsWebMessageEnabled(FALSE);
+                        settings->put_AreHostObjectsAllowed(FALSE); settings->put_IsWebMessageEnabled(TRUE);
                         settings->put_AreDevToolsEnabled(FALSE); settings->put_IsStatusBarEnabled(FALSE);
                         settings->put_AreDefaultContextMenusEnabled(FALSE);
                         ComPtr<ICoreWebView2Settings4> privateSettings;
                         if (SUCCEEDED(settings.As(&privateSettings))) {
                             privateSettings->put_IsPasswordAutosaveEnabled(FALSE); privateSettings->put_IsGeneralAutofillEnabled(FALSE);
                         }
+                        web->AddScriptToExecuteOnDocumentCreated(
+                            L"document.documentElement.dataset.qlDesktop='1';", nullptr);
                         EventRegistrationToken registration{};
+                        web->add_WebMessageReceived(Callback<ICoreWebView2WebMessageReceivedEventHandler>([this](ICoreWebView2*, ICoreWebView2WebMessageReceivedEventArgs* args) -> HRESULT {
+                            LPWSTR src = nullptr; args->get_Source(&src); std::wstring source(src ? src : L""); CoTaskMemFree(src);
+                            if (!SameOrigin(source, port)) return S_OK;
+                            LPWSTR raw = nullptr;
+                            if (FAILED(args->TryGetWebMessageAsString(&raw)) || !raw) { if (raw) CoTaskMemFree(raw); return S_OK; }
+                            std::wstring cmd(raw); CoTaskMemFree(raw);
+                            if (cmd == L"minimize") ShowWindow(window, SW_MINIMIZE);
+                            else if (cmd == L"maximize") ShowWindow(window, IsZoomed(window) ? SW_RESTORE : SW_MAXIMIZE);
+                            else if (cmd == L"close") PostMessageW(window, WM_CLOSE, 0, 0);
+                            else if (cmd == L"reload" && web) web->Reload();
+                            else if (cmd == L"drag") {
+                                ReleaseCapture();
+                                SendMessageW(window, WM_NCLBUTTONDOWN, HTCAPTION, 0);
+                            }
+                            return S_OK;
+                        }).Get(), &registration);
                         auto navigation = Callback<ICoreWebView2NavigationStartingEventHandler>([this](ICoreWebView2*, ICoreWebView2NavigationStartingEventArgs* args) -> HRESULT {
                             LPWSTR value = nullptr; args->get_Uri(&value); std::wstring uri(value ? value : L""); CoTaskMemFree(value);
                             if (!SameOrigin(uri, port)) { args->put_Cancel(TRUE); BOOL user = FALSE; args->get_IsUserInitiated(&user); OpenExternal(uri, user); }
@@ -370,7 +418,7 @@ struct App {
                         message.clear(); return S_OK;
                     }).Get());
             }).Get());
-        if (FAILED(result)) Error(L"The desktop browser could not initialize. Update Microsoft WebView2 or use QuantLab2 Web.");
+        if (FAILED(result)) Error(L"The desktop view could not initialize. Update Microsoft Edge WebView2 Runtime.");
     }
 };
 
@@ -378,9 +426,42 @@ App* current = nullptr;
 
 LRESULT CALLBACK WindowProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam) {
     switch (message) {
+    case WM_NCCALCSIZE:
+        if (wparam == TRUE) {
+            auto* params = reinterpret_cast<NCCALCSIZE_PARAMS*>(lparam);
+            if (IsZoomed(window)) {
+                int pad = GetSystemMetrics(SM_CXFRAME) + GetSystemMetrics(SM_CXPADDEDBORDER);
+                params->rgrc[0].left += pad;
+                params->rgrc[0].top += pad;
+                params->rgrc[0].right -= pad;
+                params->rgrc[0].bottom -= pad;
+            }
+            return 0;
+        }
+        return 0;
+    case WM_NCHITTEST: {
+        if (IsZoomed(window)) return HTCLIENT;
+        RECT rc{};
+        GetWindowRect(window, &rc);
+        POINT pt{GET_X_LPARAM(lparam), GET_Y_LPARAM(lparam)};
+        constexpr int border = 6;
+        bool left = pt.x < rc.left + border;
+        bool right = pt.x >= rc.right - border;
+        bool top = pt.y < rc.top + border;
+        bool bottom = pt.y >= rc.bottom - border;
+        if (top && left) return HTTOPLEFT;
+        if (top && right) return HTTOPRIGHT;
+        if (bottom && left) return HTBOTTOMLEFT;
+        if (bottom && right) return HTBOTTOMRIGHT;
+        if (left) return HTLEFT;
+        if (right) return HTRIGHT;
+        if (top) return HTTOP;
+        if (bottom) return HTBOTTOM;
+        return HTCLIENT;
+    }
     case WM_SIZE: if (current) current->Resize(); return 0;
     case WM_GETMINMAXINFO: {
-        auto info = reinterpret_cast<MINMAXINFO*>(lparam); info->ptMinTrackSize = {900, 600}; return 0;
+        auto info = reinterpret_cast<MINMAXINFO*>(lparam); info->ptMinTrackSize = {960, 620}; return 0;
     }
     case WM_TIMER:
         if (current && current->process.value) {
@@ -388,10 +469,6 @@ LRESULT CALLBACK WindowProc(HWND window, UINT message, WPARAM wparam, LPARAM lpa
             if (!current->failed && WaitForSingleObject(current->process.value, 0) == WAIT_OBJECT_0)
                 current->Error(L"The local service stopped. Close and reopen QuantLab2; your saved state is retained.");
         }
-        return 0;
-    case WM_COMMAND:
-        if (LOWORD(wparam) == 1 && current && current->web) current->web->Reload();
-        if (LOWORD(wparam) == 2) SendMessageW(window, WM_CLOSE, 0, 0);
         return 0;
     case WM_PAINT: {
         PAINTSTRUCT paint{}; HDC dc = BeginPaint(window, &paint); RECT area{}; GetClientRect(window, &area);
@@ -470,6 +547,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
                 ShellExecuteW(nullptr, L"open", kRuntimeUrl, nullptr, nullptr, SW_SHOWNORMAL);
             CoUninitialize(); return 2;
         }
+        RegisterDesktopAppId(app.options.root);
         current = &app;
         WNDCLASSEXW type{sizeof(type)}; type.lpfnWndProc = WindowProc; type.hInstance = instance;
         type.hIcon = LoadIconW(instance, MAKEINTRESOURCEW(101));
@@ -477,13 +555,12 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
         type.hIconSm = type.hIcon; type.hCursor = LoadCursorW(nullptr, IDC_ARROW);
         type.hbrBackground = reinterpret_cast<HBRUSH>(COLOR_WINDOW + 1); type.lpszClassName = L"QuantLab2Desktop";
         RegisterClassExW(&type);
-        HMENU menu = CreateMenu(), file = CreatePopupMenu(); AppendMenuW(file, MF_STRING, 1, L"&Reload"); AppendMenuW(file, MF_SEPARATOR, 0, nullptr); AppendMenuW(file, MF_STRING, 2, L"E&xit"); AppendMenuW(menu, MF_POPUP, reinterpret_cast<UINT_PTR>(file), L"&File");
-        app.window = CreateWindowExW(0, type.lpszClassName, L"QuantLab2", WS_OVERLAPPEDWINDOW, CW_USEDEFAULT, CW_USEDEFAULT, 1440, 940, nullptr, menu, instance, nullptr);
+        app.window = CreateWindowExW(0, type.lpszClassName, L"QuantLab2", WS_OVERLAPPEDWINDOW, CW_USEDEFAULT, CW_USEDEFAULT, 1440, 940, nullptr, nullptr, instance, nullptr);
         if (!app.window) throw std::runtime_error("Desktop window unavailable");
         BOOL darkMode = TRUE; DwmSetWindowAttribute(app.window, 20, &darkMode, sizeof(darkMode));
         DWORD cornerPref = 2; DwmSetWindowAttribute(app.window, 33, &cornerPref, sizeof(cornerPref));
-        COLORREF caption = RGB(11, 17, 33); DwmSetWindowAttribute(app.window, 35, &caption, sizeof(caption));
-        COLORREF border = RGB(99, 102, 241); DwmSetWindowAttribute(app.window, 34, &border, sizeof(border));
+        MARGINS frameMargins{0, 0, 1, 0}; DwmExtendFrameIntoClientArea(app.window, &frameMargins);
+        SetWindowPos(app.window, nullptr, 0, 0, 0, 0, SWP_FRAMECHANGED | SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER);
         ShowWindow(app.window, StartupShow(show));
         // STARTUPINFO may override the first ShowWindow call. Restore once at
         // initial launch only; later user minimize/restore remains untouched.

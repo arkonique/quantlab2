@@ -318,6 +318,12 @@ Value walk_forward(const Value& p) {
 #include "planning_models.hpp"
 #include "hardware_runtime.hpp"
 #include "engine_accelerators.hpp"
+#include "logic_engine.hpp"
+#include "talib_wrapper.hpp"
+#include "stats_engine.hpp"
+#include "ml_engine.hpp"
+#include "vision_engine.hpp"
+#include "nlp_engine.hpp"
 
 static Value dispatch_request(const Value& request) {
     require(request.kind==Value::Object,"request must be an object");
@@ -388,7 +394,17 @@ static Value dispatch_request(const Value& request) {
     else if(method=="raster_ndvi")return ql_accel::raster_ndvi(p);
     else if(method=="table_transform")return ql_accel::table_transform(p);
     else if(method=="evaluate_signal_rule")return ql_accel::evaluate_signal_rule(p);
-    else if(method=="version"){Value result=Value::object();result["version"]="1.2.0";result["engine"]="C++20 + OpenMP + DirectCompute";return result;}
+    else if(method=="logic_compute")return ql_logic::logic_compute(p);
+    else if(method=="technical_indicator")return ql_talib::compute_indicator(p);
+    else if(method=="stats_compute")return ql_stats_v2::stats_compute(p);
+    else if(method=="ml_train")return ql_ml::ml_train(p);
+    else if(method=="ml_predict")return ql_ml::ml_predict(p);
+    else if(method=="ml_unsupervised")return ql_ml::ml_unsupervised(p);
+    else if(method=="ml_evaluate")return ql_ml::ml_evaluate(p);
+    else if(method=="onnx_infer")return ql_ml::onnx_infer(p);
+    else if(method=="vision_compute")return ql_vision::vision_compute(p);
+    else if(method=="nlp_compute")return ql_nlp::nlp_compute(p);
+    else if(method=="version"){Value result=Value::object();result["version"]="2.9.0";result["engine"]="C++20 + Eigen 3.4 + Boost.Math 1.87 + TA-Lib 0.6.4 + OpenCV 4.12 + LightGBM 4.7 + ONNX Runtime 1.32";return result;}
     else throw std::invalid_argument("unknown method: "+method);
 }
 

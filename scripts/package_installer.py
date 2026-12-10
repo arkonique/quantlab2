@@ -19,8 +19,8 @@ def main():
     staging.mkdir(parents=True,exist_ok=True)
     target=ROOT/'releases'/f'QuantLab2-{__version__}-setup.exe'
     if target.exists():raise RuntimeError('Installer exists; releases are immutable')
-    files=[archive.name,'Install-QuantLab2.ps1','install_user.py','install.cmd']
-    for source,name in [(archive,files[0]),(ROOT/files[1],files[1]),(ROOT/'scripts'/files[2],files[2])]:
+    files=[archive.name,'Install-QuantLab2.ps1','install_user.py','install_cpp_libs.py','install.cmd']
+    for source,name in [(archive,files[0]),(ROOT/files[1],files[1]),(ROOT/'scripts'/files[2],files[2]),(ROOT/'scripts'/files[3],files[3])]:
         shutil.copyfile(source,staging/name)
     (staging/'install.cmd').write_text('@echo off\r\npowershell.exe -NoProfile -STA -File "%~dp0Install-QuantLab2.ps1" -Archive "%~dp0'+archive.name+'"\r\nexit /b %errorlevel%\r\n',encoding='ascii')
     lines=['[Version]','Class=IEXPRESS','SEDVersion=3','[Options]',

@@ -8,19 +8,21 @@ This document defines the scope and operating boundaries of QuantLab2. See
 QuantLab2 Desktop (`QuantLab2.exe`), Terminal CLI, background Windows Signal
 Listener daemon (`quantlab-listener.exe`), and Python SDK share the same
 retained research state stored in your configured User Data Folder (default
-`%LOCALAPPDATA%\QuantLab2\state`). **Workflow** is the primary node workspace.
-The registered numerical methods execute in a C++20 + OpenMP + AVX2 +
-DirectCompute GPU engine; user Python custom nodes compile automatically via
-the static AST-to-C++20 MSVC compiler (cached in `<UserData>\cache\compiled_nodes\`),
-with optional Cython and Python fallback for dynamic code.
+`%LOCALAPPDATA%\QuantLab2\state`). **Research** is the primary node workspace and
+**Listeners** provides the dedicated node-based background alerting studio.
+Numerical, statistical, technical-analysis, ML, computer-vision, and text-matrix
+operations execute in the C++20 engine (`quantlab-core.exe`) backed by **Eigen 3.4**,
+**Boost.Math 1.87**, **TA-Lib 0.6.4**, **OpenCV 4.12**, **LightGBM 4.7**, and **ONNX Runtime 1.32**,
+with OpenMP and DirectCompute GPU acceleration. User Python custom nodes compile automatically via
+the static AST-to-C++20 MSVC compiler (cached in `<UserData>\cache\compiled_nodes\`).
 Passing software tests or an empirically supported historical study does not
 guarantee future live trading performance.
 
 ## Node-workflow boundaries
 
-- A saved graph retains its controls, wires, layout and revision. **Check** checks
-  wiring/required controls; it does not test provider permission, source clocks
-  or mathematical acceptance. Graphs have at most 20 nodes/200 edges.
+- A saved graph retains its controls, wires, layout and revision. **Check** verifies
+  typed socket compatibility and required controls; it does not test provider permission,
+  source clocks or mathematical acceptance. Graphs support up to **100 nodes** and **500 edges**.
 - **Run graph** and **Run node + inputs** can explicitly fetch sources through
   their ancestors. **Use saved inputs** requires verified completed outputs from
   the same saved graph revision and executes only the selected node. Importing a

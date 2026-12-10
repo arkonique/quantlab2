@@ -20,7 +20,9 @@ PRIVATE_FOLDERS = {"__pycache__", ".build", "build", "node_modules", ".git", ".v
 PRIVATE_SUFFIXES = {".pyc", ".pyo", ".zip", ".nupkg", ".sqlite", ".sqlite3", ".db", ".obj", ".pdb", ".ilk"}
 REQUIRED_FILES = ("README.md", "CMakeLists.txt", "quantlab.ps1", "Start-QuantLab2.ps1", "Install-QuantLab2.ps1",
                   "requirements-solver.txt", ".env.example", "quant_research_platform_plan_with_data_sources.md",
-                  "build/quantlab-core.exe", "build/QuantLab2.exe", "build/quantlab-listener.exe", "desktop/WEBVIEW2-LICENSE.txt", "desktop/WEBVIEW2-NOTICE.txt",
+                  "build/quantlab-core.exe", "build/QuantLab2.exe", "build/quantlab-listener.exe",
+                  "build/opencv_world4120.dll", "build/lib_lightgbm.dll", "build/onnxruntime.dll",
+                  "desktop/WEBVIEW2-LICENSE.txt", "desktop/WEBVIEW2-NOTICE.txt",
                   "web/workflow.js", "web/workflow.css", "web/workflow.js.LEGAL.txt", "web/vendor/workflow/LICENSES.txt",
                   "web/vendor/workflow/manifest.json", "web/vendor/fonts/manifest.json",
                   "web/vendor/fonts/Manrope-Variable.ttf", "web/vendor/fonts/Fraunces-Variable.ttf",

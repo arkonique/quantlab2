@@ -27,9 +27,19 @@ _FIELDS = {
     "signal_listener": {"dataset_id", "records", "documents", "rule", "mode", "text_fields", "positive_terms", "negative_terms",
                         "metric_field", "aggregation", "positive_threshold", "negative_threshold", "min_evidence",
                         "positive_label", "negative_label", "notify_windows", "name"},
+    "logic": {"op", "inputs", "params", "dataset_id", "a", "b", "table", "name"},
+    "control": {"op", "inputs", "params", "condition", "if_true", "if_false", "value", "selector", "items", "a", "b", "name"},
+    "indicator": {"indicator", "params", "series", "secondary", "dataset_id", "name"},
+    "data_op": {"op", "params", "table", "table_b", "dataset_id", "name"},
+    "stats": {"op", "params", "inputs", "series", "series_b", "table", "dataset_id", "name"},
+    "ml": {"op", "params", "inputs", "table", "model", "y_true", "y_pred", "dataset_id", "name"},
+    "vision": {"op", "params", "inputs", "image", "image_b", "band_a", "band_b", "dataset_id", "name"},
+    "nlp": {"op", "params", "inputs", "documents", "table", "text", "dataset_id", "name"},
+    "listener_action": {"action", "params", "inputs", "condition", "value", "title", "message", "severity", "name"},
     "model": {"method", "params", "dataset_id", "symbols", "as_of", "hypothesis", "value_field", "calibration_expiry", "calibration_selection",
               "surface_selection", "surface_fit_id", "dated_trade", "rate_selection", "rate_curve_fit_id", "fixing_dataset_ids", "fx_selection", "planning_selection", "research_selection"},
 }
+_BLOB_OPERATIONS = {"logic", "control", "indicator", "data_op", "stats", "ml", "vision", "nlp", "listener_action"}
 _SOURCE_HASH = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
 
 
@@ -41,7 +51,7 @@ def _references(value, earlier, depth=0):
             if set(value) != {"$ref"} or not isinstance(value["$ref"], str):
                 raise ValueError("Reference objects contain only a string $ref")
             parts = value["$ref"].split(".")
-            if not 2 <= len(parts) <= 20 or parts[0] not in earlier or any(not part for part in parts):
+            if not 1 <= len(parts) <= 20 or parts[0] not in earlier or any(not part for part in parts):
                 raise ValueError("References must name an earlier step and an output path")
             return
         for item in value.values():
@@ -72,8 +82,8 @@ def _validate(specification):
     if size > MAX_SPEC_BYTES:
         raise ValueError("Workflow specification exceeds 4 MiB")
     steps = specification.get("steps")
-    if not isinstance(steps, list) or not 1 <= len(steps) <= 20:
-        raise ValueError("Research workflows need 1 to 20 sequential steps")
+    if not isinstance(steps, list) or not 1 <= len(steps) <= 100:
+        raise ValueError("Research workflows need 1 to 100 sequential steps")
     name = specification.get("name", "Research workflow")
     if not isinstance(name, str) or not name.strip() or len(name) > 300 or any(ord(c) < 32 for c in name):
         raise ValueError("Workflow name must contain 1 to 300 printable characters")
@@ -141,6 +151,10 @@ def _identity(store, operation, result):
         return {"kind": "signal_listener", "signal": result["signal"], "triggered": bool(result["triggered"]),
                 "value": result["value"], "evidence_count": int(result["evidence_count"]),
                 "summary": result["summary"], "dataset_id": result.get("dataset_id")}
+    if operation in _BLOB_OPERATIONS:
+        blob_hash = store.blob(result)
+        return {"kind": operation, "blob_hash": blob_hash, "result_kind": result.get("kind", operation),
+                "engine": result.get("engine", "C++20")}
     if operation == "document":
         from .document_data import get_extraction
         extracted = get_extraction(store, result["dataset"]["id"])
@@ -226,7 +240,16 @@ def run(service, specification):
                "publish": service.publish_research_artifact, "model": service.run,
                "document": service.extract_document, "text_features": service.text_features,
                "raster_features": lambda body: service.raster_features(body["params"]), "plot": service.plots,
-               "signal_listener": service.evaluate_signal_node}
+               "signal_listener": service.evaluate_signal_node,
+               "logic": service.run_logic_step,
+               "control": service.run_control_step,
+               "indicator": service.run_indicator_step,
+               "data_op": service.run_data_op_step,
+               "stats": service.run_stats_step,
+               "ml": service.run_ml_step,
+               "vision": service.run_vision_step,
+               "nlp": service.run_nlp_step,
+               "listener_action": service.run_listener_action_step}
     for step in specification["steps"]:
         operation = step.get("operation", "model")
         evidence = {"step_id": step["id"], "operation": operation, "status": "failed"}
@@ -278,6 +301,8 @@ def _original_result(store, operation, identity):
         return get(store, identity["plot_id"])
     if operation == "signal_listener":
         return deepcopy(identity)
+    if operation in _BLOB_OPERATIONS:
+        return store.read_blob(identity["blob_hash"])
     if operation == "document":
         from .document_data import get_extraction
         result = get_extraction(store, identity["dataset_id"])

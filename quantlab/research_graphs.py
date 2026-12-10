@@ -8,12 +8,13 @@ from pathlib import Path
 import re
 import uuid
 
+from .node_types import PORT_TYPES, types_compatible
 from .store import canonical, digest, utcnow
 
 SCHEMA = "quantlab2.research-graph.v1"
-MAX_BYTES = 2 * 1024 * 1024
-MAX_NODES = 20
-MAX_EDGES = 200
+MAX_BYTES = 4 * 1024 * 1024
+MAX_NODES = 100
+MAX_EDGES = 500
 MAX_REVISIONS = 1000
 _SOURCE = Path(__file__).read_bytes()
 _SOURCE_HASH = hashlib.sha256(_SOURCE).hexdigest()
@@ -122,8 +123,51 @@ def _outputs(node):
     if operation == "model":
         return {"experiment_id": {"type": "experiment_id", "path": ["id"]}, "result": {"type": "json", "path": ["result"]}}
     if operation == "signal_listener":
-        return {"signal": {"type": "json", "path": ["signal"]}, "result": {"type": "json", "path": []}}
-    return {"plot_id": {"type": "plot_id", "path": ["id"]}}
+        return {"signal": {"type": "signal", "path": ["signal"]}, "result": {"type": "json", "path": []}}
+    if operation == "logic":
+        op_name = str(request.get("op", "")).lower()
+        if op_name == "constant":
+            dtype = str((request.get("params") or {}).get("data_type", "number"))
+            return {"value": {"type": dtype, "path": ["value"]}, "result": {"type": dtype, "path": []}}
+        if op_name == "ohlcv_extract":
+            return {"ohlcv": {"type": "ohlcv", "path": []}, "series": {"type": "series", "path": []}}
+        if op_name == "series_combine":
+            return {"table": {"type": "table", "path": []}}
+        if op_name in {"crossover", "crosses_above", "crosses_below"}:
+            return {"signal": {"type": "signal", "path": []}, "boolean": {"type": "boolean", "path": ["triggered_last"]}, "series": {"type": "series", "path": []}}
+        if op_name in {"boolean", "and", "or", "not", "xor", "nand", "any", "all", "compare", "gt", "gte", "lt", "lte", "eq", "neq"}:
+            return {"boolean": {"type": "boolean", "path": ["last_value"]}, "series": {"type": "series", "path": []}, "signal": {"type": "signal", "path": []}}
+        return {"series": {"type": "series", "path": []}, "value": {"type": "number", "path": ["last_value"]}, "result": {"type": "json", "path": []}}
+    if operation == "control":
+        op_name = str(request.get("op", "")).lower()
+        if op_name == "for_each":
+            return {"items": {"type": "array", "path": ["items"]}, "result": {"type": "json", "path": []}}
+        if op_name == "while_loop":
+            return {"series": {"type": "series", "path": []}, "value": {"type": "number", "path": ["final_value"]}}
+        return {"output": {"type": "any", "path": ["output"]}, "result": {"type": "json", "path": []}}
+    if operation == "indicator":
+        return {"series": {"type": "series", "path": []}, "outputs": {"type": "json", "path": ["outputs"]}, "result": {"type": "json", "path": []}}
+    if operation == "data_op":
+        op_name = str(request.get("op", "")).lower()
+        if op_name == "train_test_split":
+            return {"train": {"type": "table", "path": ["train"]}, "test": {"type": "table", "path": ["test"]}, "result": {"type": "json", "path": []}}
+        return {"table": {"type": "table", "path": []}, "result": {"type": "json", "path": []}}
+    if operation == "stats":
+        return {"result": {"type": "json", "path": []}, "series": {"type": "series", "path": ["fitted"]}}
+    if operation == "ml":
+        op_name = str(request.get("op", "train")).lower()
+        if op_name == "train":
+            return {"model": {"type": "model", "path": []}, "predictions": {"type": "series", "path": ["predictions"]}, "result": {"type": "json", "path": []}}
+        if op_name == "predict":
+            return {"series": {"type": "series", "path": []}, "result": {"type": "json", "path": []}}
+        return {"result": {"type": "json", "path": []}, "series": {"type": "series", "path": ["scores"]}}
+    if operation == "vision":
+        return {"image": {"type": "image", "path": []}, "detections": {"type": "array", "path": ["detections"]}, "result": {"type": "json", "path": []}}
+    if operation == "nlp":
+        return {"result": {"type": "json", "path": []}}
+    if operation == "listener_action":
+        return {"signal": {"type": "signal", "path": []}, "triggered": {"type": "boolean", "path": ["triggered"]}, "result": {"type": "json", "path": []}}
+    return {"plot_id": {"type": "plot_id", "path": ["id"]}, "plot": {"type": "plot", "path": []}}
 
 
 def _output(node, endpoint):
@@ -195,6 +239,61 @@ def _input(node, port):
         kind = "json"
     elif operation == "fetch" and len(parts) > 1 and parts[0] == "params":
         kind = "json"
+    elif operation == "logic":
+        op_name = str(request.get("op", "")).lower()
+        if port in {"table", "dataset_id"}:
+            kind = "table"
+        elif port in {"a", "b"}:
+            kind = "boolean" if op_name in {"boolean", "and", "or", "not", "xor", "nand", "any", "all"} else "series"
+        elif parts[0] == "inputs":
+            kind = "series"
+    elif operation == "control":
+        if port == "condition":
+            kind = "boolean"
+        elif port == "items":
+            kind = "array"
+        elif port in {"if_true", "if_false", "value", "selector", "a", "b"} or parts[0] == "inputs":
+            kind = "any"
+    elif operation == "indicator":
+        from .indicators import INDICATOR_META
+        ind_id = str(request.get("indicator", "sma")).lower()
+        req_in = INDICATOR_META.get(ind_id, {}).get("input_type", "series")
+        if port == "series":
+            kind = "ohlcv" if req_in == "ohlcv" else "series"
+        elif port == "secondary":
+            kind = "series"
+    elif operation == "data_op":
+        if port in {"table", "table_b", "dataset_id"}:
+            kind = "table"
+    elif operation == "stats":
+        if port in {"series", "series_b"}:
+            kind = "series"
+        elif port in {"table", "dataset_id"}:
+            kind = "table"
+        elif parts[0] == "inputs":
+            kind = "series"
+    elif operation == "ml":
+        if port in {"table", "dataset_id"}:
+            kind = "table"
+        elif port == "model":
+            kind = "model"
+        elif port in {"y_true", "y_pred"}:
+            kind = "series"
+    elif operation == "vision":
+        if port in {"image", "image_b", "dataset_id"}:
+            kind = "image"
+        elif port in {"band_a", "band_b"}:
+            kind = "series"
+    elif operation == "nlp":
+        if port in {"table", "dataset_id"}:
+            kind = "table"
+        elif port in {"documents", "text"}:
+            kind = "string"
+    elif operation == "listener_action":
+        if port == "condition":
+            kind = "boolean"
+        elif port == "value":
+            kind = "any"
     if operation == "text_features" and request.get("action", "preview") == "publish":
         raise ValueError("Reviewed text publication uses literal retained preview/review fields, not live edges")
     if kind is None:
@@ -275,7 +374,7 @@ def _structure(graph):
         _id(project_id, "Project ID")
     nodes, edges = graph.get("nodes"), graph.get("edges", [])
     if not isinstance(nodes, list) or len(nodes) > MAX_NODES or not isinstance(edges, list) or len(edges) > MAX_EDGES:
-        raise ValueError("Graphs support at most 20 nodes and 200 edges")
+        raise ValueError(f"Graphs support at most {MAX_NODES} nodes and {MAX_EDGES} edges")
     by_id = {}
     for node in nodes:
         if not isinstance(node, dict) or set(node) - {"id", "operation", "request", "label"}:
@@ -303,7 +402,7 @@ def _structure(graph):
                 or before["node"] not in by_id or after["node"] not in by_id or before["node"] == after["node"]):
             raise ValueError("Each wire must join two distinct existing nodes")
         origin, target = _output(by_id[before["node"]], before), _input(by_id[after["node"]], after["port"])
-        if origin["type"] != target["type"] and not (origin["type"] == "dataset" and target["type"] == "dataset_id"):
+        if not types_compatible(origin["type"], target["type"]):
             raise ValueError("Wire types disagree: " + origin["type"] + " cannot feed " + target["type"])
         for path in target["paths"]:
             previous = occupied.setdefault(after["node"], [])
@@ -496,6 +595,15 @@ def capabilities():
         "signal_listener": {"dataset_id": None, "mode": "text_polarity", "text_fields": ["title", "headline", "summary", "body", "text"],
                             "metric_field": "net_polarity", "aggregation": "mean", "positive_threshold": 0.25,
                             "negative_threshold": -0.25, "min_evidence": 3, "notify_windows": True},
+        "logic": {"op": "compare", "params": {"operator": "gt", "scalar": 0.0}},
+        "control": {"op": "if_else", "params": {}},
+        "indicator": {"indicator": "ema", "params": {"period": 20}},
+        "data_op": {"op": "filter", "params": {"column": "", "operator": "gt", "value": 0}},
+        "stats": {"op": "descriptive", "params": {}},
+        "ml": {"op": "train", "params": {"algorithm": "lightgbm_regressor", "n_estimators": 80}},
+        "vision": {"op": "object_detect", "params": {"backend": "salient_regions", "confidence": 0.35}},
+        "nlp": {"op": "tfidf", "params": {"max_features": 200, "top_k": 5}},
+        "listener_action": {"action": "notify", "params": {"title": "QuantLab2 Alert", "severity": "info"}},
     }
     inputs = {
         "dataset": [("dataset_id", "dataset_id")], "fetch": [("params.FIELD", "json")],
@@ -511,14 +619,25 @@ def capabilities():
                   *[(field + ".FIELD", "json") for field in ("calibration_selection", "surface_selection", "rate_selection", "fx_selection", "planning_selection", "research_selection")]],
         "plot": [("plot_data", "dataset"), ("spec.dataset_id", "dataset_id"), ("spec.records_hash", "sha256"), ("spec.raw_hash", "sha256")],
         "signal_listener": [("dataset_id", "dataset_id")],
+        "logic": [("a", "series"), ("b", "series"), ("table", "table")],
+        "control": [("condition", "boolean"), ("if_true", "any"), ("if_false", "any"), ("value", "any"), ("items", "array")],
+        "indicator": [("series", "series"), ("secondary", "series")],
+        "data_op": [("table", "table"), ("table_b", "table")],
+        "stats": [("series", "series"), ("series_b", "series"), ("table", "table")],
+        "ml": [("table", "table"), ("model", "model"), ("y_true", "series"), ("y_pred", "series")],
+        "vision": [("image", "image"), ("image_b", "image"), ("band_a", "series"), ("band_b", "series")],
+        "nlp": [("table", "table"), ("documents", "string")],
+        "listener_action": [("condition", "boolean"), ("value", "any")],
     }
+    from .indicators import list_indicators
     for operation, fields in _FIELDS.items():
         node = {"operation": operation, "request": {"action": "preview"} if operation == "text_features" else {}}
         operations[operation] = {"request_fields": sorted(fields), "outputs": _outputs(node), "template": templates[operation],
-            "inputs": [{"port": port, "type": kind, "accepts": ["dataset", "dataset_id"] if kind == "dataset_id" else [kind],
+            "inputs": [{"port": port, "type": kind, "accepts": ["dataset", "dataset_id", "table"] if kind in {"dataset_id", "table"} else [kind],
                         "paths": ["spec.dataset_id", "spec.records_hash", "spec.raw_hash"] if port == "plot_data" else [port]}
                        for port, kind in inputs[operation]]}
     return {"schema": SCHEMA, "max_nodes": MAX_NODES, "max_edges": MAX_EDGES, "max_bytes": MAX_BYTES,
+            "port_types": PORT_TYPES, "indicators": list_indicators(),
             "operations": operations, "compiler_sha256": _SOURCE_HASH,
             "input_ports": {"dataset": ["dataset_id"], "fetch": ["params.FIELD"],
                 "prepare": ["dataset_id", "operations.N.dataset_id"],

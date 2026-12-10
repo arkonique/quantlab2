@@ -1,8 +1,10 @@
 # QuantLab2 tutorial workbook
 
 Use an isolated tutorial workspace and keep the original input files.
-**Workflow** is the primary interface: choose nodes, connect Data and edit the
-structured inspector. These exercises need no custom Python, SQL or C++.
+**Research** is the primary interface: choose nodes across Data Sources, Data Engineering,
+Logic & Control Flow, Technical Analysis, Statistics, Machine Learning, Computer Vision,
+NLP, and Quantitative Finance, connect color-coded typed ports, and edit the structured inspector.
+These exercises need no custom Python, SQL or C++.
 The **four bundled studies** below use retained real-source observations —
 including **two empirically supported edges** (`wheat_positioning` and
 `news_treasury_polarity`) and two negative-control studies (`tlt_news` and
@@ -57,16 +59,10 @@ synthetic comparisons.
 
 ## Signal listeners and Windows notifications
 
-1. Open **Listeners** in the sidebar (or drag a **Signal listener (Polarity / Rule)**
-   node onto the **Workflow** canvas and wire a News/Dataset source into its `dataset_id` port).
-2. Click **Deploy News Polarity Template** to create a listener with segregated positive
-   and negative macro/earnings lexicons (`positive_threshold = +0.22`,
-   `negative_threshold = -0.22`, `min_evidence = 3`) evaluated in C++20 OpenMP.
-3. Click **Start Windows Service** to launch the detached `quantlab-listener.exe`
-   system-tray background process, and click **Test Windows Notification** to confirm
-   Windows 10/11 notification delivery.
-4. Click **Evaluate now** on your listener card to test the rule immediately and
-   inspect the polarity score, evidence count, and alert history table.
+1. Open **Listeners** in the navigation rail directly beneath **Research**.
+2. Wire any source, indicator, model, statistics, vision, or logic nodes into a **Threshold Trigger** or **Condition Gate** and a **Windows Notification** node (or choose a starter graph from **Starter templates…**).
+3. Click **Deploy Listener** on the toolbar to configure polling interval and alert cooldown, then start the background service under **Service & History**. Notifications are dispatched natively under the **QuantLab2** Windows AppUserModelID.
+4. Click **Evaluate now** on any active listener card to run its node graph immediately and inspect the trigger status and alert history.
 
 ## Compute engine, GPU, and Python-to-C++20 configuration
 

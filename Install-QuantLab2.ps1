@@ -354,7 +354,7 @@ try {
     if ($GpuMode -eq 'cpu_only') { $cmbGpu.SelectedIndex = $cmbGpu.Items.Count - 1 }
     elseif ($GpuDevice -ge 0 -and ($GpuDevice + 1) -lt ($cmbGpu.Items.Count - 1)) { $cmbGpu.SelectedIndex = $GpuDevice + 1 }
     else { $cmbGpu.SelectedIndex = 0 }
-    $hwNote = [System.Windows.Forms.Label]::new(); $hwNote.Text = 'Used by the C++20 engine, OpenMP threads, DirectCompute shaders, compiled Python nodes, and Signal Listeners.'; $hwNote.AutoSize = $true; $hwNote.Font = [System.Drawing.Font]::new('Segoe UI', 8); $hwNote.ForeColor = [System.Drawing.ColorTranslator]::FromHtml('#94a3b8'); $hwNote.Location = [System.Drawing.Point]::new(14, 86)
+    $hwNote = [System.Windows.Forms.Label]::new(); $hwNote.Text = 'Native C++20 Core: Eigen 3.4, Boost.Math, TA-Lib, OpenCV 4.12, LightGBM 4.7, ONNX Runtime (auto-installed).'; $hwNote.AutoSize = $true; $hwNote.Font = [System.Drawing.Font]::new('Segoe UI', 8); $hwNote.ForeColor = [System.Drawing.ColorTranslator]::FromHtml('#94a3b8'); $hwNote.Location = [System.Drawing.Point]::new(14, 86)
     $hwGroup.Controls.AddRange(@($lblThreads, $numThreads, $lblMem, $numMem, $lblGpu, $cmbGpu, $hwNote))
 
     # Prerequisites & Toolchain detection with official download links

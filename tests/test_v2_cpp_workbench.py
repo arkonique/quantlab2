@@ -1,0 +1,218 @@
+"""Comprehensive v2.9.0 test suite covering C++20 libraries, strict typed ports,
+technical indicators, statistics, ML, computer vision, NLP, logic/control flow,
+and node-based signal listeners."""
+from __future__ import annotations
+
+from pathlib import Path
+import tempfile
+import unittest
+
+from PIL import Image, ImageDraw
+
+from quantlab import (
+    __version__,
+    data_ops,
+    indicators,
+    logic_nodes,
+    ml_nodes,
+    native,
+    node_types,
+    research_graphs,
+    stats_nodes,
+    vision_nlp_nodes,
+)
+from quantlab.service import Service
+
+
+class V2CppWorkbenchTests(unittest.TestCase):
+    def test_cpp_engine_version_and_libraries(self):
+        info = native.run("version")
+        self.assertEqual(info["version"], __version__)
+        for lib in ("Eigen", "Boost.Math", "TA-Lib", "OpenCV", "LightGBM", "ONNX"):
+            self.assertIn(lib, info["engine"])
+
+    def test_strict_port_type_compatibility(self):
+        self.assertTrue(node_types.types_compatible("dataset", "table"))
+        self.assertTrue(node_types.types_compatible("ohlcv", "series"))
+        self.assertTrue(node_types.types_compatible("integer", "number"))
+        self.assertTrue(node_types.types_compatible("boolean", "signal"))
+        # Strict rejections
+        self.assertFalse(node_types.types_compatible("table", "plot"))
+        self.assertFalse(node_types.types_compatible("plot_id", "table"))
+        self.assertFalse(node_types.types_compatible("plot_id", "series"))
+        self.assertFalse(node_types.types_compatible("table", "series"))
+        self.assertFalse(node_types.types_compatible("table", "model"))
+        self.assertFalse(node_types.types_compatible("model", "series"))
+
+    def test_talib_and_eigen_technical_indicators(self):
+        prices = [100.0 + i * 0.5 + (2.5 if i % 4 == 0 else -0.8) for i in range(60)]
+        series = {"kind": "series", "name": "close", "values": prices, "timestamps": list(range(60))}
+        ohlcv = {
+            "kind": "ohlcv",
+            "open": [p - 0.5 for p in prices],
+            "high": [p + 1.5 for p in prices],
+            "low": [p - 1.5 for p in prices],
+            "close": prices,
+            "volume": [1000.0 + i * 20.0 for i in range(60)],
+            "timestamps": list(range(60)),
+        }
+        ema = indicators.compute_indicator("ema", series, {"period": 9})
+        self.assertIn("TA-Lib", ema["engine"])
+        self.assertEqual(len(ema["values"]), 60)
+        self.assertIsNotNone(ema["values"][-1])
+
+        rsi = indicators.compute_indicator("rsi", series, {"period": 14})
+        self.assertTrue(0.0 <= rsi["values"][-1] <= 100.0)
+
+        bb = indicators.compute_indicator("bollinger_bands", series, {"period": 20})
+        self.assertGreater(len(bb["outputs"]), 1)
+
+        atr = indicators.compute_indicator("atr", ohlcv, {"period": 14})
+        self.assertGreater(atr["values"][-1], 0.0)
+
+        hma = indicators.compute_indicator("hma", series, {"period": 16})
+        self.assertIsNotNone(hma["values"][-1])
+
+        # Series-only input cannot feed OHLCV-only indicator
+        with self.assertRaises(ValueError):
+            indicators.compute_indicator("atr", series, {"period": 14})
+
+        # Raw table cannot bypass into indicator
+        with self.assertRaises(ValueError):
+            indicators.compute_indicator("ema", {"kind": "table", "rows": [{"close": 100.0}]})
+
+    def test_eigen_logic_and_control_flow(self):
+        a = {"kind": "series", "name": "fast", "values": [1.0, 2.0, 4.0, 3.0, 1.0]}
+        b = {"kind": "series", "name": "slow", "values": [2.0, 2.5, 3.0, 3.5, 2.0]}
+        up = logic_nodes.run_logic_node("crosses_above", {"a": a, "b": b})
+        self.assertEqual(up["count"], 1)
+        self.assertEqual(up["indices"], [2])
+        self.assertIn("Eigen", up["engine"])
+
+        down = logic_nodes.run_logic_node("crosses_below", {"a": a, "b": b})
+        self.assertEqual(down["count"], 1)
+        self.assertEqual(down["indices"], [3])
+
+        branched = logic_nodes.run_logic_node("if_else", {"condition": True, "if_true": 42, "if_false": 0})
+        self.assertEqual(branched["output"], 42)
+
+        loop = logic_nodes.run_logic_node("while_loop", {}, {"initial": 0, "step": 2, "limit": 10})
+        self.assertEqual(loop["values"], [0.0, 2.0, 4.0, 6.0, 8.0])
+
+    def test_eigen_boost_statistics(self):
+        x = [10.0 + i * 0.4 + (0.2 if i % 2 else -0.2) for i in range(40)]
+        y = [20.0 + i * 0.4 for i in range(40)]
+        desc = stats_nodes.run_stats_node("descriptive", {"x": x})
+        self.assertIn("Boost.Math", desc["engine"])
+        self.assertEqual(desc["count"], 40)
+
+        tt = stats_nodes.run_stats_node("hypothesis_test", {"x": x, "y": y}, {"test": "ttest_2sample"})
+        self.assertTrue(tt["reject_null"])
+        self.assertLess(tt["pvalue"], 0.001)
+
+        ols = stats_nodes.run_stats_node("ols", {"X": [[i, i % 5] for i in range(30)], "y": [1.5 + 2.0 * i for i in range(30)]})
+        self.assertGreater(ols["r_squared"], 0.999)
+
+        fc = stats_nodes.run_stats_node("arima", {"x": x}, {"p": 2, "d": 1, "horizon": 5})
+        self.assertEqual(len(fc["forecast"]), 5)
+
+    def test_cpp_ml_lightgbm_opencv_eigen(self):
+        rows = [{"x1": float(i), "x2": float((i % 7) * 2), "y": 5.0 + 2.0 * i - 0.5 * (i % 7)} for i in range(60)]
+        tbl = {"kind": "table", "rows": rows}
+        with tempfile.TemporaryDirectory() as td:
+            tdp = Path(td)
+            lgb = ml_nodes.run_ml_node("train", {"table": tbl}, {"algorithm": "lightgbm_regressor", "target": "y", "n_estimators": 30}, model_dir=tdp)
+            self.assertIn("LightGBM", lgb["engine"])
+            self.assertGreater(lgb["metrics"]["r2"], 0.95)
+            pred = ml_nodes.run_ml_node("predict", {"model": lgb, "table": tbl})
+            self.assertEqual(len(pred["values"]), 60)
+
+            rf = ml_nodes.run_ml_node("train", {"table": tbl}, {"algorithm": "random_forest_regressor", "target": "y", "n_estimators": 40}, model_dir=tdp)
+            self.assertIn("OpenCV", rf["engine"])
+            self.assertGreater(rf["metrics"]["r2"], 0.9)
+
+            pca = ml_nodes.run_ml_node("pca", {"table": tbl}, {"n_components": 2})
+            self.assertIn("Eigen", pca["engine"])
+            self.assertEqual(len(pca["explained_variance_ratio"]), 2)
+
+            km = ml_nodes.run_ml_node("kmeans", {"table": tbl}, {"n_clusters": 3})
+            self.assertEqual(sum(km["cluster_sizes"]), 60)
+
+    def test_cpp_opencv_vision_and_eigen_nlp(self):
+        with tempfile.TemporaryDirectory() as td:
+            tdp = Path(td)
+            img_path = tdp / "test_scene.png"
+            im = Image.new("RGB", (320, 240), (12, 16, 28))
+            draw = ImageDraw.Draw(im)
+            draw.rectangle([30, 40, 120, 140], fill=(230, 245, 255), outline=(0, 255, 180), width=3)
+            draw.rectangle([180, 80, 280, 190], fill=(255, 190, 90), outline=(255, 255, 255), width=3)
+            im.save(img_path)
+
+            det = vision_nlp_nodes.run_vision_node("auto_label", {"image": str(img_path)}, {"backend": "salient_regions"}, export_dir=tdp)
+            self.assertIn("OpenCV", det["engine"])
+            self.assertGreaterEqual(det["detection_count"], 2)
+            self.assertEqual(len(det["yolo_annotations"]), det["detection_count"])
+
+        docs = [
+            "Yield curves steepen as inflation expectations rise across bond maturities.",
+            "Central bank interest rates drive fixed income volatility higher.",
+            "Computer vision object detection improves bounding box segmentation accuracy.",
+            "Neural network image classifiers accelerate automated dataset labeling.",
+        ]
+        tm = vision_nlp_nodes.run_nlp_node("topic_model", {"documents": docs}, {"n_topics": 2})
+        self.assertIn("Eigen", tm["engine"])
+        self.assertEqual(len(tm["topics"]), 2)
+
+    def test_data_ops_and_node_based_listener(self):
+        rows = [{"date": f"2025-01-{i+1:02d}", "close": 90.0 + i * 2.0, "grp": "A" if i % 2 == 0 else "B"} for i in range(25)]
+        scaled = data_ops.run_data_op("scale", {"table": {"kind": "table", "rows": rows}}, {"method": "zscore", "columns": ["close"]})
+        self.assertEqual(scaled["row_count"], 25)
+        self.assertIn("Eigen", scaled["engine"])
+
+        with tempfile.TemporaryDirectory() as td:
+            svc = Service(Path(td))
+            ds = svc.store.save_dataset({"source_id": "local_test", "name": "Demo", "records": rows}, {"demo": True})
+            graph = {
+                "schema": "quantlab2.research-graph.v1",
+                "name": "Node Listener Verification",
+                "nodes": [
+                    {"id": "src", "operation": "dataset", "request": {"dataset_id": ds["id"]}},
+                    {"id": "ext", "operation": "logic", "request": {"op": "series_extract", "params": {"column": "close"}}},
+                    {"id": "trig", "operation": "listener_action", "request": {"action": "threshold_trigger", "params": {"operator": "gt", "threshold": 120.0}}},
+                    {"id": "act", "operation": "listener_action", "request": {"action": "notify", "params": {"title": "QuantLab2 Alert", "message": "Triggered", "send_notification": False}}},
+                ],
+                "edges": [
+                    {"from": {"node": "src", "port": "dataset"}, "to": {"node": "ext", "port": "table"}},
+                    {"from": {"node": "ext", "port": "series"}, "to": {"node": "trig", "port": "value"}},
+                    {"from": {"node": "trig", "port": "triggered"}, "to": {"node": "act", "port": "condition"}},
+                ],
+            }
+            saved_g = svc.research_graphs(graph)
+            lst = svc.save_listener({
+                "name": "Node Graph Listener",
+                "graph_id": saved_g["receipt"]["graph_id"],
+                "poll_interval_seconds": 60,
+                "cooldown_seconds": 300,
+                "notify_windows": False,
+                "rule": {"mode": "node_graph"},
+            })
+            res = svc.evaluate_listener(lst["id"], notify=False, force=True)
+            self.assertTrue(res["event"]["triggered"])
+            self.assertEqual(res["event"]["signal"], "triggered")
+
+            # Verify strict graph rejection of plot -> table
+            bad = {
+                "schema": "quantlab2.research-graph.v1",
+                "name": "Bad Wire",
+                "nodes": [
+                    {"id": "p1", "operation": "plot", "request": {"spec": {"schema": "quantlab2.plot.v1", "dataset_id": ds["id"], "records_hash": ds["records_hash"], "collection": "records", "collection_path": [], "type": "table", "mappings": {}, "options": {}}}},
+                    {"id": "ext", "operation": "logic", "request": {"op": "series_extract", "params": {"column": "close"}}},
+                ],
+                "edges": [{"from": {"node": "p1", "port": "plot_id"}, "to": {"node": "ext", "port": "table"}}],
+            }
+            with self.assertRaises(ValueError):
+                research_graphs.validate_graph(bad)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -10,6 +10,7 @@
 #include <windows.h>
 #include <shellapi.h>
 #include <shlwapi.h>
+#include <shobjidl.h>
 #include <atomic>
 #include <chrono>
 #include <filesystem>
@@ -229,6 +230,7 @@ ListenerConfig parse_args(int argc, wchar_t** argv) {
 } // namespace
 
 int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR, int) {
+    SetCurrentProcessExplicitAppUserModelID(L"QuantLab2.Desktop");
     int argc = 0;
     LPWSTR* argv = CommandLineToArgvW(GetCommandLineW(), &argc);
     g_cfg = parse_args(argc, argv);

@@ -11,10 +11,10 @@
       "steps": [
         {
           "id": "canvas-orientation",
-          "title": "Workflow is the primary workspace",
+          "title": "Research is the primary workspace",
           "route": "workflow",
           "minutes": 1,
-          "body": "Open Workflow. Node library groups sources by topic, analysis by discipline, and visualizations by type. Expand folders or search names and categories; star useful nodes for Favorites. Double-click empty canvas or choose Add node for quick search; arrows select, Enter inserts, Escape closes. Drop a socket cable on empty canvas to search compatible nodes and insert one with its connection. Select a node to edit Inspector. Data, Chart, Runs and Project inspect retained outputs. Standard workflows do not require custom code."
+          "body": "Open Research. Node library groups tools across Data Sources, Data Engineering, Logic & Control Flow, Technical Analysis (105+ C++20 TA-Lib indicators), Statistics & Econometrics, Machine Learning & AI, Computer Vision & Imagery, Natural Language & Text, Quantitative Finance, Visualizations, and Code & Custom. Every socket is color-coded by data type (Table, Series, OHLCV, Float, Int, Bool, Text, Array, Image, Model, Plot, Signal) so incompatible types cannot connect. Expand folders or search names and categories; star useful nodes for Favorites. Double-click empty canvas or choose Add node for quick search; drop a socket cable on empty canvas to insert a compatible connected node. Graphs support up to 100 nodes and 500 edges."
         },
         {
           "id": "canvas-explicit-actions",
@@ -53,10 +53,10 @@
         },
         {
           "id": "canvas-wires",
-          "title": "Connect Data without copying hashes",
+          "title": "Connect color-coded typed sockets",
           "route": "workflow",
           "minutes": 0.75,
-          "body": "Drag a Data output to a compatible dataset input. Visualization nodes accept one composite Data connection that supplies dataset and source hashes together. A wire cannot overwrite a non-null literal; clear it first. Check reports incompatible sockets and cycles."
+          "body": "Drag an output socket to a compatible input socket. Port colors and shapes distinguish Table, Series, OHLCV, Float, Int, Bool, Text, Array, Image, Model, Plot, and Signal types. Technical indicators require Series or OHLCV inputs (use Series Extract or OHLCV Extract from a Table). Incompatible sockets dim while dragging and reject invalid connections such as Table to Plot or Plot to Series. Check reports missing inputs and cycles."
         },
         {
           "id": "canvas-prepare",

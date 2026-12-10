@@ -9,14 +9,15 @@ live access, complete historical coverage or a user's entitlement.
 
 ## Interface and state contracts
 
-All clients use `quantlab.service.Service`. Numerical computation runs in the
-persistent C++20 engine (`build/quantlab-core.exe`, compiled with `/O2 /openmp /arch:AVX2`
-and DirectCompute D3D11 HLSL GPU shaders for AMD Radeon, NVIDIA, and Intel GPUs);
-`cvar_optimize` and `convex_calibrate` use pinned native C++ HiGHS through
-the declared SciPy adapter. User Python custom nodes are automatically transpiled
-via Python AST to standalone C++20 and compiled with MSVC into cached native binaries
-under `<UserData>\cache\compiled_nodes\` (with optional Cython and transparent Python
-fallback). Python handles orchestration, source connectors, plotting, and archiving.
+All clients use `quantlab.service.Service`. Numerical, statistical, technical-analysis,
+machine-learning, computer-vision, and text-matrix computations execute in the persistent
+C++20 engine (`build/quantlab-core.exe`, compiled with `/O2 /openmp /arch:AVX2` and
+DirectCompute D3D11 HLSL GPU shaders), linked against **Eigen 3.4**, **Boost.Math 1.87**,
+**TA-Lib 0.6.4**, **OpenCV 4.12 C++**, **Microsoft LightGBM 4.7**, and **Microsoft ONNX Runtime 1.32**.
+`cvar_optimize` and `convex_calibrate` use pinned native C++ HiGHS through the declared SciPy adapter.
+User Python custom nodes are automatically transpiled via Python AST to standalone C++20 and compiled
+with MSVC into cached native binaries under `<UserData>\cache\compiled_nodes\` (with optional Cython
+and transparent Python fallback). Python handles orchestration, source connectors, plotting, and archiving.
 
 | Interface | Entry | Authority and persistence |
 |---|---|---|
@@ -42,12 +43,14 @@ retained receipts expose the exact current contracts and evidence.
 
 ## Node research workspace
 
-**Workflow** (`#workflow`) is the primary research canvas. In **Add nodes**, search
-sources, tools and models or filter **Sources**, **Data**, **Prepare**, **Text**,
-**Imagery**, **Visualize**, **Models**, **Listeners**, **Code** and **Custom**. Click a palette item or drag
-it onto the canvas. The starting templates are **Company evidence**,
-**Factor comparison** and **Public records → map**; select actual saved inputs
-and review their controls before running them.
+**Research** (`#workflow`) is the primary visual canvas. In **Node library**, search or filter across
+**Data Sources**, **Data Engineering**, **Logic & Control Flow**, **Technical Analysis**,
+**Statistics & Econometrics**, **Machine Learning & AI**, **Computer Vision & Imagery**,
+**Natural Language & Text**, **Quantitative Finance**, **Visualizations**, and **Code & Custom**.
+Every port carries a color-coded type (`Table`, `Series`, `OHLCV`, `Float`, `Int`, `Bool`, `Text`,
+`Array`, `Image`, `Model`, `Plot`, `Signal`, `Object`), enforced in both the canvas and compiler.
+Graphs support up to **100 nodes** and **500 edges**. **Listeners** (`#listeners`) mounts the same
+typed node canvas with trigger and notification/log/webhook output nodes for scheduled background execution.
 
 Select a node to open the **Inspector**. Controls use typed fields, dataset/field
 choices and editable lists/tables. A connected input must be cleared before a
@@ -7318,8 +7321,9 @@ options:
 ### graph-save
 
 ```text
-usage: quantlab graph-save [-h] --file FILE --expected-revision
-                           EXPECTED_REVISION --expected-hash EXPECTED_HASH
+usage: quantlab graph-save [-h] --file FILE
+                           --expected-revision EXPECTED_REVISION
+                           --expected-hash EXPECTED_HASH
                            id
 
 positional arguments:
@@ -8026,8 +8030,8 @@ options:
 ### research-schedule-action
 
 ```text
-usage: quantlab research-schedule-action [-h] --expected-revision
-                                         EXPECTED_REVISION
+usage: quantlab research-schedule-action [-h]
+                                         --expected-revision EXPECTED_REVISION
                                          [--request-id REQUEST_ID]
                                          {pause,resume,cancel,run_now} id
 

@@ -32,6 +32,16 @@ INTERNAL_METHODS = {
     "raster_ndvi": {"red", "nir", "valid_mask"},
     "table_transform": {"values", "operation", "window", "lag"},
     "evaluate_signal_rule": {"value", "positive_threshold", "negative_threshold", "evidence_count", "min_evidence"},
+    "logic_compute": None,
+    "technical_indicator": None,
+    "stats_compute": None,
+    "ml_train": None,
+    "ml_predict": None,
+    "ml_unsupervised": None,
+    "ml_evaluate": None,
+    "onnx_infer": None,
+    "vision_compute": None,
+    "nlp_compute": None,
 }
 
 _DAEMON_LOCK = threading.Lock()
@@ -66,9 +76,14 @@ atexit.register(_close_daemon)
 def _engine_env():
     try:
         from .compute_config import engine_env
-        return engine_env()
+        env = dict(engine_env())
     except Exception:
-        return dict(os.environ)
+        env = dict(os.environ)
+    build_dir = str(executable().parent)
+    cur_path = env.get("PATH", "")
+    if build_dir and build_dir.lower() not in cur_path.lower():
+        env["PATH"] = build_dir + os.pathsep + cur_path
+    return env
 
 
 def _run_daemon(selected_engine: Path, payload: str, env: dict[str, str]) -> dict:
@@ -177,9 +192,10 @@ def run(method: str, params: dict | None = None, *, engine_path: Path | None = N
         allowed = INTERNAL_METHODS[method]
     else:
         allowed = set(contracts[method]["parameters"])
-    unknown = set(params or {}) - allowed
-    if unknown:
-        raise ValueError("Unknown parameters for " + method + ": " + ", ".join(sorted(unknown)))
+    if allowed is not None:
+        unknown = set(params or {}) - allowed
+        if unknown:
+            raise ValueError("Unknown parameters for " + method + ": " + ", ".join(sorted(unknown)))
     try:
         payload = json.dumps({"method": method, "params": params or {}}, allow_nan=False)
     except (TypeError, ValueError) as exc:

@@ -1,12 +1,13 @@
 import React,{useEffect,useMemo,useRef,useState} from 'react';
-import {GROUPS,filterLibrary,libraryTree} from './library.js';
+import {GROUPS,LISTENER_GROUPS,filterLibrary,libraryTree} from './library.js';
 
 function Star({filled}){return <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false" fill={filled?'currentColor':'none'} stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round"><path d="m12 3 2.8 5.7 6.3.9-4.5 4.4 1 6.2-5.6-3-5.6 3 1-6.2L3 9.6l6.2-.9Z"/></svg>;}
 
-export function NodeLibrary({items,query,setQuery,category,setCategory,includePaid,setIncludePaid,favorites,onFavorite,onAdd,onCustomNodes,quick=false,searchRef}){
+export function NodeLibrary({items,query,setQuery,category,setCategory,includePaid,setIncludePaid,favorites,onFavorite,onAdd,onCustomNodes,quick=false,searchRef,mode='research'}){
  const [favoriteOnly,setFavoriteOnly]=useState(false),[expanded,setExpanded]=useState(()=>new Set()),list=useRef(null);
+ const activeGroups=mode==='listener'?LISTENER_GROUPS:GROUPS;
  const results=useMemo(()=>filterLibrary(items,{query,category,favorites:favoriteOnly?favorites:null}),[items,query,category,favoriteOnly,favorites]);
- const tree=useMemo(()=>libraryTree(results),[results]),selected=new Set(favorites),scope=quick?'quick':'main';
+ const tree=useMemo(()=>libraryTree(results,mode),[results,mode]),selected=new Set(favorites),scope=quick?'quick':'main';
  const searching=!!query.trim(),flat=searching||favoriteOnly;
  function toggle(event,id){const open=event.currentTarget.open;setExpanded(current=>{if(current.has(id)===open)return current;const next=new Set(current);if(open)next.add(id);else next.delete(id);return next;});}
  function focusFirst(){list.current?.querySelector('[data-node-add],summary')?.focus();}
@@ -33,7 +34,7 @@ export function NodeLibrary({items,query,setQuery,category,setCategory,includePa
      <button type="button" aria-pressed={favoriteOnly} onClick={()=>setFavoriteOnly(true)}>Favorites</button>
     </div><details className="wf-library-filters"><summary>Filters{category!=='all'||includePaid?' · active':''}</summary><div className="wf-library-filter-options">
      <label><span>Node type</span><select aria-label={quick?'Quick-add node category':'Node category'} value={category} onChange={event=>setCategory(event.target.value)}>
-      <option value="all">All types</option>{GROUPS.map(([value,label])=><option key={value} value={value}>{label}</option>)}
+      <option value="all">All types</option>{activeGroups.map(([value,label])=><option key={value} value={value}>{label}</option>)}
      </select></label>
      <label className="wf-check wf-paid-toggle"><input type="checkbox" aria-label={quick?'Include paid / BYO in quick search':'Include paid / BYO'} checked={includePaid} onChange={event=>setIncludePaid(event.target.checked)}/><span>Include paid / BYO</span></label>
     </div></details></div>

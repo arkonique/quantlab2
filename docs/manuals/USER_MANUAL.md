@@ -1,62 +1,38 @@
 # QuantLab2 user manual
 
-This manual covers QuantLab2 Desktop (`QuantLab2.exe`), Terminal CLI, background Windows Signal Listener (`quantlab-listener.exe`), and the Python SDK. **Workflow** is the primary research workspace. See the [research manual](RESEARCH_MANUAL.md) for study design, the [reference](REFERENCE_MANUAL.md) for method/source contracts, and [limitations](LIMITATIONS.md) for system boundaries.
+This manual covers QuantLab2 Desktop (`QuantLab2.exe`), Terminal CLI, background Windows Signal Listener (`quantlab-listener.exe`), and the Python SDK. **Research** is the primary visual workspace, with **Listeners** directly beneath it in the navigation rail. See the [research manual](RESEARCH_MANUAL.md) for study design, the [reference](REFERENCE_MANUAL.md) for method/source contracts, and [limitations](LIMITATIONS.md) for system boundaries.
 
-## Installation, User Data Folder & Compute Budget
+## Installation, C++20 Libraries, User Data Folder & Compute Budget
 
-During Windows installation (`Install-QuantLab2.ps1`), QuantLab2 asks for:
+During Windows installation (`Install-QuantLab2.ps1`), QuantLab2 configures and verifies:
 
-1. **User Data Folder** (defaulting to `%LOCALAPPDATA%\QuantLab2\state`): stores your
+1. **Native C++20 Libraries**: Automatically verifies and installs required native C++20 runtime libraries alongside `quantlab-core.exe` (`opencv_world4120.dll`, `lib_lightgbm.dll`, `onnxruntime.dll`, and Visual C++ Redistributable), complementing statically linked **Eigen 3.4**, **Boost.Math 1.87**, and **TA-Lib 0.6.4**.
+2. **User Data Folder** (defaulting to `%LOCALAPPDATA%\QuantLab2\state`): stores your
    `saves`, `cache` (including compiled C++20 custom-node binaries), `.env` file,
    `custom_nodes`, `workflows`, `listeners`, `config`, `exports`, `blobs`, and `engines`
    separately from the versioned application install. Upgrades preserve your user data untouched.
-2. **Compute Engine Budget**: configures **Max CPU Threads** (OpenMP), **Max Allowed Memory (MB)**,
+3. **Compute Engine Budget**: configures **Max CPU Threads** (OpenMP), **Max Allowed Memory (MB)**,
    and **GPU Acceleration** (DirectCompute D3D11 HLSL supporting AMD Radeon, NVIDIA, and Intel GPUs,
-   or CPU Only) in `<UserData>\config\compute.json`. You can adjust these at any time under **Setup → Compute Engine, GPU & C++20 Compiler** and run the live 1M-path GPU vs CPU Benchmark.
-3. **Required & Optional Toolchains**: the installer checks for **Python 3.12+**,
-   **MSVC C++20 Build Tools**, and **Microsoft Edge WebView2 Runtime**, providing direct official
-   download links for the latest versions whenever a prerequisite is missing, plus an optional
-   checkbox to install **Cython** into QuantLab2's private environment.
+   or CPU Only) in `<UserData>\config\compute.json`. Adjust these at any time under **Setup → Compute Engine, GPU & C++20 Compiler**.
+4. **Toolchains**: checks for **Python 3.12+**, **MSVC C++20 Build Tools**, and **Microsoft Edge WebView2 Runtime**, providing official download links when missing, plus an optional checkbox to install **Cython**.
 
-## Node-Based Signal Listeners & Windows Notifications
+## Node-Based Signal Listeners & Native Windows Notifications
 
-Open **Listeners** in the sidebar (or drag a **Signal listener (Polarity / Rule)** node onto the
-**Workflow** canvas) to convert live data sources or saved datasets into Windows notifications:
+Open **Listeners** (second item in the navigation rail) to build and schedule node-based signal listeners:
 
-- Wire a Data Source, Saved Dataset, or **Text features** node into a **Signal listener** node.
-- Configure segregated **Positive lexicon terms** and **Negative lexicon terms** (scored in parallel
-  via C++20 OpenMP `text_polarity_batch`), directional thresholds (`positive_threshold`,
-  `negative_threshold`), minimum evidence count (`min_evidence`), polling interval, and cooldown.
-- Deploy listeners to the detached Windows background service (`build/quantlab-listener.exe`),
-  which runs in the Windows System Tray, optionally starts at Windows sign-in, and fires
-  Windows 10/11 notifications whenever directional evidence crosses your thresholds.
+- **Listener Canvas**: Wire any data source, saved dataset, technical indicator, statistical test, ML model prediction, computer vision detector, NLP analysis, or logic/control-flow node into trigger and output nodes (**Threshold Trigger**, **Condition Gate**, **Windows Notification**, **Log Event**, **Webhook Dispatch**).
+- **Starter Templates**: Optional secondary menu loads editable starter graphs (EMA Crossover, Numeric Threshold, Anomaly Monitor, Vision Detection) directly onto the canvas.
+- **Deploy & Background Service**: Click **Deploy Listener** on the canvas toolbar to set a poll interval and cooldown. The detached Windows background service (`build/quantlab-listener.exe`) evaluates scheduled graphs and sends native Windows notifications registered under the **QuantLab2** AppUserModelID (`QuantLab2.Desktop`).
 
-![Signal Listeners dashboard and background service controls](images/listeners-dashboard.png)
+![Signal Listeners studio and background service controls](images/listeners-dashboard.png)
 
-## Start in Workflow
+## Start in Research
 
-Open **Workflow** in the sidebar. Add source, data, preparation, text, imagery,
-model and chart nodes from **Node library**, then connect their sockets. Select a
-node to edit its structured controls in **Inspector**. Ordinary research uses
-these forms and connections; writing custom Python, SQL, C++ or workflow JSON is not required.
-Custom code remains an optional node for methods you want to implement yourself.
+Open **Research** in the auto-collapsing navigation rail. Add nodes from **Node library** and connect color-coded typed sockets. Every port enforces its data type (`Table`, `Series`, `OHLCV`, `Float`, `Int`, `Bool`, `Text`, `Array`, `Image`, `Model`, `Plot`, `Signal`): incompatible sockets dim while dragging and reject invalid connections (for example, a `Table` cannot feed a `Plot` output or a `Series`-only technical indicator without `Series Extract`). Select a node to edit its controls in **Inspector**. Graphs support up to **100 nodes** and **500 edges**.
 
-Use **Import custom node** in the library header to import a Python or C++
-function file. You can also put it in your user folder's `custom_nodes`
-directory and choose **Rescan folder**. The resulting **Custom nodes** category
-has argument controls and input/output sockets inferred from the function.
-Importing does not run code; execution uses the offline research runtime.
-Saved graphs retain the exact source version. See the
-[custom-node guide](../CUSTOM_NODES.md) for examples, supported types,
-data inputs, replay, and the companion PDF.
+Use **Import custom node** in the library header to import a Python or C++ function file, or place it in `<UserData>\custom_nodes` and click **Rescan folder**. See the [custom-node guide](../CUSTOM_NODES.md) for examples and supported types.
 
-The left library has expandable categories: **Data sources**, **Saved data**,
-**Data preparation**, **Text & documents**, **Imagery analysis**,
-**Visualizations**, **Analysis**, **Signal listeners**, **Code** and **Custom nodes**. Sources are grouped by topic,
-including news, shipping, traffic, weather and market data; analysis is grouped
-by discipline. Search names or categories, use the result's category path, and
-star frequently used nodes to find them under **Favorites**.
-Open **Filters** to limit the node type or include paid/BYO providers.
+The left library organizes nodes into balanced divisions: **Data Sources** (connectors plus **Saved Dataset**), **Data Engineering**, **Logic & Control Flow** (`AND`/`OR`/`NOT`/`XOR`, comparisons, crossovers, arithmetic, `If / Else`, `Switch`, `Condition Gate`, `For Each`, `While Loop`), **Technical Analysis** (105+ C++20 TA-Lib & Eigen indicators), **Statistics & Econometrics**, **Machine Learning & AI**, **Computer Vision & Imagery** (object detection, auto-labeling, segmentation, contours, morphology, optical flow, spectral indices), **Natural Language & Text**, **Quantitative Finance**, **Visualizations**, and **Code & Custom**. Search names or categories, star frequent nodes for **Favorites**, and use **Filters** to narrow by division or include paid/BYO providers.
 Credentials and permitted-use settings remain in **Connections / keys**.
 
 Double-click empty canvas space, or choose **Add node**, to open quick search.

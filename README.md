@@ -4,14 +4,13 @@ A local C++20 & GPU-accelerated quantitative research workstation for Windows De
 
 ## Features
 
-- **Native C++20 Compute Engine + GPU Acceleration**: Persistent C++20 daemon compiled with `/O2 /openmp /arch:AVX2` and DirectCompute (D3D11 HLSL) GPU shaders supporting AMD Radeon, NVIDIA, and Intel GPUs, respecting your configured CPU thread, GPU, and RAM limits.
-- **Automatic Python → C++20 Custom Node Compiler**: Typed Python custom nodes are transpiled via Python AST to standalone C++20 and compiled with MSVC into cached native binaries (`<UserData>\cache\compiled_nodes\`), with optional Cython and Python fallback.
-- **Node-Based Signal Listeners & Windows Notifications**: Build signal listeners in the Workflow canvas (`Signal listener` node) or **Listeners** view, score incoming text/news polarity in C++20 OpenMP with segregated positive/negative lexicons and evidence gating, and run them in the background via `quantlab-listener.exe` (Windows System Tray + Windows 10/11 notifications).
-- **Windows Desktop Workstation**: Native WebView2 application (`QuantLab2.exe`) with visual node workflow editor, data explorer, model workbenches, and light/dark themes.
-- **60 Native Numerical Methods**: Option pricing, volatility surfaces, multi-curve rates, portfolio construction, risk, time series, purged CV, and out-of-sample `forecast_comparison` (Clark-West & Diebold-Mariano).
-- **Four Real-Data Bundled Studies**: Two empirically supported alternative-data studies (`wheat_positioning` CFTC COT + ERA5 Kansas weather → `WEAT`; `news_treasury_polarity` 4,400 Guardian articles segregated polarity + FRED `DGS20` → `TLT`) and two negative-control studies (`shipping_brent`, `tlt_news`).
-- **Configurable User Data Folder & Compute Limits**: Choose your User Data Folder (default `%LOCALAPPDATA%\QuantLab2\state` for saves, cache, `.env`, custom nodes, workflows, and listeners), set CPU/RAM/GPU budgets, and install optional Cython.
-- **140 Data Sources, 32 Visualization Presets, Paper Portfolios, Guided Tour & 6 Manuals**.
+- **Native C++20 Compute Core**: All numerical, statistical, technical-analysis, machine-learning, computer-vision, and text-matrix computation runs natively inside `quantlab-core.exe` linked against **Eigen 3.4**, **Boost.Math 1.87**, **TA-Lib 0.6.4**, **OpenCV 4.12 C++**, **Microsoft LightGBM 4.7**, and **Microsoft ONNX Runtime 1.32**, with OpenMP multithreading and DirectCompute GPU acceleration.
+- **Typed Visual Research Workbench**: Node-based research canvas (**Research**) supporting up to 100 nodes and 500 edges with color-coded typed ports (`Table`, `Series`, `OHLCV`, `Float`, `Int`, `Bool`, `Text`, `Array`, `Image`, `Model`, `Plot`, `Signal`, `Object`) and strict connection validation.
+- **General-Purpose Node Library**: Balanced divisions for **Data Sources**, **Data Engineering**, **Logic & Control Flow** (`AND`/`OR`/`NOT`/`XOR`, comparisons, crossovers, arithmetic, `If / Else`, `Switch`, `Gate`, `For Each`, `While Loop`), **Technical Analysis** (105+ TA-Lib and C++20 indicators on typed `Series`/`OHLCV` inputs), **Statistics & Econometrics**, **Machine Learning & AI** (LightGBM, Random Forest, SVM, MLP, AdaBoost, KNN, Naive Bayes, K-Means, GMM, PCA, Anomaly Detection, ONNX Runtime inference), **Computer Vision & Imagery** (object detection, auto-labeling, segmentation, contours, morphology, optical flow, spectral indices), **Natural Language & Text** (TF-IDF, similarity, NMF topic modeling, clustering, summarization, entity extraction), **Quantitative Finance** (60 methods), **Visualizations**, and **Code & Custom**.
+- **Node-Based Signal Listeners & Native Windows Notifications**: Dedicated **Listeners** studio where any node graph wires into triggers and notification/log/webhook outputs, evaluated on schedule by `quantlab-listener.exe` and delivered as native **QuantLab2** Windows notifications.
+- **Frameless Windows Desktop Shell**: Native WebView2 application (`QuantLab2.exe`) with an integrated title bar, auto-collapsing navigation rail, high-DPI icon, and automatic native C++ library provisioning during installation.
+- **Automatic Python → C++20 Custom Node Compiler**: Typed Python custom nodes are transpiled via AST to C++20 and compiled with MSVC into cached native binaries (`<UserData>\cache\compiled_nodes\`).
+- **Four Real-Data Bundled Studies**, **140 Data Sources**, **32 Visualization Presets**, **Guided Tour**, and **6 PDF Manuals**.
 
 The application is a single-user research workstation. Broker order submission
 is not implemented. See the [limitations](docs/manuals/LIMITATIONS.md) for data
@@ -19,13 +18,13 @@ coverage, product accounting and model assumptions.
 
 ## Install
 
-Download the Windows installer (`QuantLab2-1.2.0-setup.exe`), portable ZIP, or NuGet package from the
+Download the Windows installer (`QuantLab2-2.9.0-setup.exe`), portable ZIP, or NuGet package from the
 [latest release](https://github.com/arkonique/quantlab2/releases/latest).
-The installer checks for 64-bit Python 3.12+, MSVC C++20 Build Tools, and
-Microsoft Edge WebView2 Runtime — providing direct download links for
-the latest versions of any missing prerequisite — lets you configure your User
-Data Folder and CPU/GPU/memory compute limits, and optionally installs Cython
-and the pinned solver packages into its private `.venv`.
+The installer verifies and installs all required C++20 native runtime libraries
+(`opencv_world4120.dll`, `lib_lightgbm.dll`, `onnxruntime.dll`, Visual C++ Redistributable),
+checks for 64-bit Python 3.12+, MSVC C++20 Build Tools, and Microsoft Edge WebView2 Runtime,
+lets you configure your User Data Folder and CPU/GPU/memory compute limits, and optionally
+installs Cython and the pinned solver packages into its private `.venv`.
 
 **IBKR is optional.** Its installer option is unchecked on a new installation.
 Select it to download IBKR Client Portal Gateway and a private Java runtime.
@@ -42,7 +41,7 @@ Rerun the installer with IBKR selected to add the managed runtime later. You can
 also use your own Client Portal Gateway and select **Setup → Use IBKR**.
 The [IBKR guide](docs/IBKR.md) covers both choices and unattended installation.
 
-See [release notes](docs/releases/1.2.0.md) for version history and distribution files.
+See [release notes](docs/releases/2.9.0.md) for version history and distribution files.
 Use the selected release's `SHA256SUMS` to check downloads. Personal credentials
 and research state are not included.
 

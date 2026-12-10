@@ -1,7 +1,7 @@
 # QuantLab2 research manual
 
-Use **Workflow** to turn a question into a falsifiable, retained experiment.
-The normal path uses nodes, structured forms and field selectors. Custom code
+Use **Research** to turn a question into a falsifiable, retained experiment across general statistics, machine learning, computer vision, NLP, technical analysis, or quantitative finance.
+The normal path uses color-coded typed nodes, structured forms and field selectors. Custom code
 is optional. **Templates → Bundled studies** installs populated research graphs with retained
 real multi-source observations. The separate six-product and activity runners
 remain explicitly synthetic. Both kinds preserve their inputs and numerical
@@ -54,7 +54,7 @@ their original revision; edited controls have not been tested until rerun.
 
 ![Intentional rejection of simulated observations with unknown feature publication time; the failed run remains inspectable](images/workflow-failure.png)
 
-A graph has at most 20 nodes. Keep document/imagery preparation and final
+A graph supports up to **100 nodes** and **500 edges** with strict typed socket enforcement. Keep document/imagery preparation and final
 analysis as separate retained graphs when that makes the study clearer.
 Choose their saved output datasets explicitly; a newer download does not
 silently replace an older input. See [graph behavior](../RESEARCH_GRAPHS.md).

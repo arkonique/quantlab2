@@ -585,6 +585,19 @@ def install(args):
     for folder in USER_FOLDERS:
         (state / folder).mkdir(exist_ok=True)
     compute_saved = _configure_compute(state, args)
+    cpp_libs_status = {"verified": [], "downloaded": [], "all_present": True}
+    try:
+        from install_cpp_libs import ensure_cpp_runtime_libraries
+        _progress("Verifying and installing required C++20 native libraries (OpenCV, LightGBM, ONNX Runtime)...")
+        cpp_libs_status = ensure_cpp_runtime_libraries(installed / "build", progress=_progress)
+    except Exception:
+        # Try relative import if invoked as scripts.install_user
+        try:
+            from scripts.install_cpp_libs import ensure_cpp_runtime_libraries
+            _progress("Verifying and installing required C++20 native libraries (OpenCV, LightGBM, ONNX Runtime)...")
+            cpp_libs_status = ensure_cpp_runtime_libraries(installed / "build", progress=_progress)
+        except Exception as exc:
+            _progress(f"Note: C++20 runtime library auto-fetch skipped ({exc}); bundled libraries remain active.")
     python = ensure_environment(installed)
     solver = install_solver(installed, python, args.skip_solver)
     cython_installed = False
@@ -617,6 +630,7 @@ def install(args):
             "launcher": str(installed / "QuantLab2.cmd"), "version": release.version,
             "shell_launcher": str(installed / "QuantLab2-Terminal.cmd"),
             "desktop_available": desktop, "solver_installed": solver, "cython_installed": cython_installed,
+            "cpp_libraries": cpp_libs_status,
             "compute_config": compute_saved,
             "config_imported": imported, "shortcuts_created": shortcuts, "ibkr": ibkr,
             "launched": not args.no_launch}

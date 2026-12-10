@@ -236,6 +236,14 @@ body::after {
   to   { transform: translateX(260%) skewX(-22deg); }
 }
 
+/* Disable accidental text selection & ghost dragging on UI chrome */
+body { user-select: none; -webkit-user-select: none; }
+a, button, img, svg, summary, .sidebar, .topbar, .panel-heading, .wf-toolbar, .wf-palette { -webkit-user-drag: none; }
+input, textarea, select, pre, code, table, td, th, .selectable, .manual-body, .result-body, .log, .error-box, .wf-log, .wf-json {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
 .icon-definitions { position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; }
 
 button, input, select, textarea { font: inherit; }
@@ -348,20 +356,20 @@ nav > a:hover .nav-icon { transform: scale(1.1); }
 
 .main-shell { margin-left: var(--sidebar-rail); min-height: 100vh; display: flex; flex-direction: column; min-width: 0; }
 
-/* Luminous Glass Topbar */
+/* Integrated Window Topbar */
 .topbar {
   position: sticky;
   top: 0;
   z-index: 20;
-  min-height: 76px;
+  min-height: 54px;
   flex-shrink: 0;
   border-bottom: 1px solid var(--border);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px 24px;
-  padding: 14px 44px;
+  flex-wrap: nowrap;
+  gap: 12px;
+  padding: 6px 14px 6px 28px;
   color: var(--muted);
   font-size: 13px;
   background: var(--glass);
@@ -369,6 +377,25 @@ nav > a:hover .nav-icon { transform: scale(1.1); }
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
   box-shadow: 0 8px 28px var(--shadow), inset 0 -1px 0 var(--rim-soft);
 }
+.topbar-left { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.topbar-drag-spacer { flex: 1 1 auto; min-width: 24px; align-self: stretch; }
+html[data-ql-desktop="1"] .topbar { cursor: default; }
+.win-controls { display: none; align-items: center; gap: 2px; margin-left: 8px; padding-left: 10px; border-left: 1px solid var(--border); }
+html[data-ql-desktop="1"] .win-controls { display: inline-flex; }
+.win-btn {
+  width: 36px;
+  height: 30px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background .14s ease, color .14s ease;
+}
+.win-btn:hover { background: var(--hover); color: var(--secondary); transform: none; }
+.win-btn-close:hover { background: #e81123; color: #ffffff; }
 .topbar::before {
   content: '';
   position: absolute;

@@ -164,12 +164,12 @@ class GraphCompilerTests(unittest.TestCase):
 
     def test_capabilities_declare_composite_types_defaults_and_real_operation_fields(self):
         capabilities = graphs.capabilities()
-        self.assertEqual(capabilities["max_nodes"], 20)
+        self.assertEqual(capabilities["max_nodes"], 100)
         self.assertEqual(set(capabilities["operations"]), set(research_workflows._FIELDS))
         plot = capabilities["operations"]["plot"]
         self.assertEqual(plot["inputs"][0]["port"], "plot_data")
         self.assertEqual(plot["inputs"][0]["paths"], ["spec.dataset_id", "spec.records_hash", "spec.raw_hash"])
-        self.assertEqual(capabilities["operations"]["dataset"]["inputs"][0]["accepts"], ["dataset", "dataset_id"])
+        self.assertEqual(capabilities["operations"]["dataset"]["inputs"][0]["accepts"], ["dataset", "dataset_id", "table"])
         self.assertEqual(capabilities["operations"]["text_features"]["template"]["company_aliases"], {})
 
 

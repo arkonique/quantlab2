@@ -8,7 +8,7 @@
   const state = {health: {}, catalog: [], connections: [], datasets: [], experiments: [], methods: [], setup: false, prices: [], activeSource: null, pricing: 'pricing', risk:'risk',sessionSetup:null,ibkrGateway:{enabled:false,managed:false}};
   // Keep source selection in memory when saving a connection refreshes the page.
   const catalogFilters={search:'',section:'',status:'ready',access:'free'};
-  const names = {workflow:'Workflow',overview:'Workspace', research:'Research projects', models:'Models', surface:'Volatility', rates:'Rates', catalog:'Data', explorer:'Data explorer', listeners:'Signal listeners', pricing:'Options', risk:'Portfolio risk', backtest:'Backtest', paper:'Paper portfolios',planning:'Portfolio planner',fx:'Currencies',monitoring:'Monitoring',experiments:'Runs', settings:'Setup',operations:'Operations',security:'Securities'};
+  const names = {workflow:'Research',overview:'Workspace', research:'Projects', models:'Models', surface:'Volatility', rates:'Rates', catalog:'Sources', explorer:'Explorer', listeners:'Listeners', pricing:'Options', risk:'Portfolio risk', backtest:'Backtest', paper:'Paper portfolios',planning:'Portfolio planner',fx:'Currencies',monitoring:'Monitoring',experiments:'Runs', settings:'Setup',operations:'Operations',security:'Securities'};
   const methodNames = {pricing:'Black–Scholes',binomial:'Binomial tree',monte_carlo:'Monte Carlo',implied_vol:'Implied volatility',risk:'Historical risk',portfolio:'Portfolio construction',backtest:'Moving-average backtest',factor:'Factor regression',event_study:'Event study',walk_forward:'Walk-forward validation'};
   let toastTimer, sessionSetupRequested=false, sessionSetupBusy=false, sessionSetupFinished=Promise.resolve(), sessionConnectionsSignature='';
   let setupWizard=null, setupWizardRequested=false, setupWizardOpening=false;
@@ -1100,106 +1100,202 @@
   }
   async function listeners(){
     const mount=Symbol('listeners');state.listenersMount=mount;
-    let data={listeners:[],events:[],daemon:{},template:{}};let graphsList=[];
-    const active=()=>state.listenersMount===mount&&!!$('#listeners-grid');
-    $('#workspace').innerHTML=heading('Signal listeners','',`<div class="form-actions">${button('Test Windows Notification','id="lst-test-toast" type="button"','ghost')}${button('Check All Now','id="lst-tick-now" type="button"','ghost')}${button('Deploy News Polarity Template','id="lst-deploy-template" type="button"','primary')}</div>`)+
-      `<section class="panel"><div class="panel-heading"><h2>Windows Background Listener Process</h2><div id="lst-daemon-badge"></div></div><div class="panel-body"><div id="lst-daemon-meta" class="hardware-badges"></div><div class="form-actions">${button('Start Windows Service','id="lst-daemon-start" type="button"','primary')}${button('Stop Service','id="lst-daemon-stop" type="button"','ghost')}<label class="check-label" style="margin-left:auto"><input id="lst-autostart" type="checkbox"><span>Launch background listener on Windows sign-in</span></label></div></div></section>`+
-      `<section class="panel"><div class="panel-heading"><h2>Active Signal Listeners</h2><a href="#workflow">Build in Node Workflow Canvas →</a></div><div class="panel-body"><div id="listeners-grid" class="listener-grid"></div></div></section>`+
-      `<section class="panel"><div class="panel-heading"><h2>Create Node-Based Signal Listener</h2>${chip('C++20 OPENMP · WINDOWS TOAST','accent')}</div><form id="lst-create-form" class="panel-body"><div class="form-grid">`+
-      `${field('lst-name','Listener name','News Polarity Evidence Watch','text','required maxlength="160"')}`+
-      `${select('lst-mode','Signal mode',[['text_polarity','News / Text Polarity (C++20 OpenMP)'],['numeric_metric','Numeric Column Threshold']])}`+
-      `<div class="field"><label for="lst-graph">Node workflow graph (optional)</label><select id="lst-graph"><option value="">Use dataset or live source below</option></select></div>`+
-      `<div class="field"><label for="lst-dataset">Saved dataset (optional)</label><select id="lst-dataset"><option value="">None (use live source or graph)</option>${state.datasets.map(d=>`<option value="${escape(d.id)}">${escape(d.name||d.source_id||d.id)} · ${escape(d.record_count??d.count??'?')} rows</option>`).join('')}</select></div>`+
-      `${field('lst-pos-thresh','Positive signal threshold','0.22','number','step="any" required')}`+
-      `${field('lst-neg-thresh','Negative signal threshold','-0.22','number','step="any" required')}`+
-      `${field('lst-min-evidence','Minimum evidence count','3','number','min="1" max="10000" step="1" required')}`+
-      `${field('lst-poll','Poll interval (seconds)','300','number','min="15" max="86400" step="1" required')}`+
-      `${field('lst-cooldown','Alert cooldown (seconds)','900','number','min="0" max="604800" step="1" required')}`+
-      `${field('lst-metric-field','Metric field (for numeric mode)','net_polarity','text')}`+
-      `${area('lst-pos-terms','Positive lexicon terms (comma separated)','surge, rally, beat, upgrade, growth, expansion, rebound, robust, bullish, rate cut, disinflation, recovery')}`+
-      `${area('lst-neg-terms','Negative lexicon terms (comma separated)','slump, crash, miss, downgrade, recession, plunge, crisis, bearish, default, rate hike, stagflation, downturn')}`+
-      `<div class="field full"><label class="check-label"><input id="lst-notify" type="checkbox" checked><span>Send native Windows Toast Notification when directional evidence crosses thresholds</span></label></div>`+
-      `</div><div class="form-actions">${button('Save & Activate Listener','type="submit"','primary')}<span id="lst-form-status" class="small-text muted"></span></div></form></section>`+
-      `<section class="panel"><div class="panel-heading"><h2>Signal Trigger &amp; Alert History</h2>${button('Refresh','id="lst-refresh" type="button"','ghost small')}</div><div id="lst-events" class="panel-body"></div></section>`;
+    let data={listeners:[],events:[],daemon:{}};
+    let activeTab='canvas';
+    const isAlive=()=>state.listenersMount===mount&&!!$('#lst-studio-root');
+
+    const starterGraph=kind=>{
+      const ds=state.datasets[0]?.id||null;
+      const g={schema:'quantlab2.research-graph.v1',name:'Listener Graph',hypothesis:'',project_id:null,nodes:[],edges:[],layout:{nodes:{},viewport:{x:0,y:0,zoom:0.95}}};
+      if(kind==='ema_crossover'){
+        g.name='EMA Crossover Listener';
+        g.nodes=[
+          {id:'src_1',operation:'dataset',label:'Price Dataset',request:{dataset_id:ds}},
+          {id:'ext_1',operation:'logic',label:'Close Series',request:{op:'series_extract',params:{column:'close',timestamp_column:'date'}}},
+          {id:'ema_fast',operation:'indicator',label:'EMA 9',request:{indicator:'ema',params:{period:9}}},
+          {id:'ema_slow',operation:'indicator',label:'EMA 21',request:{indicator:'ema',params:{period:21}}},
+          {id:'cross_1',operation:'logic',label:'Crosses Above',request:{op:'crosses_above',params:{}}},
+          {id:'notify_1',operation:'listener_action',label:'Windows Notification',request:{action:'notify',params:{title:'QuantLab2 Crossover Alert',message:'EMA(9) crossed above EMA(21)',severity:'info',send_notification:true}}}
+        ];
+        g.edges=[
+          {from:{node:'src_1',port:'dataset'},to:{node:'ext_1',port:'table'}},
+          {from:{node:'ext_1',port:'series'},to:{node:'ema_fast',port:'series'}},
+          {from:{node:'ext_1',port:'series'},to:{node:'ema_slow',port:'series'}},
+          {from:{node:'ema_fast',port:'series'},to:{node:'cross_1',port:'a'}},
+          {from:{node:'ema_slow',port:'series'},to:{node:'cross_1',port:'b'}},
+          {from:{node:'cross_1',port:'boolean'},to:{node:'notify_1',port:'condition'}}
+        ];
+        g.layout.nodes={src_1:{x:40,y:160},ext_1:{x:330,y:160},ema_fast:{x:620,y:70},ema_slow:{x:620,y:270},cross_1:{x:910,y:160},notify_1:{x:1200,y:160}};
+      }else if(kind==='threshold'){
+        g.name='Numeric Threshold Listener';
+        g.nodes=[
+          {id:'src_1',operation:'dataset',label:'Input Dataset',request:{dataset_id:ds}},
+          {id:'ext_1',operation:'logic',label:'Extract Series',request:{op:'series_extract',params:{column:'close',timestamp_column:'date'}}},
+          {id:'trig_1',operation:'listener_action',label:'Threshold Trigger',request:{action:'threshold_trigger',params:{operator:'gt',threshold:100}}},
+          {id:'notify_1',operation:'listener_action',label:'Windows Notification',request:{action:'notify',params:{title:'QuantLab2 Threshold Alert',message:'Monitored metric crossed threshold',severity:'info',send_notification:true}}}
+        ];
+        g.edges=[
+          {from:{node:'src_1',port:'dataset'},to:{node:'ext_1',port:'table'}},
+          {from:{node:'ext_1',port:'series'},to:{node:'trig_1',port:'value'}},
+          {from:{node:'trig_1',port:'triggered'},to:{node:'notify_1',port:'condition'}}
+        ];
+        g.layout.nodes={src_1:{x:40,y:140},ext_1:{x:340,y:140},trig_1:{x:640,y:140},notify_1:{x:940,y:140}};
+      }else if(kind==='anomaly'){
+        g.name='Statistical Anomaly Listener';
+        g.nodes=[
+          {id:'src_1',operation:'dataset',label:'Observation Table',request:{dataset_id:ds}},
+          {id:'anom_1',operation:'ml',label:'Anomaly Detection',request:{op:'anomaly_detection',params:{contamination:0.05}}},
+          {id:'notify_1',operation:'listener_action',label:'Log Event',request:{action:'log_event',params:{label:'Anomaly Check',message:'Completed anomaly scan'}}}
+        ];
+        g.edges=[
+          {from:{node:'src_1',port:'dataset'},to:{node:'anom_1',port:'table'}},
+          {from:{node:'anom_1',port:'result'},to:{node:'notify_1',port:'value'}}
+        ];
+        g.layout.nodes={src_1:{x:60,y:140},anom_1:{x:380,y:140},notify_1:{x:700,y:140}};
+      }else if(kind==='vision'){
+        g.name='Vision Detection Listener';
+        g.nodes=[
+          {id:'cv_1',operation:'vision',label:'Object Detection',request:{op:'object_detect',params:{image_path:'',backend:'salient_regions',confidence:0.4}}},
+          {id:'notify_1',operation:'listener_action',label:'Windows Notification',request:{action:'notify',params:{title:'QuantLab2 Vision Alert',message:'Objects detected in monitored image',severity:'info',send_notification:true}}}
+        ];
+        g.edges=[{from:{node:'cv_1',port:'detections'},to:{node:'notify_1',port:'value'}}];
+        g.layout.nodes={cv_1:{x:80,y:140},notify_1:{x:420,y:140}};
+      }
+      return g;
+    };
+
+    $('#workspace').innerHTML=`<div id="lst-studio-root" style="display:flex;flex-direction:column;height:100%;min-height:0;gap:10px">`+
+      `<div class="panel" style="flex:none;margin:0"><div class="panel-heading" style="flex-wrap:wrap;gap:10px">`+
+      `<div style="display:flex;align-items:center;gap:8px"><h2 style="margin:0">Signal Listeners</h2><div id="lst-daemon-badge"></div></div>`+
+      `<div class="form-actions" style="margin:0">`+
+      `<button type="button" id="lst-tab-canvas" class="primary small">Node Canvas</button>`+
+      `<button type="button" id="lst-tab-active" class="ghost small">Active Listeners <span id="lst-active-badge"></span></button>`+
+      `<button type="button" id="lst-tab-service" class="ghost small">Service &amp; History</button>`+
+      `<select id="lst-starter-select" aria-label="Load starter listener graph" style="width:auto;min-width:170px;padding:6px 10px;font-size:12px"><option value="">Starter templates…</option><option value="ema_crossover">EMA Crossover Graph</option><option value="threshold">Numeric Threshold Graph</option><option value="anomaly">Anomaly Monitor Graph</option><option value="vision">Vision Detection Graph</option></select>`+
+      `${button('Test Notification','id="lst-test-toast" type="button"','ghost small')}`+
+      `${button('Check All Now','id="lst-tick-now" type="button"','ghost small')}`+
+      `</div></div></div>`+
+      `<div id="lst-pane-canvas" style="flex:1;min-height:480px;display:flex;flex-direction:column"></div>`+
+      `<div id="lst-pane-active" hidden style="flex:1;overflow:auto"><section class="panel"><div class="panel-heading"><h2>Deployed Node-Graph Listeners</h2></div><div class="panel-body"><div id="listeners-grid" class="listener-grid"></div></div></section></div>`+
+      `<div id="lst-pane-service" hidden style="flex:1;overflow:auto">`+
+      `<section class="panel"><div class="panel-heading"><h2>Windows Background Listener Service</h2></div><div class="panel-body"><div id="lst-daemon-meta" class="hardware-badges"></div><div class="form-actions">${button('Start Background Service','id="lst-daemon-start" type="button"','primary')}${button('Stop Service','id="lst-daemon-stop" type="button"','ghost')}<label class="check-label" style="margin-left:auto"><input id="lst-autostart" type="checkbox"><span>Launch background listener on Windows sign-in</span></label></div></div></section>`+
+      `<section class="panel"><div class="panel-heading"><h2>Trigger &amp; Notification History</h2>${button('Refresh','id="lst-refresh" type="button"','ghost small')}</div><div id="lst-events" class="panel-body"></div></section>`+
+      `</div></div>`;
+
+    const deployGraph=async(graph,saved)=>{
+      const pollRaw=prompt('Poll interval in seconds (15–86400):','300');
+      if(pollRaw===null)return;
+      const poll=Math.max(15,Math.min(86400,Number(pollRaw)||300));
+      const coolRaw=prompt('Alert cooldown in seconds (0–604800):','900');
+      if(coolRaw===null)return;
+      const cool=Math.max(0,Math.min(604800,Number(coolRaw)||900));
+      try{
+        await api('/api/listeners',{
+          name:graph.name||'Node Listener',
+          description:graph.hypothesis||'Node-graph signal listener',
+          graph_id:saved.receipt.graph_id,
+          poll_interval_seconds:poll,
+          cooldown_seconds:cool,
+          notify_windows:true,
+          enabled:true,
+          rule:{mode:'node_graph'}
+        });
+        await load();
+        toast(`Deployed listener "${graph.name}" (every ${poll}s).`);
+        switchTab('active');
+      }catch(e){toast(e.message,true);}
+    };
+
+    const mountCanvas=(initialGraph=null)=>{
+      const host=$('#lst-pane-canvas');
+      if(!host)return;
+      window.QuantLabWorkflow?.mount(host,{
+        mode:'listener',
+        initialGraph,
+        catalog:state.catalog,
+        connections:state.connections,
+        datasets:state.datasets,
+        experiments:state.experiments,
+        methods:state.methods,
+        onDeployListener:deployGraph
+      });
+    };
+
+    const switchTab=tab=>{
+      activeTab=tab;
+      $('#lst-pane-canvas').hidden=tab!=='canvas';
+      $('#lst-pane-active').hidden=tab!=='active';
+      $('#lst-pane-service').hidden=tab!=='service';
+      $('#lst-tab-canvas').className=tab==='canvas'?'primary small':'ghost small';
+      $('#lst-tab-active').className=tab==='active'?'primary small':'ghost small';
+      $('#lst-tab-service').className=tab==='service'?'primary small':'ghost small';
+      document.body.classList.toggle('workflow-mode',tab==='canvas');
+    };
 
     const render=()=>{
-      if(!active())return;
+      if(!isAlive())return;
       const d=data.daemon||{},items=list(data.listeners),events=list(data.events);
       const countEl=$('#listeners-count');if(countEl)countEl.textContent=items.length?String(items.length):'';
-      $('#lst-daemon-badge').innerHTML=d.running?chip(`RUNNING · PID ${d.pid}`,''):chip('STOPPED','neutral');
+      const badgeEl=$('#lst-active-badge');if(badgeEl)badgeEl.textContent=items.length?`(${items.length})`:'';
+      $('#lst-daemon-badge').innerHTML=d.running?chip(`SERVICE RUNNING · PID ${d.pid}`,''):chip('SERVICE STOPPED','neutral');
       $('#lst-daemon-meta').innerHTML=
-        `<span class="hw-pill">Process <strong>${escape(d.native_daemon_available?'quantlab-listener.exe (C++20 Tray)':'Python Background')}</strong></span>`+
+        `<span class="hw-pill">Process <strong>${escape(d.native_daemon_available?'quantlab-listener.exe (C++20)':'Python Background')}</strong></span>`+
         `<span class="hw-pill">Active Listeners <strong>${items.filter(x=>x.enabled).length} / ${items.length}</strong></span>`+
-        `<span class="hw-pill">Notifications <strong>Windows 10/11 Toast + System Tray</strong></span>`;
+        `<span class="hw-pill">Notifications <strong>QuantLab2 Native Windows Toast</strong></span>`;
       $('#lst-daemon-start').disabled=!!d.running;
       $('#lst-daemon-stop').disabled=!d.running;
       $('#lst-autostart').checked=!!d.autostart;
       $('#listeners-grid').innerHTML=items.length?items.map(item=>`
         <article class="listener-card signal-${escape(item.last_signal||'neutral')}">
           <div class="listener-head">
-            <div><h3>${escape(item.name)}</h3><div class="small-text muted">${escape(item.rule?.mode==='numeric_metric'?'Numeric rule':'C++20 Text Polarity')} · Poll ${escape(item.poll_interval_seconds)}s · Cooldown ${escape(item.cooldown_seconds)}s</div></div>
-            ${chip((item.last_signal||'neutral').toUpperCase(),item.last_signal==='positive'?'':item.last_signal==='negative'?'danger':'neutral')}
+            <div><h3>${escape(item.name)}</h3><div class="small-text muted">${escape(item.graph_id?'Node Graph Listener':(item.rule?.mode==='numeric_metric'?'Numeric Rule':'Text Rule'))} · Poll ${escape(item.poll_interval_seconds)}s · Cooldown ${escape(item.cooldown_seconds)}s</div></div>
+            ${chip((item.last_signal||'neutral').toUpperCase(),item.last_signal==='triggered'||item.last_signal==='positive'?'':item.last_signal==='negative'?'danger':'neutral')}
           </div>
           <div class="listener-summary">${escape(item.last_summary||'Ready to evaluate')}</div>
           <div class="listener-meta">
-            <span>Pos ≥ ${escape(item.rule?.positive_threshold)}</span>
-            <span>Neg ≤ ${escape(item.rule?.negative_threshold)}</span>
-            <span>Evidence ≥ ${escape(item.rule?.min_evidence)}</span>
+            <span>Status: ${item.enabled?'Active':'Paused'}</span>
             <span>Triggers: ${escape(item.trigger_count||0)}</span>
+            ${item.graph_id?`<span>Graph: ${escape(item.graph_id.slice(0,8))}</span>`:''}
           </div>
           <div class="form-actions">
             ${button('Evaluate now',`type="button" data-lst-eval="${escape(item.id)}"`,'primary small')}
+            ${item.graph_id?button('Open graph',`type="button" data-lst-open="${escape(item.graph_id)}"`,'ghost small'):''}
             ${button(item.enabled?'Pause':'Resume',`type="button" data-lst-toggle="${escape(item.id)}"`,'ghost small')}
             ${button('Delete',`type="button" data-lst-del="${escape(item.id)}"`,'danger small')}
           </div>
-        </article>`).join(''):`<div class="empty-state full"><span>No active signal listeners yet. Deploy the bundled News Polarity template or wire a Signal Listener node in Workflows.</span></div>`;
-      $('#lst-events').innerHTML=events.length?paperTable(['Time','Listener','Signal','Score','Evidence','Notification','Summary'],events.map(ev=>`<tr><td class="mono">${when(ev.timestamp)}</td><td><strong>${escape(ev.listener_name)}</strong></td><td>${chip((ev.signal||'neutral').toUpperCase(),ev.signal==='positive'?'':ev.signal==='negative'?'danger':'neutral')}</td><td class="mono">${format(ev.value)}</td><td class="mono">${escape(ev.evidence_count)}</td><td>${ev.notified?chip('Sent',''):ev.in_cooldown?chip('Cooldown','neutral'):chip('Log only','neutral')}</td><td class="small-text">${escape(ev.summary)}</td></tr>`)):empty('No listener evaluations recorded yet.');
-      $$('[data-lst-eval]').forEach(btn=>btn.addEventListener('click',async()=>{btn.disabled=true;try{const r=await api('/api/listeners/evaluate',{id:btn.dataset.lstEval,notify:true,force:true});await load();toast(r.event?.triggered?`Signal hit: ${r.event.signal.toUpperCase()}!`:'Evaluated (neutral / below threshold).');}catch(e){toast(e.message,true);}finally{if(btn.isConnected)btn.disabled=false;}}));
+        </article>`).join(''):`<div class="empty-state full"><span>No active listeners deployed. Wire any nodes in the Listener Canvas and click Deploy Listener.</span></div>`;
+      $('#lst-events').innerHTML=events.length?paperTable(['Time','Listener','Signal','Notification','Summary'],events.map(ev=>`<tr><td class="mono">${when(ev.timestamp||ev.evaluated_at)}</td><td><strong>${escape(ev.listener_name)}</strong></td><td>${chip((ev.signal||'neutral').toUpperCase(),ev.triggered?'':'neutral')}</td><td>${ev.notified?chip('Sent',''):ev.in_cooldown?chip('Cooldown','neutral'):chip('Logged','neutral')}</td><td class="small-text">${escape(ev.summary)}</td></tr>`)):empty('No listener evaluations recorded yet.');
+      $$('[data-lst-eval]').forEach(btn=>btn.addEventListener('click',async()=>{btn.disabled=true;try{const r=await api('/api/listeners/evaluate',{id:btn.dataset.lstEval,notify:true,force:true});await load();toast(r.event?.triggered?`Triggered: ${r.event.summary}`:'Evaluated (no trigger).');}catch(e){toast(e.message,true);}finally{if(btn.isConnected)btn.disabled=false;}}));
+      $$('[data-lst-open]').forEach(btn=>btn.addEventListener('click',()=>{switchTab('canvas');window.QuantLabWorkflow?.openGraph(btn.dataset.lstOpen);}));
       $$('[data-lst-toggle]').forEach(btn=>btn.addEventListener('click',async()=>{const item=items.find(x=>x.id===btn.dataset.lstToggle);if(!item)return;btn.disabled=true;try{await api('/api/listeners',{...item,enabled:!item.enabled});await load();}catch(e){toast(e.message,true);}finally{if(btn.isConnected)btn.disabled=false;}}));
       $$('[data-lst-del]').forEach(btn=>btn.addEventListener('click',async()=>{btn.disabled=true;try{await api('/api/listeners/delete',{id:btn.dataset.lstDel});await load();toast('Listener deleted.');}catch(e){toast(e.message,true);}finally{if(btn.isConnected)btn.disabled=false;}}));
     };
+
     const load=async()=>{
-      const [ov,gr]=await Promise.all([api('/api/listeners'),api('/api/research/graphs').catch(()=>[])]);
-      if(!active())return;
-      data=ov;graphsList=list(gr,['graphs']);
-      const gsel=$('#lst-graph');
-      if(gsel&&gsel.options.length<=1){gsel.innerHTML='<option value="">Use dataset or live source below</option>'+graphsList.map(g=>`<option value="${escape(g.graph_id||g.id)}">${escape(g.name||g.graph_id)}</option>`).join('');}
+      const ov=await api('/api/listeners');
+      if(!isAlive())return;
+      data=ov;
       render();
     };
-    $('#lst-test-toast').addEventListener('click',async()=>{try{const r=await api('/api/listeners/test-notification',{});toast(r.sent?'Windows notification dispatched!':'Notification simulated (check Windows Focus Assist).');}catch(e){toast(e.message,true);}});
+
+    $('#lst-tab-canvas').addEventListener('click',()=>switchTab('canvas'));
+    $('#lst-tab-active').addEventListener('click',()=>switchTab('active'));
+    $('#lst-tab-service').addEventListener('click',()=>switchTab('service'));
+    $('#lst-starter-select').addEventListener('change',e=>{
+      const v=e.target.value;e.target.value='';
+      if(!v)return;
+      switchTab('canvas');
+      mountCanvas(starterGraph(v));
+    });
+    $('#lst-test-toast').addEventListener('click',async()=>{try{const r=await api('/api/listeners/test-notification',{});toast(r.sent?'QuantLab2 Windows notification dispatched!':'Notification simulated (check Windows Focus Assist).');}catch(e){toast(e.message,true);}});
     $('#lst-tick-now').addEventListener('click',async event=>{const b=event.currentTarget;b.disabled=true;try{const r=await api('/api/listeners/tick',{force:true,notify:true});await load();toast(`Checked ${r.checked} listeners · ${r.triggered} triggered.`);}catch(e){toast(e.message,true);}finally{if(b.isConnected)b.disabled=false;}});
-    $('#lst-deploy-template').addEventListener('click',async event=>{const b=event.currentTarget;b.disabled=true;try{const tpl=data.template||{};const ds=state.datasets.find(d=>/news|guardian|article/i.test((d.name||'')+(d.source_id||'')))||state.datasets[0];await api('/api/listeners',{...tpl,dataset_id:ds?ds.id:null});await load();toast('News Polarity Listener deployed!');}catch(e){toast(e.message,true);}finally{if(b.isConnected)b.disabled=false;}});
     $('#lst-daemon-start').addEventListener('click',async()=>{try{await api('/api/listeners/daemon',{action:'start'});await load();toast('Windows background listener service started.');}catch(e){toast(e.message,true);}});
     $('#lst-daemon-stop').addEventListener('click',async()=>{try{await api('/api/listeners/daemon',{action:'stop'});await load();toast('Background listener service stopped.');}catch(e){toast(e.message,true);}});
     $('#lst-autostart').addEventListener('change',async event=>{try{await api('/api/listeners/daemon',{action:'autostart',enabled:event.currentTarget.checked});await load();toast(event.currentTarget.checked?'Enabled Windows sign-in autostart.':'Disabled autostart.');}catch(e){toast(e.message,true);}});
     $('#lst-refresh').addEventListener('click',()=>load().catch(e=>toast(e.message,true)));
-    $('#lst-create-form').addEventListener('submit',async event=>{
-      event.preventDefault();const btn=$('button[type="submit"]',event.currentTarget);btn.disabled=true;
-      try{
-        const splitTerms=s=>s.split(',').map(x=>x.trim()).filter(Boolean);
-        await api('/api/listeners',{
-          name:$('#lst-name').value.trim(),
-          graph_id:$('#lst-graph').value||null,
-          dataset_id:$('#lst-dataset').value||null,
-          poll_interval_seconds:Number($('#lst-poll').value),
-          cooldown_seconds:Number($('#lst-cooldown').value),
-          notify_windows:$('#lst-notify').checked,
-          enabled:true,
-          rule:{
-            mode:$('#lst-mode').value,
-            metric_field:$('#lst-metric-field').value.trim()||'net_polarity',
-            positive_threshold:Number($('#lst-pos-thresh').value),
-            negative_threshold:Number($('#lst-neg-thresh').value),
-            min_evidence:Number($('#lst-min-evidence').value),
-            positive_terms:splitTerms($('#lst-pos-terms').value),
-            negative_terms:splitTerms($('#lst-neg-terms').value),
-            aggregation:'mean',
-          },
-        });
-        await load();
-        toast('Signal listener saved and activated.');
-      }catch(e){toast(e.message,true);}finally{if(btn.isConnected)btn.disabled=false;}
-    });
+
+    switchTab('canvas');
+    mountCanvas();
     await load().catch(e=>toast(e.message,true));
   }
   function research(){window.QuantLabResearch?.mount($('#workspace'),{datasets:state.datasets,experiments:state.experiments,methods:state.methods});}
@@ -1208,6 +1304,30 @@
   function route(){const view=location.hash.slice(1)||'workflow';const resolved=names[view]?view:'workflow';window.QuantLabWorkflow?.dispose();window.QuantLabExplorer?.dispose();window.QuantLabResearch?.dispose();window.QuantLabTrafficSetup?.dispose();document.body.classList.toggle('workflow-mode',resolved==='workflow');if(state.activeView!==resolved){window.scrollTo(0,0);$('#workspace').scrollTop=0;requestAnimationFrame(()=>window.scrollTo(0,0));state.activeView=resolved;}$('#breadcrumb').textContent=names[resolved];$$('nav a[data-view]').forEach(a=>{a.classList.toggle('active',a.dataset.view===resolved);if(a.dataset.view===resolved){const group=a.closest('details');if(group)group.open=true;}});({workflow,overview,research,models,surface,rates:ratesWorkbench,catalog,explorer,listeners,settings,pricing,risk,backtest,paper,planning,fx,monitoring,experiments,operations,security})[resolved]();window.QuantLabTour?.onNavigation();}
   $('nav a[data-view="models"]')?.insertAdjacentHTML('afterend','<a href="#surface" data-view="surface" title="Volatility" aria-label="Volatility"><svg class="nav-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ql-icon-surface"></use></svg><span class="nav-label">Volatility</span></a>');
   $('nav a[data-view="surface"]')?.insertAdjacentHTML('afterend','<a href="#rates" data-view="rates" title="Rates & conventions" aria-label="Rates & conventions"><svg class="nav-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ql-icon-rates"></use></svg><span class="nav-label">Rates & conventions</span></a>');
+  // Desktop frameless window controls & titlebar dragging
+  const postDesktop = cmd => { try { window.chrome?.webview?.postMessage(cmd); } catch {} };
+  $('#win-minimize')?.addEventListener('click', () => postDesktop('minimize'));
+  $('#win-maximize')?.addEventListener('click', () => postDesktop('maximize'));
+  $('#win-close')?.addEventListener('click', () => postDesktop('close'));
+  const titlebar = $('#app-titlebar');
+  titlebar?.addEventListener('mousedown', event => {
+    if (event.button !== 0 || document.documentElement.dataset.qlDesktop !== '1') return;
+    if (event.target.closest('button, a, input, select, label')) return;
+    if (event.detail === 2) { postDesktop('maximize'); return; }
+    postDesktop('drag');
+  });
+  // Keep sidebar collapsing cleanly after mouse click
+  $$('.sidebar a, .sidebar summary').forEach(el => el.addEventListener('click', () => el.blur()));
+  // Prevent accidental browser ghost-dragging on non-draggable UI elements
+  document.addEventListener('dragstart', event => {
+    if (!event.target.closest?.('[draggable="true"]')) event.preventDefault();
+  });
+  document.addEventListener('keydown', event => {
+    if ((event.key === 'F5' || ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'r')) && document.documentElement.dataset.qlDesktop === '1') {
+      event.preventDefault();
+      postDesktop('reload');
+    }
+  });
   $('#refresh').addEventListener('click',()=>refresh().catch(e=>toast(e.message,true)));
   window.addEventListener('hashchange',route);
   let tourOperation=0;

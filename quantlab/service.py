@@ -1228,6 +1228,100 @@ class Service:
         from . import listeners
         return listeners.evaluate_signal_node(self, body)
 
+    def _hydrate_table(self, value, dataset_id=None):
+        if isinstance(value, dict) and isinstance(value.get("rows"), list):
+            return value
+        if isinstance(value, dict) and isinstance(value.get("id"), str) and len(value["id"]) == 32:
+            dataset_id = value["id"]
+        elif isinstance(value, str) and len(value) == 32:
+            dataset_id = value
+        if dataset_id:
+            loaded = self.store.dataset(dataset_id)
+            return {"kind": "table", "dataset_id": dataset_id, "rows": loaded.get("records") or []}
+        return value
+
+    def run_logic_step(self, body):
+        from . import logic_nodes
+        inputs = dict(body.get("inputs") or {})
+        for k in ("a", "b", "table"):
+            if k in body and body[k] is not None:
+                inputs[k] = body[k]
+        if "table" in inputs or body.get("dataset_id"):
+            inputs["table"] = self._hydrate_table(inputs.get("table"), body.get("dataset_id"))
+        return logic_nodes.run_logic_node(body.get("op", "compare"), inputs, body.get("params"))
+
+    def run_control_step(self, body):
+        from . import logic_nodes
+        inputs = dict(body.get("inputs") or {})
+        for k in ("condition", "if_true", "if_false", "value", "selector", "items", "a", "b"):
+            if k in body and body[k] is not None:
+                inputs[k] = body[k]
+        return logic_nodes.run_logic_node(body.get("op", "if_else"), inputs, body.get("params"))
+
+    def run_indicator_step(self, body):
+        from . import indicators
+        return indicators.compute_indicator(
+            body.get("indicator", "sma"),
+            body.get("series"),
+            body.get("params"),
+            secondary_input=body.get("secondary"),
+        )
+
+    def run_data_op_step(self, body):
+        from . import data_ops
+        inputs = {"table": self._hydrate_table(body.get("table"), body.get("dataset_id"))}
+        if body.get("table_b") is not None:
+            inputs["table_b"] = self._hydrate_table(body.get("table_b"))
+        return data_ops.run_data_op(body.get("op", "filter"), inputs, body.get("params"))
+
+    def run_stats_step(self, body):
+        from . import stats_nodes
+        inputs = dict(body.get("inputs") or {})
+        for k in ("series", "series_b", "table"):
+            if k in body and body[k] is not None:
+                inputs[k] = body[k]
+        if "table" in inputs or body.get("dataset_id"):
+            inputs["table"] = self._hydrate_table(inputs.get("table"), body.get("dataset_id"))
+        return stats_nodes.run_stats_node(body.get("op", "descriptive"), inputs, body.get("params"))
+
+    def run_ml_step(self, body):
+        from . import ml_nodes
+        inputs = dict(body.get("inputs") or {})
+        for k in ("table", "model", "y_true", "y_pred"):
+            if k in body and body[k] is not None:
+                inputs[k] = body[k]
+        if "table" in inputs or body.get("dataset_id"):
+            inputs["table"] = self._hydrate_table(inputs.get("table"), body.get("dataset_id"))
+        return ml_nodes.run_ml_node(
+            body.get("op", "train"), inputs, body.get("params"),
+            model_dir=self.store.home / "engines" / "models",
+        )
+
+    def run_vision_step(self, body):
+        from . import vision_nlp_nodes
+        inputs = dict(body.get("inputs") or {})
+        for k in ("image", "image_b", "band_a", "band_b"):
+            if k in body and body[k] is not None:
+                inputs[k] = body[k]
+        return vision_nlp_nodes.run_vision_node(
+            body.get("op", "inspect"), inputs, body.get("params"),
+            export_dir=self.store.home / "exports" / "vision",
+        )
+
+    def run_nlp_step(self, body):
+        from . import vision_nlp_nodes
+        inputs = dict(body.get("inputs") or {})
+        for k in ("documents", "table", "text"):
+            if k in body and body[k] is not None:
+                inputs[k] = body[k]
+        if "table" in inputs or body.get("dataset_id"):
+            inputs["table"] = self._hydrate_table(inputs.get("table"), body.get("dataset_id"))
+        return vision_nlp_nodes.run_nlp_node(body.get("op", "tfidf"), inputs, body.get("params"))
+
+    def run_listener_action_step(self, body):
+        from . import listener_nodes
+        return listener_nodes.run_listener_action(self, body)
+
     def listeners_overview(self):
         from . import listeners
         return listeners.overview(self.store.home)

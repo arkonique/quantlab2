@@ -292,18 +292,38 @@ def evaluate_signal_node(service, request: dict) -> dict:
     return out
 
 
+def _ensure_windows_aumid() -> str:
+    """Register QuantLab2.Desktop AppUserModelID under HKCU so Windows notifications show QuantLab2."""
+    app_id = "QuantLab2.Desktop"
+    if os.name != "nt":
+        return app_id
+    try:
+        import winreg
+        root = Path(__file__).resolve().parent.parent
+        ico = root / "desktop" / "quantlab2.ico"
+        with winreg.CreateKey(winreg.HKEY_CURRENT_USER, r"Software\Classes\AppUserModelId\QuantLab2.Desktop") as key:
+            winreg.SetValueEx(key, "DisplayName", 0, winreg.REG_SZ, "QuantLab2")
+            if ico.is_file():
+                winreg.SetValueEx(key, "IconUri", 0, winreg.REG_SZ, str(ico))
+    except OSError:
+        pass
+    return app_id
+
+
 def send_windows_notification(title: str, message: str, severity: str = "info", tag: str = "quantlab2") -> dict:
-    """Display a native Windows 10/11 Toast Notification safely without shell injection."""
-    title = str(title or "QuantLab2 Signal")[:120]
+    """Display a native Windows 10/11 Toast Notification attributed to QuantLab2."""
+    title = str(title or "QuantLab2")[:120]
     message = str(message or "")[:400]
     if os.name != "nt" or os.environ.get("QUANTLAB_DISABLE_TOASTS") == "1":
         return {"sent": False, "reason": "skipped_in_non_windows_or_test_env", "title": title, "message": message}
+    app_id = _ensure_windows_aumid()
     ps_script = r'''
 $ErrorActionPreference = 'SilentlyContinue'
 $raw = [Console]::In.ReadToEnd()
 $payload = $raw | ConvertFrom-Json
 $title = [string]$payload.title
 $body = [string]$payload.message
+$appId = [string]$payload.app_id
 try {
     [Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime] | Out-Null
     [Windows.Data.Xml.Dom.XmlDocument, Windows.Data.Xml.Dom.XmlDocument, ContentType = WindowsRuntime] | Out-Null
@@ -312,9 +332,8 @@ try {
     $xml = New-Object Windows.Data.Xml.Dom.XmlDocument
     $xml.LoadXml("<toast><visual><binding template='ToastGeneric'><text>$escTitle</text><text>$escBody</text></binding></visual></toast>")
     $toast = New-Object Windows.UI.Notifications.ToastNotification $xml
-    $appId = '{1AC14E77-02E7-4E5D-B744-2EB1AE5198B7}\WindowsPowerShell\v1.0\powershell.exe'
     [Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier($appId).Show($toast)
-    Write-Output '{"sent":true,"method":"winrt_toast"}'
+    Write-Output '{"sent":true,"method":"winrt_toast","app_id":"QuantLab2.Desktop"}'
 } catch {
     Write-Output '{"sent":false,"method":"winrt_toast_unavailable"}'
 }
@@ -322,7 +341,7 @@ try {
     try:
         proc = subprocess.run(
             ["powershell.exe", "-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-Command", ps_script],
-            input=json.dumps({"title": title, "message": message, "severity": severity, "tag": tag}).encode("utf-8"),
+            input=json.dumps({"title": title, "message": message, "severity": severity, "tag": tag, "app_id": app_id}).encode("utf-8"),
             capture_output=True,
             timeout=10,
             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
@@ -332,7 +351,7 @@ try {
             parsed = json.loads(out)
             parsed.update(title=title, message=message)
             return parsed
-        return {"sent": proc.returncode == 0, "method": "powershell", "title": title, "message": message}
+        return {"sent": proc.returncode == 0, "method": "winrt_toast", "app_id": app_id, "title": title, "message": message}
     except Exception as exc:
         return {"sent": False, "error": str(exc)[:200], "title": title, "message": message}
 
@@ -353,11 +372,14 @@ def save_listener(service, body: dict) -> dict:
     if not 0 <= cooldown <= 604800:
         raise ValueError("cooldown_seconds must be between 0 and 604800")
     notify_windows = bool(body.get("notify_windows", True))
-    rule = validate_signal_rule(body.get("rule", {}))
-
     graph_id = body.get("graph_id")
     if graph_id is not None and (not isinstance(graph_id, str) or not re.fullmatch(r"[0-9a-f]{32}", graph_id)):
         raise ValueError("graph_id must be a saved 32-hex workflow graph ID or null")
+    raw_rule = body.get("rule")
+    if graph_id and (raw_rule is None or (isinstance(raw_rule, dict) and raw_rule.get("mode") == "node_graph")):
+        rule = {"mode": "node_graph"}
+    else:
+        rule = validate_signal_rule(raw_rule if isinstance(raw_rule, dict) else {})
     dataset_id = body.get("dataset_id")
     if dataset_id is not None and (not isinstance(dataset_id, str) or not re.fullmatch(r"[0-9a-f]{32}", dataset_id)):
         raise ValueError("dataset_id must be a saved 32-hex dataset ID or null")
@@ -432,28 +454,48 @@ def evaluate_listener(service, listener_id: str, *, notify: bool = True, force: 
     if listener.get("graph_id"):
         try:
             graph_run = service.graph_run({"graph_id": listener["graph_id"]})
-            steps = graph_run.get("steps") or []
+            workflow = service.store.workflow(graph_run["workflow_id"]) if graph_run.get("workflow_id") else {}
+            steps = workflow.get("steps") or graph_run.get("steps") or []
+            res = None
             for st in reversed(steps):
-                if isinstance(st, dict) and st.get("operation") == "signal_listener" and isinstance(st.get("result"), dict):
-                    res = dict(st["result"])
+                if not isinstance(st, dict) or st.get("status") != "completed":
+                    continue
+                op = st.get("operation")
+                out_meta = st.get("output") or {}
+                if op == "signal_listener" and isinstance(out_meta, dict):
+                    res = dict(out_meta)
                     break
-            else:
-                res = None
+                if op in {"listener_action", "logic", "control"} and isinstance(out_meta, dict) and out_meta.get("blob_hash"):
+                    blob = service.store.read_blob(out_meta["blob_hash"])
+                    if isinstance(blob, dict):
+                        trig = bool(blob.get("triggered") or blob.get("triggered_last") or blob.get("result") or blob.get("last_value"))
+                        val = blob.get("value")
+                        if not isinstance(val, (int, float)):
+                            val = 1.0 if trig else 0.0
+                        res = {
+                            "signal": "triggered" if trig else "neutral",
+                            "triggered": trig,
+                            "value": float(val),
+                            "evidence_count": int(blob.get("count", 1 if trig else 0)),
+                            "summary": str(blob.get("summary") or blob.get("message") or f"Graph node {st.get('step_id')}: {'triggered' if trig else 'idle'}"),
+                        }
+                        break
             if res is not None:
                 eval_result = res
             else:
-                # Find latest dataset_id produced by the graph
                 for st in reversed(steps):
-                    did = st.get("dataset_id") or (st.get("result") or {}).get("dataset_id") or (st.get("result") or {}).get("id")
+                    did = st.get("dataset_id") or (st.get("output") or {}).get("dataset_id")
                     if isinstance(did, str) and re.fullmatch(r"[0-9a-f]{32}", did):
                         fetched_dataset_id = did
                         break
-                eval_req["dataset_id"] = fetched_dataset_id or listener.get("dataset_id")
-                eval_result = evaluate_signal_node(service, eval_req)
+                if listener.get("rule", {}).get("mode") == "node_graph":
+                    eval_result = {"signal": "neutral", "triggered": False, "value": 0.0, "evidence_count": 0, "summary": "Graph completed without a trigger node"}
+                else:
+                    eval_req["dataset_id"] = fetched_dataset_id or listener.get("dataset_id")
+                    eval_result = evaluate_signal_node(service, eval_req)
         except Exception as exc:
             source_error = str(exc)[:300]
-            eval_req["dataset_id"] = listener.get("dataset_id")
-            eval_result = evaluate_signal_node(service, eval_req)
+            eval_result = {"signal": "neutral", "triggered": False, "value": 0.0, "evidence_count": 0, "summary": f"Graph evaluation error: {source_error}"}
     else:
         src = listener.get("source_config")
         if isinstance(src, dict) and src.get("source_id") and not listener.get("dataset_id"):
