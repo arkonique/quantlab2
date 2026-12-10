@@ -85,7 +85,7 @@ def main(argv=None):
         args.date,
         cover_image=cover_path,
         subtitle="Custom Nodes Guide",
-        metadata_line=f"Version {__version__}  ·  {args.date}",
+        metadata_line=args.date,
     )
     document.multiBuild(story)
     reader = manual.PdfReader(args.output)

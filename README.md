@@ -18,7 +18,7 @@ coverage, product accounting and model assumptions.
 
 ## Install
 
-Download the Windows installer (`QuantLab2-2.9.0-setup.exe`), portable ZIP, or NuGet package from the
+Download the Windows installer (`QuantLab2-2.9.1-setup.exe`), portable ZIP, or NuGet package from the
 [latest release](https://github.com/arkonique/quantlab2/releases/latest).
 The installer verifies and installs all required C++20 native runtime libraries
 (`opencv_world4120.dll`, `lib_lightgbm.dll`, `onnxruntime.dll`, Visual C++ Redistributable),
@@ -41,7 +41,7 @@ Rerun the installer with IBKR selected to add the managed runtime later. You can
 also use your own Client Portal Gateway and select **Setup → Use IBKR**.
 The [IBKR guide](docs/IBKR.md) covers both choices and unattended installation.
 
-See [release notes](docs/releases/2.9.0.md) for version history and distribution files.
+See [release notes](docs/releases/2.9.1.md) for version history and distribution files.
 Use the selected release's `SHA256SUMS` to check downloads. Personal credentials
 and research state are not included.
 

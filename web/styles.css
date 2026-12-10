@@ -378,20 +378,41 @@ nav > a:hover .nav-icon { transform: scale(1.1); }
   box-shadow: 0 8px 28px var(--shadow), inset 0 -1px 0 var(--rim-soft);
 }
 .topbar-left { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
-.topbar-drag-spacer { flex: 1 1 auto; min-width: 24px; align-self: stretch; }
-html[data-ql-desktop="1"] .topbar { cursor: default; }
-.win-controls { display: none; align-items: center; gap: 2px; margin-left: 8px; padding-left: 10px; border-left: 1px solid var(--border); }
+.topbar-drag-spacer { flex: 1 1 auto; min-width: 24px; align-self: stretch; -webkit-app-region: drag; app-region: drag; }
+html[data-ql-desktop="1"] .topbar {
+  cursor: default;
+  -webkit-app-region: drag;
+  app-region: drag;
+  padding-right: 12px;
+}
+html[data-ql-desktop="1"] .brand { -webkit-app-region: drag; app-region: drag; }
+html[data-ql-desktop="1"] .topbar button,
+html[data-ql-desktop="1"] .topbar a,
+html[data-ql-desktop="1"] .topbar input,
+html[data-ql-desktop="1"] .topbar select,
+html[data-ql-desktop="1"] .topbar label,
+html[data-ql-desktop="1"] .topbar .win-controls,
+html[data-ql-desktop="1"] .topbar .win-btn,
+html[data-ql-desktop="1"] .topbar .theme-control,
+html[data-ql-desktop="1"] .topbar .engine-state {
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
+}
+.win-controls { display: none; align-items: center; gap: 3px; margin-left: 10px; padding-left: 12px; border-left: 1px solid var(--border); flex-shrink: 0; }
 html[data-ql-desktop="1"] .win-controls { display: inline-flex; }
 .win-btn {
-  width: 36px;
-  height: 30px;
+  width: 42px;
+  height: 32px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 7px;
   background: transparent;
-  color: var(--muted);
+  color: var(--text);
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  box-shadow: none;
   transition: background .14s ease, color .14s ease;
 }
 .win-btn:hover { background: var(--hover); color: var(--secondary); transform: none; }
@@ -413,7 +434,7 @@ html[data-ql-desktop="1"] .win-controls { display: inline-flex; }
   --teal: var(--glass-teal);
   color: var(--text);
 }
-.topbar-right { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.topbar-right { display: flex; align-items: center; gap: 12px; flex-wrap: nowrap; flex-shrink: 0; }
 .engine-state {
   display: inline-flex;
   align-items: center;
@@ -769,6 +790,30 @@ details p { font-size: 13px; color: var(--muted); }
 .loading { padding: 30px 18px; color: var(--muted); font: 11.5px var(--mono); }
 
 /* Listeners & Hardware Cards */
+.lst-studio { display: flex; flex-direction: column; height: 100%; min-height: 0; gap: 12px; width: 100%; }
+.lst-header-panel { flex: none; margin: 0 !important; }
+.lst-header-row { flex-wrap: wrap; gap: 12px; padding: 14px 20px !important; }
+.lst-header-title { display: flex; align-items: center; gap: 10px; }
+.lst-header-title h2 { margin: 0; }
+.lst-toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0; }
+.lst-select {
+  width: auto !important;
+  min-width: 185px;
+  max-width: 240px;
+  padding: 8px 14px !important;
+  font-size: 12.5px !important;
+  font-weight: 600;
+  line-height: 1.4;
+  border-radius: 11px !important;
+  background: var(--glass-strong) !important;
+  border: 1px solid var(--control-border) !important;
+  color: var(--secondary) !important;
+  box-shadow: 0 4px 12px var(--shadow), inset 0 1px 0 var(--highlight);
+  cursor: pointer;
+}
+.lst-select:hover { border-color: var(--primary) !important; background: var(--hover) !important; }
+.lst-canvas-pane { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+.lst-scroll-pane { flex: 1 1 0; min-height: 0; overflow: auto; }
 .listener-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 22px; margin-bottom: 28px; }
 .listener-card {
   position: relative;

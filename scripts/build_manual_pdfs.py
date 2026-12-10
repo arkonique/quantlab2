@@ -373,7 +373,7 @@ class ManualDocument(BaseDocTemplate):
         canvas.drawString(MARGIN_X, PAGE_H - 58, "QUANTITATIVE RESEARCH WORKSTATION")
         canvas.setFillColor(colors.HexColor("#94A3B8"))
         canvas.setFont("Mono", 9)
-        canvas.drawRightString(PAGE_W - MARGIN_X, PAGE_H - 58, f"VERSION {__version__}")
+        canvas.drawRightString(PAGE_W - MARGIN_X, PAGE_H - 58, f"v{__version__}")
 
         # Crisp hairline divider under header badge
         canvas.setStrokeColor(colors.HexColor("#334155"))
@@ -402,13 +402,13 @@ class ManualDocument(BaseDocTemplate):
             canvas.drawString(MARGIN_X, sy, sline)
             sy -= 26
 
-        # Bottom footer metadata
+        # Bottom footer metadata (date only; version is already in the top header)
         canvas.setStrokeColor(colors.HexColor("#334155"))
         canvas.setLineWidth(0.75)
         canvas.line(MARGIN_X, 92, PAGE_W - MARGIN_X, 92)
-        canvas.setFillColor(colors.white)
+        canvas.setFillColor(colors.HexColor("#CBD5E1"))
         canvas.setFont("Body-Bold", 9.5)
-        canvas.drawString(MARGIN_X, 68, plain(self.metadata_line or f"Version {__version__}  ·  {self.build_date}"))
+        canvas.drawString(MARGIN_X, 68, plain(self.metadata_line or self.build_date))
         canvas.restoreState()
 
     def page_frame(self, canvas, doc):
@@ -636,7 +636,7 @@ def refresh_counts(markdown, coverage, estimate):
 def build(path, title, markdown, source, sheet, args, coverage, extra=None):
     cover_file = COVER_MAP.get(path.stem, "cover-user-manual.jpg")
     cover_path = args.images / "covers" / cover_file
-    meta_line = f"Version {__version__}  ·  {args.date}"
+    meta_line = args.date
 
     # Page 1 is cover drawn by cover_frame; switch immediately to manual template on Page 2
     story = [

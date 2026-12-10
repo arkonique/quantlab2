@@ -280,8 +280,8 @@ struct App {
             controller->put_Bounds(bounds);
             if (web) {
                 std::wstring script = IsZoomed(window)
-                    ? L"document.documentElement.dataset.qlMaximized='1';window.dispatchEvent(new CustomEvent('ql-window-state',{detail:{maximized:true}}));"
-                    : L"document.documentElement.dataset.qlMaximized='0';window.dispatchEvent(new CustomEvent('ql-window-state',{detail:{maximized:false}}));";
+                    ? L"if(document.documentElement){document.documentElement.dataset.qlDesktop='1';document.documentElement.dataset.qlMaximized='1';}window.dispatchEvent(new CustomEvent('ql-window-state',{detail:{maximized:true}}));"
+                    : L"if(document.documentElement){document.documentElement.dataset.qlDesktop='1';document.documentElement.dataset.qlMaximized='0';}window.dispatchEvent(new CustomEvent('ql-window-state',{detail:{maximized:false}}));";
                 web->ExecuteScript(script.c_str(), nullptr);
             }
         }
@@ -376,8 +376,15 @@ struct App {
                         if (SUCCEEDED(settings.As(&privateSettings))) {
                             privateSettings->put_IsPasswordAutosaveEnabled(FALSE); privateSettings->put_IsGeneralAutofillEnabled(FALSE);
                         }
+                        ComPtr<ICoreWebView2Settings9> ncSettings;
+                        if (SUCCEEDED(settings.As(&ncSettings))) {
+                            ncSettings->put_IsNonClientRegionSupportEnabled(TRUE);
+                        }
                         web->AddScriptToExecuteOnDocumentCreated(
-                            L"document.documentElement.dataset.qlDesktop='1';", nullptr);
+                            L"window.__qlDesktop=true;"
+                            L"(function(){var m=function(){if(document.documentElement)document.documentElement.dataset.qlDesktop='1';};"
+                            L"m();document.addEventListener('DOMContentLoaded',m);})();",
+                            nullptr);
                         EventRegistrationToken registration{};
                         web->add_WebMessageReceived(Callback<ICoreWebView2WebMessageReceivedEventHandler>([this](ICoreWebView2*, ICoreWebView2WebMessageReceivedEventArgs* args) -> HRESULT {
                             LPWSTR src = nullptr; args->get_Source(&src); std::wstring source(src ? src : L""); CoTaskMemFree(src);
@@ -391,7 +398,7 @@ struct App {
                             else if (cmd == L"reload" && web) web->Reload();
                             else if (cmd == L"drag") {
                                 ReleaseCapture();
-                                SendMessageW(window, WM_NCLBUTTONDOWN, HTCAPTION, 0);
+                                PostMessageW(window, WM_SYSCOMMAND, SC_MOVE | HTCAPTION, 0);
                             }
                             return S_OK;
                         }).Get(), &registration);
@@ -429,12 +436,14 @@ LRESULT CALLBACK WindowProc(HWND window, UINT message, WPARAM wparam, LPARAM lpa
     case WM_NCCALCSIZE:
         if (wparam == TRUE) {
             auto* params = reinterpret_cast<NCCALCSIZE_PARAMS*>(lparam);
+            UINT dpi = GetDpiForWindow(window);
+            int padX = GetSystemMetricsForDpi(SM_CXFRAME, dpi) + GetSystemMetricsForDpi(SM_CXPADDEDBORDER, dpi);
+            int padY = GetSystemMetricsForDpi(SM_CYFRAME, dpi) + GetSystemMetricsForDpi(SM_CXPADDEDBORDER, dpi);
+            params->rgrc[0].left += padX;
+            params->rgrc[0].right -= padX;
+            params->rgrc[0].bottom -= padY;
             if (IsZoomed(window)) {
-                int pad = GetSystemMetrics(SM_CXFRAME) + GetSystemMetrics(SM_CXPADDEDBORDER);
-                params->rgrc[0].left += pad;
-                params->rgrc[0].top += pad;
-                params->rgrc[0].right -= pad;
-                params->rgrc[0].bottom -= pad;
+                params->rgrc[0].top += padY;
             }
             return 0;
         }

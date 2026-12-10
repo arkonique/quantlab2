@@ -1164,20 +1164,20 @@
       return g;
     };
 
-    $('#workspace').innerHTML=`<div id="lst-studio-root" style="display:flex;flex-direction:column;height:100%;min-height:0;gap:10px">`+
-      `<div class="panel" style="flex:none;margin:0"><div class="panel-heading" style="flex-wrap:wrap;gap:10px">`+
-      `<div style="display:flex;align-items:center;gap:8px"><h2 style="margin:0">Signal Listeners</h2><div id="lst-daemon-badge"></div></div>`+
-      `<div class="form-actions" style="margin:0">`+
-      `<button type="button" id="lst-tab-canvas" class="primary small">Node Canvas</button>`+
-      `<button type="button" id="lst-tab-active" class="ghost small">Active Listeners <span id="lst-active-badge"></span></button>`+
-      `<button type="button" id="lst-tab-service" class="ghost small">Service &amp; History</button>`+
-      `<select id="lst-starter-select" aria-label="Load starter listener graph" style="width:auto;min-width:170px;padding:6px 10px;font-size:12px"><option value="">Starter templates…</option><option value="ema_crossover">EMA Crossover Graph</option><option value="threshold">Numeric Threshold Graph</option><option value="anomaly">Anomaly Monitor Graph</option><option value="vision">Vision Detection Graph</option></select>`+
+    $('#workspace').innerHTML=`<div id="lst-studio-root" class="lst-studio">`+
+      `<div class="panel lst-header-panel"><div class="panel-heading lst-header-row">`+
+      `<div class="lst-header-title"><h2>Signal Listeners</h2><div id="lst-daemon-badge"></div></div>`+
+      `<div class="lst-toolbar">`+
+      `<button type="button" id="lst-tab-canvas" class="button primary small">Node Canvas</button>`+
+      `<button type="button" id="lst-tab-active" class="button ghost small">Active Listeners <span id="lst-active-badge"></span></button>`+
+      `<button type="button" id="lst-tab-service" class="button ghost small">Service &amp; History</button>`+
+      `<select id="lst-starter-select" class="lst-select" aria-label="Load starter listener graph"><option value="">Starter templates…</option><option value="ema_crossover">EMA Crossover Graph</option><option value="threshold">Numeric Threshold Graph</option><option value="anomaly">Anomaly Monitor Graph</option><option value="vision">Vision Detection Graph</option></select>`+
       `${button('Test Notification','id="lst-test-toast" type="button"','ghost small')}`+
       `${button('Check All Now','id="lst-tick-now" type="button"','ghost small')}`+
       `</div></div></div>`+
-      `<div id="lst-pane-canvas" style="flex:1;min-height:480px;display:flex;flex-direction:column"></div>`+
-      `<div id="lst-pane-active" hidden style="flex:1;overflow:auto"><section class="panel"><div class="panel-heading"><h2>Deployed Node-Graph Listeners</h2></div><div class="panel-body"><div id="listeners-grid" class="listener-grid"></div></div></section></div>`+
-      `<div id="lst-pane-service" hidden style="flex:1;overflow:auto">`+
+      `<div id="lst-pane-canvas" class="lst-canvas-pane"></div>`+
+      `<div id="lst-pane-active" class="lst-scroll-pane" hidden><section class="panel"><div class="panel-heading"><h2>Deployed Node-Graph Listeners</h2></div><div class="panel-body"><div id="listeners-grid" class="listener-grid"></div></div></section></div>`+
+      `<div id="lst-pane-service" class="lst-scroll-pane" hidden>`+
       `<section class="panel"><div class="panel-heading"><h2>Windows Background Listener Service</h2></div><div class="panel-body"><div id="lst-daemon-meta" class="hardware-badges"></div><div class="form-actions">${button('Start Background Service','id="lst-daemon-start" type="button"','primary')}${button('Stop Service','id="lst-daemon-stop" type="button"','ghost')}<label class="check-label" style="margin-left:auto"><input id="lst-autostart" type="checkbox"><span>Launch background listener on Windows sign-in</span></label></div></div></section>`+
       `<section class="panel"><div class="panel-heading"><h2>Trigger &amp; Notification History</h2>${button('Refresh','id="lst-refresh" type="button"','ghost small')}</div><div id="lst-events" class="panel-body"></div></section>`+
       `</div></div>`;
@@ -1226,9 +1226,9 @@
       $('#lst-pane-canvas').hidden=tab!=='canvas';
       $('#lst-pane-active').hidden=tab!=='active';
       $('#lst-pane-service').hidden=tab!=='service';
-      $('#lst-tab-canvas').className=tab==='canvas'?'primary small':'ghost small';
-      $('#lst-tab-active').className=tab==='active'?'primary small':'ghost small';
-      $('#lst-tab-service').className=tab==='service'?'primary small':'ghost small';
+      $('#lst-tab-canvas').className=tab==='canvas'?'button primary small':'button ghost small';
+      $('#lst-tab-active').className=tab==='active'?'button primary small':'button ghost small';
+      $('#lst-tab-service').className=tab==='service'?'button primary small':'button ghost small';
       document.body.classList.toggle('workflow-mode',tab==='canvas');
     };
 
@@ -1304,17 +1304,35 @@
   function route(){const view=location.hash.slice(1)||'workflow';const resolved=names[view]?view:'workflow';window.QuantLabWorkflow?.dispose();window.QuantLabExplorer?.dispose();window.QuantLabResearch?.dispose();window.QuantLabTrafficSetup?.dispose();document.body.classList.toggle('workflow-mode',resolved==='workflow');if(state.activeView!==resolved){window.scrollTo(0,0);$('#workspace').scrollTop=0;requestAnimationFrame(()=>window.scrollTo(0,0));state.activeView=resolved;}$('#breadcrumb').textContent=names[resolved];$$('nav a[data-view]').forEach(a=>{a.classList.toggle('active',a.dataset.view===resolved);if(a.dataset.view===resolved){const group=a.closest('details');if(group)group.open=true;}});({workflow,overview,research,models,surface,rates:ratesWorkbench,catalog,explorer,listeners,settings,pricing,risk,backtest,paper,planning,fx,monitoring,experiments,operations,security})[resolved]();window.QuantLabTour?.onNavigation();}
   $('nav a[data-view="models"]')?.insertAdjacentHTML('afterend','<a href="#surface" data-view="surface" title="Volatility" aria-label="Volatility"><svg class="nav-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ql-icon-surface"></use></svg><span class="nav-label">Volatility</span></a>');
   $('nav a[data-view="surface"]')?.insertAdjacentHTML('afterend','<a href="#rates" data-view="rates" title="Rates & conventions" aria-label="Rates & conventions"><svg class="nav-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#ql-icon-rates"></use></svg><span class="nav-label">Rates & conventions</span></a>');
-  // Desktop frameless window controls & titlebar dragging
+  // Desktop frameless window controls & integrated titlebar
+  if (window.chrome?.webview || window.__qlDesktop) {
+    document.documentElement.dataset.qlDesktop = '1';
+  }
   const postDesktop = cmd => { try { window.chrome?.webview?.postMessage(cmd); } catch {} };
   $('#win-minimize')?.addEventListener('click', () => postDesktop('minimize'));
   $('#win-maximize')?.addEventListener('click', () => postDesktop('maximize'));
   $('#win-close')?.addEventListener('click', () => postDesktop('close'));
+  window.addEventListener('ql-window-state', event => {
+    const maxBtn = $('#win-maximize');
+    if (!maxBtn) return;
+    const isMax = !!event.detail?.maximized;
+    maxBtn.title = isMax ? 'Restore' : 'Maximize';
+    maxBtn.setAttribute('aria-label', maxBtn.title);
+    maxBtn.innerHTML = isMax
+      ? '<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><rect x="1.5" y="3.5" width="7" height="7" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M3.5 3.5V1.5h7v7H8.5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>'
+      : '<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><rect x="1.5" y="1.5" width="9" height="9" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>';
+  });
   const titlebar = $('#app-titlebar');
   titlebar?.addEventListener('mousedown', event => {
-    if (event.button !== 0 || document.documentElement.dataset.qlDesktop !== '1') return;
-    if (event.target.closest('button, a, input, select, label')) return;
-    if (event.detail === 2) { postDesktop('maximize'); return; }
+    if (event.button !== 0 || event.detail > 1) return;
+    if (!(window.chrome?.webview || document.documentElement.dataset.qlDesktop === '1')) return;
+    if (event.target.closest('button, a, input, select, label, .win-controls')) return;
     postDesktop('drag');
+  });
+  titlebar?.addEventListener('dblclick', event => {
+    if (!(window.chrome?.webview || document.documentElement.dataset.qlDesktop === '1')) return;
+    if (event.target.closest('button, a, input, select, label, .win-controls')) return;
+    postDesktop('maximize');
   });
   // Keep sidebar collapsing cleanly after mouse click
   $$('.sidebar a, .sidebar summary').forEach(el => el.addEventListener('click', () => el.blur()));
