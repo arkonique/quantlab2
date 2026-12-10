@@ -20,7 +20,7 @@ Download `QuantLab2-2.9.5-setup.exe`, the portable ZIP, or the NuGet package fro
 
 The installer provisions native C++20 runtime DLLs (`opencv_world4120.dll`, `lib_lightgbm.dll`, `onnxruntime.dll`, Visual C++ Redistributable), checks for 64-bit Python 3.12+, MSVC C++20 Build Tools, and WebView2 Runtime, configures your **User Data Folder** (`%LOCALAPPDATA%\QuantLab2\state`) and CPU/GPU/memory budget, and optionally installs Cython and IBKR Client Portal Gateway (unchecked by default; no admin rights required).
 
-The published installer on that page is 2.9.5. This source tree is 2.10.1 and has not been published. See [2.9.5](docs/releases/2.9.5.md) for the shipped files, [2.10.0](docs/releases/2.10.0.md) for the previous source changes, and [2.10.1](docs/releases/2.10.1.md) for the current source.
+The published installer on that page is 2.9.5. This source tree is 2.10.2 and has not been published. See [2.9.5](docs/releases/2.9.5.md) for the shipped files, [2.10.0](docs/releases/2.10.0.md) and [2.10.1](docs/releases/2.10.1.md) for the previous source changes, and [2.10.2](docs/releases/2.10.2.md) for the current source.
 
 ## Build from source
 
