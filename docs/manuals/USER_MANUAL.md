@@ -144,7 +144,7 @@ The left **Node library** organizes all operations into balanced divisions:
 
 - **Data & Variables**: Typed intermediate and variable nodes (**Data Node**, **Float**, **Int**, **Bool**, **Text**, **Numeric Series**, **Table / CSV**, **JSON Object**, and **Image File**). Selecting a type dynamically matches both the input and output socket types and colors; provide values via inline fields, local file pickers, or an upstream wire.
 - **Data Sources**: Configured provider connectors, **Saved Dataset**, and **Import File**.
-- **Data Engineering**: Column selection, renaming, filtering, sorting, joins, publication-aware as-of joins, grouped aggregations, returns/labels, lagged rolling features, imputation, normalization, and train/test splitting.
+- **Data Engineering**: Column selection, filtering, sorting, deduplication, imputation, joins (`Join Tables`, `Observation Join`, `Time-Aware As-Of Join`, `Stack Tables`), grouped aggregations, returns and feature transforms (`Log Return`, `Column Math`, `Threshold Code`, `Calendar Sum`, `Sample Dates`, `Grouped Indicator`, `Group Standardize`, `Group Demean`, `Lagged Window Standardize`, `Rolling Feature`), normalization, and chronological train/test splitting.
 - **Logic & Control Flow**: Boolean gates, comparisons, series crossovers, scalar arithmetic, conditionals, and loops.
 - **Technical Analysis**: 105+ native C++20 TA-Lib and Eigen technical indicators operating on `Series` and `OHLCV` sockets.
 - **Statistics & Econometrics**: Hypothesis tests, distributions, regressions, correlation/cointegration, and time-series diagnostics.
@@ -152,7 +152,7 @@ The left **Node library** organizes all operations into balanced divisions:
 - **Computer Vision & Imagery**: Object detection, auto-labeling, segmentation, contours, morphology, optical flow, and satellite spectral/NDVI indices.
 - **Natural Language & Text**: Document extraction, sentiment, TF-IDF, keywords, tokenization, and human-reviewed text evidence.
 - **Quantitative Finance**: Pricing, volatility surfaces, rates, risk, portfolio optimization, factor models, and backtesting.
-- **Visualizations**: **Interactive Displays** (`Interactive Display`, `Interactive Table Display`, `Interactive Plot Display`) that render live inside the Research workspace—with searchable, sortable, column-filterable tables and hover data-tips, OLS trendlines, moving averages, and ±1σ bands on charts—plus 2D plots, financial charts, 3D plots, maps & globes, hierarchy/flows, images/rasters, and **Tables** (`Data table`, `Sorted data table`, `Summary aggregated table`). Every visualization node always renders its output, and includes an optional **Save plot/table to user folder** toggle to export standalone `.svg`, `.csv`, and `.json` files directly into `<UserData>\exports\plots\`.
+- **Visualizations**: **Interactive Displays** (`Interactive Display`, `Interactive Table Display`, `Interactive Plot Display`, `Candlestick Display`, `OHLC Display`) that render live inside the Research workspace—with searchable, sortable, column-filterable tables, volume-backed candlestick charts, and hover data-tips, OLS trendlines, moving averages, and ±1σ bands on plots—plus 2D plots, financial charts, 3D plots, maps & globes, hierarchy/flows, images/rasters, and **Tables** (`Data table`, `Sorted data table`, `Summary aggregated table`). Every visualization node always renders its output, and includes an optional **Save plot/table to user folder** toggle to export standalone `.svg`, `.csv`, and `.json` files directly into `<UserData>\exports\plots\`.
 - **Code & Custom**: Sandboxed Python/SQL/C++20 code nodes plus imported Python and C++20 custom nodes.
 
 Parameterized nodes across Technical Analysis, Statistics, Machine Learning, Vision, NLP, Data Engineering, Logic, Control Flow, and Listeners render compact **in-node sliders and controls** with sensible defaults, and expose every numeric slider parameter as a typed `Int` or `Float` input socket so values can also be driven dynamically from upstream **Data & Variables** nodes.
@@ -177,9 +177,9 @@ Partial and repeatable execution controls:
 
 ### Bundled real-source studies
 
-Load any of the six bundled real-source studies from **Projects → Bundled end-to-end studies**. Each install keeps the retained datasets, the project revision, the econometric graph, and a native C++20 companion graph. Replaying those retained files does not call a provider and does not ask for a key. Guardian, FRED, and Tiingo required a key when the retained series were collected. Refreshing those sources asks for the key again.
+Six complete real-data studies ship with QuantLab2 under **Projects → Bundled end-to-end studies**. Installing a study loads its retained snapshots, project revision, econometric evaluation graphs, and native C++20 companion workflow locally so you can inspect and replay every step without calling external providers. To refresh or recollect the underlying raw series from Guardian, FRED, or Tiingo, configure those free provider keys under **Setup → Connections**.
 
-| Study | Bundle id | Outcome |
+| Study | Bundle ID | Outcome |
 | --- | --- | --- |
 | Panama Canal Shipping, Rainfall, and Brent Crude | `shipping_brent` | 🔴 |
 | Treasury ETF Returns, Interest Rates, and Federal Reserve Statements | `tlt_news` | 🔴 |
@@ -188,7 +188,7 @@ Load any of the six bundled real-source studies from **Projects → Bundled end-
 | Short-Term Moving Average, RSI, and MACD Stock Signals | `ta_beginner_crossover_disproved` | 🔴 |
 | Multi-Indicator Technical Stock Selection | `ta_multi_indicator_stock_edge` | 🟢 |
 
-In **Projects**, click **Install & Open Project**, then **Open on Canvas**, **Open Primary Graph**, or **Open C++20 Graph**. Aim, hypothesis, procedure, results, implementation, and conclusion are in the [case studies](CASE_STUDIES.md). Lab 8 of the [tutorial workbook](TUTORIAL_WORKBOOK.md) is the install-and-run exercise.
+Read the complete science-notebook writeup—**Aim**, **Hypothesis**, **Procedure**, **Results**, step-by-step **Implementation** tutorial, and **Conclusion**—for every study in [case studies](CASE_STUDIES.md) (`CASE_STUDIES.pdf`), or follow Lab 8 in the [tutorial workbook](TUTORIAL_WORKBOOK.md).
 
 ## 5. Technical analysis, logic and control flow
 
@@ -221,7 +221,7 @@ Powered by **Eigen 3.4** and **Boost.Math 1.87**:
 
 - **Descriptive & distributions**: Summary statistics, quantiles, skewness/kurtosis, Normal, Student-t, Chi-Square, F, Beta, Gamma, Poisson, and empirical CDF/PDF evaluations.
 - **Hypothesis testing**: One/two-sample t-test, Welch t-test, paired t-test, Mann-Whitney U, Kolmogorov-Smirnov, Chi-Square goodness-of-fit/independence, ANOVA, Shapiro-Wilk/Jarque-Bera normality, ADF stationarity, and Granger causality.
-- **Regression & time series**: OLS, WLS, Ridge/Lasso, GLM, ACF/PACF, seasonal decomposition, rolling correlation/beta, cointegration, and Kalman filtering.
+- **Regression & time series**: OLS, WLS, Ridge/Lasso, GLM, ARIMA, SARIMA, ACF/PACF, seasonal decomposition, rolling correlation/beta, cointegration, and Kalman filtering.
 
 ### Machine learning, AI and ONNX Runtime
 

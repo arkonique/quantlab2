@@ -38,7 +38,7 @@ This workbook provides step-by-step hands-on labs to master QuantLab2's visual R
 
 ## Lab 4. Interactive displays, tables and plot exports
 
-1. From **Visualizations → Interactive Displays**, add an **Interactive Plot Display** and an **Interactive Table Display** to the Lab 3 canvas.
+1. From **Visualizations → Interactive Displays**, add an **Interactive Plot Display**, an **Interactive Table Display**, and (for OHLCV price tables) a **Candlestick Display** to the Lab 3 canvas.
 2. Wire the fast EMA `Series` into the **Interactive Plot Display** (`Viz / Data` socket) and wire the source `Table` into the **Interactive Table Display** (`Viz / Data` socket).
 3. Click **Save & run**. Both visualizations render live directly inside their canvas cards without triggering canvas drag or zoom:
    - Inside the **Interactive Plot Display**: hover across the chart to inspect exact `(X, Y)` data-tip readouts, then toggle **Trendline** (displays OLS slope and $R^2$), **MA** (with inline window slider), **±1σ**, **Pts**, **Grid**, and **Log**, or switch between `Line`, `Bar`, `Scatter`, and `Table`.
@@ -92,6 +92,6 @@ python -m quantlab --home "build/lab-state" backup --output "build/lab-backup.zi
 
 1. Open **Projects** and scroll to **Bundled end-to-end studies** at the top of the page.
 2. Pick any of the six bundled real-data studies (`shipping_brent`, `tlt_news`, `wheat_positioning`, `news_treasury_polarity`, `ta_beginner_crossover_disproved`, `ta_multi_indicator_stock_edge`) and click **Install & Open Project**.
-3. Under **Linked Research graphs**, open the native C++20 companion graph and click **Run graph**. That graph uses the retained snapshots on `quantlab-core.exe`. It does not call a provider and it does not need Docker. It does not run until you click **Run graph**. Collecting Guardian, FRED, or Tiingo again requires the key those providers issued; the retained replay does not.
-4. To execute the econometric holdout / Clark-West / purged nested Ridge CV graphs end-to-end (including the optional Python output-formatting node), build the local research runtime once via **Projects → Code → Build research runtime** (requires Docker), then click **Run graph** and **Reproduce** to verify exact hash-matched cold replay.
-5. Read the full science-notebook writeup—**Aim, Hypothesis, Procedure, Results, Implementation, and Conclusion**—for all six studies in **[case studies](CASE_STUDIES.md)** (`CASE_STUDIES.pdf`).
+3. Under **Linked Research graphs**, click **Open on Canvas** on the native C++20 companion graph and click **Run graph** to execute against the retained snapshots on `quantlab-core.exe` (no Docker or external API calls required during replay).
+4. To execute the econometric holdout, Clark-West, and purged nested Ridge CV graphs (including the optional Python output-formatting node), build the local research runtime once via **Projects → Code → Build research runtime**, then run the graph and click **Reproduce** to verify exact hash-matched replay.
+5. Follow the full science-notebook writeup and build-from-scratch canvas tutorial for every study in **[case studies](CASE_STUDIES.md)** (`CASE_STUDIES.pdf`).

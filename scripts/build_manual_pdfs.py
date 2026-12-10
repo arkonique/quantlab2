@@ -137,7 +137,9 @@ def _math_inner(source, roman=False):
         if char == "\\":
             index += 1
             if index < len(text) and not text[index].isalpha():
-                if text[index] in ";,! ":
+                if text[index] == "!":
+                    pass
+                elif text[index] in ";, ":
                     parts.append(" ")
                 else:
                     parts.append(html.escape(text[index]))
@@ -149,6 +151,9 @@ def _math_inner(source, roman=False):
                 index += 1
             name = "".join(command)
             if name in {"left", "right"}:
+                continue
+            if name in {"quad", "qquad"}:
+                parts.append("&nbsp;&nbsp;&nbsp;" if name == "qquad" else "&nbsp;&nbsp;")
                 continue
             if name in {"text", "mathrm", "operatorname", "textbf"}:
                 parts.append(_math_inner(read_group() or "", roman=True))
@@ -242,6 +247,10 @@ def styles():
                                textColor=BODY_INK, spaceAfter=7, splitLongWords=True),
         "bullet": ParagraphStyle("Bullet", fontName="Body", fontSize=9.5, leading=14.0,
                                  textColor=BODY_INK, leftIndent=14, firstLineIndent=-10, spaceAfter=5, splitLongWords=True),
+        "subbullet": ParagraphStyle("SubBullet", fontName="Body", fontSize=9.2, leading=13.5,
+                                    textColor=BODY_INK, leftIndent=28, firstLineIndent=-10, spaceAfter=4, splitLongWords=True),
+        "equation": ParagraphStyle("Equation", fontName="Body", fontSize=9.8, leading=15.0,
+                                   textColor=INK, alignment=TA_CENTER, spaceBefore=4, spaceAfter=8),
         "small": ParagraphStyle("Small", fontName="Body", fontSize=8.4, leading=11.8,
                                 textColor=MUTED, spaceAfter=7),
         "quote": ParagraphStyle("Quote", fontName="Body-Italic", fontSize=9.3, leading=13.8,
@@ -252,6 +261,8 @@ def styles():
                              textColor=INK, spaceBefore=16, spaceAfter=8, keepWithNext=True),
         "h3": ParagraphStyle("H3", fontName="Display-Bold", fontSize=11.8, leading=16,
                              textColor=INDIGO_DARK, spaceBefore=12, spaceAfter=6, keepWithNext=True),
+        "h4": ParagraphStyle("H4", fontName="Body-Bold", fontSize=10.1, leading=14.2,
+                             textColor=INDIGO_DARK, spaceBefore=8, spaceAfter=4, keepWithNext=True),
         "code": ParagraphStyle("Code", fontName="Mono", fontSize=7.7, leading=10.8,
                                textColor=INK, spaceBefore=4, spaceAfter=8),
         "cell": ParagraphStyle("Cell", fontName="Body", fontSize=8.2, leading=11.4, textColor=BODY_INK),
@@ -577,8 +588,9 @@ class ManualDocument(BaseDocTemplate):
         if hasattr(flowable, "heading_key"):
             self.canv.bookmarkPage(flowable.heading_key)
             self.canv.addOutlineEntry(flowable.getPlainText(), flowable.heading_key, flowable.outline_level, False)
-            if flowable.outline_level < (1 if self.label == "Method and source reference" else 2):
-                self.notify("TOCEntry", (flowable.outline_level, flowable.getPlainText(), self.page, flowable.heading_key))
+            max_toc = 1 if self.label.lower() in {"method and source reference", "case studies"} else 2
+            if flowable.outline_level < max_toc:
+                self.notify("TOCEntry", (flowable.outline_level, getattr(flowable, "toc_markup", flowable.getPlainText()), self.page, flowable.heading_key))
 
 
 def marked(text):
@@ -594,8 +606,10 @@ def marked(text):
 
 
 def heading(text, level, key, style):
-    paragraph = Paragraph(marked(text), style)
+    markup = marked(text)
+    paragraph = Paragraph(markup, style)
     paragraph.heading_key = key
+    paragraph.toc_markup = markup
     paragraph.outline_level = min(level - 2, 2)
     return paragraph
 
@@ -604,7 +618,16 @@ def table(lines, source, sheet):
     cells = [[cell.strip() for cell in line.strip().strip("|").split("|")] for line in lines]
     cells = [row for row in cells if not all(re.fullmatch(r":?-+:?", cell.replace(" ", "")) for cell in row)]
     count = len(cells[0])
-    widths = {2: [.29, .71], 3: [.24, .46, .30], 4: [.20, .28, .28, .24]}.get(count, [1 / count] * count)
+    widths = {
+        2: [.29, .71],
+        3: [.24, .46, .30],
+        4: [.26, .22, .22, .30],
+        5: [.10, .34, .18, .22, .16],
+        6: [.26, .14, .15, .14, .13, .18],
+        8: [.22, .11, .13, .10, .09, .09, .11, .15],
+    }.get(count, [1 / count] * count)
+    if count == 4 and cells and cells[0][0].strip().lower() in {"ch.", "chapter"}:
+        widths = [.07, .43, .30, .20]
     data = []
     for index, row in enumerate(cells):
         row = row[:count - 1] + [" | ".join(row[count - 1:])] if len(row) > count else row + [""] * (count - len(row))
@@ -699,7 +722,10 @@ def markdown_story(markdown, source, sheet, images):
                 index += 1
                 continue
             number += 1
-            h = heading(text, min(level, 4), source.stem + "-" + str(number), sheet["h2" if level == 2 else "h3"])
+            if source.stem == "CASE_STUDIES" and level == 2 and number > 1:
+                result.append(PageBreak())
+            h_style = sheet["h2"] if level == 2 else (sheet["h3"] if level == 3 else sheet["h4"])
+            h = heading(text, min(level, 4), source.stem + "-" + str(number), h_style)
             matched_shots = []
             for phrase, filename, caption in picture_rules:
                 path = images / filename
@@ -725,10 +751,29 @@ def markdown_story(markdown, source, sheet, images):
                     result.append(h)
             index += 1
             continue
+        if line.startswith("$$") and line.endswith("$$") and len(line) > 4:
+            result.append(Paragraph(inline(line, source), sheet["equation"]))
+            index += 1
+            continue
+        raw_line = lines[index]
+        sub_match = re.match(r"^(\s{2,})([-*]|\d+\.)\s+(.+)", raw_line)
+        if sub_match:
+            _, prefix, text = sub_match.groups()
+            index += 1
+            while (index < len(lines) and lines[index].startswith("  ") and lines[index].strip()
+                   and not re.match(r"^\s*([-*]|\d+\.)\s+", lines[index])
+                   and not lines[index].strip().startswith(("```", "|"))):
+                text += " " + lines[index].strip()
+                index += 1
+            bullet = '<font color="#06B6D4"><b>–</b></font> ' if prefix in {"-", "*"} else f'<font color="#06B6D4"><b>{prefix}</b></font> '
+            result.append(Paragraph(bullet + inline(text, source), sheet["subbullet"]))
+            continue
         if re.match(r"^(?:[-*]|\d+\.)\s+", line):
             prefix, text = re.match(r"^([-*]|\d+\.)\s+(.+)", line).groups()
             index += 1
-            while index < len(lines) and lines[index].startswith("  ") and lines[index].strip() and not lines[index].strip().startswith(("```", "|")):
+            while (index < len(lines) and lines[index].startswith("  ") and lines[index].strip()
+                   and not re.match(r"^\s+([-*]|\d+\.)\s+", lines[index])
+                   and not lines[index].strip().startswith(("```", "|"))):
                 text += " " + lines[index].strip()
                 index += 1
             bullet = '<font color="#4F46E5"><b>•</b></font> ' if prefix in {"-", "*"} else f'<font color="#4F46E5"><b>{prefix}</b></font> '

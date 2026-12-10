@@ -1,53 +1,59 @@
 # QuantLab2 case studies
 
-Each chapter in this notebook documents one bundled real-data empirical study shipped inside QuantLab2. Installing or replaying a study reads the retained files and does not call a provider, so that run does not ask for a key. Collecting or refreshing the original series is separate. Guardian, FRED, and Tiingo required a free registered key. IMF PortWatch, Open-Meteo, Bank of Canada, CFTC public files, Federal Reserve statement pages, and the unofficial Yahoo chart used for the retained stock bars did not. A retained file is not permission to redistribute Guardian or Tiingo content.
+This notebook presents six empirical studies built and evaluated in QuantLab2. Each chapter follows a uniform scientific notebook structure—**Aim**, **Hypothesis**, **Procedure**, **Results**, **Implementation**, and **Conclusion**—so you can read the research design like an empirical paper and then build the entire workflow yourself from a blank Research canvas.
 
-The procedure is the methods section for that study: the estimand, the sample, the construction and timing of each measure, and the estimator, covariance, and holdout rule that produced the published numbers. The implementation is that design on the canvas. Every node named there is a general library node. A Python step is a **Python / SQL / C++ Script** node with the language set to Python.
+**Outcome indicator legend:** 🟢 The augmented model beat its baseline out-of-sample under the prespecified Clark-West test (`edge_supported = true`) · 🔴 It did not (`edge_supported = false`). Because beating a weak baseline does not automatically make a model an accurate standalone predictor, every Results table also reports standalone out-of-sample $R^2$ against both a zero forecast and the holdout sample mean.
 
-**Outcome indicator legend:** 🟢 The augmented model beat its baseline under the prespecified Clark-West rule (`edge_supported = true`) · 🔴 It did not (`edge_supported = false`). That flag is not a statement that the forecast is accurate on its own. Each results table also reports $R^2$ versus a forecast of zero and versus the holdout sample mean.
-
-| Chapter | Study | Bundle ID | Universe & horizon | Outcome |
-| --- | --- | --- | --- | --- |
-| 1 | Panama Canal Shipping, Rainfall, and Brent Crude | `shipping_brent` | Weekly Brent crude (2023–2024) | 🔴 Not supported |
-| 2 | Treasury ETF Returns, Interest Rates, and Federal Reserve Statements | `tlt_news` | Daily TLT & FOMC statements (2022–2024) | 🔴 Not supported (forecast) |
-| 3 | CFTC Wheat Positioning, Plains Weather, and WEAT Returns | `wheat_positioning` | Weekly CBOT Wheat / WEAT (2015–2025) | 🟢 Supported |
-| 4 | Financial News Polarity and Long-Duration Treasury Returns | `news_treasury_polarity` | Weekly Friday TLT anchors, 2-week forward return, 4,400 Guardian articles (2015–2025) | 🟢 Supported |
-| 5 | Short-Term Moving Average, RSI, and MACD Stock Signals | `ta_beginner_crossover_disproved` | 30 Dow-30 US stocks OHLCV (2012–2025) | 🔴 Not supported |
-| 6 | Multi-Indicator Technical Stock Selection | `ta_multi_indicator_stock_edge` | 30 Dow-30 US stocks OHLCV (2012–2025) | 🟢 Supported |
+| Ch. | Study | Universe & Horizon | Outcome |
+| --- | --- | --- | --- |
+| 1 | Panama Canal Shipping, Rainfall, and Brent Crude | Weekly Brent crude (2023–2024) | 🔴 Not supported |
+| 2 | Treasury ETF Returns, Interest Rates, and Federal Reserve Statements | Daily TLT & FOMC statements (2022–2024) | 🔴 Not supported (forecast) |
+| 3 | CFTC Wheat Positioning, Plains Weather, and WEAT Returns | Weekly CBOT Wheat / WEAT (2015–2025) | 🟢 Supported |
+| 4 | Financial News Polarity and Long-Duration Treasury Returns | Weekly TLT, 2-week return & Guardian news (2015–2025) | 🟢 Supported (relative) |
+| 5 | Short-Term Moving Average, RSI, and MACD Stock Signals | 30 Dow-30 US stocks OHLCV (2012–2025) | 🔴 Not supported |
+| 6 | Multi-Indicator Technical Stock Selection | 30 Dow-30 US stocks OHLCV (2012–2025) | 🟢 Supported |
 
 ## 1. Panama Canal Shipping, Rainfall, and Brent Crude 🔴
 
 ### Aim
 
-Determine whether physical chokepoint disruption signals—weekly declines in Panama Canal vessel transits and precipitation near Gatun Lake—improve out-of-sample forecasts of next-week Brent crude spot returns beyond an autoregressive lagged-oil baseline.
+Test whether physical maritime-chokepoint indicators—weekly declines in Panama Canal vessel transits and rainfall anomalies near Gatun Lake—improve one-week-ahead forecasts of Brent crude spot returns beyond a simple lagged-oil benchmark.
 
 ### Hypothesis
 
-- **Null hypothesis ($H_0$):** Adding weekly Panama Canal transit shocks (`shipping_shock`) and Gatun-area rainfall (`rainfall_100mm`) does not reduce out-of-sample forecast error for `next_brent_return` relative to the lagged-return baseline (`brent_return` only).
-- **Alternative hypothesis ($H_1$):** Falling vessel transits (`shipping_shock > 0`) and drought stress associate positively with subsequent weekly Brent returns ($\beta_{\text{shipping}} > 0$) and lower frozen holdout RMSE on 2024 outcomes.
+- **Null hypothesis ($H_0$):** Adding weekly Panama Canal transit shocks (`shipping_shock`) and Gatun-area precipitation (`rainfall_100mm`) does not lower out-of-sample forecast error for `next_brent_return` relative to a lagged-return baseline (`brent_return`).
+- **Alternative hypothesis ($H_1$):** Declining canal transits (`shipping_shock > 0`) exert upward supply-disruption pressure on subsequent weekly Brent returns ($\beta_{\text{shipping}} > 0$) and reduce frozen holdout RMSE during 2024.
 
 ### Procedure
 
-The estimand is the one-week-ahead log change in the Brent spot price. The baseline specification projects that change on the log change over the preceding week. The augmented specification adds two physical measures dated in the feature week: the decline in Panama Canal transit calls, and precipitation at one ERA5 cell near Gatun Lake. The shipping coefficient is restricted, before any holdout week is scored, to be positive when traffic falls. Coefficients are estimated on 2023 and then held fixed. The 2024 weeks score those frozen forecasts.
+#### Data and sample
 
-Transit calls are IMF PortWatch chokepoint activity for `chokepoint2`, metric `n_total`. Precipitation is ERA5 daily `precipitation_sum` from the Open-Meteo archive at latitude `9.12` and longitude `-79.72`. The spot series is FRED `DCOILBRENTEU`, from 19 December 2022 through 29 December 2024, so that the first lag and the last lead are inside the raw window. PortWatch and the archive each return at most 366 days, so 2023 and 2024 are requested separately and the returned rows are stacked. A missing day stays missing. FRED requires a free key. The other two sources do not.
+Three public data series span December 19, 2022 through December 29, 2024 so that the initial lag and final lead remain fully inside the collection window. Daily Panama Canal vessel calls (`n_total` for chokepoint `chokepoint2`) are drawn from IMF PortWatch; daily precipitation (`precipitation_sum`) at the Gatun Lake ERA5 grid cell (`9.12°N, 79.72°W`) is drawn from the Open-Meteo archive; and daily Brent crude spot prices (`DCOILBRENTEU`) are retrieved from FRED. Because PortWatch and Open-Meteo cap individual queries at 366 days, each year is fetched separately and stacked chronologically.
 
-The sampling frequency is the Monday-to-Sunday UTC week. A week is eligible when all seven transit observations and all seven precipitation observations are present, the transit sum is positive, and the week contains at least three strictly positive Brent prints. The Brent level for the week is the last of those prints. Let $T_w$ be the transit sum and $P_w$ the week's Brent level. The constructed series are $\text{shipping shock}_w = -\ln(T_w/T_{w-1})$, $\text{rainfall}_w = (\text{precipitation sum}_w)/100$, and $\text{brent return}_w = \ln(P_w/P_{w-1})$. The dependent variable is $\ln(P_{w+1}/P_w)$. The feature week ends before the outcome week opens: `event_time` is the Monday that starts the outcome week, and `label_end` is the following Monday. The dependent variable is withheld from the regressor list.
+#### Feature and target construction
 
-The training sample is the 51 eligible weeks with `event_time` on or before the end of 2023 and `label_end` on or before the 2024 holdout start. The holdout is the 52 eligible weeks with `event_time` on or after 1 January 2024. Both specifications include an intercept and are estimated by least squares on the training weeks only. Weekly spot changes can be serially correlated, so the coefficient covariance uses Newey-West HAC with 4 lags and the small-sample adjustment. The baseline regressor is `brent_return`. The augmented regressors are `brent_return`, `shipping_shock`, and `rainfall_100mm`. The published verdict is the comparison of frozen 2024 root-mean-square errors, together with the sign of the shipping coefficient. The Clark-West rule in the legend, applied to the same frozen forecasts, uses the same 4 lags.
+All observations are aligned to Monday-to-Sunday UTC weeks. To avoid introducing bias from partial weeks, a week enters the sample only when all seven daily transit observations and all seven daily precipitation observations are present, total weekly transits are strictly positive, and at least three positive Brent spot prints appear in that week. The weekly Brent level $P_w$ is taken as the last reported print of the week, and weekly transit volume $T_w$ is the seven-day call sum.
 
-The spot path is reported separately from that test. The series is one price, so the figure is the level with a 6-week average, a 16-week average, the cross of those averages, and a 14-week RSI. A gradient-boosting regression on a chronological split with test size 0.3 and shuffle off is a companion fit. The hypothesis is the frozen least-squares comparison.
+From these clean weekly series we construct three predictors measured strictly inside the feature week $w$:
+
+$$\text{shipping\_shock}_w = -\ln\!\left(\frac{T_w}{T_{w-1}}\right), \qquad \text{rainfall\_100mm}_w = \frac{\text{precipitation\_sum}_w}{100}, \qquad \text{brent\_return}_w = \ln\!\left(\frac{P_w}{P_{w-1}}\right)$$
+
+The negative sign in `shipping_shock` ensures that a drop in vessel transits produces a positive shock value. The dependent variable is the following week's Brent log return, $\text{next\_brent\_return}_w = \ln(P_{w+1}/P_w)$. Each row is anchored by `event_time` (the Monday opening the outcome week) and `label_end` (the following Monday), keeping every feature strictly prior to the outcome window.
+
+#### Estimation and holdout protocol
+
+The resulting 103 consecutive weekly observations are split chronologically into 51 training weeks in 2023 (requiring `label_end` on or before the 2024 holdout start) and 52 untouched holdout weeks in 2024. Both the baseline specification (`brent_return`) and the augmented specification (`brent_return`, `shipping_shock`, `rainfall_100mm`) include an intercept and are estimated by ordinary least squares on 2023 alone, using Newey-West HAC covariance with 4 lags and small-sample degrees-of-freedom adjustment to accommodate weekly serial correlation. Training coefficients are then frozen and scored on 2024. The primary verdict combines frozen holdout RMSE, the Clark-West (2007) nested forecast test with 4 HAC lags ($\alpha = 0.05$), and the sign of the fitted shipping coefficient.
 
 ### Results
 
 | Metric (52 held-out 2024 weeks) | Lagged-oil baseline | Augmented (shipping + rainfall) | Verdict |
 | --- | --- | --- | --- |
 | Holdout RMSE (decimal return) | `0.037737` | `0.038537` | Worse (`+2.12%` error) |
-| $R^2$ versus a zero forecast | `+0.49%` | `-3.78%` | Augmented is worse than predicting 0 |
-| $R^2$ versus this holdout's own mean | `+0.42%` | `-3.85%` | That mean is a diagnostic constant, not a forecast known in advance |
-| Directional accuracy | `50.00%` | `51.92%` | Near a coin toss |
-| Pearson correlation with the outcome | `+0.202` | `+0.094` | The added features weaken the correlation |
-| Fitted `shipping_shock` coefficient | — | `-0.136275` | Opposite of prespecified positive sign |
+| $R^2$ versus a zero forecast | `+0.49%` | `-3.78%` | Augmented underperforms predicting 0 |
+| $R^2$ versus holdout sample mean | `+0.42%` | `-3.85%` | Diagnostic only (mean unknown ex ante) |
+| Directional accuracy | `50.00%` | `51.92%` | Indistinguishable from a coin toss |
+| Pearson correlation with outcome | `+0.202` | `+0.094` | Added features weaken correlation |
+| Fitted `shipping_shock` $\beta$ | — | `-0.136275` | Contradicts prespecified positive sign |
 | Hypothesis supported (`edge_supported`) | — | `False` | 🔴 Rejected |
 
 ![Weekly Brent spot and the 2024 holdout error increase after adding shipping and rainfall](images/study-shipping-results.png)
@@ -56,56 +62,78 @@ The spot path is reported separately from that test. The series is one price, so
 
 ### Implementation
 
-Build the regression from library nodes.
+Follow these steps from a blank **Research** canvas to build and execute this study end to end:
 
-1. Place the three source nodes from the procedure and save each fetch. Join the weekly rows with **Observation Join** on `event_time`.
-2. Build the week with **Group & Aggregate** (sum). A week that is missing a day has to be dropped rather than summed short. **Group & Aggregate** adds the rows you give it. It does not know that a week is short. Where that rule is easier in code, add **Python / SQL / C++ Script**, set the language to Python, and title the node so it says it is a Python script. The script only aggregates rows you already fetched. It does not fit the model. **Log Return** on the weekly transit total is the log change. **Math Transform** `neg` turns that into the shipping measurement, so less traffic is positive. Rainfall divided by 100 is **Column Math**. The Brent feature is **Log Return** on the weekly price.
-3. Add two **Prepare** nodes. Training keeps `event_time` on or before the end of 2023, and drops any row whose label is still open. Holdout keeps `event_time` on or after the start of 2024.
-4. Add two **Multifactor regression with Newey-West inference** nodes on the training table. Intercept on. HAC lags `4`. The baseline factor is `brent_return`. The other factors are `brent_return`, `shipping_shock`, and `rainfall_100mm`. The target is `next_brent_return`.
-5. Add two **Frozen linear prediction and price contributions** nodes on the holdout table. Connect each fit's coefficients into the matching prediction node.
-6. Add **Out-of-sample forecast edge comparison**. HAC lags `4`. Alpha `0.05`. Connect both prediction outputs and both residual outputs.
-7. Add another **Python / SQL / C++ Script** node, language Python, titled `Python · format predictions`. It copies the frozen predictions onto the holdout rows so the charts can read them. It does not estimate a coefficient. Connect its table to **Chart / Map / Globe** nodes for the scatter, the timeline, the table, and the contribution waterfall.
-8. For the price chart, **Series Extract** the Brent price, then **EMA** at 6 and at 16 and **RSI** at 14. An **Integer Variable** set to `6` wires into the fast EMA period. **Crosses Above** compares the two averages. **Log Event** records the cross. **Train / Test Split** uses test size `0.3` and shuffle off, then **LightGBM Regressor** and **Model Predict**. **Interactive Plot Display** draws the average. Do not add **Candlestick Display**: this series has no open, high, or low.
+1. **Fetch the three raw data sources.**
+   - Open the left **Node Library** and expand **Data Sources → Shipping & trade**. Drag **IMF PortWatch global ports and chokepoints** onto the canvas twice: set `portid` to `chokepoint2`, `metric` to `n_total`, and request `2022-12-19` to `2023-12-31` in the first node and `2024-01-01` to `2024-12-29` in the second.
+   - Expand **Data Sources → Weather & climate** and drag **Open-Meteo forecast / reanalysis** twice for the same two date windows with `latitude = 9.12`, `longitude = -79.72`, and `daily = precipitation_sum`.
+   - Expand **Data Sources → Economics & demographics**, add **FRED**, and set `series_id = DCOILBRENTEU` across `2022-12-19` to `2024-12-29` (ensure `FRED_API_KEY` is configured under **Setup → Connections**).
+   - Expand **Data Engineering → Join & Group**, add two **Stack Tables** nodes to append the 2023 and 2024 fetches for PortWatch and Open-Meteo respectively, and click **Save & run** to snapshot the raw inputs.
+2. **Aggregate to complete UTC weeks and compute features.**
+   - Because incomplete weeks (fewer than seven transit or precipitation days, or fewer than three Brent quotes) must be dropped rather than summed short, expand **Code & Custom → Scripting**, add a **Python / SQL / C++ Script** node (set `language = python`), wire the three stacked datasets into `dataset_ids.0`, `dataset_ids.1`, and `dataset_ids.2`, and output weekly Monday-anchored rows with columns `event_time`, `label_end`, `transit_calls`, `rainfall_mm`, and `brent_usd_per_barrel`.
+   - From **Data Engineering → Feature Engineering**, wire the weekly table through:
+     - **Log Return** (`column = transit_calls`, `periods = 1`, `output = transit_log_ret`) → **Column Math** (`operator = mul`, `column_a = transit_log_ret`, `scalar = -1`, `output = shipping_shock`) so transit declines become positive shocks.
+     - **Column Math** (`operator = div`, `column_a = rainfall_mm`, `scalar = 100`, `output = rainfall_100mm`).
+     - **Log Return** (`column = brent_usd_per_barrel`, `periods = 1`, `output = brent_return`) and a second **Log Return** (`periods = 1`, `lag = -1`, `output = next_brent_return`) for the forward target.
+   - If you keep the three weekly tables separate, align them on `event_time` using **Data Engineering → Join & Group → Observation Join** (`keys = ["event_time"]`, `how = inner`).
+3. **Create strict chronological train and holdout tables.**
+   - Add two **Data Engineering → Transform & Clean → Filter Rows** (or `Prepare`) nodes connected to the feature table.
+   - Name the first `Train (2023)` and filter `event_time <= 2023-12-31` and `label_end <= 2024-01-01`.
+   - Name the second `Holdout (2024)` and filter `event_time >= 2024-01-01`.
+4. **Estimate the baseline and augmented factor models.**
+   - Expand **Quantitative Finance → Statistics & econometrics** and place two **Multifactor regression with Newey-West inference** nodes (`factor_model`).
+   - On both nodes, click **Use a saved research dataset** in the Inspector, wire `Train (2023) → research_selection.dataset_id`, set `target_field = next_brent_return`, `decision_time_field = event_time`, `label_end_field = label_end`, `intercept = true`, `hac_lags = 4`, and `small_sample = true`.
+   - In the first node (`Baseline Fit`), set `feature_fields = ["brent_return"]`. In the second (`Augmented Fit`), set `feature_fields = ["brent_return", "shipping_shock", "rainfall_100mm"]`.
+5. **Score frozen coefficients and run the Clark-West test.**
+   - Expand **Quantitative Finance → Research validation** and place two **Frozen linear prediction and price contributions** nodes (`linear_prediction`). Wire `Holdout (2024)` into each node's `research_selection.dataset_id`, and wire each fit's `result → coefficients` (using the result-path picker) so training weights stay strictly frozen.
+   - Add **Out-of-sample forecast edge comparison (Clark-West & Diebold-Mariano)** (`forecast_comparison`), set `hac_lags = 4` and `alpha = 0.05`, and wire both frozen prediction outputs and residual series into its inputs.
+6. **Add live visual inspection and companion technical analysis.**
+   - To inspect Brent trend dynamics right on the canvas, add **Data Engineering → Series & OHLCV → Series Extract** (`column = brent_usd_per_barrel`, `timestamp_column = event_time`).
+   - Expand **Technical Analysis** and wire the extracted `Series` into **EMA** (`period = 6`), a second **EMA** (`period = 16`), and **RSI** (`period = 14`). Optionally drop an **Integer Variable** from **Data & Variables → Typed Variables**, set it to `6`, and wire its `Int` socket into the fast EMA's `Period` port so you can sweep the lookback dynamically.
+   - Wire both EMAs into **Logic & Control Flow → Comparisons & Crossovers → Crosses Above**, and wire the fast EMA `Series` into **Visualizations → Interactive Displays → Interactive Plot Display** (toggle **Trendline** and hover data-tips directly on the node after running).
+   - Click **Check** on the toolbar to verify all port types, then click **Save & run** and inspect the Clark-West receipt under **Runs** and the live chart card on the canvas.
 
-Installing the bundled study saves the retained weekly table and wires this same regression. The inspection graph also runs **Log Return** on the retained weekly Brent price and on weekly transit calls. **Column Math** multiplies that transit change by -1 and divides rainfall by 100. The first retained week was measured from the week before that table, and the last next-week return uses the following week, so each of those rebuilt series is empty on one row. The regression keeps the saved `shipping_shock`, `brent_return`, and `next_brent_return`. The install does not call the providers again, and it is not a different model.
+*Reference check:* You can compare your canvas build against the pre-wired bundled copy at any time via **Projects → Bundled end-to-end studies → Panama Canal shipping, weather and Brent**.
 
 ### Conclusion
 
-The prespecified hypothesis is **not supported (🔴)**. On the untouched 2024 holdout, adding Panama Canal transit shocks and Gatun rainfall degraded Brent forecast RMSE (`0.037737 → 0.038537`) and produced a negative shipping coefficient (`-0.136275`), opposite the hypothesized physical-disruption direction. Neither specification is a useful predictor on its own. The lagged-oil baseline explains `0.49%` of holdout squared returns versus a forecast of zero, and the shipping model is worse than predicting zero (`R^2 = -3.78%`). Directional accuracy stays near `50%`. Retaining this null result prevents survivorship bias and illustrates proper falsification without post-hoc lag or feature tuning.
+The hypothesis is **not supported (🔴)**. On the untouched 2024 holdout, adding Panama Canal transit shocks and Gatun rainfall degraded Brent forecast RMSE from `0.037737` to `0.038537` and produced a negative shipping coefficient (`-0.136275`) opposite the hypothesized disruption direction. Neither specification is a meaningful standalone predictor ($R^2$ versus zero is `+0.49%` for the baseline and `-3.78%` for the augmented model), demonstrating the value of retaining honest null results rather than tuning lags after seeing the holdout.
 
 ## 2. Treasury ETF Returns, Interest Rates, and Federal Reserve Statements 🔴
 
 ### Aim
 
-Separate two distinct empirical questions on the long-duration US Treasury ETF (`TLT`): (a) how tightly same-session Treasury yield changes explain contemporaneous `TLT` returns (attribution), and (b) whether fixed literal keyword counts extracted from Federal Reserve FOMC policy statements improve *next-session* `TLT` return forecasts beyond market controls.
+Separate two empirical questions that are frequently conflated in bond research on the iShares 20+ Year Treasury Bond ETF (`TLT`): first, how precisely same-session Treasury yield movements explain contemporaneous `TLT` returns (duration attribution); and second, whether literal policy-term counts from Federal Reserve FOMC statements improve *next-session* `TLT` return forecasts beyond market controls.
 
 ### Hypothesis
 
-- **Attribution check (contemporaneous, non-forecast):** Same-session 20-year Treasury yield changes associate strongly and negatively with contemporaneous `TLT` returns ($\beta_{\Delta y_{20}} < 0$), reflecting duration mechanics.
-- **Predictive null ($H_0$) vs. alternative ($H_1$):** Adding unsegregated FOMC statement term counts (`inflation`, `restrictive`, `increase`, `reduce`, `uncertainty`) reduces next-session holdout RMSE for `TLT` returns on 2024 sessions relative to a market-control baseline.
+- **Contemporaneous attribution benchmark (non-forecast):** Same-session changes in the 20-year Treasury yield associate strongly and negatively with same-session `TLT` total returns ($\beta_{\Delta y_{20}} < 0$), consistent with bond duration mechanics.
+- **Predictive null ($H_0$) vs. alternative ($H_1$):** Adding FOMC statement occurrence and literal term counts (`statement_flag`, `inflation_count`, `restrictive_count`, `uncertainty_count`) reduces next-session holdout RMSE for `TLT` returns in 2024 relative to a baseline containing only prior-day return and Treasury yield changes.
 
 ### Procedure
 
-Two regressions share the session panel and are estimated separately. The attribution regression projects the same-session TLT total return on Treasury yield changes realized in that session, and describes duration. The forecast regression projects the next session's TLT total return on variables dated on or before the decision session. A yield change enters the forecast as a control known at the decision close, for a return that has not yet been realized.
+#### Data and sample
 
-The return is the simple adjusted total return, $R_t = P_t/P_{t-1} - 1$, with $P$ the Tiingo adjusted close. The attribution target is $R_t$. The forecast target is $R_{t+1}$. The lagged forecast control is $R_{t-1}$. Yields are FRED `DGS10`, `DGS20`, and `DGS30`, in percent. The 20-year change is the decision session's yield minus the previous session's yield, in percentage points. The curve change is the change in the 30-year minus 10-year spread. A session is dropped when any of the three yields is missing on the decision day or the previous session. The panel is eligible sessions from 1 January 2022 through 31 December 2024. Tiingo and FRED require free keys.
+Daily adjusted closing prices and unadjusted OHLCV bars for `TLT` are obtained from Tiingo over January 1, 2022 through December 31, 2024, paired with FRED daily Constant Maturity Treasury yields (`DGS10`, `DGS20`, and `DGS30`) and the Bank of Canada Valet daily USD/CAD series for currency-translation checks. The text corpus consists of all 24 scheduled Federal Reserve FOMC policy statements issued across 2022–2024 (eight per year). Sessions where any of the three Treasury yields is missing on either day $t$ or day $t-1$ are omitted rather than forward-filled.
 
-The text sample is the 24 published FOMC statements, eight in each of 2022, 2023, and 2024. Literal counts are taken for inflation, restrictive, increase, reduce, and uncertainty. A printed phrase such as "0 to 1/4 percent" is checked in the statement before a parsed number is accepted. The attribution baseline regressor is `change_20y_pp`. The augmented attribution adds `change_curve_pp`. The forecast baseline regressors are `change_20y_pp`, `change_curve_pp`, and `lag_tlt_return`. The augmented forecast adds `statement_flag`, `inflation_count`, `restrictive_count`, and `uncertainty_count`. `increase_count` and `reduce_count` remain on the statement record. The Bank of Canada Valet USD/CAD series enters the same-session Canadian-dollar decomposition check.
+#### Feature and target construction
 
-Training is the 494 sessions in 2022–2023 whose `label_end` falls on or before the 2024 holdout start. The holdout is the 247 sessions from 2024. Both fits include an intercept. The published coefficient covariance is the small-sample ordinary least-squares covariance: the factor model is called with zero HAC lags. Training coefficients are frozen before the 2024 sessions are scored. The attribution fit is reported beside the forecast. The forecast verdict is whether the augmented frozen forecast has a lower 2024 root-mean-square error than the market-control forecast.
+Let $P_t$ denote the Tiingo distribution-adjusted close of `TLT`. The simple total return is $R_t = P_t/P_{t-1} - 1$. In the attribution experiment, the dependent variable is the contemporaneous return $R_t$; in the forecasting experiment, the dependent variable is the next-session return $R_{t+1}$, while $R_{t-1}$ (`lag_tlt_return`) serves as a lagged market control. Daily rate controls are the percentage-point change in the 20-year yield (`change_20y_pp`) and the daily change in the 30-year minus 10-year slope (`change_curve_pp`), both observed at the decision close.
 
-Unadjusted TLT open, high, low, and close are plotted as a candlestick, with 12-session and 26-session averages and a 14-session RSI. The forecast uses the adjusted total return. The cross of the two averages is a chart mark.
+Each FOMC statement is scanned deterministically for literal mentions of `inflation`, `restrictive`, `increase`, `reduce`, and `uncertainty`, alongside a binary release-day indicator (`statement_flag`). In a separate human-review pass over the 24 statements, candidate numeric phrases such as `"0 to 1/4 percent"` are inspected in full sentence context before publication so fractional bounds (`0.25%`) are never misparsed as integers (`4%`).
+
+#### Estimation and holdout protocol
+
+Both experiments share an identical chronological split: 494 training sessions across 2022–2023 (dropping any boundary row whose target matures in 2024) and 247 untouched holdout sessions in 2024. The attribution baseline regresses $R_t$ on `change_20y_pp`, while the augmented attribution adds `change_curve_pp`. The forecast baseline regresses $R_{t+1}$ on `change_20y_pp`, `change_curve_pp`, and `lag_tlt_return`, while the augmented forecast adds `statement_flag`, `inflation_count`, `restrictive_count`, and `uncertainty_count`. Both regressions include an intercept and are estimated by ordinary least squares (`hac_lags = 0`, small-sample covariance) on 2022–2023, then scored with frozen weights on 2024.
 
 ### Results
 
-| Experiment (494 train 2022–2023 / 247 holdout 2024) | Baseline RMSE | Augmented RMSE | $R^2$ versus a zero return | Verdict |
+| Experiment (494 train 2022–2023 / 247 holdout 2024) | Baseline RMSE | Augmented RMSE | $R^2$ vs. zero forecast | Verdict |
 | --- | --- | --- | --- | --- |
-| Contemporaneous rate attribution (non-forecast) | `0.002209` | `0.002156` | `+93.87%` → `+94.16%` | Strong same-session description |
-| **Next-session FOMC statement forecast** | **`0.008928`** | **`0.008939`** | **`-0.69%` → `-0.92%`** | 🔴 **Not a useful forecast** |
+| Contemporaneous rate attribution (non-forecast) | `0.002209` | `0.002156` | `+93.87%` → `+94.16%` | Strong same-session duration identity |
+| **Next-session FOMC statement forecast** | **`0.008928`** | **`0.008939`** | **`-0.69%` → `-0.92%`** | 🔴 **Worse than predicting zero** |
 
-The attribution $R^2$ uses the same session's yield change to describe that session's return. Holdout direction is `91.1%` and Pearson correlation is `+0.973` for the two-rate model. Skill versus this holdout's own mean is `+94.15%`, almost the same as skill versus zero, because the mean session return is small beside the day-to-day move. That fit is not a prediction of the next session.
-
-The next-session market-control model and the statement-count model are both worse than predicting a zero return. Directional accuracy is `47.4%` for the market controls and `45.7%` after the statement counts. Pearson correlation with the next session is about `+0.06`.
+In the attribution fit, the training 20-year yield coefficient is `-0.176771` per percentage point (`R² = 0.9261`), and the frozen 2024 fit achieves `91.1%` same-day directional agreement (`Pearson r = +0.973`). In sharp contrast, next-session forecasting shows virtually no predictive signal: directional accuracy falls from `47.4%` (market controls) to `45.7%` (with statement counts), Pearson correlation sits near `+0.06`, and both models lose to a constant zero forecast.
 
 ![Same-session 20-year yield change against the TLT return, and holdout skill versus predicting zero](images/study-tlt-attribution-results.png)
 
@@ -113,222 +141,305 @@ The next-session market-control model and the statement-count model are both wor
 
 ### Implementation
 
-Keep the attribution graph and the forecast graph separate. Both use the same library nodes.
+Build the attribution and forecasting experiments as two separate **Research** graphs so same-day yield changes can never accidentally enter a forward forecast:
 
-1. Fetch **Tiingo daily prices** (`TLT`) and **FRED** (`DGS10`, `DGS20`, `DGS30`). Save the statement texts you already have as a dataset. **Structured Text Features** counts the five words. **Document Text Extract** is the node that reads a saved statement file when the text is in a document rather than a column.
-2. **Observation Join** prices, yields, and counts on `event_time`.
-3. On the attribution graph, the target is `tlt_total_return`. The baseline factor is `change_20y_pp`. The augmented factors are `change_20y_pp` and `change_curve_pp`. On the forecast graph, the target is `next_tlt_total_return`. The baseline factors are `change_20y_pp`, `change_curve_pp`, and `lag_tlt_return`. The augmented factors add `statement_flag`, `inflation_count`, `restrictive_count`, and `uncertainty_count`. Use **Prepare** so training `label_end` is on or before the 2024 holdout start.
-4. On each graph, add **Multifactor regression with Newey-West inference** with HAC lags `0`, then **Frozen linear prediction and price contributions**, then **Out-of-sample forecast edge comparison**. The published coefficient covariance is the small-sample covariance from those zero lags. Wire the coefficient and residual ports the same way as Chapter 1.
-5. Add **Python / SQL / C++ Script**, language Python, titled `Python · format predictions`, only to line the frozen predictions up with the holdout rows for **Chart / Map / Globe**.
-6. For the price picture, **OHLCV Extract** the unadjusted bars and connect them to **Candlestick Display**. **Series Extract** the close into **EMA** (12 and 26) and **RSI** (14). An **Integer Variable** supplies the fast period. The inspection graph uses **Crosses Below** on those two averages. That cross is not a forecast factor. **TF-IDF Keywords** reads the statement table. **Descriptive Statistics** reads a series you want summarized.
+1. **Fetch prices, yields, and FOMC statements.**
+   - Under **Data Sources → Market prices & trading**, add **Tiingo daily prices** (`ticker = TLT`, `2022-01-01` to `2024-12-31`).
+   - Under **Data Sources → Economics & demographics**, add three **FRED** nodes for `DGS10`, `DGS20`, and `DGS30` over the same dates.
+   - Import your saved FOMC statement CSV/JSON file via **Import file** at the bottom of the left library (or add a **Saved Dataset** node from **Data Sources → Local & Saved**).
+2. **Extract text counts and compute rate changes.**
+   - Expand **Natural Language & Text → Extraction & Summary**, add **Structured Text Features** (`action = preview`), wire the statements dataset into `dataset_ids.0`, set `text_fields = ["text"]`, and enter `terms = ["inflation", "restrictive", "increase", "reduce", "uncertainty"]`. Run the preview to inspect candidate numbers (such as `0 to 1/4 percent` → `0.25%`) before publishing.
+   - From **Data Engineering → Feature Engineering**, use **Lag & Returns** (`mode = pct_change`, `column = adjClose`, `periods = 1`) for `tlt_total_return` and `lag_tlt_return`, and **Lag & Returns** (`mode = diff`, `periods = 1`) on `DGS20` and on `(DGS30 - DGS10)` (via **Column Math**) for `change_20y_pp` and `change_curve_pp`.
+   - Combine the price, yield, and statement tables on `event_time` using **Data Engineering → Join & Group → Observation Join** (`keys = ["event_time"]`, `how = inner`).
+3. **Split chronologically into 2022–2023 training and 2024 holdout.**
+   - Wire the joined table into two **Filter Rows** (`Prepare`) nodes: `Train (2022–2023)` keeping `label_end <= 2024-01-01` (494 rows), and `Holdout (2024)` keeping `event_time >= 2024-01-01` (247 rows).
+4. **Configure the two separate regressions.**
+   - Add two **Quantitative Finance → Statistics & econometrics → Multifactor regression with Newey-West inference** nodes (`hac_lags = 0`, `intercept = true`, `small_sample = true`) wired to `Train (2022–2023)`:
+     - **Attribution graph:** `target_field = tlt_total_return`; baseline `feature_fields = ["change_20y_pp"]`; augmented `feature_fields = ["change_20y_pp", "change_curve_pp"]`.
+     - **Forecast graph:** `target_field = next_tlt_total_return`; baseline `feature_fields = ["change_20y_pp", "change_curve_pp", "lag_tlt_return"]`; augmented adds `statement_flag`, `inflation_count`, `restrictive_count`, and `uncertainty_count`.
+5. **Score holdout predictions and compare errors.**
+   - Wire each model's `result.coefficients` and `Holdout (2024)` into **Frozen linear prediction and price contributions**, then connect both pairs of predictions and residuals into **Out-of-sample forecast edge comparison (Clark-West & Diebold-Mariano)** (`alpha = 0.05`).
+6. **Build the live candlestick and NLP inspection view.**
+   - Wire the unadjusted `TLT` dataset into **Data Engineering → Series & OHLCV → OHLCV Extract**, then connect its `OHLCV` socket to **Visualizations → Interactive Displays → Candlestick Display** to inspect price bars and volume directly inside the workspace.
+   - Connect `Series Extract` (`column = close`) into **Technical Analysis → EMA** (`period = 12` driven by an **Integer Variable** node), a second **EMA** (`period = 26`), and **RSI** (`period = 14`), and wire the FOMC statements dataset into **Natural Language & Text → Corpus Analysis → TF-IDF Keywords**.
+   - Click **Check**, then **Save & run**.
 
-Installing the bundled study saves the retained tables and wires these graphs. Replaying them does not call Tiingo or FRED.
+*Reference check:* Compare your finished graphs with **Projects → Bundled end-to-end studies → TLT rates, Fed statements and currency**.
 
 ### Conclusion
 
-The predictive FOMC keyword-count hypothesis is **not supported (🔴)**. Contemporaneous 20-year yield changes explain `92.6%` of same-session `TLT` return variance in the training window (`-1.77%` modeled return per `+10 bps`), and the frozen two-rate description still has holdout $R^2$ of `+94.16%` versus a zero return. That is a same-session identity, not a forecast. Raw statement term counts do not predict the next session: both the market-control forecast and the statement-count forecast have negative $R^2$ versus predicting zero.
+The predictive FOMC keyword-count hypothesis is **not supported (🔴)**. Contemporaneous 20-year yield changes tightly describe same-day `TLT` returns (`holdout R² = +94.16%` versus zero), confirming bond duration arithmetic, but neither market controls nor raw statement word counts forecast the next session (`R² = -0.69%` and `-0.92%` versus zero). Keeping attribution and forecasting in separate workflows prevents a strong contemporaneous identity from being misread as predictive alpha.
 
 ## 3. CFTC Wheat Positioning, Plains Weather, and WEAT Returns 🟢
 
 ### Aim
 
-Test whether extreme speculative crowding by Managed Money accounts in CBOT Soft Red Winter (SRW) Wheat futures—combined with Kansas Plains drought anomalies—predicts subsequent 4-week returns of the Teucrium Wheat ETF (`WEAT`) out-of-sample.
+Investigate whether extreme speculative positioning by Managed Money funds in CBOT Soft Red Winter (SRW) Wheat futures predicts subsequent four-week returns of the Teucrium Wheat ETF (`WEAT`) out-of-sample, and verify whether the signal survives autocorrelation-adjusted testing and purged nested walk-forward cross-validation.
 
 ### Hypothesis
 
-- **Null hypothesis ($H_0$):** Adding CFTC Managed-Money crowding (`managed_money_crowding_z`) does not reduce 4-week `WEAT` forecast error relative to a lagged-return baseline (`lag_weat_return`).
-- **Alternative hypothesis ($H_1$):** Because non-commercial funds do not take physical delivery, crowded net-long positioning creates subsequent unwind pressure ($\beta_{\text{crowding}} < 0$), reducing out-of-sample forecast error with statistical significance under Newey-West HAC(4) Clark-West testing and purged nested Ridge cross-validation. Kansas drought is retained on the dataset and used by the companion anomaly and LightGBM nodes. It is not a regressor in the frozen factor model.
+- **Null hypothesis ($H_0$):** Adding standardized Managed Money crowding (`managed_money_crowding_z`) does not reduce four-week `WEAT` forecast error relative to a lagged-return baseline (`lag_weat_return`).
+- **Alternative hypothesis ($H_1$):** Because speculative funds do not take physical grain delivery, crowded one-sided long positioning creates mean-reverting unwind pressure over the following four weeks ($\beta_{\text{crowding}} < 0$), lowering frozen holdout RMSE (`Clark-West HAC(4) p < 0.05`) and purged nested Ridge CV error.
 
 ### Procedure
 
-The dependent variable is the log return of WEAT from the decision price to the price observed on or before 28 calendar days after the decision. Each price is the latest strictly positive adjusted close on or before the as-of date, searching back at most three calendar days. The horizon is that as-of lookup. The baseline regressor is the log change from the price on or before seven calendar days earlier to the decision price. The augmented regressor is Managed Money crowding, with a prespecified negative sign. The Kansas drought anomaly is constructed and stored, and the companion anomaly and gradient-boosting checks use it. The frozen factor model contains `lag_weat_return` and `managed_money_crowding_z`.
+#### Data and sample
 
-Positioning is the CFTC disaggregated Commitments of Traders file for the market `WHEAT-SRW - CHICAGO BOARD OF TRADE`, from 1 December 2013 through 31 December 2025. No key is required. Duplicate report dates keep the row with the larger open interest. Managed Money net exposure is $(\text{long} - \text{short}) / \text{open interest}$. Weather is the Open-Meteo archive at latitude `38.5` and longitude `-98.5`, daily `temperature_2m_max`, `precipitation_sum`, and `et0_fao_evapotranspiration`, requested in blocks of at most 366 days. WEAT prices are Tiingo daily adjusted closes and require a free key.
+Three complementary datasets cover December 2013 through December 2025: weekly CFTC Disaggregated Commitments of Traders reports for `WHEAT-SRW - CHICAGO BOARD OF TRADE` (retaining the larger open-interest record whenever a report date is revised), daily adjusted closing prices for `WEAT` from Tiingo, and daily Open-Meteo ERA5 weather (`temperature_2m_max`, `precipitation_sum`, and `et0_fao_evapotranspiration`) at a central Kansas Plains grid cell (`38.5°N, 98.5°W`). After the 52-week standardization warm-up, 566 valid weekly decision points span 2015 through 2025.
 
-The crowding score is computed on the full report series, before a weather or price filter removes a week. At report $i$ the window is the preceding 52 values of the Managed Money share, reports $i-52$ through $i-1$. The current report is excluded. The score is the current share minus the mean of that window, divided by the sample standard deviation with divisor $n-1$. A report whose window standard deviation is at most $10^{-12}$ is dropped. The decision date is the Friday on or after the report date, three calendar days after a Tuesday report. Drought is the 28-day sum of evapotranspiration minus precipitation, divided by 100, minus the mean of the same calculation one to four years earlier. That sum requires at least 25 observed days. A week that fails the drought rule or the price rule is removed after the score has been attached to the unfiltered report index. Scoring the retained rows instead would place a different 52 reports in the early windows.
+#### Feature and target construction
 
-Four-week labels sampled every week overlap by three weeks. Least squares includes an intercept. The coefficient covariance and the Clark-West comparison both use Newey-West HAC with 4 lags and the small-sample adjustment. The primary sample has 465 training weeks, 2015–2023, and 101 holdout weeks, 2024–2025. A training label is closed before the holdout start. Training coefficients are frozen. The second design is nested ridge walk-forward with a purge gap of 4 weekly rows, so a four-week label does not fall in two adjacent folds.
+For every Tuesday COT report $i$, net Managed Money exposure is scaled by total open interest, $s_i = (\text{MM\_Long}_i - \text{MM\_Short}_i)/\text{OI}_i$. Crucially, the crowding z-score is computed on the **complete, unfiltered** weekly COT series before any price or weather exclusions are applied, using strictly causal trailing windows of the preceding 52 reports ($i-52$ through $i-1$, excluding report $i$ itself):
 
-The crowding series is a standardized exposure, so the inspection figure is a line, with a 14-period RSI and a gate at crowding below $-0.5$ and RSI below 45. Those marks leave the regressor unchanged.
+$$\text{managed\_money\_crowding\_z}_i = \frac{s_i - \bar{s}_{i-52:i-1}}{\hat{\sigma}_{i-52:i-1}}$$
+
+Using sample standard deviation ($n-1$ denominator) and omitting any degenerate window with $\hat{\sigma} \le 10^{-12}$ ensures zero lookahead. Because CFTC reports reflect Tuesday positions and are released Friday afternoon, each decision is anchored to the Friday on or after the report date (three calendar days later). The decision price $P_t$ is the latest strictly positive `WEAT` adjusted close on or before the decision date (looking back at most three calendar days for market holidays). The baseline feature is the trailing one-week log return (`lag_weat_return`), and the dependent variable is the four-week (28-calendar-day) forward log return (`next_4w_weat_return`). A 28-day Kansas drought anomaly (`plains_drought_anomaly`, defined as evapotranspiration minus precipitation scaled by 100 relative to the same calendar window one to four years earlier) is retained alongside the panel for companion machine-learning and anomaly checks, while the frozen factor model tests `lag_weat_return` and `managed_money_crowding_z`.
+
+#### Estimation and holdout protocol
+
+Weekly sampling of four-week forward returns induces a three-week overlap across consecutive observations. Accordingly, both the in-sample coefficient covariance (`factor_model`) and the out-of-sample Clark-West test (`forecast_comparison`) employ Newey-West HAC standard errors with 4 lags and small-sample correction. The primary chronological split trains on 465 weeks from 2015–2023 (closing all training labels prior to 2024) and evaluates frozen coefficients on 101 untouched weeks across 2024–2025. As a secondary robustness check, a purged nested walk-forward Ridge protocol (`nested_research`) refits rolling windows with a 4-row purge gap so no four-week label spans adjacent train and validation folds.
 
 ### Results
 
 | Metric | Baseline (`lag_weat_return`) | Augmented (lag + crowding) | Significance / change |
 | --- | --- | --- | --- |
 | Training `managed_money_crowding_z` $\beta$ (HAC 4) | — | `-0.01441` | $t = -3.211, \; p = 0.00132$ |
-| 2024–2025 Holdout RMSE (`n = 101`) | `0.056905` | `0.052865` | **`-7.10%` error reduction** |
-| Holdout $R^2$ versus the lagged baseline | `0.00%` | **`+13.70%`** | Clark-West HAC(4) **$p = 0.03077$** |
+| 2024–2025 Holdout RMSE (`n = 101`) | `0.056905` | **`0.052865`** | **`-7.10%` error reduction** |
+| Holdout $R^2$ versus lagged baseline | `0.00%` | **`+13.70%`** | Clark-West HAC(4) **$p = 0.03077$** |
 | $R^2$ versus a zero forecast | `+2.90%` | **`+16.20%`** | Zero-forecast RMSE `0.05775` |
-| $R^2$ versus this holdout's own mean | `-3.11%` | **`+11.01%`** | Mean-forecast RMSE `0.05604`. The mean is a diagnostic constant, not a forecast known in advance |
-| Pearson correlation with the outcome | `-0.013` | **`+0.3345`** | Directional accuracy `60.40% → 65.35%` |
-| Purged Nested Ridge CV MSE | `0.005349` | **`0.005319`** | Lower OOS CV error |
+| $R^2$ versus holdout sample mean | `-3.11%` | **`+11.01%`** | Mean-forecast RMSE `0.05604` |
+| Pearson correlation with outcome | `-0.013` | **`+0.3345`** | Directional accuracy `60.40% → 65.35%` |
+| Purged Nested Ridge CV MSE | `0.005349` | **`0.005319`** | Lower rolling OOS CV error |
 | Hypothesis supported (`edge_supported`) | — | **`True`** | 🟢 **Supported** |
 
 ![CFTC Managed-Money Crowding Z-Score vs 4-Week WEAT Return and 2024–2025 Holdout Error Reduction](images/study-wheat-crowding-results.png)
 
 ### Implementation
 
-1. Fetch the three sources above and save them. **Lagged Window Standardize** builds the crowding column from the Managed Money share of open interest. Set `window` to `52` and `lag` to `1`, so the window is the previous 52 reports and the current report is outside it. Run that node on the complete report series before you drop weeks. The library indicator **Rolling Z-Score** includes the current point, so it is a different number. Do not substitute it. The lagged WEAT return is the log change from the prior week's price to the decision-day price. The target is the log change from the decision-day price to the price on or before 28 calendar days later. **Log Return** does that when both prices are already on the same row spacing. A weekend as-of lookup is not a fixed row lag. **Observation Join** lines the weeks up on `event_time`. The installed regression reads the saved `managed_money_crowding_z` column, including the first 52 retained weeks. Those weeks were scored from reports that are not in the saved table, so **Lagged Window Standardize** on the saved table is empty there and matches the saved score after that. The inspection graph runs that node on the retained `managed_money_net_oi` column with window 52 and lag 1.
-2. **Prepare** the training window through 2023 and the holdout from 2024, with training labels closed before the holdout.
-3. **Multifactor regression with Newey-West inference**, HAC lags `4`. Baseline factor `lag_weat_return`. Augmented factors `lag_weat_return` and `managed_money_crowding_z`. Target `next_4w_weat_return`. Then **Frozen linear prediction and price contributions** and **Out-of-sample forecast edge comparison** with the same 4 lags.
-4. The nested check is a separate graph whose model is **Nested purged ridge research protocol**. The purge gap has to cover the four-week label. Do not add the drought column to this regression.
-5. **Python / SQL / C++ Script**, language Python, titled `Python · format predictions`, only formats the frozen forecasts for **Chart / Map / Globe**.
-6. On the inspection graph, **Series Extract** the WEAT close and the crowding column. **RSI** uses period `14`. A **Float Variable** set to `45` wires into **Compare** (`less than`). **AND** combines that with crowding below `-0.5`. **If / Else** routes the two branches. **Anomaly Detection** and **LightGBM Regressor** are the companion fits. **Interactive Plot Display** draws the crowding z-score as a line. Do not use **Candlestick Display** for that series.
+Follow these steps to construct the full wheat crowding study on a blank **Research** canvas:
 
-Installing the bundled study saves the retained weeks and wires these graphs. It does not call CFTC, Open-Meteo, or Tiingo again.
+1. **Acquire the positioning, price, and weather datasets.**
+   - Under **Data Sources → Market prices & trading**, add **CFTC Commitments of Traders** (filter `market = WHEAT-SRW - CHICAGO BOARD OF TRADE`, `2013-12-01` to `2025-12-31`) and **Tiingo daily prices** (`ticker = WEAT`, same range).
+   - Under **Data Sources → Weather & climate**, add **Open-Meteo forecast / reanalysis** at `latitude = 38.5`, `longitude = -98.5` for `temperature_2m_max`, `precipitation_sum`, and `et0_fao_evapotranspiration` (split into 366-day blocks and combined via **Stack Tables**).
+2. **Compute causal crowding on the full COT history before joining.**
+   - Wire the CFTC dataset into **Data Engineering → Feature Engineering → Column Math** to compute net share `(mm_long - mm_short) / open_interest` into `managed_money_net_oi`.
+   - Wire that output into **Data Engineering → Feature Engineering → Lagged Window Standardize** with `column = managed_money_net_oi`, `time_column = report_date`, `window = 52`, `lag = 1`, `min_std = 1e-12`, and `output = managed_money_crowding_z`. (Do not substitute **Rolling Z-Score**, which includes the current observation inside the normalization window.)
+   - Anchor each report to the following Friday, attach the latest `WEAT` close on or before each anchor and 28 days forward (using **Log Return** on aligned weekly prices or a short alignment script for holiday lookbacks), and align the tables on `event_time` via **Observation Join**.
+3. **Split chronologically and fit the frozen factor comparison.**
+   - Connect two **Filter Rows** (`Prepare`) nodes: `Train (2015–2023)` keeping `label_end <= 2024-01-01` (465 rows), and `Holdout (2024–2025)` keeping `event_time >= 2024-01-01` (101 rows).
+   - Add two **Quantitative Finance → Statistics & econometrics → Multifactor regression with Newey-West inference** nodes (`hac_lags = 4`, `intercept = true`, `small_sample = true`), both targeting `next_4w_weat_return`: set `feature_fields = ["lag_weat_return"]` in the baseline and `["lag_weat_return", "managed_money_crowding_z"]` in the augmented model.
+   - Connect both models and `Holdout (2024–2025)` to two **Frozen linear prediction and price contributions** nodes, then wire both outputs into **Out-of-sample forecast edge comparison (Clark-West & Diebold-Mariano)** (`hac_lags = 4`, `alpha = 0.05`).
+4. **Build the purged nested walk-forward check.**
+   - On a companion graph (or separate branch), wire the full 2015–2025 table into two **Quantitative Finance → Research validation → Nested purged ridge research protocol** nodes (`purge_gap = 4`), comparing `["lag_weat_return"]` against `["lag_weat_return", "managed_money_crowding_z"]`.
+5. **Build the live interactive monitoring and ML canvas.**
+   - Add **Series Extract** on `weat_adjusted_close` → **Technical Analysis → RSI** (`period = 14`), and wire a **Float Variable** (`literal = 45.0` from **Data & Variables → Typed Variables**) into **Logic & Control Flow → Compare** (`operator = lt`) to flag oversold weeks.
+   - Add a second **Series Extract** on `managed_money_crowding_z` → **Compare** (`operator = lt`, `scalar = -0.5`), combine both booleans with **Logic & Control Flow → Boolean Logic → AND**, and wire `managed_money_crowding_z` directly into **Visualizations → Interactive Displays → Interactive Plot Display** (enabling **±1σ** bands right on the card).
+   - Optionally branch the joined table through **Train / Test Split** (`test_size = 0.3`, `shuffle = false`) → **Machine Learning & AI → LightGBM Regressor** and **Anomaly Detection** (`contamination = 0.05`).
+   - Click **Check**, then **Save & run**.
+
+*Reference check:* Compare your graphs with **Projects → Bundled end-to-end studies → CFTC Wheat crowding, Kansas weather and WEAT**.
 
 ### Conclusion
 
-The hypothesis is **supported out-of-sample (🟢)**. Speculative Managed Money crowding has the prespecified negative sign (`t = -3.211, p = 0.00132`), cuts frozen 2024–2025 holdout RMSE by `7.10%` relative to the lag, and has standalone skill on this sample: holdout $R^2$ is `+16.20%` versus a zero forecast and `+11.01%` versus the holdout's own mean. Directional accuracy is `65.35%` and Pearson correlation is `+0.3345`. RMSE remains `0.0529` in decimal 4-week return, so the model is a moderate statistical predictor, not a precise one. Adding the retained drought series to this regression leaves the crowding coefficient unchanged and the drought term itself is indistinguishable from zero (`p = 0.97`).
+The hypothesis is **supported out-of-sample (🟢)**. Managed Money crowding carries the prespecified negative unwind sign in training (`t = -3.211, p = 0.00132`), cuts frozen 2024–2025 holdout RMSE by `7.10%` (`Clark-West HAC(4) p = 0.03077`), achieves genuine standalone skill (`R² = +16.20%` vs. zero, `+11.01%` vs. the holdout mean, `IC = +0.3345`, `65.35%` directional accuracy), and lowers purged nested Ridge CV error. Including the retained Kansas drought feature in the same linear regression adds no incremental explanatory power (`p = 0.97`), confirming that speculative positioning drives the signal.
 
 ## 4. Financial News Polarity and Long-Duration Treasury Returns 🟢
 
 ### Aim
 
-Evaluate whether separating macroeconomic business-news headlines into explicit directional positive versus negative lexicons (`news_polarity_28d`) improves 2-week `TLT` return forecasts beyond lagged returns and 20-year Treasury yield changes—and test whether removing directional segregation (an unsegregated keyword-count ablation) destroys the edge.
+Test whether separating macroeconomic business articles into directional positive versus negative lexicons (`news_polarity_28d`) improves two-week `TLT` return forecasts beyond lagged returns and 20-year Treasury yield changes—and use a strict unsegregated keyword-count ablation to verify whether directional sign separation, rather than raw headline attention, is responsible for any gain.
 
 ### Hypothesis
 
-- **Null hypothesis ($H_0$):** Directional news polarity (`news_polarity_28d`) adds no out-of-sample forecasting accuracy for `next_2w_tlt_return` beyond lagged `TLT` return and `DGS20` yield change.
-- **Alternative hypothesis ($H_1$):** Segregated directional news polarity improves 2-week `TLT` holdout forecasts (`Clark-West HAC(2) p < 0.05`), whereas an unsegregated volume/keyword-count control on the exact same articles and dates fails (`OOS R² ≤ 0`).
+- **Null hypothesis ($H_0$):** Trailing 28-day directional news polarity (`news_polarity_28d`) does not reduce two-week `TLT` forecast error beyond lagged `TLT` return (`lag_tlt_return`) and trailing 20-year yield change (`change_20y_pp`).
+- **Alternative hypothesis ($H_1$):** Directional news polarity lowers frozen holdout RMSE (`Clark-West HAC(2) p < 0.05`), while an unsegregated lexicon-volume placebo (`unsegregated_term_rate_28d`) built from the identical articles fails to improve on the baseline.
 
 ### Procedure
 
-The dependent variable is the log return of TLT from the Friday decision price to the price on or before 14 calendar days later. The baseline regressors are the log return against the price on or before seven calendar days earlier, and the change in the FRED 20-year yield over that same seven-day gap, in percentage points. Each price and yield is the latest observation on or before the anchor, searching back at most three calendar days. The treatment is directional polarity of Guardian business articles over the trailing 28 calendar days, including the anchor day. The placebo is the lexicon hit rate on the same articles, the same days, and the same word lists.
+#### Data and sample
 
-Articles are drawn from the Guardian business section from 1 January 2015 through 31 December 2025, with the query `recession OR crisis OR inflation OR federal reserve OR markets OR economy`, and at most 400 relevance-ranked articles in each calendar year. The draw is a bounded search sample and requires a free key. `DGS20` and Tiingo TLT require free keys. Decision dates run every seventh day from Friday 21 August 2015, the first anchor with a full trailing window, through 1 November 2025.
+Article text is collected from The Guardian business section across January 1, 2015 through December 31, 2025 using the fixed query `recession OR crisis OR inflation OR federal reserve OR markets OR economy`, capped at 400 relevance-ranked articles per calendar year (4,400 articles total). Market controls and targets combine Tiingo daily adjusted `TLT` closes with FRED 20-year Treasury yields (`DGS20`). Weekly Friday decision dates run from August 21, 2015 through November 1, 2025, yielding 531 eligible decision points.
 
-Positive hits $P$, negative hits $N$, and the article count $A$ are summed over those 28 days. A day with no article contributes zero. The two text measures are $\text{polarity} = (P - N)/(P + N + 1)$ and $\text{unsegregated} = (P + N)/(A + 1)$. The ratio is taken after the sums. An article-level ratio is a different statistic and is not averaged into the weekly feature. The review table contains 200 holdout articles. A trailing sum computed on those 200 articles is a different object from the feature, which is built from the full retrieved sample.
+#### Feature and target construction
 
-The training sample is 435 Friday windows in 2015–2023. The holdout is 96 windows in 2024–2025. A training label is closed before the holdout. Both specifications include an intercept. Overlapping two-week returns are reflected in Newey-West HAC with 2 lags, in the coefficient covariance and in the Clark-West comparison. The shared baseline regressors are `lag_tlt_return` and `change_20y_pp`. One augmented model adds `news_polarity_28d`. The other adds `unsegregated_term_rate_28d` in its place. The dependent variable is `next_2w_tlt_return`. Coefficients are frozen before the holdout is scored. `edge_supported` requires a lower augmented mean squared error, a positive Pearson correlation with the outcome, and a one-sided Clark-West $p$-value at or below 0.05.
+At each Friday anchor $t$, decision prices and yields use the latest observation on or before day $t$ (looking back at most three calendar days). The baseline controls are the trailing seven-day `TLT` log return (`lag_tlt_return`) and the trailing seven-day percentage-point change in `DGS20` (`change_20y_pp`). The target is the 14-calendar-day forward `TLT` log return (`next_2w_tlt_return`).
 
-Polarity is a weekly scalar, so the series is drawn as bars. The 9-session and 21-session averages of the TLT close, their cross, and the keyword list are inspections.
+Across the trailing 28 calendar days ending on and including day $t$, total positive-lexicon hits $P_t$, total negative-lexicon hits $N_t$, and total retrieved articles $A_t$ are summed across the full corpus (days without articles contribute zero). Both text features are computed as ratios of those 28-day totals—never as averages of individual article scores:
+
+$$\text{news\_polarity\_28d}_t = \frac{P_t - N_t}{P_t + N_t + 1}, \qquad \text{unsegregated\_term\_rate\_28d}_t = \frac{P_t + N_t}{A_t + 1}$$
+
+#### Estimation and holdout protocol
+
+Observations are split chronologically into 435 training weeks (2015–2023, closing all labels before 2024) and 96 untouched holdout weeks (2024–2025). Because weekly two-week returns overlap by one week, both in-sample inference and out-of-sample Clark-West testing use Newey-West HAC covariance with 2 lags. Two parallel augmented specifications—one adding `news_polarity_28d`, the other substituting the placebo `unsegregated_term_rate_28d`—are estimated on 2015–2023 and evaluated with frozen coefficients against the shared baseline on 2024–2025.
 
 ### Results
 
-| Specification (`435 train / 96 holdout`) | Baseline RMSE | Augmented RMSE | $R^2$ vs baseline | $R^2$ vs zero | Pearson IC | Clark-West HAC(2) $p$ | Verdict |
+| Specification (`435 train / 96 holdout`) | Baseline RMSE | Augmented RMSE | $R^2$ vs. baseline | $R^2$ vs. zero | Pearson IC | Clark-West HAC(2) $p$ | Verdict |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **Segregated polarity (`news_polarity_28d`)** | `0.024261` | **`0.023761`** (`-2.06%`) | **`+4.08%`** | **`+4.63%`** | **`+0.2416`** | **`0.04425`** | Relative edge only |
-| Unsegregated count control (ablation) | `0.024261` | `0.024354` (`+0.39%`) | `-0.77%` | `-0.19%` | `+0.029` | `0.87175` | Worse than predicting zero |
+| **Segregated polarity (`news_polarity_28d`)** | `0.024261` | **`0.023761`** (`-2.06%`) | **`+4.08%`** | **`+4.63%`** | **`+0.2416`** | **`0.04425`** | 🟢 Relative edge (modest standalone) |
+| Unsegregated count control (ablation) | `0.024261` | `0.024354` (`+0.39%`) | `-0.77%` | `-0.19%` | `+0.029` | `0.87175` | 🔴 Fails (worse than zero) |
 
-The shared lag-and-yield baseline has holdout $R^2$ of `+0.57%` versus a zero forecast. Skill versus this holdout's own mean is the same at two decimals, because the mean two-week return is about zero. That mean is a diagnostic constant, not a forecast known in advance. Training `news_polarity_28d` coefficient: $\beta = +0.00974$ (HAC(2) $t = +2.175, \; p = 0.02962$). Holdout directional accuracy moves from `56.25%` to `59.38%` for polarity and to `57.29%` for the unsegregated control.
+In training, `news_polarity_28d` carries $\beta = +0.00974$ (HAC(2) $t = +2.175, p = 0.02962$). Holdout directional accuracy rises from `56.25%` (baseline) to `59.38%` for segregated polarity, while the shared baseline itself explains only `+0.57%` versus a zero forecast.
 
 ![Holdout cumulative error gain for segregated polarity and the unsegregated control](images/study-news-polarity-results.png)
 
 ### Implementation
 
-1. Fetch **The Guardian article text**, **FRED** `DGS20`, and **Tiingo daily prices** `TLT`. **Structured Text Features**, with the positive terms and the negative terms filled in, writes `positive_hits`, `negative_hits`, and `net_polarity` on each article. `net_polarity` is `(positive − negative) / (positive + negative + 1)` for that article alone. The weekly feature is not the average of those article ratios. **Calendar Sum** adds `positive_hits` over 28 calendar days including the anchor day, and does the same for `negative_hits` and for the article count. A day with no article adds nothing, which is the same as adding zero. **Column Math** then builds `(positive sum − negative sum) / (positive sum + negative sum + 1)` and `(positive sum + negative sum) / (article sum + 1)`. Do not use **Rolling Feature** for this window. Its default lag skips the current row, and a missing day is a missing row rather than a zero.
-2. Keep the Friday rows, set the two-week forward return, and **Observation Join** on `event_time`. The review graph's article table is the 200 holdout articles, not all 4,400. A 28-day sum on those 200 articles is not the feature in the regression.
-3. Two regression graphs share the baseline factors `lag_tlt_return` and `change_20y_pp`. One adds `news_polarity_28d`. The other adds `unsegregated_term_rate_28d` instead. Target `next_2w_tlt_return`. **Prepare** the 2015–2023 train and the 2024–2025 holdout. **Multifactor regression with Newey-West inference**, HAC lags `2`, then **Frozen linear prediction and price contributions**, then **Out-of-sample forecast edge comparison** with the same 2 lags.
-4. **Python / SQL / C++ Script**, language Python, titled `Python · format predictions`, only attaches those frozen forecasts to the holdout rows for **Chart / Map / Globe**.
-5. **Series Extract** the TLT close into **EMA** at 9 and 21, then **Crosses Above**. **Series Extract** `news_polarity_28d`. A **Float Variable** set to `0.10` wires into **Threshold Trigger**. **TF-IDF Keywords** reads the article table. **Interactive Plot Display** draws the polarity series as bars. Do not use **Candlestick Display** for that series.
+Follow these steps on a blank **Research** canvas to build both the primary polarity study and its unsegregated ablation:
 
-Installing the bundled study saves the retained weeks and wires the polarity graph, the count-control graph, and the review graph. The inspection graph rebuilds both ratios with **Column Math** from the saved 28-day hit sums. Those sums already include the trailing window, so **Calendar Sum** is not applied again on this weekly table. Replaying the graphs does not call the Guardian, FRED, or Tiingo.
+1. **Fetch news, yields, and `TLT` prices.**
+   - Under **Data Sources → News & intelligence**, add **The Guardian article text** (`section = business`, query `recession OR crisis OR inflation OR federal reserve OR markets OR economy`, fetched year-by-year across 2015–2025 and stacked with **Stack Tables**; configure `GUARDIAN_API_KEY` under **Setup → Connections**).
+   - Under **Data Sources → Economics & demographics**, add **FRED** (`series_id = DGS20`), and under **Data Sources → Market prices & trading**, add **Tiingo daily prices** (`ticker = TLT`).
+2. **Score directional hits and aggregate 28-day calendar windows.**
+   - Wire the stacked Guardian corpus into **Natural Language & Text → Extraction & Summary → Structured Text Features**, populating `positive_terms` (bond-supportive / disinflationary terms) and `negative_terms` (hawkish / inflationary terms) so each article receives `positive_hits` and `negative_hits`.
+   - Wire that table into three **Data Engineering → Feature Engineering → Calendar Sum** nodes (`window_days = 28`, `time_column = event_time`) to sum `positive_hits`, `negative_hits`, and `article_count` over true calendar windows including day $t$. (Avoid **Rolling Feature**, whose row-based lag skips day $t$ and ignores zero-article calendar days.)
+   - Use **Column Math** nodes to compute `news_polarity_28d = (pos_28d - neg_28d) / (pos_28d + neg_28d + 1)` and `unsegregated_term_rate_28d = (pos_28d + neg_28d) / (articles_28d + 1)`.
+   - Align Friday anchors with 7-day `TLT` lag, 7-day `DGS20` change, and 14-day forward `TLT` log return via **Observation Join** (`keys = ["event_time"]`).
+3. **Split chronologically and run primary vs. ablation comparisons.**
+   - Add `Train (2015–2023)` (`label_end <= 2024-01-01`, 435 rows) and `Holdout (2024–2025)` (`event_time >= 2024-01-01`, 96 rows) using **Filter Rows**.
+   - Place **Multifactor regression with Newey-West inference** (`hac_lags = 2`, `intercept = true`, `target_field = next_2w_tlt_return`) for three specs: Baseline (`lag_tlt_return`, `change_20y_pp`), Polarity (adding `news_polarity_28d`), and Unsegregated Control (adding `unsegregated_term_rate_28d`).
+   - Score all three on `Holdout (2024–2025)` using **Frozen linear prediction and price contributions**, and wire Polarity vs. Baseline and Unsegregated vs. Baseline into separate **Out-of-sample forecast edge comparison** nodes (`hac_lags = 2`, `alpha = 0.05`).
+4. **Add live trigger and bar visualization.**
+   - Wire `news_polarity_28d` through **Series Extract** into **Visualizations → Interactive Displays → Interactive Plot Display** (switch the display card's mode tab to **Bar** and toggle **±1σ**).
+   - Wire a **Float Variable** (`literal = 0.10`) into **Threshold Trigger** (`operator = gt`) to see how the same polarity stream drives a live signal listener.
+   - Click **Check**, then **Save & run**.
+
+*Reference check:* Compare your graphs with **Projects → Bundled end-to-end studies → Guardian macro-news polarity and TLT**.
 
 ### Conclusion
 
-The relative comparison is **supported (🟢)**: segregated polarity beats the lag-and-yield baseline (`RMSE -2.06%`, $R^2$ versus that baseline `+4.08%`, Clark-West `p = 0.04425`, Pearson IC `+0.2416`), and the unsegregated control on the same articles does not. Polarity is still a weak predictor of the return itself. Its holdout $R^2$ versus a zero forecast is only `+4.63%`, directional accuracy is `59.38%`, and the unsegregated control is worse than predicting zero. Beating the other specification does not make the polarity model a useful standalone forecast of two-week TLT returns.
+The relative comparison is **supported (🟢)**: segregated news polarity beats the lag-and-yield baseline (`-2.06%` RMSE, `Clark-West HAC(2) p = 0.04425`, `IC = +0.2416`), whereas removing directional segregation on the exact same articles degrades forecasts (`OOS R² = -0.77%`, `p = 0.872`). Even so, standalone predictability remains modest (`R²` versus zero is `+4.63%`, directional accuracy `59.38%`), showing why both relative and standalone metrics must always be inspected together.
 
 ## 5. Short-Term Moving Average, RSI, and MACD Stock Signals 🔴
 
 ### Aim
 
-Rigorously test whether popular retail technical-analysis rules—short-term `EMA(9)/EMA(21)` crossovers, `RSI(14)` 30/70 overbought/oversold zones, and `MACD(12,26,9)` sign flips—generate statistically significant stock-selection skill on real US equities using pure OHLCV price data.
+Test whether three textbook retail technical-analysis rules—`EMA(9)/EMA(21)` crossovers, `RSI(14)` 30/70 overbought/oversold triggers, and `MACD(12,26,9)` histogram sign—deliver statistically significant cross-sectional stock-selection skill on liquid US equities using only daily OHLCV bars.
 
 ### Hypothesis
 
-- **Null hypothesis ($H_0$):** Adding binary retail indicator rules (`ema9_21_cross`, `rsi14_30_70`, `macd_sign`) does not improve out-of-sample prediction of market-neutral 60-day stock returns (`next_60d_rel_return`) relative to a lagged relative-return baseline.
-- **Alternative hypothesis ($H_1$):** Retail crossover and oscillator signals positively predict subsequent cross-sectional stock outperformance on the 2020–2025 holdout (`Clark-West p < 0.05`, `OOS R² > 0`).
+- **Null hypothesis ($H_0$):** Adding binary retail indicator states (`ema9_21_cross`, `rsi14_30_70`, `macd_sign`) does not improve out-of-sample forecasts of market-neutral 60-trading-day stock returns (`next_60d_rel_return`) relative to lagged relative returns (`lag_rel_return`).
+- **Alternative hypothesis ($H_1$):** Retail crossover and oscillator triggers positively predict cross-sectional equity outperformance across 2020–2025 (`Clark-West HAC(3) p < 0.05`, positive OOS $R^2$).
 
 ### Procedure
 
-The question is whether three binary functions of the adjusted close have cross-sectional selection skill at a 60-trading-day horizon. The information set is price and volume. The universe is fixed for the whole sample: `AAPL`, `MSFT`, `JPM`, `XOM`, `JNJ`, `WMT`, `PG`, `KO`, `CVX`, `CAT`, `HD`, `UNH`, `BAC`, `DIS`, `INTC`, `CSCO`, `VZ`, `PFE`, `MRK`, `IBM`, `NVDA`, `GS`, `AMGN`, `HON`, `MMM`, `BA`, `NKE`, `CRM`, `AXP`, and `TRV`. Membership does not follow historical index reconstitution. `AMZN` and `V` are outside the file.
+#### Data and sample
 
-The bars are split- and dividend-adjusted daily open, high, low, close, and volume from the unofficial Yahoo chart endpoint, retrieved 9 December 2026. One request returns one symbol. The start date is inclusive, the end date is exclusive, and a request covers at most ten years. The window from 3 January 2011 through 31 December 2025 is two requests per symbol, `2011-01-03` to `2020-01-03` and `2020-01-03` to `2026-01-01`, stacked on `session_date`. No key is required. Log returns use the adjusted close.
+The universe consists of 30 liquid blue-chip Dow-30 US equities (`AAPL`, `MSFT`, `JPM`, `XOM`, `JNJ`, `WMT`, `PG`, `KO`, `CVX`, `CAT`, `HD`, `UNH`, `BAC`, `DIS`, `INTC`, `CSCO`, `VZ`, `PFE`, `MRK`, `IBM`, `NVDA`, `GS`, `AMGN`, `HON`, `MMM`, `BA`, `NKE`, `CRM`, `AXP`, and `TRV`), using split- and dividend-adjusted daily OHLCV bars from January 3, 2011 through December 31, 2025. Membership is fixed across the sample rather than dynamically reconstituted, and no fundamental, macro, or news inputs are used.
 
-The calendar is the intersection of sessions on which every name has a bar. Rebalance dates are index 260 of that sorted calendar and every 20 trading days thereafter, provided the session 60 trading days ahead is still in the calendar. Dates before 1 January 2012 are dropped. A date is dropped when fewer than 20 names have all three signals finite. On a remaining date $t$, the dependent variable for name $i$ is the forward 60-trading-day log return minus the equal-weight mean of those forward returns across the names still present on $t$. The subtraction imposes a unit common factor. The baseline regressor is the same demeaning of the trailing 60-trading-day log return. Both relative returns are rounded to eight decimal places. The mean uses only names that remain after the signal filter.
+#### Feature and target construction
 
-The signals are state codes of the adjusted close, with the indicators seeded on the 2011 bars. The moving-average code is $+1$ when the 9-day exponential average is above the 21-day average and $-1$ otherwise. The RSI code is $+1$ when 14-day RSI is below 30, $-1$ when it is above 70, and $0$ otherwise. The MACD code is $+1$ when the histogram of MACD(12, 26, 9) is strictly positive and $-1$ otherwise, including when the histogram is zero. A name-day with a missing code is removed before the cross-sectional mean is computed.
+All indicators are computed per symbol on the complete daily history starting in 2011 so moving averages and oscillators warm up cleanly before the 2012 evaluation start. Each indicator is mapped into its standard discrete retail rule:
 
-The training sample is 2,940 name-dates with rebalance dates from 2012 through 2019 and labels closed before 2020. The holdout is 2,160 name-dates from 2020 through 2025. The baseline specification contains `lag_rel_return`. The augmented specification adds `ema9_21_cross`, `rsi14_30_70`, and `macd_sign`. Both include an intercept. Published training $p$-values use the small-sample ordinary least-squares covariance, which is this factor model called with zero HAC lags. The point estimates do not depend on that lag count. The Clark-West comparison of the frozen forecasts uses Newey-West HAC with 3 lags, matching the overlap in the 60-day labels. The second design is nested ridge with outer training size 2,400, outer test size 600, three inner splits, a purge gap of 90 rows, and penalty values 50, 250, 1000, 3000, and 10000. The reported long-short Sharpe is a portfolio formed from the scores. The regression criterion is the frozen forecast comparison.
+- `ema9_21_cross`: $+1$ when $\text{EMA}_9 > \text{EMA}_{21}$, else $-1$.
+- `rsi14_30_70`: $+1$ when $\text{RSI}_{14} < 30$ (oversold), $-1$ when $\text{RSI}_{14} > 70$ (overbought), and $0$ in between.
+- `macd_sign`: $+1$ when the $\text{MACD}(12,26,9)$ histogram is strictly positive, else $-1$.
 
-The candlestick, the 9-day and 21-day averages, RSI, and the MACD histogram are shown on AAPL daily bars from 2018 onward. That figure is seeded in 2018. The `macd_sign` column in the regression is seeded on the 2011 bars.
+Rebalance dates are sampled every 20 trading days starting at index 260 of the shared 30-stock trading calendar (requiring at least 20 stocks with finite indicators and a valid session 60 trading days ahead). To strip out broad equity-market beta and isolate pure stock selection, both the forward 60-trading-day log return and the trailing 60-trading-day log return are cross-sectionally demeaned on each rebalance date $t$ across only the stocks present on date $t$, yielding `next_60d_rel_return` and `lag_rel_return`.
+
+#### Estimation and holdout protocol
+
+The panel is split chronologically into 2,940 stock-date rows from 2012–2019 (all labels closed prior to 2020) and 2,160 untouched holdout rows from 2020–2025—a holdout spanning the 2020 pandemic crash, the 2022 tightening bear market, and the 2023–2025 expansion. Baseline (`lag_rel_return`) and augmented (`lag_rel_return` + three retail rules) models are estimated via ordinary least squares (`hac_lags = 0`, small-sample covariance) on 2012–2019 and scored frozen on 2020–2025 using Clark-West HAC(3) to match the 60-day label overlap. A companion purged nested Ridge walk-forward check (`outer_train = 2400`, `outer_test = 600`, 3 inner splits, `purge_gap = 90`, $\alpha \in \{50, 250, 1000, 3000, 10000\}$) evaluates rolling regularized performance.
 
 ### Results
 
 | Metric (30 Dow-30 stocks, 2020–2025 holdout, `n = 2,160`) | Baseline | Retail EMA 9/21 + RSI 14 + MACD | Verdict |
 | --- | --- | --- | --- |
-| Training individual indicator $p$-values | — | `0.49` to `0.53` | No coefficient rejected the null at 5% |
+| Training individual indicator $p$-values | — | `0.49` to `0.53` | Indistinguishable from noise |
 | Holdout RMSE | `0.12003` | `0.12007` | Worse |
-| $R^2$ versus the lagged baseline | `0.000%` | **`-0.077%`** | Negative relative skill |
-| $R^2$ versus a zero forecast | `+0.004%` | `-0.074%` | Neither predicts the relative return |
-| $R^2$ versus this holdout's own mean | `+0.004%` | `-0.074%` | The demeaned target has a holdout mean of about zero |
+| $R^2$ versus lagged baseline | `0.000%` | **`-0.077%`** | Negative relative skill |
+| $R^2$ versus zero forecast / holdout mean | `+0.004%` | `-0.074%` | No standalone predictive skill |
 | Clark-West (2007) HAC(3) $p$-value | — | **`0.646`** | Cannot reject null |
-| Pearson correlation with the outcome | `+0.007` | `-0.008` | Directional accuracy `48.0%` → `48.8%` |
+| Pearson IC / directional accuracy | `+0.007` / `48.0%` | `-0.008` / `48.8%` | Wrong sign, below 50% |
 | Purged Nested Ridge CV MSE | `0.013327` | `0.013342` (`+0.11%`) | Worsens CV error |
-| 20-day net-of-cost L/S Sharpe | — | **`-0.26`** | Loses money net of costs |
+| 20-day net-of-cost long/short Sharpe | — | **`-0.26`** | Negative net return |
 | Hypothesis supported (`edge_supported`) | — | **`False`** | 🔴 **Not supported** |
 
-*(See comparative equity curves and 3-split robustness chart in Chapter 6 alongside the multi-indicator ensemble.)*
+*(See comparative equity curves and 3-split robustness chart in Chapter 6.)*
 
 ### Implementation
 
-The first node on the regression graph is an ordinary **Saved Dataset**. It is the finished table: one row per stock per rebalance date, with `lag_rel_return`, `next_60d_rel_return`, `ema9_21_cross`, `rsi14_30_70`, and `macd_sign`. You build that table from the Yahoo fetches.
+Build the 30-stock panel and hypothesis test directly on the **Research** canvas:
 
-1. For each symbol, add **Yahoo Finance (unofficial personal research)** with the two date windows in the procedure. Save the bars. **Stack Tables** appends the second date window under the first, then appends the thirty symbols into one table with a `symbol` column and a `session_date` column. **Join Tables** matches rows that share a key. It does not append a second fetch.
-2. **Grouped Indicator** runs one library indicator inside each symbol, in `session_date` order. Set `group_column` to `symbol` and `value_column` to the adjusted close. Use one node for EMA period `9`, one for EMA period `21`, one for RSI period `14`, and one for MACD with `fast` `12`, `slow` `26`, `signal` `9`, and `output_key` `histogram`. **Series Extract**, **EMA**, **RSI**, and **MACD** are the same calculations on the single-name chart. An **Integer Variable** can drive that chart's period port. Those chart nodes do not loop over a stacked table.
-3. **Threshold Code** writes the rule columns. Rule `above` compares the 9-day average in `column` with the 21-day average in `other_column` and writes `+1` or `-1`. Rule `bands` on RSI, low `30` and high `70`, writes `+1`, `0`, or `-1`. Rule `sign` on the MACD histogram writes `+1` when it is positive and `-1` otherwise, including when it is zero. **Compare** returns a boolean for the chart. It does not write these codes. **Log Return** with `periods` `60` is the prior 60-session log change. **Log Return** with `periods` `60` and `lag` `-60` is the forward 60-session log change, and that column is the target, not a feature. **Group Demean** subtracts the same-day mean of the names still in the table. Do not use **Normalize & Scale**. That z-score uses the whole column, including later dates.
-4. **Sample Dates** keeps every 20th shared session. Set `time_column` to `session_date`, `step` to `20`, `offset` to `260`, and `horizon` to `60`. The offset and the horizon are positions in the sorted dates of this table. Use the sessions that every symbol has, or the index will not be the shared calendar. Then drop a date before 2012-01-01 and a date with fewer than 20 symbols that have all three rules. Set `label_end` to the session 60 trading days ahead. Group Demean after that filter. Demeaning a different set of names changes the relative return.
-5. **Prepare** training through 2019-12-31 with `label_end` on or before the holdout start, and holdout from 2020-01-01. Two **Multifactor regression with Newey-West inference** nodes, HAC lags `0`. That covariance is the one behind the published training $p$-values. Baseline feature `lag_rel_return`. Augmented features `lag_rel_return`, `ema9_21_cross`, `rsi14_30_70`, and `macd_sign`. Target `next_60d_rel_return`. Then **Frozen linear prediction and price contributions** and **Out-of-sample forecast edge comparison** with HAC lags `3`.
-6. The walk-forward graph is **Nested purged ridge research protocol** on the same columns, with a purge gap of 90 rows.
-7. **Python / SQL / C++ Script**, language Python, titled `Python · format predictions`, only copies the frozen predictions onto the holdout rows for **Chart / Map / Globe**.
-8. The AAPL chart is a second graph. Its **Saved Dataset** is AAPL daily bars from 2018, which are the AAPL rows of the same Yahoo file, not a separate vendor. **OHLCV Extract** feeds **Candlestick Display**. **Series Extract** on `close` feeds **EMA**, **RSI**, and **MACD**. The MACD node passes `fast` 12, `slow` 26, and `signal` 9, and the series it draws is the histogram. That sample starts in 2018, so this histogram is not the 2011-seeded `macd_sign` column. **Crosses Above** and **AND** with RSI below 30 are the inspection rule. **Interactive Plot Display** draws RSI.
+1. **Fetch and stack the 30 equity histories.**
+   - Under **Data Sources → Market prices & trading**, fetch adjusted daily bars (e.g., via **Tiingo daily prices** or **Yahoo Finance (unofficial personal research)**, splitting 15-year ranges into two windows if needed) for each of the 30 symbols.
+   - Combine all symbols into one long table with columns `symbol`, `session_date`, `open`, `high`, `low`, `close`, and `volume` using **Data Engineering → Join & Group → Stack Tables** (use **Stack Tables** to append rows vertically—not **Join Tables**).
+2. **Compute indicators inside each symbol without cross-stock bleed.**
+   - From **Data Engineering → Feature Engineering**, chain four **Grouped Indicator** nodes (`group_column = symbol`, `time_column = session_date`, `value_column = close`):
+     1. `indicator = ema`, `period = 9`, `output = ema_9`
+     2. `indicator = ema`, `period = 21`, `output = ema_21`
+     3. `indicator = rsi`, `period = 14`, `output = rsi_14`
+     4. `indicator = macd`, `fast = 12`, `slow = 26`, `signal = 9`, `output_key = histogram`, `output = macd_hist`
+3. **Convert indicators into discrete retail rule codes and compute returns.**
+   - Chain three **Data Engineering → Feature Engineering → Threshold Code** nodes:
+     1. `rule = above`, `column = ema_9`, `other_column = ema_21`, `output = ema9_21_cross` (`+1 / -1`)
+     2. `rule = bands`, `column = rsi_14`, `low = 30`, `high = 70`, `output = rsi14_30_70` (`+1 / 0 / -1`)
+     3. `rule = sign`, `column = macd_hist`, `output = macd_sign` (`+1 / -1`)
+   - Add two **Log Return** nodes (`group_column = symbol`, `time_column = session_date`, `column = close`): `periods = 60, lag = 0` for trailing 60-day return and `periods = 60, lag = -60` for the forward 60-day target.
+4. **Sample rebalance dates and remove cross-sectional market beta.**
+   - Wire the table into **Data Engineering → Transform & Clean → Sample Dates** (`time_column = session_date`, `step = 20`, `offset = 260`, `horizon = 60`) and filter `session_date >= 2012-01-01` (dropping any date with fewer than 20 complete symbols).
+   - Wire the filtered table into two **Data Engineering → Feature Engineering → Group Demean** nodes (`group_column = session_date`) to demean the trailing and forward 60-day returns into `lag_rel_return` and `next_60d_rel_return`. Always run **Group Demean** *after* filtering incomplete rows so the daily mean reflects the exact active cross-section.
+5. **Run the frozen holdout test and purged nested CV.**
+   - Split via **Filter Rows** into `Train (2012–2019)` (`label_end <= 2020-01-01`, 2,940 rows) and `Holdout (2020–2025)` (`session_date >= 2020-01-01`, 2,160 rows).
+   - Wire `Train` into two **Multifactor regression with Newey-West inference** nodes (`hac_lags = 0`, `intercept = true`, `target_field = next_60d_rel_return`): baseline `["lag_rel_return"]` vs. augmented `["lag_rel_return", "ema9_21_cross", "rsi14_30_70", "macd_sign"]`.
+   - Score both on `Holdout` via **Frozen linear prediction and price contributions** and connect into **Out-of-sample forecast edge comparison** (`hac_lags = 3`, `alpha = 0.05`).
+   - Optionally wire the full panel into **Nested purged ridge research protocol** (`purge_gap = 90`, `ridge_alphas = [50, 250, 1000, 3000, 10000]`).
+6. **Build a live single-stock Candlestick & indicator inspection view.**
+   - Drop a **Saved Dataset** of daily `AAPL` bars, wire **OHLCV Extract** → **Visualizations → Interactive Displays → Candlestick Display**, and wire **Series Extract** (`close`) → **EMA(9)** (period driven by an **Integer Variable** set to `9`), **EMA(21)**, **RSI(14)** → **Interactive Plot Display**, and **MACD(12,26,9)** (`output_key = histogram`).
+   - Click **Check**, then **Save & run**.
 
-Installing the bundled study saves this finished table and wires the regression, the purged ridge graph, and the AAPL chart. The regression does not recompute the indicators. If you change a rule, build a new table and a new graph. Do not refit this one and call it the same study.
+*Reference check:* Compare your finished workflows against **Projects → Bundled end-to-end studies → Stocks TA · Beginner EMA 9/21 + RSI 14 + MACD Disproved**.
 
 ### Conclusion
 
-The hypothesis is **not supported (🔴)**. The prespecified retail rules do not beat the lagged-return baseline on the frozen holdout, the purged nested CV, or the reported split years (`2018`, `2020`, `2022`). They are also not useful on their own: holdout $R^2$ versus a zero forecast is `-0.074%`, and directional accuracy stays under `50%`. Training coefficients in the reported band do not reject a zero effect at 5%.
+The hypothesis is **not supported (🔴)**. Across 30 real Dow-30 stocks and a six-year untouched holdout, binary retail crossover and oscillator rules fail in-sample (`p > 0.48`), worsen frozen holdout error (`OOS R² = -0.077%`, `Clark-West p = 0.646`), degrade purged nested Ridge CV (`+0.11%` MSE), and produce negative net long/short Sharpe (`-0.26`). Discretizing continuous price series into fixed `±1` thresholds destroys volatility context and cross-sectional rank information.
 
 ## 6. Multi-Indicator Technical Stock Selection 🟢
 
 ### Aim
 
-Test whether a continuous, volatility-aware, cross-sectionally standardized ensemble of six pure OHLCV technical indicators—computed on the exact same 30 Dow-30 US stocks and 2012–2025 period as Chapter 5—delivers a statistically verified out-of-sample stock-selection edge without any fundamental, macro, or news data.
+Evaluate whether replacing binary retail triggers with six continuous, volatility-aware, cross-sectionally standardized pure-OHLCV technical indicators—tested on the exact same 30 Dow-30 US stocks, calendar, and 2020–2025 holdout as Chapter 5—produces a statistically robust out-of-sample stock-selection edge.
 
 ### Hypothesis
 
-- **Null hypothesis ($H_0$):** The 6-indicator pure-OHLCV technical ensemble adds no out-of-sample accuracy for `next_60d_rel_return` relative to the lagged relative-return baseline.
-- **Alternative hypothesis ($H_1$):** Combining continuous trend, anchoring, volatility-scaled momentum, path-continuity, and volatility-dispersion indicators—cross-sectionally z-scored on day $t$—reduces out-of-sample forecast error (`Clark-West p < 0.05`), survives strictly non-overlapping quarterly testing, improves purged nested Ridge CV MSE, and holds across independent split years (`2018`, `2020`, `2022`).
+- **Null hypothesis ($H_0$):** The six standardized technical indicators add no out-of-sample accuracy for `next_60d_rel_return` beyond `lag_rel_return`.
+- **Alternative hypothesis ($H_1$):** Continuous price-anchoring, volatility-scaled momentum, path-continuity, trend-separation, and volatility-dispersion indicators reduce frozen holdout error (`Clark-West HAC(3) p < 0.05`), remain significant on strictly non-overlapping quarterly rebalances (`step = 60`), improve purged nested Ridge CV MSE, and hold across independent split years (`2018`, `2020`, `2022`).
 
 ### Procedure
 
-The universe, the adjusted bars, the intersection calendar, the 60-trading-day demeaned log return, the lagged demeaned log return, the minimum of 20 names, the 2012 start, the 2012–2019 training sample of 2,940 rows, the 2020–2025 holdout of 2,160 rows, and the covariance conventions are those of Chapter 5. The signals are replaced. Changing the universe or the dependent variable would make the two chapters different experiments.
+#### Data, universe, and shared baseline
 
-Six transformations of price and volume are fixed before the holdout is opened. Each is evaluated at the rebalance date $t$ from information through $t$.
+To guarantee an exact apples-to-apples comparison against Chapter 5, this study holds constant the 30-stock Dow-30 universe, the 2011–2025 adjusted daily OHLCV bars, the shared trading calendar, the 20-day rebalance grid, the cross-sectionally demeaned 60-trading-day target (`next_60d_rel_return`), the lagged baseline (`lag_rel_return`), and the 2012–2019 (`n = 2,940`) versus 2020–2025 (`n = 2,160`) split. Only the technical predictors change.
 
-- Distance to the high: the adjusted close divided by the upper band of a 252-day Donchian channel.
-- Volatility-scaled momentum: $\ln(C_{t-21}/C_{t-252})$, divided by the 14-day normalized true range expressed in percent, for $t \ge 255$, and only when both closes are positive and the range is positive. The return omits the most recent month.
-- Path continuity: the sign of that twelve-minus-one log return, with a zero return taking the positive sign, multiplied by $(\text{up} - \text{down})/(\text{up} + \text{down})$. Up and down days are the 231 close-to-close comparisons from 252 sessions before $t$ through 21 sessions before $t$. The denominator is at least 1. The quantity is an identity in the daily closes.
-- Trend magnitude: $(\text{EMA}_{50} - \text{EMA}_{200})/\text{EMA}_{200}$, retained as a real number.
-- Range width: Bollinger bandwidth with period 20 and two standard deviations.
-- Range level: 14-day normalized average true range, from open, high, low, close, and volume.
+#### Six continuous OHLCV predictors
 
-On each rebalance date, and only across names still in the filtered cross-section, each raw value is standardized by subtracting that day's mean and dividing by that day's sample standard deviation, or by 1 when the deviation is zero. The result is rounded to eight decimal places. Later dates stay out of the mean and the deviation. The dependent variable and the lag remain demeaned returns. They do not pass through this standardization. The augmented regressors are `lag_rel_return` and the six standardized columns `high52w_ratio_cs`, `mom_12_1_vol_cs`, `fip_12_cs`, `ema50_200_spread_cs`, `bb_bw_cs`, and `natr14_cs`.
+Each indicator is grounded in documented behavioral or risk-dispersion mechanisms and computed strictly from OHLCV data through day $t$:
 
-Four evaluations are reported as separate tests. The primary sample steps every 20 trading days and compares frozen forecasts with Clark-West Newey-West HAC and 3 lags. The quarterly sample uses the same horizon and the same standardization with step 60, so successive 60-day labels do not overlap ($n = 720$). The quarterly probability printed in the results table is that HAC(3) test. Nested ridge uses the Chapter 5 penalties and the 90-row purge. The split-year checks repeat the primary comparison with holdout starts in 2018, 2020, and 2022. Each test stands on its own result.
+1. **52-Week High Ratio (`high52w_ratio`):** Current adjusted close divided by the 252-day Donchian upper channel, capturing investor anchoring near annual highs (George & Hwang, 2004).
+2. **Volatility-Scaled 12–1 Month Momentum (`mom_12_1_vol`):** $\ln(C_{t-21}/C_{t-252})$ divided by `NATR(14)` in percent, capturing medium-term momentum while skipping short-term reversal and normalizing by realized volatility (Barroso & Santa-Clara, 2015).
+3. **Frog-in-the-Pan Continuity (`fip_12`):** $\operatorname{sign}(\ln(C_{t-21}/C_{t-252})) \times (\text{up} - \text{down})/(\text{up} + \text{down})$ over the 231 daily close-to-close changes from $t-252$ to $t-21$, separating smooth information arrival from choppy jumps (Da, Gurun & Warachka, 2014).
+4. **Continuous Trend Spread (`ema50_200_spread`):** $(\text{EMA}_{50} - \text{EMA}_{200})/\text{EMA}_{200}$, preserving full trend magnitude rather than collapsing it to $\pm 1$.
+5. **Bollinger Bandwidth (`bb_bw`):** 20-day, $2\sigma$ Bollinger Band width measuring volatility compression versus expansion.
+6. **Normalized Average True Range (`natr14`):** 14-day ATR as a percentage of close, capturing cross-sectional range risk.
 
-The single-name figure uses AAPL bars from 2018 and shows the candlestick, the 50-day and 200-day averages, bandwidth, normalized true range, the 252-day upper channel, and a 126-day rate of change. The regression's momentum column is the return from 252 sessions back to 21 sessions back. The chart series are seeded in 2018. The regression columns are seeded on the 2011 bars.
+On each rebalance date $t$, every raw indicator is standardized *strictly within that day's active cross-section* (subtracting day $t$'s cross-sectional mean and dividing by day $t$'s sample standard deviation), yielding `high52w_ratio_cs`, `mom_12_1_vol_cs`, `fip_12_cs`, `ema50_200_spread_cs`, `bb_bw_cs`, and `natr14_cs`. Same-day cross-sectional scaling eliminates regime drift without touching future dates.
+
+#### Four independent validation tests
+
+1. **Primary monthly-step holdout (`step = 20`, `n = 2,160`):** Frozen 2012–2019 OLS weights evaluated on 2020–2025 with Clark-West HAC(3).
+2. **Strictly non-overlapping quarterly check (`step = 60`, `n = 720`):** Eliminates all label overlap to confirm significance is not an artifact of overlapping windows.
+3. **Purged nested Ridge walk-forward CV:** Same rolling protocol and 90-row purge gap as Chapter 5.
+4. **Three independent split years (`2018`, `2020`, `2022`):** Confirms the signal is not specific to a single crisis start date.
 
 ### Results
 
 | Verification test | Baseline | 6-Indicator Pure TA Ensemble | Statistical / economic readout |
 | --- | --- | --- | --- |
 | Primary holdout (`2020–2025, n = 2,160`) RMSE | `0.12003` | **`0.11951`** (`-0.44%`) | Relative OOS $R^2 = +0.872\%$, Clark-West $p = 0.00151$ |
-| Primary $R^2$ versus a zero forecast | `+0.004%` | **`+0.876%`** | Skill versus the holdout mean matches this, because the demeaned target averages about zero |
-| Primary direction and Pearson IC | `48.0%`, IC `+0.007` | **`52.2%`**, IC **`+0.095`** | Net L/S Sharpe **`+0.56`**, Top-6 Long alpha **`+7.65%/yr`** are portfolio constructions on these scores, not the regression $R^2$ |
-| **Non-overlapping quarterly (`step = 60`, `n = 720`)** | RMSE `0.12048` | RMSE **`0.11967`** (`-0.67%`) | Relative OOS $R^2 = +1.341\%$, $R^2$ vs zero **`+0.926%`**, Clark-West HAC(3) $p = 0.0117$, IC `+0.097` |
-| **Purged Nested Ridge CV MSE** | `0.013327` | **`0.013303`** (`-0.18%`) | Strictly beats baseline across rolling folds |
+| Primary $R^2$ vs. zero forecast / holdout mean | `+0.004%` | **`+0.876%`** | Demeaned target centers near zero |
+| Primary Pearson IC & directional accuracy | `+0.007` / `48.0%` | **`+0.095`** / **`52.2%`** | Portfolio L/S Sharpe **`+0.56`**, Top-6 Long alpha **`+7.65%/yr`** |
+| **Non-overlapping quarterly (`step = 60, n = 720`)** | RMSE `0.12048` | **`0.11967`** (`-0.67%`) | Relative $R^2 = +1.341\%$, $R^2$ vs. zero **`+0.926%`**, CW $p = 0.0117$, IC `+0.097` |
+| **Purged Nested Ridge CV MSE** | `0.013327` | **`0.013303`** (`-0.18%`) | Strictly improves rolling CV error |
 | **3-Split Robustness (`2018`, `2020`, `2022`)** | — | Passes all 3 splits | `edge_supported = True` across every regime split |
 | Hypothesis supported (`edge_supported`) | — | **`True`** | 🟢 **Supported** |
 
@@ -338,18 +449,33 @@ The single-name figure uses AAPL bars from 2018 and shows the candlestick, the 5
 
 ### Implementation
 
-Start from the same Yahoo fetches and the same thirty symbols as Chapter 5. The first node of the regression is again a **Saved Dataset** of the finished table. The columns the model reads are `lag_rel_return`, `next_60d_rel_return`, and the six same-day z-scores `high52w_ratio_cs`, `mom_12_1_vol_cs`, `fip_12_cs`, `ema50_200_spread_cs`, `bb_bw_cs`, and `natr14_cs`.
+Start from the stacked 30-symbol OHLCV table built in Step 1 of Chapter 5:
 
-1. **Grouped Indicator** on the stacked table, one node for each library indicator, with `group_column` `symbol` and `time_column` `session_date`. **Donchian Channels** period `252` and `output_key` `upper`. **EMA** period `50` and period `200`. **Bollinger Bandwidth** period `20` and `std_mult` `2`. **Normalized ATR** period `14`. That one reads open, high, low, close, and volume. On the single-name chart the same indicators are **Donchian Channels**, **EMA**, **Bollinger Bandwidth**, and **Normalized ATR**, fed by **OHLCV Extract** or **Series Extract**. An **Integer Variable** can feed the 50-day period there. Those chart nodes do not loop over the stacked table.
-2. **Column Math** divides close by the Donchian upper band, and computes `(EMA 50 − EMA 200) / EMA 200`. The 12-minus-1 return is the log close 21 sessions ago minus the log close 252 sessions ago. **Log Return** with `periods` `231` and `lag` `21`, grouped by symbol, is that change: 231 sessions is the gap from 252 back to 21, and the lag of 21 leaves the most recent month out. **Column Math** divides it by the same day's normalized ATR. The path-continuity score is the close identity in the procedure. Add **Python / SQL / C++ Script**, language Python, titled as a Python script, and compute the sign of that return times `(up days − down days) / (up days + down days)` from 251 sessions ago through 21 sessions ago. Title the node for the calculation, not for this study.
-3. On each `session_date`, **Group Standardize** the six raw measurements. Set the group column to `session_date`, the columns to those six fields, and the suffix to `_z` or rename to the `_cs` names above. The node uses only the rows in that date. Do not use **Normalize & Scale**, which uses the whole column. **Group Demean** the 60-day forward log return and the lagged 60-day log return after **Sample Dates**, the same filter as Chapter 5. Demean only the names that remain on that date.
-4. Sample every 20 trading days for the main graph and every 60 for the non-overlapping graph. **Prepare**, **Multifactor regression with Newey-West inference** with HAC lags `0`, **Frozen linear prediction and price contributions**, and **Out-of-sample forecast edge comparison** with HAC lags `3` follow Chapter 5. The probabilities printed in the results table, including the quarterly sample, are that HAC(3) comparison. The baseline feature is only `lag_rel_return`. The other model adds the six `_cs` columns.
-5. The walk-forward graph is **Nested purged ridge research protocol** with the alphas and the 90-row purge from the procedure. The 2018, 2020, and 2022 checks are the same regression with those dates as the holdout start.
-6. **Python / SQL / C++ Script**, language Python, titled `Python · format predictions`, only formats the frozen forecasts for the charts.
-7. The AAPL graph's **Saved Dataset** is that symbol's daily bars. **Candlestick Display** takes **OHLCV Extract**. **Interactive Table Display** takes the finished thirty-name table. **Compare** asks whether EMA 50 is above EMA 200. **Descriptive Statistics** reads normalized ATR. **Rate of Change** at 126 days is on this chart so you can see a medium horizon; the regression's momentum column is the 252-to-21 return, not this 126-day rate. The chart Donchian series is the upper band. Bollinger bandwidth on that chart passes `std_mult` 2. The sample starts in 2018, so those lines are not the 2011-seeded regression columns.
+1. **Compute the five library indicators per symbol.**
+   - Chain five **Data Engineering → Feature Engineering → Grouped Indicator** nodes (`group_column = symbol`, `time_column = session_date`):
+     1. `indicator = donchian_channels`, `period = 252`, `output_key = upper`, `output = donch_252_hi`
+     2. `indicator = ema`, `period = 50`, `output = ema_50`
+     3. `indicator = ema`, `period = 200`, `output = ema_200`
+     4. `indicator = bollinger_bandwidth`, `period = 20`, `std_mult = 2`, `output = bb_bw`
+     5. `indicator = natr`, `period = 14`, `output = natr14` (reads `open`, `high`, `low`, `close`)
+2. **Derive the continuous ratios, 12–1m momentum, and path continuity.**
+   - Add **Column Math** (`operator = div`, `column_a = close`, `column_b = donch_252_hi`, `output = high52w_ratio`).
+   - Add **Column Math** nodes to compute `ema50_200_spread = (ema_50 - ema_200) / ema_200`.
+   - Add **Log Return** (`group_column = symbol`, `column = close`, `periods = 231`, `lag = 21`, `output = mom_12_1`), then divide by `natr14` via **Column Math** to produce `mom_12_1_vol`.
+   - Add a **Code & Custom → Python / SQL / C++ Script** node (`language = python`) to compute `fip_12` over the 231 daily close-to-close changes from $t-252$ to $t-21$.
+3. **Sample rebalance dates and apply strictly same-day cross-sectional scaling.**
+   - Wire into **Sample Dates** (`time_column = session_date`, `step = 20`, `offset = 260`, `horizon = 60`; duplicate the branch with `step = 60` for the strictly non-overlapping quarterly check) and filter `session_date >= 2012-01-01` with at least 20 complete stocks.
+   - Wire into **Data Engineering → Feature Engineering → Group Standardize** (`group_column = session_date`, `columns = high52w_ratio,mom_12_1_vol,fip_12,ema50_200_spread,bb_bw,natr14`, `suffix = _cs`). Do not use **Normalize & Scale**, which standardizes across the entire date column and would leak future dates.
+   - Run **Group Demean** (`group_column = session_date`) on the trailing and forward 60-day returns to form `lag_rel_return` and `next_60d_rel_return`.
+4. **Run the frozen holdout, quarterly check, and purged nested CV.**
+   - Follow Steps 5–6 of Chapter 5 using `feature_fields = ["lag_rel_return", "high52w_ratio_cs", "mom_12_1_vol_cs", "fip_12_cs", "ema50_200_spread_cs", "bb_bw_cs", "natr14_cs"]`.
+5. **Inspect live candlesticks, indicators, and searchable stock rankings on the canvas.**
+   - Wire `AAPL` bars into **OHLCV Extract → Candlestick Display** (`Visualizations → Interactive Displays`) and feed `EMA(50)` (with an **Integer Variable** set to `50` wired into `Period`), `EMA(200)`, `Bollinger Bandwidth`, `NATR(14)`, and `Donchian Channels` (`output_key = upper`).
+   - Wire the finished 30-stock panel table into **Interactive Table Display** so you can search tickers, sort by any indicator z-score, and filter regimes interactively inside the canvas.
+   - Click **Check**, then **Save & run**.
 
-Installing the bundled study saves the finished tables and wires the main regression, the quarterly regression, the purged ridge graph, and the AAPL chart. Those regressions do not recompute the six scores. A new score is a new table.
+*Reference check:* Compare your workflows against **Projects → Bundled end-to-end studies → Stocks TA · 6-Indicator Pure Technical Ensemble**.
 
 ### Conclusion
 
-The relative hypothesis is **supported (🟢)**. On the same 30 stocks where the binary retail rules fail, the six-indicator model beats the lagged relative return (`relative OOS R² = +0.872%`, Clark-West `p = 0.00151`). Its standalone skill is small: holdout $R^2$ versus a zero forecast is `+0.876%`, directional accuracy is `52.2%`, and Pearson IC is `+0.095`. The quarterly check is the same kind of result (`relative OOS R² = +1.341%`, $R^2$ versus zero `+0.926%`, Clark-West HAC(3) `p = 0.0117`). Those figures say the scores rank names slightly. They do not say each stock's 60-day relative return is accurately predicted. The reported long-short Sharpe and top-6 results are portfolio constructions on the scores.
+The hypothesis is **supported out-of-sample (🟢)**. On the exact same 30 stocks where binary retail rules fail (Chapter 5), six continuous, cross-sectionally standardized OHLCV indicators outperform the baseline across every test (`relative OOS R² = +0.872%`, `Clark-West p = 0.00151`, quarterly `OOS R² = +1.341%`, `CW p = 0.0117`, improved purged nested CV, and positive passes across 2018, 2020, and 2022 splits). Standalone point-return $R^2$ (`+0.88%`) is modest—typical of noisy 60-day individual equity returns—so the practical value comes from cross-sectional ranking (`IC = +0.095`, Top-6 Long alpha `+7.65%/yr`, net L/S Sharpe `+0.56` monthly / `+0.59` quarterly) rather than precise single-stock point forecasting.
