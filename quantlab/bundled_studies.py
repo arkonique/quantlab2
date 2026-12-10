@@ -309,7 +309,7 @@ def _v2_analysis_recipe(identifier, study):
         edge("cross_up", "boolean", "log_cross", "condition")
         node("disp_brent", "display", {"view_mode": "chart", "chart_type": "line", "title": "Brent EMA(6w) Interactive Chart", "options": {"show_trendline": True, "show_ma": False, "show_grid": True}}, "Display Brent EMA", 1260, 560)
         edge("ema_fast", "series", "disp_brent", "input")
-        node("split", "data_op", {"op": "train_test_split", "params": {"test_ratio": 0.3, "shuffle": False}}, "Chronological 70/30 Split", x0, 60)
+        node("split", "data_op", {"op": "train_test_split", "params": {"test_size": 0.3, "shuffle": False}}, "Chronological 70/30 Split", x0, 60)
         edge(previous, "dataset", "split", "table")
         node("lgbm_fit", "ml", {"op": "train", "params": {"algorithm": "lightgbm_regressor", "n_estimators": 40, "max_depth": 3,
              "features": ["shipping_shock", "weather.rainfall_100mm", "oil.brent_return"], "target": "oil.next_brent_return"}}, "Gradient boosting regressor", x0 + 310, 0)
@@ -319,6 +319,29 @@ def _v2_analysis_recipe(identifier, study):
         edge("split", "test", "lgbm_pred", "table")
         node("disp_preds", "display", {"view_mode": "chart", "chart_type": "line", "title": "Brent Holdout Predictions", "options": {"show_trendline": True, "show_grid": True}}, "Display Holdout Preds", x0 + 930, 60)
         edge("lgbm_pred", "series", "disp_preds", "input")
+        node("brent_log", "data_op", {"op": "log_return", "params": {
+            "column": "brent_usd_per_barrel", "time_column": "event_time", "group_column": "",
+            "periods": 1, "lag": 0, "output": "brent_return_from_price"}},
+            "Log return of retained weekly Brent", x0, 280)
+        edge("oil", "dataset", "brent_log", "table")
+        node("brent_next", "data_op", {"op": "log_return", "params": {
+            "column": "brent_usd_per_barrel", "time_column": "event_time", "group_column": "",
+            "periods": 1, "lag": -1, "output": "next_brent_return_from_price"}},
+            "Next-week log return of retained Brent", x0 + 340, 280)
+        edge("oil", "dataset", "brent_next", "table")
+        node("transit_log", "data_op", {"op": "log_return", "params": {
+            "column": "transit_calls", "time_column": "event_time", "group_column": "",
+            "periods": 1, "lag": 0, "output": "transit_log_change"}},
+            "Log change of retained weekly transits", x0, 480)
+        edge("shipping", "dataset", "transit_log", "table")
+        node("transit_neg", "data_op", {"op": "column_math", "params": {
+            "operator": "mul", "column_a": "transit_log_change", "scalar": -1, "output": "shipping_shock_from_table"}},
+            "Negative of that transit log change", x0 + 340, 480)
+        edge("transit_log", "table", "transit_neg", "table")
+        node("rain_scale", "data_op", {"op": "column_math", "params": {
+            "operator": "div", "column_a": "rainfall_mm", "scalar": 100, "output": "rainfall_100mm_from_mm"}},
+            "Retained rainfall divided by 100", x0, 680)
+        edge("weather", "dataset", "rain_scale", "table")
         name = "Panama Brent · C++20 TA-Lib, Crossover & LightGBM"
         hyp = "Native C++20 v2 workflow combining typed Data variables, TA-Lib EMA/RSI, crossover logic, Boost.Math statistics, LightGBM regression, and live interactive Display nodes on retained shipping, weather, and Brent data."
 
@@ -375,7 +398,7 @@ def _v2_analysis_recipe(identifier, study):
         edge("both_cond", "boolean", "log_crowd", "condition")
         node("disp_crowd", "display", {"view_mode": "chart", "chart_type": "line", "title": "CFTC Crowding Z-Score (Interactive)", "options": {"show_bands": True, "show_grid": True}}, "Display Crowding Z", 930, 660)
         edge("crowd_series", "series", "disp_crowd", "input")
-        node("split", "data_op", {"op": "train_test_split", "params": {"test_ratio": 0.3, "shuffle": False}}, "Chronological 70/30 Split", x0, 60)
+        node("split", "data_op", {"op": "train_test_split", "params": {"test_size": 0.3, "shuffle": False}}, "Chronological 70/30 Split", x0, 60)
         edge(previous, "dataset", "split", "table")
         node("lgbm_fit", "ml", {"op": "train", "params": {"algorithm": "lightgbm_regressor", "n_estimators": 50, "max_depth": 3,
              "features": ["managed_money_crowding_z", "plains_weather.plains_drought_anomaly", "wheat_prices.lag_weat_return"], "target": "wheat_prices.next_4w_weat_return"}}, "Gradient boosting regressor", x0 + 310, 0)
@@ -385,6 +408,11 @@ def _v2_analysis_recipe(identifier, study):
         edge("split", "test", "lgbm_pred", "table")
         node("anom", "ml", {"op": "anomaly_detection", "params": {"contamination": 0.05, "features": ["managed_money_crowding_z", "plains_weather.plains_drought_anomaly"]}}, "Anomaly detection", x0 + 310, 200)
         edge(previous, "dataset", "anom", "table")
+        node("crowd_z", "data_op", {"op": "lagged_zscore", "params": {
+            "column": "managed_money_net_oi", "group_column": "", "time_column": "event_time",
+            "window": 52, "lag": 1, "min_std": 1e-12, "output": "crowding_z_from_table"}},
+            "Previous-52 z-score of retained Managed Money net", x0, 280)
+        edge("positioning", "dataset", "crowd_z", "table")
         name = "Wheat Crowding · C++20 TA-Lib, Boolean Gate & LightGBM"
         hyp = "Native C++20 v2 workflow combining typed threshold variables, TA-Lib RSI, boolean AND / If-Else control flow, Eigen anomaly detection, LightGBM regression, and interactive Display views on retained CFTC wheat, Kansas drought, and WEAT data."
 
@@ -400,12 +428,14 @@ def _v2_analysis_recipe(identifier, study):
         node("ema_9", "indicator", {"indicator": "ema", "params": {"period": 9}}, "EMA (9d)", 620, 140)
         node("ema_21", "indicator", {"indicator": "ema", "params": {"period": 21}}, "EMA (21d)", 620, 280)
         node("rsi_14", "indicator", {"indicator": "rsi", "params": {"period": 14}}, "RSI (14d)", 620, 420)
-        node("macd_12_26", "indicator", {"indicator": "macd", "params": {"fast_period": 12, "slow_period": 26, "signal_period": 9}}, "MACD (12,26,9)", 620, 560)
+        node("macd_12_26", "indicator", {"indicator": "macd", "params": {"fast": 12, "slow": 26, "signal": 9, "output_key": "histogram"}}, "MACD histogram (12, 26, 9)", 620, 560)
         edge("aapl_close", "series", "ema_9", "series")
         edge("var_fast_p", "value", "ema_9", "params.period")
         edge("aapl_close", "series", "ema_21", "series")
         edge("aapl_close", "series", "rsi_14", "series")
         edge("aapl_close", "series", "macd_12_26", "series")
+        node("disp_macd", "display", {"view_mode": "chart", "chart_type": "line", "title": "AAPL MACD histogram (2018 chart sample)", "options": {"show_grid": True}}, "Display MACD histogram", 1250, 700)
+        edge("macd_12_26", "series", "disp_macd", "input")
         node("cross_up", "logic", {"op": "crosses_above", "params": {}}, "EMA 9 Crosses Above EMA 21", 940, 200)
         edge("ema_9", "series", "cross_up", "a")
         edge("ema_21", "series", "cross_up", "b")
@@ -420,7 +450,7 @@ def _v2_analysis_recipe(identifier, study):
         edge("rsi_14", "series", "rsi_stats", "series")
         node("disp_rsi", "display", {"view_mode": "chart", "chart_type": "line", "title": "AAPL RSI(14) Interactive Chart", "options": {"show_bands": True, "show_grid": True}}, "Display AAPL RSI(14)", 1250, 560)
         edge("rsi_14", "series", "disp_rsi", "input")
-        node("split", "data_op", {"op": "train_test_split", "params": {"test_ratio": 0.42, "shuffle": False}}, "Chronological Train/Holdout Split", x0, 0)
+        node("split", "data_op", {"op": "train_test_split", "params": {"test_size": 0.42, "shuffle": False}}, "Chronological Train/Holdout Split", x0, 0)
         edge(previous, "dataset", "split", "table")
         node("lgbm_fit", "ml", {"op": "train", "params": {"algorithm": "lightgbm_regressor", "n_estimators": 40, "max_depth": 3,
              "features": ["lag_rel_return", "ema9_21_cross", "rsi14_30_70", "macd_sign"], "target": "next_60d_rel_return"}}, "Gradient boosting on beginner rules", x0 + 310, 0)
@@ -440,9 +470,9 @@ def _v2_analysis_recipe(identifier, study):
         node("var_ema_50", "data_value", {"data_type": "integer", "literal": 50, "file_path": ""}, "Trend Fast EMA (Int)", 310, 80)
         node("ema_50", "indicator", {"indicator": "ema", "params": {"period": 50}}, "EMA (50d)", 620, 140)
         node("ema_200", "indicator", {"indicator": "ema", "params": {"period": 200}}, "EMA (200d)", 620, 260)
-        node("bb_bw", "indicator", {"indicator": "bollinger_bandwidth", "params": {"period": 20, "std_dev": 2.0}}, "Bollinger Bandwidth (20d)", 620, 380)
+        node("bb_bw", "indicator", {"indicator": "bollinger_bandwidth", "params": {"period": 20, "std_mult": 2.0}}, "Bollinger Bandwidth (20d)", 620, 380)
         node("natr_14", "indicator", {"indicator": "natr", "params": {"period": 14}}, "NATR (14d)", 620, 500)
-        node("donch_252", "indicator", {"indicator": "donchian_channels", "params": {"period": 252}}, "52W Donchian (252d)", 620, 620)
+        node("donch_252", "indicator", {"indicator": "donchian_channels", "params": {"period": 252, "output_key": "upper"}}, "52W Donchian upper band", 620, 620)
         node("roc_126", "indicator", {"indicator": "roc", "params": {"period": 126}}, "ROC (126d)", 620, 740)
         edge("aapl_close", "series", "ema_50", "series")
         edge("var_ema_50", "value", "ema_50", "params.period")
@@ -451,6 +481,8 @@ def _v2_analysis_recipe(identifier, study):
         edge("aapl_close", "series", "roc_126", "series")
         edge("aapl_bars", "ohlcv", "natr_14", "series")
         edge("aapl_bars", "ohlcv", "donch_252", "series")
+        node("disp_donch", "display", {"view_mode": "chart", "chart_type": "line", "title": "AAPL 252-day Donchian upper band (2018 chart sample)", "options": {"show_grid": True}}, "Display Donchian upper band", 940, 820)
+        edge("donch_252", "series", "disp_donch", "input")
         node("trend_up", "logic", {"op": "compare", "params": {"operator": "gt"}}, "EMA 50 > EMA 200 Trend", 940, 200)
         edge("ema_50", "series", "trend_up", "a")
         edge("ema_200", "series", "trend_up", "b")
@@ -462,7 +494,7 @@ def _v2_analysis_recipe(identifier, study):
         edge("aapl_bars", "ohlcv", "disp_ohlcv", "input")
         node("disp_panel", "display", {"view_mode": "table", "chart_type": "table", "title": "Dow-30 6-Indicator Panel (Search/Sort/Filter)", "options": {"save_to_disk": False}}, "Display Stock Panel", x0 + 930, 0)
         edge(previous, "dataset", "disp_panel", "input")
-        node("split", "data_op", {"op": "train_test_split", "params": {"test_ratio": 0.42, "shuffle": False}}, "Chronological Train/Holdout Split", x0, 0)
+        node("split", "data_op", {"op": "train_test_split", "params": {"test_size": 0.42, "shuffle": False}}, "Chronological Train/Holdout Split", x0, 0)
         edge(previous, "dataset", "split", "table")
         node("lgbm_fit", "ml", {"op": "train", "params": {"algorithm": "lightgbm_regressor", "n_estimators": 60, "max_depth": 3,
              "features": ["lag_rel_return", "high52w_ratio_cs", "mom_12_1_vol_cs", "fip_12_cs", "ema50_200_spread_cs", "bb_bw_cs", "natr14_cs"],
@@ -497,7 +529,7 @@ def _v2_analysis_recipe(identifier, study):
         node("docs", "dataset", {"dataset_id": "@news_documents"}, "200 Guardian Business Articles", 0, 860)
         node("tfidf", "nlp", {"op": "tfidf", "params": {"text_column": "text", "max_features": 150, "top_k": 10}}, "TF-IDF keywords", 360, 860)
         edge("docs", "dataset", "tfidf", "table")
-        node("split", "data_op", {"op": "train_test_split", "params": {"test_ratio": 0.3, "shuffle": False}}, "Chronological 70/30 Split", x0, 60)
+        node("split", "data_op", {"op": "train_test_split", "params": {"test_size": 0.3, "shuffle": False}}, "Chronological 70/30 Split", x0, 60)
         edge(previous, "dataset", "split", "table")
         node("lgbm_fit", "ml", {"op": "train", "params": {"algorithm": "lightgbm_regressor", "n_estimators": 50, "max_depth": 3,
              "features": ["news_polarity_28d", "treasury_rates.change_20y_pp", "tlt_prices.lag_tlt_return"], "target": "tlt_prices.next_2w_tlt_return"}}, "Gradient boosting regressor", x0 + 310, 0)
@@ -505,6 +537,30 @@ def _v2_analysis_recipe(identifier, study):
         node("lgbm_pred", "ml", {"op": "predict", "params": {}}, "Predict Holdout (C++20)", x0 + 620, 60)
         edge("lgbm_fit", "model", "lgbm_pred", "model")
         edge("split", "test", "lgbm_pred", "table")
+        node("hit_spread", "data_op", {"op": "column_math", "params": {
+            "operator": "sub", "column_a": "positive_hits_28d", "column_b": "negative_hits_28d", "output": "hit_spread"}},
+            "Positive minus negative 28-day hits", x0, 280)
+        edge("macro_news", "dataset", "hit_spread", "table")
+        node("hit_sum", "data_op", {"op": "column_math", "params": {
+            "operator": "add", "column_a": "positive_hits_28d", "column_b": "negative_hits_28d", "output": "hit_sum"}},
+            "Positive plus negative 28-day hits", x0 + 340, 280)
+        edge("hit_spread", "table", "hit_sum", "table")
+        node("hit_denom", "data_op", {"op": "column_math", "params": {
+            "operator": "add", "column_a": "hit_sum", "scalar": 1, "output": "hit_denom"}},
+            "Hit sum plus one", x0 + 680, 280)
+        edge("hit_sum", "table", "hit_denom", "table")
+        node("polarity_ratio", "data_op", {"op": "column_math", "params": {
+            "operator": "div", "column_a": "hit_spread", "column_b": "hit_denom", "output": "polarity_from_sums"}},
+            "Polarity ratio from saved 28-day sums", x0 + 1020, 280)
+        edge("hit_denom", "table", "polarity_ratio", "table")
+        node("article_denom", "data_op", {"op": "column_math", "params": {
+            "operator": "add", "column_a": "articles_28d", "scalar": 1, "output": "article_denom"}},
+            "Article count plus one", x0 + 1360, 280)
+        edge("polarity_ratio", "table", "article_denom", "table")
+        node("unseg_ratio", "data_op", {"op": "column_math", "params": {
+            "operator": "div", "column_a": "hit_sum", "column_b": "article_denom", "output": "unsegregated_from_sums"}},
+            "Unsegregated rate from saved 28-day sums", x0 + 1700, 280)
+        edge("article_denom", "table", "unseg_ratio", "table")
         name = "Guardian Macro News · C++20 NLP, TA-Lib & LightGBM"
         hyp = "Native C++20 v2 workflow combining typed threshold variables, Eigen TF-IDF, TA-Lib EMA crossovers, threshold listener triggers, interactive Polarity Display, and LightGBM regression on retained Guardian news, DGS20, and TLT data."
 

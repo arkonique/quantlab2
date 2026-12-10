@@ -162,9 +162,12 @@ def compute_indicator(
     if ind_id not in INDICATOR_META:
         raise ValueError(f"Unknown technical indicator: {indicator}")
     meta = INDICATOR_META[ind_id]
+    requested_output = ""
+    if isinstance(params, dict):
+        requested_output = str(params.get("output_key") or "")
     merged_params = dict(meta["defaults"])
     if isinstance(params, dict):
-        merged_params.update(params)
+        merged_params.update({key: value for key, value in params.items() if key != "output_key"})
 
     payload: dict[str, Any] = {"indicator": ind_id, "params": merged_params}
     timestamps: list[Any] = []
@@ -212,8 +215,14 @@ def compute_indicator(
 
     raw = native.run("technical_indicator", payload)
     outputs = raw.get("outputs") or {}
-    first_key = next(iter(outputs.keys()), "value")
-    primary_vals = outputs.get(first_key, [])
+    if requested_output:
+        primary_vals = outputs.get(requested_output)
+        if not isinstance(primary_vals, list):
+            available = ", ".join(outputs) or "value"
+            raise ValueError("Indicator output_key must name one returned series: " + available)
+    else:
+        first_key = next(iter(outputs.keys()), "value")
+        primary_vals = outputs.get(first_key, [])
     series_map = {
         k: {"kind": "series", "name": f"{label} ({k})", "values": v, "timestamps": timestamps}
         for k, v in outputs.items()

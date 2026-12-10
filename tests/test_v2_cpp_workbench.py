@@ -68,6 +68,13 @@ class V2CppWorkbenchTests(unittest.TestCase):
         bb = indicators.compute_indicator("bollinger_bands", series, {"period": 20})
         self.assertGreater(len(bb["outputs"]), 1)
 
+        macd = indicators.compute_indicator("macd", series, {"fast": 12, "slow": 26, "signal": 9, "output_key": "histogram"})
+        self.assertEqual(macd["values"], macd["outputs"]["histogram"])
+        self.assertNotIn("output_key", macd["params"])
+        self.assertTrue(any(left != right for left, right in zip(macd["values"], macd["outputs"]["macd"]) if left is not None and right is not None))
+        upper = indicators.compute_indicator("donchian_channels", ohlcv, {"period": 20, "output_key": "upper"})
+        self.assertEqual(upper["values"], upper["outputs"]["upper"])
+
         atr = indicators.compute_indicator("atr", ohlcv, {"period": 14})
         self.assertGreater(atr["values"][-1], 0.0)
 
@@ -192,6 +199,65 @@ class V2CppWorkbenchTests(unittest.TestCase):
         scaled = data_ops.run_data_op("scale", {"table": {"kind": "table", "rows": rows}}, {"method": "zscore", "columns": ["close"]})
         self.assertEqual(scaled["row_count"], 25)
         self.assertIn("Eigen", scaled["engine"])
+        grouped = data_ops.run_data_op("group_scale", {"table": {"kind": "table", "rows": [
+            {"day": "d", "x": 1.0}, {"day": "d", "x": 3.0}, {"day": "e", "x": 10.0}, {"day": "e", "x": 12.0}]}},
+            {"group_column": "day", "columns": "x", "suffix": "_z"})
+        self.assertAlmostEqual(grouped["rows"][0]["x_z"], -1 / (2 ** 0.5))
+        self.assertAlmostEqual(grouped["rows"][2]["x_z"], -1 / (2 ** 0.5))
+        self.assertEqual(grouped["rows"][0]["x"], 1.0)
+        demeaned = data_ops.run_data_op("group_demean", {"table": {"kind": "table", "rows": [
+            {"day": "d", "x": 1.0}, {"day": "d", "x": 3.0}, {"day": "e", "x": 10.0}]}},
+            {"column": "x", "group_column": "day", "output": "x_dm"})
+        self.assertAlmostEqual(demeaned["rows"][0]["x_dm"], -1.0)
+        self.assertAlmostEqual(demeaned["rows"][1]["x_dm"], 1.0)
+        self.assertAlmostEqual(demeaned["rows"][2]["x_dm"], 0.0)
+        lagged = data_ops.run_data_op("lagged_zscore", {"table": {"kind": "table", "rows": [
+            {"t": i, "x": float(i)} for i in range(1, 8)]}},
+            {"column": "x", "time_column": "t", "window": 3, "lag": 1, "output": "z"})
+        self.assertIsNone(lagged["rows"][0]["z"])
+        self.assertAlmostEqual(lagged["rows"][3]["z"], 2.0)
+        logged = data_ops.run_data_op("log_return", {"table": {"kind": "table", "rows": [
+            {"symbol": "A", "session_date": "2020-01-02", "close": 100.0},
+            {"symbol": "B", "session_date": "2020-01-03", "close": 50.0},
+            {"symbol": "A", "session_date": "2020-01-03", "close": math.e * 100.0},
+            {"symbol": "B", "session_date": "2020-01-02", "close": 50.0}]}},
+            {"column": "close", "group_column": "symbol", "time_column": "session_date", "periods": 1, "output": "r"})
+        by_symbol = {row["symbol"]: row["r"] for row in logged["rows"] if row["session_date"] == "2020-01-03"}
+        self.assertAlmostEqual(by_symbol["A"], 1.0)
+        self.assertAlmostEqual(by_symbol["B"], 0.0)
+        coded = data_ops.run_data_op("threshold_code", {"table": {"rows": [
+            {"rsi": 20.0}, {"rsi": 50.0}, {"rsi": 80.0}, {"rsi": None}]}},
+            {"column": "rsi", "rule": "bands", "low": 30, "high": 70, "output": "code"})
+        self.assertEqual([row["code"] for row in coded["rows"]], [1.0, 0.0, -1.0, None])
+        above = data_ops.run_data_op("threshold_code", {"table": {"rows": [
+            {"fast": 2.0, "slow": 1.0}, {"fast": 1.0, "slow": 2.0}, {"fast": None, "slow": 1.0}]}},
+            {"column": "fast", "rule": "above", "other_column": "slow", "output": "code"})
+        self.assertEqual([row["code"] for row in above["rows"]], [1.0, -1.0, None])
+        stacked = data_ops.run_data_op("stack", {"table": {"rows": [{"a": 1}]}, "table_b": {"rows": [{"a": 2}]}}, {})
+        self.assertEqual([row["a"] for row in stacked["rows"]], [1, 2])
+        calendar = data_ops.run_data_op("calendar_sum", {"table": {"rows": [
+            {"event_time": "2020-01-01T00:00:00Z", "hits": 1.0},
+            {"event_time": "2020-01-03T00:00:00Z", "hits": 4.0}]}},
+            {"value_column": "hits", "time_column": "event_time", "window_days": 3, "output": "s"})
+        self.assertAlmostEqual(calendar["rows"][0]["s"], 1.0)
+        self.assertAlmostEqual(calendar["rows"][1]["s"], 5.0)
+        ratio = data_ops.run_data_op("train_test_split", {"table": {"rows": [{"x": i} for i in range(10)]}},
+            {"test_ratio": 0.3, "shuffle": False})
+        self.assertEqual(ratio["test_count"], 3)
+        divided = data_ops.run_data_op("column_math", {"table": {"rows": [{"close": 8.0, "upper": 2.0}]}},
+            {"operator": "div", "column_a": "close", "column_b": "upper", "output": "ratio"})
+        self.assertAlmostEqual(divided["rows"][0]["ratio"], 4.0)
+        sampled = data_ops.run_data_op("sample_dates", {"table": {"rows": [
+            {"session_date": f"2020-01-{day:02d}", "symbol": "A"} for day in range(1, 11)]}},
+            {"time_column": "session_date", "step": 2, "offset": 2, "horizon": 1})
+        self.assertEqual([row["session_date"] for row in sampled["rows"]], ["2020-01-03", "2020-01-05", "2020-01-07", "2020-01-09"])
+        panel = data_ops.run_data_op("group_indicator", {"table": {"rows": [
+            {"symbol": "A", "session_date": f"2020-01-{i+1:02d}", "close": 100.0 + i} for i in range(40)]}},
+            {"indicator": "rsi", "period": 14, "group_column": "symbol", "time_column": "session_date",
+             "value_column": "close", "output": "rsi14"})
+        self.assertEqual(panel["row_count"], 40)
+        self.assertIsNotNone(panel["rows"][-1]["rsi14"])
+        self.assertIn("C++", panel["engine"])
 
         with tempfile.TemporaryDirectory() as td:
             svc = Service(Path(td))

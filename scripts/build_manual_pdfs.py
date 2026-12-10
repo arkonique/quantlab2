@@ -90,8 +90,129 @@ def plain(value):
     }))
 
 
+_GREEK = {
+    "alpha": "α", "beta": "β", "gamma": "γ", "delta": "δ", "epsilon": "ε", "varepsilon": "ε",
+    "theta": "θ", "lambda": "λ", "mu": "μ", "nu": "ν", "pi": "π", "rho": "ρ", "sigma": "σ",
+    "tau": "τ", "phi": "φ", "chi": "χ", "psi": "ψ", "omega": "ω", "Delta": "Δ", "Sigma": "Σ",
+    "Omega": "Ω", "infty": "∞", "times": "×", "cdot": "·", "pm": "±", "mp": "∓", "le": "≤",
+    "ge": "≥", "ne": "≠", "neq": "≠", "to": "→", "rightarrow": "→", "leftarrow": "←",
+    "ln": "ln", "log": "log", "exp": "exp", "sum": "∑", "prod": "∏",
+}
+_MATH = re.compile(r"\$\$([^$]+?)\$\$|\$([^$\n]+?)\$")
+
+
+def _math_inner(source, roman=False):
+    """Turn a LaTeX fragment into ReportLab markup. Letters are italic; \\text is roman."""
+    text = str(source)
+    index = 0
+    parts = []
+
+    def read_group():
+        nonlocal index
+        if index >= len(text) or text[index] != "{":
+            return None
+        index += 1
+        depth = 1
+        start = index
+        while index < len(text) and depth:
+            if text[index] == "{":
+                depth += 1
+            elif text[index] == "}":
+                depth -= 1
+                if depth == 0:
+                    body = text[start:index]
+                    index += 1
+                    return body
+            index += 1
+        return text[start:index]
+
+    def face(value):
+        if not value:
+            return ""
+        escaped = html.escape(value)
+        return escaped if roman else "<i>" + escaped + "</i>"
+
+    while index < len(text):
+        char = text[index]
+        if char == "\\":
+            index += 1
+            if index < len(text) and not text[index].isalpha():
+                if text[index] in ";,! ":
+                    parts.append(" ")
+                else:
+                    parts.append(html.escape(text[index]))
+                index += 1
+                continue
+            command = []
+            while index < len(text) and text[index].isalpha():
+                command.append(text[index])
+                index += 1
+            name = "".join(command)
+            if name in {"left", "right"}:
+                continue
+            if name in {"text", "mathrm", "operatorname", "textbf"}:
+                parts.append(_math_inner(read_group() or "", roman=True))
+                continue
+            if name == "frac":
+                top = _math_inner(read_group() or "")
+                bottom = _math_inner(read_group() or "")
+                parts.append(top + "/" + bottom)
+                continue
+            if name in {"hat", "tilde", "bar"}:
+                while index < len(text) and text[index] == " ":
+                    index += 1
+                body = read_group()
+                if body is None and index < len(text):
+                    body = text[index]
+                    index += 1
+                rendered = _math_inner(body or "", roman=roman)
+                parts.append(rendered + ("&#772;" if name == "bar" else ""))
+                continue
+            parts.append(face(_GREEK.get(name, name)))
+            continue
+        if char in "_^":
+            index += 1
+            tag = "super" if char == "^" else "sub"
+            if index < len(text) and text[index] == "{":
+                inner = _math_inner(read_group() or "")
+            elif index < len(text) and text[index] == "\\":
+                index += 1
+                command = []
+                while index < len(text) and text[index].isalpha():
+                    command.append(text[index])
+                    index += 1
+                inner = face(_GREEK.get("".join(command), "".join(command)))
+            elif index < len(text):
+                inner = face(text[index])
+                index += 1
+            else:
+                inner = ""
+            parts.append(f"<{tag}>{inner}</{tag}>")
+            continue
+        if char not in "{}":
+            parts.append(face(char) if char.isalpha() else html.escape(char))
+        index += 1
+    return "".join(parts)
+
+
+def math_markup(source):
+    return _math_inner(source)
+
+
 def inline(text, source):
-    result = marked(text)
+    protected = []
+
+    def hold(markup):
+        protected.append(markup)
+        return f"\ue000{len(protected) - 1}\ue001"
+
+    def protect_math(chunk):
+        return _MATH.sub(lambda match: hold(math_markup(match.group(1) if match.group(1) is not None else match.group(2))), chunk)
+
+    pieces = []
+    for part in re.split(r"(`[^`]+`)", text):
+        pieces.append(part if part.startswith("`") else protect_math(part))
+    result = marked("".join(pieces))
 
     def link(match):
         label, target = match.groups()
@@ -110,6 +231,8 @@ def inline(text, source):
     result = re.sub(r"`([^`]+)`", r'<font name="Mono" size="8.4" color="#312E81">\1</font>', result)
     result = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", result)
     result = re.sub(r"(?<!\*)\*([^*]+)\*(?!\*)", r"<i>\1</i>", result)
+    for number, markup in enumerate(protected):
+        result = result.replace(f"\ue000{number}\ue001", markup)
     return result
 
 

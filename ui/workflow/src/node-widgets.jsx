@@ -61,6 +61,7 @@ const SELECT_OPTIONS={
  compare_op:['gt','gte','lt','lte','eq','neq'],
  arith_op:['add','sub','mul','div','pow','mod'],
  method:['zscore','minmax','robust','pearson','spearman','kendall','mean','median','std','sum'],
+ rule:['sign','bands','above'],
  strategy:['mean','median','zero','ffill'],
  agg:['mean','sum','min','max','count','std','median'],
  how:['inner','left','right','outer'],
@@ -224,7 +225,7 @@ export function NodeWidgets({operation,request,connectedPorts,onChange}){
     return <SliderRow key={key} label={label} value={val} spec={spec} onChange={v=>onChange(path,v)}/>;
    }
    if(typeof val==='string'){
-    const opts=key==='operator'?(request.op==='arithmetic'?SELECT_OPTIONS.arith_op:SELECT_OPTIONS.compare_op):SELECT_OPTIONS[key];
+    const opts=key==='operator'?((request.op==='arithmetic'||request.op==='column_math')?SELECT_OPTIONS.arith_op:SELECT_OPTIONS.compare_op):SELECT_OPTIONS[key];
     if(opts&&opts.includes(val)){
      return <div key={key} className="wf-w-row"><div className="wf-w-head"><span className="wf-w-lbl">{label}</span><select className="wf-w-select" value={val} onChange={e=>onChange(path,e.target.value)}>{opts.map(o=><option key={o} value={o}>{o}</option>)}</select></div></div>;
     }
