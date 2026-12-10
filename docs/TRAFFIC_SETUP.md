@@ -1,17 +1,23 @@
 # Traffic feed settings
 
-Open **Setup → Traffic feeds** to add state or provincial credentials as they arrive. Choose one provider, enter its issued API key or feed credentials, confirm permitted personal research/storage/display, then select **Save credentials**. Other providers remain unconfigured.
+Open **Setup → Traffic feeds** to configure state and provincial traffic credentials one provider at a time as access keys arrive. Pick a provider, enter its issued API key or feed credentials, confirm permitted personal research, local storage, and display rights, and click **Save credentials**. All other providers remain untouched and unconfigured.
 
-California and New York are pinned at the top as **No API key** feeds. **Open source** selects the existing provider in Sources without making a request. Ontario is pinned beside them with its issued-key setup.
+## Pinned feeds and credential handling
 
-Saved values are never displayed. Leave a field blank to keep its existing value. **Clear entered values** clears unsaved text and retains the encrypted saved values. Entered values remain only in the open form and are cleared on successful save or navigation away.
+California and New York appear pinned at the top as **No API key** feeds; clicking **Open source** opens the provider directly in **Sources** without issuing a network call. Ontario is pinned beside them with its issued-key setup form.
 
-PennDOT and Minnesota use usernames/passwords issued for their specific data feeds. These forms do not ask for website passwords. Minnesota access must authorize the JSON REST endpoint; XML credentials are not assumed to work. Registration and access-request links appear with each provider.
+Saved secrets are never displayed back in the UI. Leave any credential field blank to preserve the existing encrypted value in the local vault, or click **Clear entered values** to wipe unsaved form text while keeping stored credentials intact. Unsaved entries exist only in memory inside the open form and clear automatically upon saving or leaving the view.
 
-Saving makes no provider request. **Test saved connection** is a separate action: it uses the provider's bounded sample request and retains validation evidence and any returned snapshot. Save or clear edits before testing. A saved credential is not evidence of provider access, camera availability or complete state coverage.
+PennDOT and Minnesota require dedicated usernames and passwords issued specifically for their data feeds rather than general website logins. Minnesota credentials must authorize the JSON REST endpoint—XML-only feed credentials are not assumed to work. Registration, documentation, and terms links are displayed directly alongside each provider form.
 
-**Keyless coverage** lists working adapters that do not require API credentials. Configure permitted use and fetch a chosen feed through Sources or a Workflow source node. Opening Traffic feeds never creates connections for them.
+## Local save versus live connection testing
 
-The expandable US table reports the bundled capability registry for all 50 states and DC. A state entry does not mean there is an adapter or key field for every state. Work-zone feeds, current camera inventories, event feeds and annual road activity have different scopes. None establishes complete road coverage or a historical camera archive. Ontario appears separately in the credential list.
+Clicking **Save credentials** stays completely local and makes no external request. **Test saved connection** is an explicit separate step that runs the provider's bounded sample query, storing validation evidence and any returned snapshot locally. Save or clear pending form edits before running a test. Storing a credential never proves active provider access, live camera availability, or complete statewide coverage.
 
-The existing full setup wizard remains available for all data sources.
+## Keyless adapters and US capability registry
+
+The **Keyless coverage** (or **Other keyless coverage**) section lists working public adapters that require no API credentials. Configure permitted usage and fetch them from **Sources** or from a **Research** canvas data-source node—opening **Traffic feeds** never creates connections automatically.
+
+The collapsible **US coverage · 50 states + DC** table displays the bundled capability registry across all 50 states and the District of Columbia, distinguishing approved work-zone feeds, camera adapters, other state/regional event feeds, and annual road-activity coverage. Having a jurisdiction row does not mean an implemented adapter or credential form exists for every state; feed types differ in geographic and operational scope, and none guarantees full highway coverage or a historical camera archive. Ontario is listed separately in the credential roster.
+
+For all 140 catalog sources—including non-traffic market, macroeconomic, and alternative data providers—the full **Setup → Setup wizard** remains available.

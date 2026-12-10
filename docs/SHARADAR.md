@@ -1,25 +1,25 @@
-# Optional Sharadar connection
+# Optional Sharadar Connection
 
-This integration supplies four **optional, user-licensed** direct API table queries. It is implemented and tested with offline fixtures. **No Sharadar API request or paid/live credential validation was performed during implementation.** It does not make historical coverage complete by itself.
+This integration provides four **optional, user-licensed** direct table-API adapters (`sharadar_tickers`, `sharadar_actions`, `sharadar_stocks`, and `sharadar_funds`) implemented and verified against deterministic offline fixtures. **No live Sharadar API request or paid credential check was performed during implementation**, and connecting Sharadar does not by itself satisfy every historical coverage requirement.
 
-## What is included
+## Supported tables and identity handling
 
 | Source ID | Direct API table | Identity treatment |
 | --- | --- | --- |
-| `sharadar_tickers` | `https://api.sharadar.com/v1.0/data/tickers` | A valid vendor `permaticker` becomes `sharadar:permaticker:ID`. Investor rows are not assigned instrument identities. |
-| `sharadar_actions` | `https://api.sharadar.com/v1.0/data/actions` | Vendor action fields are retained; `instrument_id` stays null pending reviewed master linkage. |
-| `sharadar_stocks` | `https://api.sharadar.com/v1.0/data/stocks` | Active/delisted stock OHLCV fields are retained with their adjustment semantics; identity remains unbound. |
-| `sharadar_funds` | `https://api.sharadar.com/v1.0/data/funds` | Fund OHLCV fields are retained; identity remains unbound. |
+| `sharadar_tickers` | `https://api.sharadar.com/v1.0/data/tickers` | Valid vendor `permaticker` values map to `sharadar:permaticker:ID`; investor-table rows receive no instrument identity. |
+| `sharadar_actions` | `https://api.sharadar.com/v1.0/data/actions` | Vendor corporate-action fields are retained intact with `instrument_id` left null pending reviewed master linkage. |
+| `sharadar_stocks` | `https://api.sharadar.com/v1.0/data/stocks` | Active and delisted stock OHLCV fields keep their adjustment semantics with `instrument_id` unbound. |
+| `sharadar_funds` | `https://api.sharadar.com/v1.0/data/funds` | Fund OHLCV fields are preserved with `instrument_id` unbound. |
 
-All source rows are preserved in `provider_record`, including unknown future fields. Normalized metadata records receipt time, known-from time, provider/table and identity status. Publication time remains null. Master `firstpricedate` is a first observed price date, not an IPO date; `firstadded` and `lastupdated` do not establish original historical publication.
+Every raw vendor row is preserved inside `provider_record` (including unrecognized future columns), while normalized metadata records `retrieved_at`, `known_from`, provider/table identifiers, and identity status with `available_at` left null. In the master table, `firstpricedate` marks the first observed trading date rather than an IPO date, and `firstadded`/`lastupdated` do not establish original historical publication clocks.
 
-The provider documents permanent IDs only in the master, with separate IDs for share classes. `relatedtickers` can contain both previous symbols and alternative share classes, so it is not an identity-equivalence list. This module never joins action/price tickers to master records automatically or promotes a guessed historical alias to fact. [Master schema](https://sharadar.com/docs/tickers), [provider FAQ](https://sharadar.com/docs/faqs)
+Sharadar assigns permanent identifiers only in the master table—issuing distinct `permaticker` values for separate share classes—while `relatedtickers` can mix former symbols with sibling share classes and therefore cannot serve as an identity-equivalence map. QuantLab2 never auto-joins action or price tickers onto master rows or promotes guessed historical aliases into facts; see the [master schema](https://sharadar.com/docs/tickers) and [provider FAQ](https://sharadar.com/docs/faqs).
 
-## Setup
+## Subscription and setup
 
-The [published plan table](https://sharadar.com/subscribe), checked December 6, 2026, lists **Prices / Full History at US$39/month or US$299/year**. It includes master, stock prices, fund prices and actions. Full History is needed for a research span that begins in 2010; a rolling ten-year entitlement does not reach that far in December 2026. Review current checkout and [license terms](https://sharadar.com/terms); personal pricing is not a professional/fund/redistribution license. This integration does not purchase anything or create an account.
+As checked on **December 6, 2026**, Sharadar's [published plan table](https://sharadar.com/subscribe) lists **Prices / Full History** at **US$39/month or US$299/year**, bundling master tickers, stock prices, fund prices, and corporate actions. Full History is necessary for research beginning in 2010 (a rolling ten-year plan falls short as of December 2026). Verify current pricing and the [Personal Use License](https://sharadar.com/terms) before subscribing: personal-use terms exclude commercial, fund, and redistribution usage, and QuantLab2 neither creates accounts nor initiates purchases.
 
-Use your own issued key in masked connection setup for each source you intend to use:
+Configure each table you plan to use with your own issued key in masked setup (**Setup → Provider keys and settings**, **Sources**, or CLI):
 
 ```powershell
 python -m quantlab connect sharadar_tickers
@@ -28,11 +28,11 @@ python -m quantlab connect sharadar_stocks
 python -m quantlab connect sharadar_funds
 ```
 
-Confirm only the research, storage and display rights permitted by your agreement. The same subscription key may authorize several tables, but each connector retains its own scoped connection. Do not put keys in ordinary parameters, code, chat or JSON examples. Demonstration keys are rejected. These source entries advertise no free broad-history tier.
+Confirm only the research, storage, and display permissions allowed by your agreement. Although one subscription key may cover all four tables, each source maintains its own scoped connection. Never place keys in query parameters, code, chat, or JSON examples; demonstration keys are rejected automatically, and these entries advertise no free broad-history tier.
 
-## Query examples
+## Querying and pagination
 
-Every call requests JSON and all provider columns. Price/action calls require explicit `from` **and** `to` dates to avoid the provider's default recent-history window. Master calls can optionally filter by table, ticker or permanent ID. `permaticker` is accepted only for the documented master route.
+All requests ask for JSON with full provider columns. Price and action queries require explicit `from` **and** `to` dates so Sharadar's shortened default lookback window never silently clips history; master queries accept optional `table`, `ticker`, or `permaticker` filters (`permaticker` is valid on `sharadar_tickers` only):
 
 ```powershell
 python -m quantlab fetch sharadar_tickers --params '{"table":"stocks","permaticker":"194817","limit":1000,"skip":0}'
@@ -41,32 +41,32 @@ python -m quantlab fetch sharadar_stocks --params '{"ticker":"AAPL","from":"2019
 python -m quantlab fetch sharadar_funds --params '{"ticker":"SPY","from":"2019-01-01","to":"2019-01-07","limit":1000,"skip":0}'
 ```
 
-Identifiers and dates here illustrate the API syntax; they are not a recommendation, a verified provider response or evidence of your subscription rights. See the [stock](https://sharadar.com/docs/stocks), [fund](https://sharadar.com/docs/funds) and [action](https://sharadar.com/docs/actions) query documentation for source semantics.
+The symbols and dates above demonstrate request syntax only—not verified responses or subscription rights. Refer to Sharadar's [stock](https://sharadar.com/docs/stocks), [fund](https://sharadar.com/docs/funds), and [action](https://sharadar.com/docs/actions) documentation for exact field definitions.
 
-One call fetches one page only. `limit` is 1–10,000; `skip` selects an explicit offset. When the page reaches the requested limit or carries an additional-page hint, the receipt warns that more rows may exist. A nonzero skip is always marked as omitting earlier rows. `coverage.query_result_complete` describes only a short initial bounded query result; `coverage.complete` remains false for a broad historical-universe claim. No pages are silently traversed, truncated or deduplicated. Pages fetched at different times are not represented as one atomic source vintage.
+Each fetch returns a single bounded page (`limit` 1–10,000, offset via `skip`). When a response fills `limit` or signals additional rows, the receipt warns that more pages may exist, and any nonzero `skip` explicitly marks earlier rows as omitted. `coverage.query_result_complete` reflects only whether a short initial bounded call finished without truncation, whereas `coverage.complete` stays false for broad historical-universe claims. Pages are never crawled, merged, or deduplicated silently, and pages downloaded at separate times are never presented as one atomic snapshot vintage.
 
-The parser requests strict JSON, accepts object-row arrays or a `data` array envelope, and validates required table fields. The public documentation specifies `format=json` without a normative envelope definition; these accepted shapes are fixture-tested compatibility guards, not a live wire-schema certification. Provider error envelopes, HTML, CSV returned against a JSON request, malformed numbers, duplicate JSON keys, missing required fields and rows outside requested date/symbol/master filters are rejected. It does not silently turn an error into an empty universe.
+The parser enforces strict JSON—accepting either a bare array of row objects or a `data` array envelope as fixture-tested guards since public docs request `format=json` without publishing a normative envelope spec—and rejects error envelopes, HTML/CSV responses, malformed numbers, duplicate JSON keys, missing required fields, and out-of-filter rows instead of silently returning an empty dataset.
 
-`open`, `high`, `low`, `close` and `volume` preserve the provider's split-adjusted values. `closeunadj` and `closeadj` remain distinct source fields. The adapter does not silently substitute an adjusted close for a raw close or construct final delisting consideration. Inconsistent OHLC/zero bars receive explicit review flags; no bad-price correction is guessed.
+Price rows preserve Sharadar's split-adjusted `open`, `high`, `low`, `close`, and `volume` alongside distinct `closeunadj` and `closeadj` columns without silently substituting adjusted closes for raw prices or fabricating delisting payoffs. Inconsistent OHLC ordering or zero bars are flagged for review rather than guessed-corrected.
 
-## Transport, secrets and receipts
+## Transport security, redaction, and receipts
 
-The fixed HTTPS host/path cannot be overridden. Proxy forwarding and redirects are disabled; existing public-address pinning/TLS checks, 20-second socket timeout and 8 MiB response cap apply. The adapter makes **one attempt**, including on HTTP 429, with no hidden retries or bulk redirect following. Keys are redacted from query metadata, exact decoded response text and echoed provider fields, including JSON-escaped forms. Safe errors carry redacted request/response evidence when available and the loaded adapter hash; errors never include a raw provider error body in their message.
+The fixed HTTPS host and route paths cannot be overridden, proxy forwarding and redirects are disabled, and QuantLab2's standard public-IP pinning, TLS hostname verification, 20-second socket timeout, and 8 MiB response cap apply. Every request makes **strictly one attempt**—including on HTTP 429—with no hidden retries or redirect chasing. API keys are redacted from request metadata, raw UTF-8 response text, and echoed JSON fields (including JSON-escaped sequences), while error exceptions carry redacted diagnostics and adapter hashes without dumping raw provider error bodies into exception strings.
 
-Successful receipts include the SHA-256 identity of the adapter bytes loaded into the running process. Changing a source file on disk does not retroactively change the identity attributed to an already loaded adapter. Original fields/text are retained subject to credential redaction, license rights and the host's storage workflow. Immutable receipt handling does not grant an unlimited right to retain licensed content after subscription termination.
+Each receipt embeds the SHA-256 hash of the adapter module bytes actually loaded into memory, so editing files on disk later never rewrites attribution for past runs. Raw responses stay governed by your license terms: immutable local receipt storage does not grant a right to retain licensed data after terminating a Sharadar subscription.
 
-## Separate full-export/import path
+## Separate bulk export workflow
 
-The provider's authenticated [bulk workflow](https://sharadar.com/docs/bulk) offers compressed CSV exports via temporary download redirects. This connector intentionally does not implement bulk redirects. If you select that workflow, download through your own authorized provider session, retain the matching master/actions/price files and export scope, and use QuantLab2's permitted file-import workflow. A generic CSV ingestion records a dataset; it does not automatically translate a raw vendor table into certified historical instrument evidence. Reviewed mapping, scope declarations and the coverage gate remain separate required steps.
+Sharadar's authenticated [bulk download workflow](https://sharadar.com/docs/bulk) serves compressed CSV archives through temporary redirect URLs. Because this adapter intentionally disables redirect following, bulk users should download matching master, action, and price exports directly through their authorized provider session, record the export scope, and bring them in via QuantLab2's file-import tools. Generic CSV import stores a raw dataset; reviewed security mapping, scope declarations, and coverage-gate certification remain separate steps.
 
-## Acceptance limits and verification
+## Acceptance limits and offline verification
 
-The provider's published scopes and retail plan are described in [HISTORICAL_SOURCE_AUDIT.md](HISTORICAL_SOURCE_AUDIT.md). Downloaded master rows and action dates do not establish complete original publication vintages. Delisted prices, action type and an acquisition counterparty do not guarantee every terminal recovery or settlement cashflow. The integration leaves those evidence checks open.
+As detailed in [HISTORICAL_SOURCE_AUDIT.md](HISTORICAL_SOURCE_AUDIT.md), vendor master rows and action dates do not establish complete original publication vintages, and delisted prices or merger counterparties do not guarantee complete cash/stock settlement payoffs. Those checks remain open at the coverage gate unless backed by supplemental evidence.
 
-Run deterministic verification without a subscription or network access:
+Run the deterministic offline test suite without a subscription or network access:
 
 ```powershell
 python -m unittest discover -s tests -p test_sharadar.py -v
 ```
 
-Fourteen tests cover all four routes, required user keys, demonstration-key rejection, table fields, namespaced IDs/share-class separation, no ticker joins, date/receipt semantics, explicit paging/incompleteness, field/raw preservation, schema/filter rejection, escaped-key redaction, one-attempt behavior and loaded adapter identity. Live validation requires your own authorized credentials and remains pending.
+Fourteen tests verify all four endpoints, required credentials, demonstration-key rejection, schema validation, namespaced share-class IDs, absence of automatic ticker joins, timestamp semantics, explicit pagination warnings, raw-field preservation, filter enforcement, escaped-key redaction, single-attempt error handling, and loaded-adapter SHA-256 attribution. End-to-end live testing remains pending your own authorized credentials.

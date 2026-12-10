@@ -1,32 +1,14 @@
 # Historical listing snapshots
 
-`alpha_listings` reads Alpha Vantage's `LISTING_STATUS` CSV with the user's own
-API key. It provides provider-reported active or delisted US stocks and ETFs
-for the latest trading-day list or an explicitly requested date after
-2010-01-01. This supplies historical listing evidence; it does not certify a
-complete survivorship-free security master.
+The `alpha_listings` adapter fetches Alpha Vantage's `LISTING_STATUS` CSV endpoint using your own API key, returning provider-reported active or delisted US stocks and ETFs either for the latest trading day or for an explicit historical date after `2010-01-01`. It supplies auditable historical listing evidence rather than certifying a complete, survivorship-free security master.
 
-The [official endpoint documentation](https://www.alphavantage.co/documentation/#listing-status)
-links to free-key registration. The standard allowance is 25 shared requests per
-day, according to [Alpha Vantage support](https://www.alphavantage.co/support/).
-The same key and allowance may be used by other Alpha Vantage endpoints. A
-dated active/delisted pair uses two requests. A successful query establishes
-access to that specific response, not permanent eligibility, complete coverage
-or a higher allowance. Configure keys through source setup; keys are never
-included in stored request metadata or raw-response evidence.
+Free-key registration is linked from the [official endpoint documentation](https://www.alphavantage.co/documentation/#listing-status); per [Alpha Vantage support](https://www.alphavantage.co/support/), the standard free tier provides 25 shared requests per day across all Alpha Vantage endpoints, so fetching a dated active/delisted pair consumes two calls. Receiving a valid response confirms access for that specific query—not permanent entitlement, full market coverage, or higher quota. Configure your API key through QuantLab2 setup so keys are kept out of stored request metadata and raw-response archives.
 
-Each listing fetch makes at most one HTTP request attempt. HTTP 429 is surfaced
-without a transparent retry, so a throttled call cannot silently consume a second
-attempt. This policy is specific to listings; existing adapters retain their
-bounded retry behavior.
+Unlike other adapters that use bounded retries, each `alpha_listings` fetch performs at most one HTTP request and surfaces `HTTP 429` immediately without a transparent retry, preventing rate-limited calls from silently burning additional daily quota.
 
 ## Fetching a paired historical list
 
-Choose the same explicit date for both states. Without `date`, the provider
-chooses its latest trading-day list; receipt time alone does not identify an
-exact historical market date. Future request dates and dates on or before
-2010-01-01 are rejected. No symbol filter, row limit, alternate function or
-custom URL can be supplied.
+Always pass the same explicit `date` to both the `active` and `delisted` queries. Omitting `date` delegates selection to the provider's latest trading-day snapshot, where local receipt time alone cannot establish an exact historical market date. Future dates and dates on or before `2010-01-01` are rejected, and no symbol filter, row cap, alternate endpoint function, or custom URL is permitted.
 
 ```python
 from quantlab.service import Service
@@ -43,159 +25,62 @@ delisted = service.fetch({
 })
 ```
 
-The adapter interface is
-`quantlab.listings.fetch(source_id, params, credentials)`, where credentials
-contain `api_key` and parameters contain only `state` and optional `date`.
-`state` defaults to `active`. Each snapshot retains the full credential-redacted
-CSV, the key-free request, receipt timestamp, normalized records, warnings and
-validation provenance. HTTP 200 JSON quota/entitlement/key messages are errors,
-not empty listing populations.
+Internally, `quantlab.listings.fetch(source_id, params, credentials)` expects `api_key` in `credentials` and accepts only `state` (default `"active"`) and optional `date` in `params`. Each persisted snapshot retains the full credential-redacted CSV, key-free request parameters, receipt timestamp, normalized rows, warnings, and validation provenance. `HTTP 200` JSON payloads indicating quota exhaustion, missing entitlement, or key errors are rejected rather than misread as empty listing universes.
 
-Successful snapshots expose the adapter source hash captured when the module
-was imported as `provenance.adapter_sha256` and
-`provenance.module_hashes['listings.py']`. Failed normalization exposes the same
-value as `ListingValidationError.adapter_sha256`. Later file edits cannot make
-an older loaded adapter claim it executed a newer on-disk revision.
+Both successful snapshots (`provenance.adapter_sha256` and `provenance.module_hashes['listings.py']`) and validation failures (`ListingValidationError.adapter_sha256`) record the adapter source digest captured at module import time, ensuring later edits on disk cannot be attributed retroactively to an already-loaded process.
 
 ## Exact schema and explicit quarantine
 
-The CSV header must contain exactly these seven unique columns; column order
-may vary:
+The CSV header must contain exactly seven unique columns in any order:
 
-`symbol, name, exchange, assetType, ipoDate, delistingDate, status`
+```text
+symbol, name, exchange, assetType, ipoDate, delistingDate, status
+```
 
-Original CSV fields are retained under `original_fields`. Accepted rows expose
-`symbol`, `name`, `exchange`, `asset_type`, `ipo_date`, `delisting_date`, normalized
-lowercase `status`, and original `provider_status`. Stock/ETF types and
-Active/Delisted status values are validated. Literal `null` or an empty field
-means an unknown/absent delisting date, which is expected for an active row.
-Symbol punctuation and case are preserved; punctuation is not treated as a
-cross-provider alias rule.
+Accepted rows retain raw values under `original_fields` alongside normalized `symbol`, `name`, `exchange`, `asset_type`, `ipo_date`, `delisting_date`, lowercase `status`, and `provider_status`. Only valid Stock/ETF asset types and Active/Delisted statuses pass. A literal `null` or empty `delistingDate` denotes an absent delisting date (the normal case for active rows), and symbol case and punctuation are preserved verbatim without applying cross-provider alias rules.
 
-Missing names, exchanges or IPO dates, invalid date formats, unknown asset
-types/statuses, or missing required delisting dates enter an explicit quarantine
-with the original fields, reason, row number and receipt timestamp. Other valid
-rows remain usable as a **partial** provider snapshot. `quarantined_records`,
-`raw_row_count`, `quarantine_count` and completeness diagnostics must be retained
-with ingestion evidence. Rows are never silently discarded or deduplicated.
-Exact economic duplicates are reduced to one accepted fact with explicit
-`duplicate_rows_removed` and `duplicate_episodes` evidence, including the retained
-and removed row numbers. When one episode key has conflicting economic facts,
-**every** competing row for that episode goes to quarantine, including repeated
-copies of a competing fact. CSV order never decides which issuer name wins.
-Other episodes remain available as a partial snapshot.
+Rows with missing names, exchanges, or IPO dates, malformed dates, unrecognized asset types or statuses, or missing delisting dates on delisted records are routed to an explicit quarantine carrying original fields, reason code, CSV row number, and receipt timestamp. Remaining valid rows stay available as a **partial** snapshot while ingestion evidence preserves `quarantined_records`, `raw_row_count`, `quarantine_count`, and completeness diagnostics—rows are never dropped or silently deduplicated:
 
-Different-IPO episodes sharing a literal symbol, exchange and asset type are
-also quarantined locally when their reported lifetimes overlap or touch on the
-same day. Every involved original row is quarantined, including duplicate copies
-and episodes that also have conflicting names. Nested overlaps are checked
-against the greatest earlier end date, so a long episode cannot hide an overlap
-behind a shorter adjacent episode. When conflicting end dates exist, the greatest
-reported end is used conservatively. Clean disjoint episodes remain separate and
-usable; they are never merged into one permanent security.
+- **Exact economic duplicates** collapse to one accepted fact while recording kept and dropped row numbers in `duplicate_rows_removed` and `duplicate_episodes`.
+- **Conflicting facts for one episode** move **every** competing row for that episode (including duplicates) to quarantine so CSV row order never picks a winning issuer name, leaving unrelated episodes intact.
+- **Overlapping or same-day-touching lifetimes** across different-IPO episodes sharing literal symbol, exchange, and asset type quarantine every involved original row (including duplicates and name-conflicting rows). Nested overlaps are detected against the running maximum earlier end date, taking the greatest reported end conservatively whenever competing end dates exist. Clean disjoint episodes stay separate and usable without merging into a permanent security.
 
-`overlapping_episode_count`, `lifetime_conflict_group_count` and
-`lifetime_conflict_groups` retain the extent of this ambiguity. Same-day reuse
-remains unresolved at the source's date precision, rather than being silently
-assigned an end-exclusive interpretation.
+Ambiguity metrics are preserved in `overlapping_episode_count`, `lifetime_conflict_group_count`, and `lifetime_conflict_groups`. Because the source carries date precision only, same-day ticker reuse stays quarantined rather than silently adopting an end-exclusive rule.
 
-The adapter enforces
-`raw_row_count = record_count + quarantine_count + duplicate_rows_removed`.
-`snapshot_complete` means all returned economic facts normalized without
-quarantine, with duplicate accounting preserved; `coverage_certified` remains
-false even when that normalization is complete.
+Every normalized snapshot satisfies the row-accounting invariant:
 
-Malformed CSV, changed/duplicate/missing header fields, wrong row widths and
-contradictory individual-row date ordering or query status reject the entire
-response. Localized duplicate/conflicting facts or lifetime overlaps are handled
-explicitly as described above rather than rejecting unrelated rows.
-The adapter accepts at most 8 MiB and 200,000 CSV rows, counting quarantined rows;
-exceeding a bound rejects the response instead of returning a truncated universe.
+```text
+raw_row_count = record_count + quarantine_count + duplicate_rows_removed
+```
 
-A header-only response is distinguished from a missing header. Only an exact
-valid schema with **zero original data rows** sets
-`validated_empty_response=True`. A response whose rows all went to quarantine
-does not qualify. An empty provider answer is evidence of that query's result,
-not independent proof that the market population was empty.
+`snapshot_complete` indicates only that every economic fact normalized cleanly without quarantine (with duplicate accounting retained); `coverage_certified` always remains `false`.
+
+Structural failures—malformed CSV, missing/extra/duplicate headers, inconsistent column widths, contradictory row-level date ordering or query status, or payloads exceeding **8 MiB** or **200,000 CSV rows** (inclusive of quarantined rows)—reject the entire response rather than returning a truncated universe. A valid header with **zero original data rows** sets `validated_empty_response=True`, distinct from both missing headers and all-quarantined responses; even a validated empty response documents only the provider's reply to that query, not independent proof that no listings existed.
 
 ## Listing lifetimes and identifiers
 
-Accepted IPO dates cannot follow the query/observation date; delisting cannot
-precede IPO. A delisted query requires a delisting date on or before its requested
-date. An active-at-date row requires no delisting date or a date strictly later
-than the requested date. Any retained later delisting is explicitly flagged as
-retrospective future information. These checks use date precision and do not
-resolve the intraday sequence of same-day events.
+Accepted IPO dates cannot follow the query or observation date, and delisting dates cannot precede IPO dates. Delisted queries require `delistingDate <= requested_date`; active queries require either no delisting date or a date strictly after `requested_date` (which is explicitly tagged as retrospective future information). All checks operate at date precision and cannot order intraday same-day events.
 
-`listing_id` is SHA256 of canonical source ID, literal symbol, exchange, asset
-type and IPO date. It is a source-specific listing **episode key**. `fact_id`
-adds name, delisting date and status to that economic content. Receipt time and
-requested date do not change either content ID. A changed status/name can change
-the fact ID while preserving the episode key; a reused symbol with a different
-IPO date produces a different episode key.
+`listing_id` is the SHA-256 digest of canonical `(source_id, literal symbol, exchange, asset_type, ipo_date)`—a source-scoped listing **episode key**—while `fact_id` extends that hash with `name`, `delisting_date`, and `status`. Neither hash depends on receipt time or query date: a name or status update alters `fact_id` while keeping `listing_id` stable, whereas ticker reuse with a different IPO date yields a new `listing_id`.
 
-Neither identifier is a provider-certified permanent security ID. `security_id`
-and `issuer_id` remain null. A provider's IPO date is not necessarily the start
-date of its current ticker or current venue. Ticker changes, current aliases
-backfilled into historical responses, symbol reuse, relistings, exchange moves,
-share-class relationships and merger predecessors need independent evidence.
-No CIK, ISIN, FIGI, CUSIP or issuer equivalence is inferred from a name or symbol.
+Neither key is a vendor-certified permanent security identifier, so `security_id` and `issuer_id` remain `null`. An IPO date does not guarantee the start of a current ticker or venue, and ticker changes, retrospectively backfilled aliases, symbol reuse, relistings, venue transfers, share-class structures, and mergers all require external evidence—no CIK, ISIN, FIGI, CUSIP, or issuer equivalence is inferred from names or symbols.
 
-Live validation of a 2019 active-list response found `META` in place of the
-original `FB` ticker: the provider can back-project current aliases. The
-[Nasdaq ticker-change notice](https://m.nasdaqtrader.com/TraderNews.aspx?id=ECA2022-125)
-dates the FB-to-META change to 2022-06-09. Other source rows can preserve older
-episodes, such as the 2019 `S` record for Sprint rather than today's SentinelOne.
-This mixed behavior means an accepted listing date and episode key cannot certify
-the literal ticker that was in use on that historical date.
+Live testing of a 2019 active-list snapshot illustrates this mixed behavior: Alpha Vantage returned `META` instead of the historical `FB` ticker even though the [Nasdaq ticker-change notice](https://m.nasdaqtrader.com/TraderNews.aspx?id=ECA2022-125) took effect on `2022-06-09`, while preserving Sprint's 2019 `S` episode separately from SentinelOne's later `S` listing. An accepted listing date and episode key therefore never certify the literal trading symbol in use on that historical date.
 
 ## Historical membership versus historical knowledge
 
-For a dated query, `event_time` is the requested date with
-`event_time_basis='provider_query_date'`. For an undated query it is the receipt
-timestamp with a current-snapshot basis. `requested_date` remains explicit.
+Dated queries set `event_time` to `requested_date` with `event_time_basis='provider_query_date'`, whereas undated queries set `event_time` to the receipt timestamp under a current-snapshot basis while keeping `requested_date` explicit. Across every accepted row, `retrieved_at`, `known_from`, and `available_at` equal the actual receipt timestamp, annotated with `available_at_basis='snapshot_first_observed'` and `asof_basis='provider_retrospective_not_original_vintage'` so retrieved rows never masquerade as information available on the historical date.
 
-`retrieved_at`, `known_from` and `available_at` all equal the actual receipt
-timestamp. `available_at_basis='snapshot_first_observed'` states the meaning of
-that timestamp. `asof_basis='provider_retrospective_not_original_vintage'` is
-present on every accepted record. None of these fields pretends the retrieved
-facts were published or known on the historical query date.
+Consequently, a 2019 listing query downloaded in 2026 is barred from entering a 2019 information-time backtest automatically. The endpoint supplies neither original publication timestamps, correction vintages, delisting returns or proceeds, corporate-action adjustment histories, verified historical tickers, nor index membership; any paired historical listing reconstruction remains a separate research artifact bounded by those limits.
 
-As a result, a snapshot received in 2026 must not be automatically eligible for
-a 2019 information-time backtest, even when its membership query date is in
-2019. The endpoint does not establish original publication timestamps, correction
-vintages, delisting returns/proceeds, corporate-action adjustment history,
-original historical tickers or index-constituent membership. A paired listing
-reconstruction is a separate research artifact with those limitations.
+## Offline normalization replay
 
-## Replaying normalization without more API requests
+When validation fails, `ListingValidationError` preserves credential-redacted `raw_response`, key-free `request`, original `fetched_at`, and `source_id` so ingestion can archive the failed payload and digest without accepting a dataset or spending another API call. Exception messages omit response bodies and secret-bearing URLs, JSON provider error responses undergo recursive redaction (including escaped credential echoes), HTTPS bodies are size-capped before parsing, and non-text or oversized replay inputs set `raw_response=None` with an explanatory `raw_omitted_reason`.
 
-`ListingValidationError` retains a rejected response as credential-redacted
-`raw_response`, key-free `request`, original `fetched_at` and `source_id`.
-Ingestion can archive the failed raw artifact and its hash without accepting a
-dataset or spending another provider request. Error messages omit response
-bodies and secret-bearing URLs. JSON provider errors are decoded and recursively
-redacted, including escaped credential echoes. Invalid/nontext or oversized public
-replay inputs are not attached as an unbounded failure body: `raw_response` is
-null and `raw_omitted_reason` states why. Actual HTTPS responses are capped before
-normalization.
+To re-validate an archived, already-redacted CSV offline without network traffic or credential lookups, call `normalize_listing_csv(raw, params, *, fetched_at)` with the original trusted receipt timestamp. Never alter `fetched_at` during replay—changing query parameters cannot synthesize a historical publication vintage.
 
-`normalize_listing_csv(raw, params, *, fetched_at)` validates an already-redacted
-archival CSV using its trusted original receipt timestamp. It performs no
-network requests or credential lookup. Preserve that original timestamp when
-replaying; changing a query date never manufactures a publication vintage.
-
-Unit tests cover exact schema, valid empty versus all-quarantined responses,
-HTTP 200 provider errors, credential redaction, date bounds, identity/fact hashes,
-symbol punctuation, future delisting facts, contradictory and overlapping
-lifetimes, no truncation, and exact network-free replay. Live request evidence
-is recorded separately from these fixtures.
+Unit tests cover strict schema checks, validated-empty versus all-quarantined handling, `HTTP 200` provider errors, credential redaction, date bounds, episode and fact hashing, symbol punctuation, retrospective future delistings, conflicting and overlapping lifetimes, strict size caps without truncation, and network-free replay; live request receipts are tracked separately from unit fixtures.
 
 ## Use rights
 
-[Alpha Vantage's terms](https://www.alphavantage.co/terms_of_service/) default to
-private individual noncommercial use unless otherwise agreed in writing. Firm
-use and commercial provision of information require appropriate permission.
-This free-key source is not an open-data redistribution licence; snapshots and
-derived outputs must remain within the user's actual entitlement. Packaging the
-adapter does not grant permission to distribute the provider's data.
+Under [Alpha Vantage's terms of service](https://www.alphavantage.co/terms_of_service/), standard free-key access defaults to private, individual, noncommercial use unless agreed otherwise in writing; firm-wide usage or commercial redistribution requires explicit permission. This adapter does not grant open-data redistribution rights, and all archived snapshots and derived outputs must stay within your actual provider entitlement.

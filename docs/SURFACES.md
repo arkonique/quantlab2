@@ -1,47 +1,38 @@
 # Arbitrage-controlled volatility surfaces
 
-QuantLab2 supplies two C++ methods: `ssvi_surface` evaluates an explicitly supplied and validated surface; `ssvi_calibrate` jointly fits a multi-expiry surface to two-sided European option quotes. The reusable `surface` object is identical in both contracts. Their inputs and parameter templates are registered in `data/methods/surface.json`, so terminal, SDK, API and dashboard clients share the same contracts.
+QuantLab2 exposes two native C++20 SSVI methods inside `quantlab-core.exe`: `ssvi_surface` evaluates an explicitly supplied and strictly validated volatility surface, while `ssvi_calibrate` jointly calibrates a multi-expiry SSVI surface to two-sided European option quotes. Both share the exact same reusable `surface` JSON schema registered in `data/methods/surface.json`, ensuring uniform contracts across the CLI, SDK, authenticated API, and desktop workspace.
 
-The implemented family is deliberately narrower than arbitrary raw SVI or independent expiry-by-expiry smile fits. A fitted surface carries an algebraic static-arbitrage certificate. That certificate is independent of market-fit acceptance: a certified surface may fit observed quote bands badly and must then be rejected for approved downstream use. The separate [convex-call family](CONVEX_SURFACES.md) provides more flexible strike fits with explicit atomic distributions.
+The implemented modified-power-law SSVI family is intentionally narrower than unconstrained raw SVI or independent expiry-by-expiry smile fits because every accepted surface carries a global algebraic static-arbitrage certificate. That mathematical certificate is strictly separate from empirical market-fit approval: a certified surface can still miss observed bid/ask bands badly and must then be rejected for approved downstream pricing. When greater strike-level flexibility is needed, the companion [convex-call family](CONVEX_SURFACES.md) provides arbitrary piecewise-linear convex call grids with explicit atomic distributions.
 
-Saved-chain selection defaults to `mode="expiry_holdout"`, with entire interior
-expiries excluded from calibration. Explicit `observed_expiries` mode uses all
-selected expiry nodes and retains strike holdouts. It does not establish unseen
-expiry accuracy: its accepted-fit binding is restricted to exact calibrated
-maturities. Receipt approval scope, global model certificate and quote-fit gates
-remain separate. Explicit model scenarios do not inherit market approval.
+Saved-chain selection defaults to `mode = "expiry_holdout"`, holding out complete interior expiries from calibration. Selecting `mode = "observed_expiries"` calibrates all eligible expiry nodes while keeping strike holdouts, but because it does not test unseen maturities, its accepted-fit binding is restricted strictly to the exact calibrated maturities. Approval scope, algebraic arbitrage certification, and empirical quote-fit gates remain independent controls; manually supplied model scenarios never inherit market approval.
 
-## Coordinates, formula and certificate
+## Coordinates, parameterization, and global certificate
 
-Let `k = log(K/F(T))`, let `theta(T)` be ATM total implied variance, and set
+Using log-forward moneyness `k = log(K / F(T))` and at-the-money total implied variance `theta(T)`, the surface defines total implied variance `w(k, T) = implied_volatility^2 * T` via:
 
 ```text
-phi(theta) = eta / [theta^gamma * (1+theta)^(1-gamma)]
-w(k,T) = theta/2 * [1 + rho*phi*k + sqrt((phi*k+rho)^2 + 1-rho^2)]
+phi(theta) = eta / [theta^gamma * (1 + theta)^(1 - gamma)]
+w(k, T) = (theta / 2) * [1 + rho * phi * k + sqrt((phi * k + rho)^2 + 1 - rho^2)]
 ```
 
-Here `w = implied_volatility^2 * T`, `|rho| < 1`, `0 <= gamma <= 1/2` and `eta >= 0`. All expiries share the same three shape parameters. The following implementation derivation applies the sufficient conditions in Gatheral and Jacquier, [Theorems 4.1–4.2 and Remark 4.4](https://arxiv.org/html/1204.0646v4#S4).
-
-Define `a = 1-2*gamma` and
+All expiries share three global shape parameters satisfying `|rho| < 1`, `0 <= gamma <= 1/2`, and `eta >= 0`. The validator enforces sufficient static-arbitrage conditions derived from Gatheral and Jacquier, [Theorems 4.1–4.2 and Remark 4.4](https://arxiv.org/html/1204.0646v4#S4). Setting `a = 1 - 2 * gamma` and:
 
 ```text
-M_gamma = a^a / (1+a)^(1+a), with M_gamma=1 at a=0.
+M_gamma = a^a / (1 + a)^(1 + a), with M_gamma = 1 at a = 0
 ```
 
-The validator requires
+the validator requires both global inequalities to hold:
 
 ```text
-eta * (1+abs(rho)) < 4
-eta^2 * (1+abs(rho)) * M_gamma <= 4
+eta * (1 + abs(rho)) < 4
+eta^2 * (1 + abs(rho)) * M_gamma <= 4
 ```
 
-These are global sufficient bounds, rather than strike-grid checks. Indeed, `theta*phi = eta*[theta/(1+theta)]^(1-gamma)` is bounded by `eta`. The supremum of `theta*phi^2/eta^2` is `M_gamma`; for positive `a` it is attained at `theta=a`, and at `gamma=1/2` its short-end limit is one. Thus the two butterfly inequalities hold for every positive ATM variance. The first bound also gives asymptotic wing slopes strictly below two.
+These are global analytical bounds rather than discrete strike-grid checks. Because `theta * phi = eta * [theta / (1 + theta)]^(1 - gamma)` is bounded above by `eta` and the supremum of `theta * phi^2 / eta^2` over all positive `theta` equals `M_gamma` (attained at `theta = a` for `a > 0`, with short-end limit `1` at `gamma = 1/2`), both butterfly conditions hold for every positive ATM total variance while keeping asymptotic wing slopes strictly below `2`.
 
-For calendar control, `d(theta*phi)/dtheta / phi = (1-gamma)/(1+theta)`, between zero and one. Combining this property with nondecreasing `theta(T)` gives nondecreasing total variance at fixed `k`. Term knots need only be continuous and piecewise differentiable; one-sided slopes are reported. The implementation's strict global wing bound is a conservative subset of potentially admissible boundary cases.
+Calendar arbitrage is controlled similarly: `d(theta * phi)/dtheta / phi = (1 - gamma) / (1 + theta)` always lies in `(0, 1]`, so any nondecreasing piecewise-linear ATM variance curve `theta(T)` guarantees nondecreasing total variance `w(k, T)` at every fixed `k`. Term knots only need to be continuous and piecewise differentiable, with one-sided maturity slopes reported directly. Note that enforcing the strict global wing bound is slightly conservative relative to certain admissible boundary cases.
 
-The certificate covers **all real log-moneyness and every supported expiry**, including between nodes and outside the observed strike range. It is not a proof that arbitrary supplied forward or discount curves are mutually consistent. Calendar comparisons use normalized forward/moneyness coordinates. Raw currency call prices need not be monotone in maturity when arbitrary `F(T)` or discount factors change. Discrete dividends, currency conventions and forward construction require separate controls.
-
-The mathematical certificate is not a floating-point interval-arithmetic proof. Numerical evaluation uses explicit domain guards and analytical derivatives; diagnostics on grids supplement, rather than establish, the certificate.
+The resulting certificate holds across **all real log-moneyness and every supported expiry**, including between maturity knots and outside observed strike ranges. However, it does not verify that caller-supplied forward or discount curves are internally arbitrage-free: calendar monotonicity applies in normalized forward/moneyness coordinates, whereas raw currency call prices can still move non-monotonically across maturities under arbitrary `F(T)` or discount schedules. Discrete dividends, settlement-currency conventions, and forward construction require separate controls. Likewise, this algebraic certificate is backed by analytical derivatives and explicit domain guards rather than floating-point interval arithmetic; discrete grid checks serve as diagnostics rather than proof.
 
 ## Surface object and maturity policies
 
@@ -56,63 +47,60 @@ The mathematical certificate is not a floating-point interval-arithmetic proof. 
 }
 ```
 
-Maturity nodes must be strictly increasing, positive and no greater than 100 years. There are 1–32 nodes. ATM total variances must be positive, nondecreasing and no greater than 100. The curve is linear between nodes.
+Maturity nodes must be strictly increasing, positive, and at most `100` years (1–32 nodes), with positive, nondecreasing ATM total variances capped at `100`. Between nodes, `theta(T)` is linearly interpolated:
 
-- Before the first node, `theta(T)=theta_first*T/T_first`, so the curve goes through the origin.
-- `extrapolation="none"` rejects queries later than the final node. The certificate's supported expiry interval ends at that node.
-- `extrapolation="flat_forward_variance"` extends the last ATM total-variance secant slope. With one node it uses `theta_last/T_last`. The nonnegative slope gives an all-positive-expiry mathematical extension. This policy makes the **ATM** forward variance constant in the tail; it does not make every smile ordinate linear in time.
-- A plateau in ATM variance is permitted and has zero calendar slope over that segment.
+- Before the first node, `theta(T) = theta_first * (T / T_first)` so the variance curve passes linearly through the origin.
+- With `extrapolation = "none"`, queries beyond the final maturity node are rejected and the certificate's supported domain terminates at that node.
+- With `extrapolation = "flat_forward_variance"`, the curve extends past the final node using the last ATM total-variance secant slope (or `theta_last / T_last` for a single node). Because that slope is nonnegative, the mathematical certificate extends to all positive maturities. Keep in mind that this keeps **ATM** forward variance constant in the tail without forcing every off-ATM smile point to grow linearly in time.
+- Flat plateaus in `atm_total_variances` are permitted and yield zero calendar slope across the plateau segment.
 
-At exactly zero maturity the method returns intrinsic payoff and zero total variance. Smooth density, implied volatility and Greeks are null: the limiting distribution contains an atom. At a term knot it reports separate left/right maturity derivatives. At the final node under `none`, the unsupported right derivative is null.
+At exactly zero maturity, `ssvi_surface` returns the intrinsic payoff and zero total variance while setting smooth density, implied volatility, and Greeks to `null` because the limiting law is atomic. At maturity knots, separate left- and right-sided maturity derivatives are reported (with the right derivative set to `null` at the final knot under `"none"`). Numerical evaluation guards enforce maturities in `[0, 1000]` years, `|k| <= 50`, interpolated/extrapolated ATM total variance below `1e6`, positive forwards and strikes within declared numerical bounds, and positive discount factors up to `100`.
 
-Numerical queries support maturities from zero to 1,000 years and `|k| <= 50`; interpolated/extrapolated ATM variance must remain below `1e6`. These are evaluation guards, not a finite-grid certificate. Forward/strike values must be positive and within the documented numerical range; discounts must be positive and no greater than 100.
-
-## Evaluation, prices, density and Greeks
+## Evaluation, densities, and Greeks
 
 ```json
 {
-  "surface": {"rho":-0.4,"eta":0.6,"gamma":0.3,
-    "maturities":[0.25,1,2],"atm_total_variances":[0.015,0.045,0.085],
-    "extrapolation":"none"},
-  "queries": [{"maturity":0.5,"forward":100,"discount_factor":0.98,
-    "strike":110,"option":"call"}]
+  "surface": {
+    "rho": -0.4, "eta": 0.6, "gamma": 0.3,
+    "maturities": [0.25, 1, 2], "atm_total_variances": [0.015, 0.045, 0.085],
+    "extrapolation": "none"
+  },
+  "queries": [
+    {"maturity": 0.5, "forward": 100, "discount_factor": 0.98, "strike": 110, "option": "call"}
+  ]
 }
 ```
 
-Each query requires its own maturity, **explicit forward and discount factor**, and exactly one of `strike` or `log_moneyness`. Use forward and discount equal to one explicitly for normalized-only evaluation. There is no hidden carry-curve interpolation. European `option` is `call` or `put`, default call. At most 4,096 queries are accepted. Unknown nested keys are rejected.
+Each query supplies its own `maturity`, **explicit `forward` and `discount_factor`**, exactly one of `strike` or `log_moneyness`, and optional European `option` (`"call"` default, or `"put"`). Set both `forward` and `discount_factor` to `1` explicitly for normalized-only pricing—no hidden carry interpolation occurs. Single requests accept up to 4,096 queries and reject unknown nested keys.
 
-The output contains `surface`, `certificate`, `warnings`, and `evaluations`. Each evaluation includes total variance, implied volatility, price, normalized call price, analytic `w_k`, `w_kk`, `w_theta`, the butterfly function `g`, and one-sided calendar derivatives. The strike density uses the required strike Jacobian:
+The response returns `surface`, `certificate`, `warnings`, and `evaluations`. Each evaluation provides total variance `w`, implied volatility, currency option price, normalized call price, analytical derivatives `w_k`, `w_kk`, `w_theta`, the butterfly function `g`, and one-sided calendar derivatives. The risk-neutral terminal density incorporates the exact strike Jacobian:
 
 ```text
-d1 = -k/sqrt(w) + sqrt(w)/2
+d1 = -k / sqrt(w) + sqrt(w) / 2
 d2 = d1 - sqrt(w)
-g = (1-k*w_k/(2*w))^2 - (w_k^2/4)*(1/w+1/4) + w_kk/2
-terminal_density = n(d2)*g/(K*sqrt(w))
+g = (1 - k * w_k / (2 * w))^2 - (w_k^2 / 4) * (1 / w + 1 / 4) + w_kk / 2
+terminal_density = n(d2) * g / (K * sqrt(w))
 strike_gamma = discount_factor * terminal_density
 ```
 
-`terminal_density` is with respect to terminal underlying level/strike `K`; `normalized_density` multiplies it by `F`, and `log_moneyness_density` multiplies it by `K`. Confusing these measures omits a Jacobian and produces incorrect normalization. `digital_call_probability` and `strike_delta` use the full smile derivative, not a constant-volatility approximation.
+Here `terminal_density` is measured with respect to terminal underlying price/strike `K`; `normalized_density` multiplies by `F` (measure in `K / F`), and `log_moneyness_density` multiplies by `K` (measure in `k`). Mixing these measures drops a Jacobian factor and breaks density normalization. Both `digital_call_probability` and `strike_delta` account for the full smile slope `w_k` rather than using a flat-volatility approximation.
 
-The forward Greeks have two separate meanings:
+Forward Greeks are returned under two explicit conventions so callers never confuse sticky-moneyness with sticky-vol sensitivities:
 
-- `forward_delta_frozen_surface` and `forward_gamma_frozen_surface` hold the SSVI parameters and ATM term curve fixed while `k=log(K/F)` moves with the forward. They include the smile response.
-- `forward_delta_fixed_black_vol`, `forward_gamma_fixed_black_vol` and `vega_fixed_black_vol` freeze the evaluated local Black volatility. Vega is per unit 1.0 volatility change.
+- `forward_delta_frozen_surface` and `forward_gamma_frozen_surface` hold the SSVI shape parameters and ATM term curve fixed as `k = log(K / F)` shifts with `F`, capturing the implied-vol slide along the frozen smile.
+- `forward_delta_fixed_black_vol`, `forward_gamma_fixed_black_vol`, and `vega_fixed_black_vol` freeze the evaluated local Black volatility, with vega quoted per unit `1.0` volatility change.
 
-Discount/carry are frozen for these partial derivatives. Neither convention specifies a spot/volatility dynamic, recalibrated hedge, model-consistent stochastic evolution, or automatic hedge recommendation. `price_maturity_derivative_left_frozen_carry` and its right-sided companion hold forward, strike and discount fixed while advancing maturity through the ATM variance curve.
+Both conventions freeze discount and carry inputs and represent static partial derivatives rather than a calibrated spot/vol dynamic, recalibrated hedge ratio, or stochastic-volatility hedge recommendation. Similarly, `price_maturity_derivative_left_frozen_carry` and its right-sided companion hold forward, strike, and discount constant while stepping maturity along the ATM total-variance curve.
 
 ## Multi-expiry calibration and holdouts
 
-`ssvi_calibrate` requires 8–1,000 quote records. Each record has `maturity`, `forward`, `discount_factor`, `strike`, `bid`, `ask`; optional fields are `option`, unique string `id`, and boolean `holdout`. Midpoints must satisfy European intrinsic/upper bounds and spreads must be uncrossed. All records at one expiry require consistent explicit carry. No premium-currency conversion is inferred by this numerical method.
+`ssvi_calibrate` accepts 8–1,000 quote records containing `maturity`, `forward`, `discount_factor`, `strike`, `bid`, and `ask`, plus optional `option`, unique string `id`, and boolean `holdout`. Spreads must be uncrossed, midpoints must lie within European no-arbitrage bounds, and all quotes sharing an expiry must have consistent carry inputs; no implicit premium-currency conversion is performed.
 
-`holdout=true` is a held-out strike. The top-level `holdout_expiries` array designates entire held-out expiries and overrides the per-quote training flag. Every requested held-out expiry must exist in the supplied records. Validation of the quote schema/carry still applies to held-out records; their targets do not affect construction or fitting.
+Setting `holdout = true` designates an individual held-out strike, while the top-level `holdout_expiries` array holds out entire expiries and takes precedence over per-quote flags (every listed expiry must appear in `quotes`). Held-out quotes still undergo full schema and carry validation, but their prices never influence node placement, initial guesses, parameter counts, or optimization.
 
-There must be 2–32 training expiries, at least three distinct training strikes per training expiry, and more training quotes than the three shape plus ATM-node parameters. Training expiries alone become nodes. A whole-expiry holdout between training nodes is predicted by interpolation. A held-out expiry beyond the training maximum requires explicit `flat_forward_variance`; the method never silently adds a held-out knot to make evaluation possible.
+Calibration requires 2–32 training expiries, at least three distinct training strikes per training expiry, and strictly more training quotes than total parameters (`3` shape parameters plus one ATM variance per training expiry). Only training expiries form surface knots: interior held-out expiries are priced by interpolation, while held-out expiries beyond the final training maturity require `extrapolation = "flat_forward_variance"` (the calibrator never inserts a hidden knot for a held-out expiry).
 
-The optimizer jointly fits `rho`, `eta`, `gamma` and ATM nodes. It uses bounded multistart Levenberg-Marquardt. Positive log-transformed ATM increments enforce monotonicity. Each increment lies in `[1e-8,4]`; rho stays in `[-0.999,0.999]`; gamma stays in `[0,0.5]`; eta is constrained by the joint rho/gamma-dependent global cap with a small strict-bound margin. These numerical search bounds are a conservative calibration subset, so a permissible evaluation surface need not be reachable exactly by calibration.
-
-Initial ATM estimates use implied volatility from the nearest-to-ATM **training** strike only, then enforce monotonic increments. Shape starts are deterministic and do not depend on held-out targets. The objective is the sum of squared training midpoint errors divided by `max(half_spread, price_floor)^2`. Held-out quotes contribute to neither the objective, nodes, initial estimates, parameter dimensions, nor shape seeds.
-
-Controls and defaults:
+Optimization jointly fits `rho`, `eta`, `gamma`, and the ATM variance nodes using bounded multi-start Levenberg–Marquardt. Monotonicity of `theta(T)` is enforced by optimizing positive log-transformed ATM increments bounded in `[1e-8, 4]`, with `rho` in `[-0.999, 0.999]`, `gamma` in `[0, 0.5]`, and `eta` capped by the joint `(rho, gamma)` global no-arbitrage limit with a small strict interior margin. Because these search bounds define a conservative subset of valid SSVI surfaces, certain extreme evaluation surfaces may not be hit exactly by the calibrator. Initial ATM estimates come solely from the implied volatility of the nearest-to-ATM **training** quote per expiry (enforced monotonic), paired with deterministic shape starts. The objective sums squared training midpoint errors weighted by `1 / max(half_spread, price_floor)^2`.
 
 | Parameter | Default | Limit / meaning |
 |---|---:|---|
@@ -122,16 +110,16 @@ Controls and defaults:
 | `tolerance` | `1e-6` | `1e-10`–`1e-2` |
 | `price_floor` | `1e-5` | Positive premium-unit residual scale floor |
 | `max_train_spread_rmse` | 1 | Positive training acceptance ceiling |
-| `min_train_within_bid_ask_fraction` | 0.8 | Training acceptance fraction in `[0,1]` |
+| `min_train_within_bid_ask_fraction` | 0.8 | Training acceptance fraction in `[0, 1]` |
 | `max_holdout_spread_rmse` | train limit | Holdout acceptance ceiling |
 | `min_holdout_within_bid_ask_fraction` | train fraction | Holdout acceptance fraction |
 
-The result has top-level `accepted`, `converged`, `surface`, `certificate`, `fit`, `quote_fits`, and warnings. `fit` separates training, aggregate holdout, strike holdout, and whole-expiry holdout metrics. Each scope reports count, price RMSE, half-spread-normalized RMSE, maximum spread residual, and fraction inside bid/ask. Each original quote is retained with its role and prediction in `quote_fits`.
+Outputs include top-level `accepted`, `converged`, `surface`, `certificate`, `fit`, `quote_fits`, and `warnings`. The `fit` section reports count, currency RMSE, half-spread RMSE, maximum half-spread residual, and in-spread fraction separately for training, aggregate holdout, strike holdout, and whole-expiry holdout scopes, while `quote_fits` retains every input quote alongside its role and predicted price.
 
-Acceptance requires successful optimization, valid global conditions, training gates, and the gates for **every present holdout scope**. Strong training fit cannot hide poor whole-expiry predictions. A nonconverged or resource-limited fit is not accepted. Changing held-out targets changes validation results but leaves the fitted surface bit-for-bit unchanged when the training inputs and controls are unchanged.
+Setting `accepted = true` requires converged optimization, a valid global certificate, passing training gates, and passing holdout gates across **every present holdout scope**—strong training accuracy never masks poor whole-expiry generalization, and iteration/evaluation exhaustion is never accepted. Perturbing held-out prices changes holdout metrics while leaving the calibrated surface bit-for-bit identical whenever training quotes and controls are unchanged.
 
-Local finite-difference Jacobian diagnostics are under `fit.conditioning`. They normalize columns before estimating rank/condition and warn about weak identification. They do not supply statistical confidence intervals or prove global parameter uniqueness. At `eta=0`, rho/gamma are unidentified; evaluation explicitly warns about that flat-smile case. The solver can fail to fit arbitrary bands even when those bands are individually plausible; this is a reported rejection, not a promise that every market smile lies in this family.
+Local finite-difference Jacobian diagnostics under `fit.conditioning` column-normalize the Jacobian before reporting rank and condition number and warn on weak identification, without claiming statistical confidence intervals or global uniqueness. At `eta = 0`, `rho` and `gamma` are unidentified and evaluation emits a flat-smile warning. Because SSVI enforces a single shared smile shape across all maturities, valid market quote bands can legitimately fail to fit—those rejections are honest model-family diagnostics rather than solver errors.
 
 ## Verification
 
-Run `python -m unittest discover -s tests -p test_surface_native.py -v`. The suite checks direct defining-formula prices and put/call parity, strike and frozen-surface Greeks against numerical repricing, density mass/first moment with the correct integration Jacobian, origin/interpolation/tail/knot behavior, the `M(1/2)=1` boundary, rejection of globally unsafe parameters, joint synthetic-parameter recovery, original-quote diagnostics, target/carry holdout leakage invariance, bad-fit rejection, and honest iteration/evaluation limits. Synthetic fixtures are labeled mathematical tests, not live market evidence. Independent pricing/library and genuine observed-quote validation are separate gates.
+Run `python -m unittest discover -s tests -p test_surface_native.py -v` to verify direct formula prices and put-call parity, strike and frozen-surface Greeks against numerical bumping, density mass and first moment with exact integration Jacobians, origin/interpolation/extrapolation/knot derivatives, the `M(1/2) = 1` boundary, rejection of unsafe shape parameters, joint synthetic parameter recovery, holdout leakage invariance, bad-fit rejection, and strict iteration/evaluation caps. Synthetic fixtures test mathematical correctness only; independent numerical sweeps and live observed-quote validation are separate gates documented in [SURFACE_VALIDATION.md](SURFACE_VALIDATION.md).

@@ -1,43 +1,35 @@
-# Offline project reports
+# Offline Project Reports
 
-In **Research projects**, save a revision, then choose **Export saved report**.
-The HTML report opens offline and can be printed to PDF by the browser. **Report
-manifest** downloads its canonical evidence manifest. Historical saved revisions
-can be exported; unsaved editor changes are not included.
+Saved revisions in **Research projects** can be exported as self-contained, offline HTML reports suitable for archiving or browser printing to PDF. Open a saved project revision and select **Export saved report** for the HTML document, or **Report manifest** for its canonical JSON evidence manifest. Any historical saved revision can be exported, whereas unsaved editor edits must be saved as a new revision before they appear in a report.
 
-The report contains the saved hypothesis and notes/assumptions, verified artifact
-graph and entity mappings, up to 20 linked experiment variants with scalar
-results, diagnostics and parameter identities, linked plot definitions and
-eligible retained figures. Model observation arrays are represented by length
-and content hash. Raw provider rows, dataset bytes, source code and connection
-credentials are not added. Review project text and settings before sharing.
+## Included evidence and redaction boundaries
 
-Figures are verified PNG/JPEG outputs from linked research runs, plus bounded
-static diagrams of finite numerical result arrays. Array diagrams use array
-index; they do not infer dates or units. Saved explorer definitions are included
-with their data hashes, but arbitrary explorer plots are not automatically
-rasterized. Export a particular explorer view separately when needed.
+Each report (`quantlab2.research-report.v1`) assembles:
 
-Bounded inert output downloads are included inside the HTML: at most 16 files,
-2 MiB each and 6 MiB total, including at most eight displayed PNG/JPEG figures.
-Other outputs are listed by identity and remain downloadable from their saved
-research run. Active SVG/PDF content is not embedded. The report is limited to
-16 MiB; evidence beyond its bounds is identified or rejected, not silently
-represented as complete. The canonical manifest is embedded as inert text and a
-download; its SHA-256 binds the retained evidence. The returned HTML has its own
-SHA-256. No scripts, remote fonts, remote images or provider requests are used.
+- The saved hypothesis, research notes, assumptions, verified artifact dependency graph, and curated entity mappings.
+- Up to 20 linked experiment variants with their scalar outputs, diagnostics, warnings, and parameter identities. Observation arrays inside model parameters are represented by shape/length and SHA-256 content hashes rather than copied verbatim.
+- Linked `quantlab2.plot.v1` chart definitions with their dataset hashes, plus eligible retained figures.
 
-Both SDK clients expose `project_report(id, revision=None)`. The authenticated
-endpoint is `GET /api/projects/<id>/report?revision=N`. It returns `content`,
-`sha256`, `filename`, the canonical `manifest_json` and its parsed `manifest`,
-`manifest_filename` and bounded coverage metadata.
+Raw provider rows, full dataset byte payloads, script source code, and connection credentials are never embedded in the report. Because user-authored notes, hypotheses, and model parameter names are included verbatim, review project text and settings before sharing a report externally.
+
+## Figures, downloads, and size limits
+
+Displayed figures consist of verified PNG/JPEG outputs from linked research runs alongside bounded static diagrams of finite numeric result arrays (plotted strictly against array index without inferring dates or units). Saved Data Explorer plot definitions are recorded with their source hashes, though arbitrary Explorer canvases are not automatically rasterized—export specific Explorer charts separately if you need a rendered snapshot.
+
+Inert artifact downloads embedded inside the HTML are strictly bounded:
+
+- At most 16 embedded files, 2 MiB per file, and 6 MiB total embedded payload.
+- At most 8 displayed PNG/JPEG figures.
+- At most 16 MiB for the complete HTML report.
+
+Active SVG and PDF documents are never embedded as inline content, and outputs that exceed these limits remain listed by identity for separate download from their saved research run rather than being silently truncated. No JavaScript, remote fonts, remote images, or network requests are used. The canonical manifest is embedded as inert text and attached as a download with a SHA-256 hash covering all retained evidence, while the rendered HTML carries its own SHA-256 digest.
+
+## SDK, HTTP API, and CLI
+
+Both `LocalClient` and `APIClient` expose `project_report(id, revision=None)`. The authenticated HTTP endpoint is `GET /api/projects/<id>/report?revision=N`, which returns `content`, `sha256`, `filename`, canonical `manifest_json`, parsed `manifest`, `manifest_filename`, and coverage metadata describing any bounded omissions.
 
 ```powershell
 python -m quantlab project-report PROJECT_ID --revision 2 --output report.html
 ```
 
-The command writes the exact UTF-8 HTML and `report.html.manifest.json`, preserving
-existing files. Report generation verifies saved dependencies and never runs
-code, fetches sources or changes the project. An integrity failure blocks export.
-This report is research evidence, not a claim of predictive value or a broker
-deployment package.
+The CLI writes the exact UTF-8 HTML document to `report.html` and the canonical manifest to `report.html.manifest.json`, refusing to overwrite existing files. Report generation verifies every saved dependency offline without executing code, querying providers, or mutating the project, and any integrity verification failure blocks export. An exported report documents saved research evidence—it is neither a statistical proof of predictive skill nor a broker deployment artifact.

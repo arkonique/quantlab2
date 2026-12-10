@@ -1,6 +1,6 @@
 # Osiris public snapshots
 
-The existing `osiris_ai` connection now supports anonymous observational snapshots from the [project's official legacy demo](https://osirisai.live/). No API key, browser cookie or sign-in is used. The newer README link, `osirislive.app`, failed DNS resolution in this environment; it was not bypassed or replaced with an unverified host. The implementation uses fixed HTTPS paths on `osirisai.live`.
+The `osiris_ai` connector supports anonymous observational snapshots from the [official Osiris legacy demo](https://osirisai.live/) without an API key, browser cookie, or sign-in. Because the newer host referenced in the upstream README (`osirislive.app`) failed DNS resolution during validation, QuantLab2 does not bypass or substitute an unverified domain and instead restricts `public_snapshot` requests to fixed HTTPS paths on `osirisai.live`.
 
 ```json
 {"mode":"public_snapshot","dataset":"earthquakes","limit":100}
@@ -10,56 +10,66 @@ The existing `osiris_ai` connection now supports anonymous observational snapsho
 {"mode":"public_snapshot","dataset":"gdelt_events","quad":[1,4],"min_articles":2,"provider_limit":100,"limit":100}
 ```
 
-`mode=import` with `json_text` and `mode=api` with an explicitly authorized instance's `/api/earthquakes` endpoint retain their existing behavior. The public mode does not accept arbitrary hosts or paths.
+The existing `mode=import` (`json_text`) and `mode=api` (targeting an explicitly authorized instance's `/api/earthquakes` route) remain unchanged. Public snapshot mode never accepts arbitrary hosts or custom URL paths.
+
+## Supported public selectors
+
+All 24 anonymous selectors below retain original provider metadata while separating direct observations from dashboard estimates:
 
 | Selector | Retained content and interpretation |
-|---|---|
+| --- | --- |
 | `earthquakes` | USGS event occurrence, magnitude, depth, location and source fields |
-| `weather` | EONET/NWS/GDACS reported alerts; a provider zero/zero location fallback becomes unknown |
-| `wind_times`, `wind_field` | GFS run/valid-time index and georeferenced 10m wind U/V grids; analyses/forecasts, not measured station weather |
-| `space_weather` | Available Kp measurement, alerts and solar flares; missing readings never become quiet/zero |
-| `satellites` | Provider-propagated TLE positions and keyword mission labels; not directly observed locations or verified missions |
+| `weather` | EONET/NWS/GDACS reported alerts; a provider `0,0` location fallback becomes unknown |
+| `wind_times`, `wind_field` | GFS run/valid-time index and georeferenced 10 m wind U/V grids (analyses/forecasts, not measured station weather) |
+| `space_weather` | Available Kp measurement, alerts and solar flares; missing readings never become quiet or zero |
+| `satellites` | Provider-propagated TLE positions and keyword mission labels (not directly observed locations or verified missions) |
 | `flights` | Hosted commercial/private/military aircraft categories and inferred jamming labels; categories can overlap |
-| `maritime` | Curated port/chokepoint reference and any hosted vessel reports; no complete AIS, cargo-manifest or measured congestion claim |
+| `maritime` | Curated port/chokepoint reference and any hosted vessel reports; no claim of complete AIS, cargo manifests or measured congestion |
 | `news` | Secondary text/headlines, publisher references and provider editorial/keyword/location labels |
-| `disasters` | GDACS alerts; upstream path `/api/gdelt` is misleadingly named and is **not** GDELT |
-| `gdelt_events` | Actual GDELT coded/geocoded news events, with article/source counts; not independently confirmed incidents |
-| `markets`, `crypto` | Secondary Yahoo/CoinGecko quote fields; original instrument, currency and source time where supplied |
-| `cctv` | Camera inventory and source URLs for one explicit region; no image pixels, streams or capture-time assertion |
+| `disasters` | GDACS alerts (upstream path `/api/gdelt` is misleadingly named and is **not** GDELT) |
+| `gdelt_events` | Actual GDELT coded/geocoded news events with article and source counts; not independently confirmed incidents |
+| `markets`, `crypto` | Secondary Yahoo/CoinGecko quote fields, preserving original instrument, currency and source time where supplied |
+| `cctv` | Camera inventory and source URLs for one explicit region; no image pixels, streams or capture-time assertions |
 | `frontlines` | DeepState published territorial GeoJSON, without independent verification |
-| `conflicts` | Curated zones/severity with headline enrichment; no calibrated risk probability |
+| `conflicts` | Curated zones and severity with headline enrichment; no calibrated risk probability |
 | `transit` | Operator GTFS-Realtime vehicle reports within an explicitly requested bounding box |
-| `infrastructure` | Curated facility locations/capacity/reference, without measured operating-status claims |
-| `cyber_threats`, `cyber_indicators` | Public CISA vulnerability entries and published C2 indicators; no scans or probes |
-| `fires` | FIRMS detections plus labeled EONET volcano references; known invented volcano measurements are suppressed |
-| `country_risk` | Editorial baselines, quake-derived heuristics and simplified exchange schedules; no validated probability or holiday calendar |
-| `rain_frames` | RainViewer frame metadata/references; tile images are not downloaded |
-| `internet_outages` | IODA inferred connectivity disruption records; no confirmed physical infrastructure failure assertion |
+| `infrastructure` | Curated facility locations, capacity and references, without measured operating-status claims |
+| `cyber_threats`, `cyber_indicators` | Public CISA vulnerability entries and published C2 indicators; no active scans or probes |
+| `fires` | FIRMS detections plus labeled EONET volcano references; known synthetic volcano display constants are suppressed |
+| `country_risk` | Editorial baselines, earthquake-derived heuristics and simplified exchange schedules; no validated probability or holiday calendar |
+| `rain_frames` | RainViewer frame metadata and references; tile images are not downloaded |
+| `internet_outages` | IODA inferred connectivity disruption records; no assertion of confirmed physical infrastructure failure |
 
-Optional `collection` selects one declared collection, such as `ports` versus `ships` or a flight category. `limit` is 1–10,000 (default1,000); `offset` is 0–100,000. Both operate locally on the retained snapshot. An optional bbox also filters locally, except for transit where it is an explicit native request. Unknown locations are excluded from bbox selections. Wind grids/times and territorial geometry do not support this point bbox filter.
+## Filtering, pagination and wind grids
 
-CCTV requires one region such as `uk`; `all`, multiple regions and automatic global discovery are rejected. Other region names depend on the hosted deployment; the response must explicitly confirm the requested region. GDELT's `provider_limit` (1–2,000) is a separate native request bound from local `limit`/`offset`. Provider and matching counts, next local offset and incomplete-coverage flags remain in provenance. A later fetch can return a changed snapshot; analyze the saved raw data for a frozen selection. Responses are limited to8MiB and100,000 provider collection rows. These are not completeness guarantees.
+An optional `collection` parameter narrows multi-collection datasets (such as `ports` versus `ships`, or a specific flight category). Local slicing uses `limit` from 1 to 10,000 (default 1,000) and `offset` from 0 to 100,000 over the retained snapshot. Optional `bbox` filtering also runs locally on retained points, except on `transit`, where it is passed directly as a native provider parameter. Records with unknown coordinates are excluded from `bbox` selections, and wind grids, wind times, and territorial geometries reject point `bbox` filtering.
 
-For wind, first fetch `wind_times`, then explicitly choose one advertised `run` and `time`:
+For `cctv`, you must supply one explicit region such as `uk`—requests using `all`, multiple regions, or global discovery are rejected, and the response must confirm the requested region. For `gdelt_events`, `provider_limit` (1–2,000) bounds the upstream query independently of local `limit` and `offset`. Provenance records provider totals, matched counts, next local offset, and incomplete-coverage flags. Because repeat calls hit a live mutable host, work from the saved raw snapshot whenever you need a frozen sample. Every response is capped at 8 MiB and 100,000 provider collection rows, neither of which certifies completeness.
+
+To pull a GFS wind field, query `wind_times` first and then pass one advertised `run` and `time` pair explicitly:
 
 ```json
 {"mode":"public_snapshot","dataset":"wind_times"}
 {"mode":"public_snapshot","dataset":"wind_field","run":"<advertised run ISO timestamp>","time":"<advertised valid-time ISO timestamp>"}
 ```
 
-The field retains `ni`, `nj`, `la1`, `lo1`, `dx`, `dy`, `u`, `v` and `refTime` in `provider_record`. U/V integers are **tenths of metres per second**; multiply by `component_scale_to_m_per_s=0.1`. Rows run north to south. `model_reference_time` and requested forecast `event_time` remain distinct. The adapter does not silently label a forecast as a realized observation.
+`wind_field` stores `ni`, `nj`, `la1`, `lo1`, `dx`, `dy`, `u`, `v`, and `refTime` inside `provider_record`. Integer `u` and `v` components are encoded in **tenths of meters per second**—multiply by `component_scale_to_m_per_s=0.1` to obtain m/s—and grid rows run north to south. `model_reference_time` and forecast `event_time` stay distinct so forecast grids are never relabeled as realized observations.
 
-Every normalized record retains its collection, original row index, provider fields, source/quality basis, common title/text/identifier/URL and location when supplied. These fields are available to saved research preparation, text features and custom scripts. Full original UTF-8 JSON text remains in raw data, including source metadata, nested geometry and rows outside the local selection. Links and HTML are inert; no article/media/stream/tile URL is fetched.
+## Normalization and data-quality guards
 
-Known data-quality corrections are explicit:
+Every normalized record retains its collection name, original row index, `provider_record`, source/quality basis, common title/text/identifier/URL fields, and coordinates when provided, making it directly usable in **Research** pipelines, data preparation, [text features](TEXT_FEATURES.md), and custom scripts. Complete original UTF-8 JSON remains in raw storage (including nested geometry, source metadata, and rows outside any local slice). Links and embedded HTML stay inert—the connector never downloads linked articles, media, camera streams, or map tiles.
 
-- EONET volcano display constants (`brightness=500`, `frp=100`, `confidence=high`) become null in normalized `provider_record`; the originals remain only in raw evidence.
-- Maritime heuristic congestion/dwell/risk labels become null. When no ships are reported, nearby/waiting counters become unknown, and display strings lose their fabricated live-zero suffix. Static throughput references remain labeled reference data.
-- Osiris's hard-coded CVE severity and curated/heuristic facility operating status become null. Original raw fields remain available for auditing.
-- Editorial conflict/country risk, inferred jamming, satellite mission labels and approximate schedules remain clearly labeled provider context rather than validated measurements.
+Known upstream display artifacts are explicitly neutralized during normalization while preserving raw originals for audit:
 
-Source occurrence/report clocks are distinct from snapshot generation. Earthquake and RainViewer epochs are milliseconds; transit and quote source epochs are seconds. Unqualified date strings remain original provider text rather than gaining an invented timezone. `available_at` stays unknown and `known_from` is actual retrieval. A new snapshot does not reconstruct older as-issued payloads or historical publication times.
+- EONET volcano placeholder constants (`brightness=500`, `frp=100`, `confidence=high`) are set to `null` in normalized `provider_record`.
+- Maritime heuristic congestion, dwell, and risk labels are set to `null`. When no ships are reported, nearby and waiting counters become unknown and fabricated live-zero suffixes are stripped from display strings, while static throughput values remain labeled as reference data.
+- Osiris's hard-coded CVE severities and curated or heuristic facility operating statuses are set to `null`.
+- Editorial conflict and country-risk baselines, inferred GPS jamming tags, keyword satellite mission labels, and approximate exchange schedules stay explicitly labeled as provider context rather than validated measurements.
 
-The [sanitized validation evidence](evidence/osiris-public-validation.json) records all24 actual application-to-storage checks plus source/request hashes. The hosted code version is **not** certified by the [pinned reference source](https://github.com/simplifaisoul/osiris/tree/ad6ab87f2f91354e85913306d237d44a7d652c5b). The code was read, not executed. The air-quality route returned an empty result with an obsolete upstream API in the reference source; it is audited rather than advertised as usable data. QuantLab2's direct `openaq` adapter is separate. No claim is made for the remaining parameterized, active, account or plumbing routes in Osiris.
+## Clocks, validation and licensing
 
-The repository's MIT licence covers its code, not all aggregated data. Original publisher/provider rights and attribution remain applicable. Existing local research/storage/display entitlement controls apply; this adapter supplies no credential or licensing bypass.
+Source occurrence and report timestamps remain separate from snapshot generation times. Earthquake and RainViewer epochs are parsed as milliseconds, whereas transit and quote epochs are parsed as seconds, and unqualified date strings stay original text rather than gaining an invented timezone. `available_at` remains unknown and `known_from` records local retrieval time; a fresh snapshot never reconstructs earlier as-issued payloads or historical publication clocks.
+
+The [sanitized validation evidence](evidence/osiris-public-validation.json) documents all 24 live application-to-storage checks alongside source and request hashes. Note that the hosted site's running version is **not** certified by the [pinned reference source](https://github.com/simplifaisoul/osiris/tree/ad6ab87f2f91354e85913306d237d44a7d652c5b), which was inspected read-only and never executed. Because the air-quality route returned empty results against a retired upstream API in the reference code, it is recorded in the audit rather than exposed as usable data—use QuantLab2's direct `openaq` connector instead. No claims are made for parameterized, active-tool, account, or internal plumbing routes in Osiris.
+
+The Osiris repository's MIT license governs its application code, not the underlying aggregated feeds. Original publisher terms, attribution requirements, and QuantLab2's local research, storage, and display entitlement controls continue to apply without any credential or licensing bypass.

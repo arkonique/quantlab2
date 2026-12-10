@@ -1,93 +1,92 @@
-# Nested research, execution accounting and full portfolio revaluation
+# Nested research, execution accounting, and full portfolio revaluation
 
-These C++ methods close specific research and simulation gaps. They do not certify a strategy for production trading. The method catalog in `data/methods/protocols.json` exposes the same contracts to the CLI, API and dashboard; each method can run through `quantlab.native.run` and produce an archived research run.
+The three native C++20 methods documented here (`core/protocol_models.hpp`, executing in `quantlab-core.exe`) close specific predictive-validation, execution-accounting, and scenario-repricing gaps without certifying any strategy for live trading. Their schemas live in `data/methods/protocols.json` and are shared across the CLI, SDK, authenticated API, and desktop workspace; every method can be called directly through `quantlab.native.run` and produces an archived, replayable experiment receipt.
 
-## `nested_research`: an automated predictive research experiment
+## `nested_research`: purged nested predictive validation
 
-The input is a chronological `features[observation][feature]` matrix and a matching `targets` vector. No predictor is inferred from its name or filled with future values. This method fits ridge regression, selects regularization automatically on earlier validation outcomes, refits and predicts successive untouched outer windows.
+`nested_research` runs a chronological ridge-regression protocol over a `features[observation][feature]` matrix and matching `targets` vector. No predictor is inferred from column names or backfilled with future information: for each outer window, the method selects ridge regularization strictly on earlier inner validation blocks, refits on eligible outer training rows, and predicts untouched forward outer windows.
 
-The ridge objective is sum of squared residuals plus `alpha * sum(beta_standardized**2)` with an unpenalized intercept. Each fit calculates its own population means and standard deviations from its eligible training rows. A constant feature uses scale one. The augmented system `[X_standardized; sqrt(alpha) I]` is solved with Householder QR; the method does not invert normal equations. It returns coefficients in original feature units, preprocessing statistics and a QR diagonal ratio. Positive regularization is required. Extreme ill-conditioning raises an explicit error or disqualifies an inner candidate.
+The penalized objective minimizes the sum of squared residuals plus `alpha * sum(beta_standardized**2)` with an unpenalized intercept. Each fit computes its own population feature means and standard deviations strictly from its eligible training rows (holding constant features at scale `1`) and solves the augmented system `[X_standardized; sqrt(alpha) I]` via Householder QR instead of forming normal equations. Outputs map coefficients back into original feature units alongside preprocessing statistics and the QR diagonal ratio. Regularization `alpha` must be strictly positive; severe ill-conditioning either disqualifies an inner candidate or raises an explicit error.
 
-For each outer window:
+Each rolling outer fold executes four steps:
 
-1. Take the immediately preceding `outer_train_size` raw observations. Split that window into successive forward inner validation blocks; the first block supplies initial training history.
-2. Fit each value in `ridge_alphas` on each usable inner split. Means, scales and regression parameters are fitted separately on that split's training rows.
-3. Pool validation squared errors across usable inner splits and choose the smallest MSE. Sorted smaller alpha wins an absolute MSE tie within `1e-15`. Every candidate, validation count, per-fold score, preprocessing fit and numerical failure is retained. An unusable split is flagged in the split log; a candidate needs at least one usable split and no failed fitted split. No eligible candidate is an error.
-4. Refit the selected alpha on the eligible outer training rows. Predict the next `outer_test_size` observations once. Outer windows are contiguous and non-overlapping; training windows roll. Later folds may use earlier outer outcomes once those outcomes have matured, as in a sequential retraining process.
+1. Take the preceding `outer_train_size` raw observations and partition them into consecutive forward inner validation blocks, reserving the first block as initial inner training history.
+2. Evaluate every value in `ridge_alphas` across each usable inner split, refitting feature means, standard deviations, and ridge coefficients inside each split's training rows alone.
+3. Pool validation squared errors across usable inner splits and choose the lowest MSE, breaking absolute MSE ties within `1e-15` in favor of the smaller sorted `alpha`. Every candidate's per-fold scores, validation counts, preprocessing fits, and numerical failures remain in the log; an eligible candidate must have at least one usable split and zero failed fitted splits, and zero eligible candidates raises an error.
+4. Refit the chosen `alpha` on all eligible outer training rows and predict the next `outer_test_size` observations once. Outer test windows are contiguous and non-overlapping as training windows roll forward; subsequent folds may incorporate earlier outer targets only once those targets have matured.
 
-`label_end[i]` is the inclusive information endpoint for observation `i`'s target, measured in row indices. It defaults to `i + 1`, suitable only when that is the true target horizon. A training row is eligible only when its label ends **strictly before** the validation or outer-test start minus `gap`. Thus touching endpoints are purged. Inner validation targets must also mature strictly before the outer test start minus `gap`; this prevents hyperparameter selection from seeing outer-period outcomes. Raw split boundaries and exclusive information cutoffs are in the output.
+Information-timing leakage is controlled through two explicit index arrays:
 
-`feature_available_indices[i]` defaults to `i`. A feature vector available after its observation row is excluded from training, validation and prediction. If a released feature is meant to be used later, the caller must align it to the later decision row explicitly. The method cannot detect a feature column already contaminated by a whole-sample transform or revised historical data.
+- `label_end[i]` marks the inclusive row index at which target `i` becomes fully known (defaulting to `i + 1`, which is valid only for single-step horizons). A training row is eligible only if its `label_end` falls **strictly before** the validation or outer-test start minus `gap`, purging touching endpoints automatically. Inner validation targets must likewise mature strictly before the outer-test start minus `gap` so hyperparameter selection never peeks at outer-period outcomes. Raw boundaries and exclusive information cutoffs are recorded in the response.
+- `feature_available_indices[i]` defaults to `i`. Any feature row whose availability index exceeds its observation row is excluded from training, validation, and prediction—callers intending to act on delayed releases must align them explicitly to the later decision row. Note that this check cannot detect feature columns already contaminated upstream by whole-sample normalization or unversioned historical revisions.
 
-Outer targets are scored only if `label_end[i] < len(features)`. Unmatured targets can receive predictions but do not enter the reported MSE, MAE or R-squared. `predictions` contains null before the first outer test and for unavailable feature rows. `evaluated_indices` lists exactly the scored observations. The last partial outer test is supported.
+Outer predictions are scored only where `label_end[i] < len(features)`: immature tail targets still receive predictions in `predictions` but are excluded from reported MSE, MAE, and R². `predictions` holds `null` prior to the first outer test and on unavailable feature rows, `evaluated_indices` lists the exact scored rows, and shorter final outer windows are supported cleanly.
 
-The default windows are 120 training observations, 30 outer test observations and three inner splits, with alphas `[0.01, 0.1, 1]`. Supply larger windows for larger feature sets or long label horizons. Limits include 16 features, 20 candidate alphas, 100 outer folds and an explicit operation budget. Limits are errors, not silent truncation.
+Defaults are `outer_train_size = 120`, `outer_test_size = 30`, three inner splits, and `ridge_alphas = [0.01, 0.1, 1]`. Hard limits cap requests at `16` features, `20` candidate alphas, `100` outer folds, and an explicit operation budget, failing loudly rather than truncating inputs. Because `nested_research` is purely a target-prediction protocol, it emits no Sharpe ratio or trading-profit claim: turning forecasts into an economic strategy requires defining an explicit forecast-to-position rule with publication timestamps and evaluating it through an execution simulator. Feature design, total experiments attempted, point-in-time universe construction, and cross-entity leakage remain separate research responsibilities. The simpler `walk_forward` SMA selector remains independent and never relabels in-sample training scores as inner validation.
 
-This is a target-prediction protocol. It reports no Sharpe, return or automatic trading-profit claim. To assess a forecast strategy, define the forecast-to-position rule and its publication timestamps, then pass the resulting targets to an execution simulation. Feature engineering, the full set of experiments attempted, point-in-time universe membership, cross-entity leakage and economic interpretation remain separate research controls. The existing `walk_forward` SMA selector remains a separate simpler model; this method does not relabel its training performance as inner validation.
+## `execution_backtest`: explicit shares, cash, and capacity constraints
 
-## `execution_backtest`: explicit shares, cash and executable capacity
+`execution_backtest` replays a long-only cash-and-share portfolio over `prices[bar][asset]`, share `volumes[bar][asset]`, and `target_weights[bar]`. Each entry in `target_weights` is either a long-only asset-weight vector (each weight in `[0, 1]`, summing to at most `1`) or `null` (indicating no new order rather than daily rebalancing). Shares may be fractional, cash cannot go negative, and all prices, corporate-action cashflows, and initial cash must share consistent currency and split conventions.
 
-The required arrays are `prices[bar][asset]`, `volumes[bar][asset]` in shares and `target_weights[bar]`. A target row is either an asset-weight vector or null. Null means no new order; it does not rebalance daily. Weights are long-only, each within `[0,1]`, and their sum cannot exceed one. Holdings are fractional shares and cash cannot be borrowed. All prices, cashflows and initial cash must use compatible currency and split conventions.
+A target published on bar `i` activates at `availability_indices[i] + execution_lag`, where availability defaults to `i` and `execution_lag` must be strictly positive (default `1`). Whenever a newer eligible target activates, it replaces any open unfilled orders. Upon activation, target weights translate into desired share counts using pre-trade equity and current supplied mid prices, and those desired share orders persist unchanged across bars until filled, split-adjusted, or superseded—cleanly separating multi-day partial fills from daily target-weight resets.
 
-Signals become eligible at `availability_indices[i] + execution_lag`, with default availability `i` and a strictly positive lag (default one). The latest published eligible target supersedes unfinished orders. At activation, target weights are converted to desired shares using current pre-trade equity and current supplied mid prices. Those share orders carry unchanged until filled, canceled by a newer target, or split-adjusted. This distinguishes a slowly executing order from daily target-weight rebalancing.
+Every bar after the initial row follows a deterministic five-step ledger cycle:
 
-For each bar after the initial row:
+1. Accrue `cash_return_per_period` on opening cash, apply any `split_ratios` to both held and desired shares, and credit `dividends` per post-split held share (representing the modeled cash-payment bar rather than an inferred exchange ex-date).
+2. Mark holdings at current supplied prices and activate any newly eligible target weights.
+3. Block fills whenever `tradable` is `false`, `quote_age > max_quote_age`, volume is zero, or price is zero. Missing prices are never forward-filled—supply an explicit mark together with `tradable = false` for halted assets. Stale supplied marks still value open holdings and are counted explicitly.
+4. Execute sells up to open sell orders, available shares, and `max_participation * volume`. Then scale all proposed buys together via a common bisection factor so total buy cost (including nonlinear impact) fits within available cash without favoring assets by column order.
+5. Record the cash, share, and equity ledger alongside open orders, returns, fills, and corporate-action events.
 
-1. Accrue `cash_return_per_period` on opening cash. Apply splits to held and desired shares. Pay the supplied `dividends` amount per post-split held share. The dividend row represents its modeled cash-payment bar, rather than an inferred exchange-calendar ex-date.
-2. Mark positions using supplied prices and activate newly published targets.
-3. Block fills for a false `tradable` mask, `quote_age > max_quote_age`, zero volume or zero price. No missing price is silently filled. Supply a valid mark plus the mask for an untradable asset. Stale supplied marks continue to value held positions and are counted.
-4. Sell up to the open order, available holdings and `max_participation * volume`. Then proportionally scale proposed buys together to available cash, including nonlinear trading costs. A common bisection scaling factor avoids consuming the buy budget in asset-column order.
-5. Save the cash/share/equity ledger, open orders, returns, fills and action events.
+For executed share quantity `q = |fill|`, bar price `P`, realized bar volume `V`, and caller-supplied fractional `daily_volatility` (`sigma`), per-fill trading costs are:
 
-For an absolute fill `q`, price `P`, realized bar volume `V` and supplied fractional `daily_volatility` sigma:
-
-```
+```text
 commission = q * P * commission_bps / 10000
 spread     = q * P * spread_bps / 20000
 impact     = q * P * impact_coefficient * sigma * sqrt(q / V)
 ```
 
-`spread_bps` is the full spread, so a single fill pays half. Cost is charged on actual executed shares rather than full desired weights. Spread and impact worsen a buy/sell effective price; commission is separate. Excessive costs that imply a nonpositive sell price are rejected. The coefficient and sigma are user inputs, not a fitted institutional transaction-cost model. The square-root size relationship is a practical phenomenological assumption whose coefficient and domain require instrument-specific validation.
+Because `spread_bps` quotes the full bid/ask spread, each one-way fill pays half; costs apply solely to actually executed shares rather than unexecuted target weights. Spread and market impact worsen effective execution price while commission is deducted separately, and excessive costs that imply a nonpositive effective sell price are rejected. Both `impact_coefficient` and `sigma` are declared caller assumptions rather than a fitted institutional transaction-cost model, so the phenomenological square-root impact rule requires instrument-specific calibration and stress testing.
 
-`price_basis="raw"` permits explicit `split_ratios` and `dividends` arrays. `price_basis="adjusted"` rejects either action array to prevent applying the same adjustment twice. First-row actions are disallowed because the simulation starts with cash. A zero-price total-loss delisting is absorbing. A later recovery or reinstatement requires a different explicit model; it is not fabricated here.
+Setting `price_basis = "raw"` enables explicit `split_ratios` and `dividends` arrays, whereas `price_basis = "adjusted"` rejects both arrays to prevent double-adjusting returns. Corporate actions on the initial bar are disallowed since the portfolio starts in cash. A zero-price delisting is treated as an absorbing total loss rather than fabricating recovery mechanics. Enabling `liquidate_final = true` submits zero target holdings on the final bar while still respecting liquidity and tradability constraints, reporting `terminal_liquidation_complete` honestly without forcing illegal fills or inventing liquidation charges.
 
-`liquidate_final=true` submits zero desired holdings on the final bar. This respects liquidity and fill masks; it may leave shares. `terminal_liquidation_complete` states the result. No implicit terminal liquidation cost or forced fill is inserted.
-
-Defaults are 10% participation, one basis point commission, five basis points full spread and impact coefficient 0.1 with 2% supplied daily volatility. These are hypothetical template parameters, not market observations or recommended estimates. This is a **daily-bar retrospective simulation**: its capacity uses realized bar volume, rather than a forecast of volume available to a live order. It has no permanent impact, queue priority, random fill probability, endogenous volume, short borrow, securities financing or limit-order book. Risk summaries inherit the specified `periods_per_year` (default 252) and confidence. Calibrate and stress costs, availability and capacity before economic interpretation.
+Template defaults (`10%` participation, `1` bps commission, `5` bps full spread, `0.1` impact coefficient, `2%` daily volatility, `periods_per_year = 252`) are illustrative placeholders, not market observations. Because capacity uses realized daily bar volume retrospectively, this simulator does not model permanent impact, limit-order-book queue priority, stochastic fills, endogenous volume response, short borrow, or financing costs.
 
 ## `portfolio_revalue`: full model repricing under explicit shocks
 
-Supply `positions=[{"model": ..., "params": {...}, "quantity": ...}]` and `scenarios=[{"name": ..., "shocks": {...}}]`. The supported model IDs are `pricing`, `heston`, `option_models`, `bond`, `swap` and `credit_survival`. Quantities multiply each model's own unit/notional valuation. Negative quantities are permitted. Nested instrument parameter names are validated against their model contracts; unknown models, position fields and shock names are errors.
+`portfolio_revalue` performs full instrument-level revaluation across `positions = [{"model": ..., "params": {...}, "quantity": ...}]` and `scenarios = [{"name": ..., "shocks": {...}}]`. Supported models are `pricing`, `heston`, `option_models`, `bond`, `swap`, and `credit_survival`. Quantities scale each model's unit or notional valuation (negative quantities represent short positions), nested instrument payloads are strictly validated against their native contracts, and unknown models, position keys, or shock names fail closed.
 
-The method values every position at baseline and again under each scenario. It returns per-position values/PnL and portfolio values/PnL; this is full repricing rather than a delta-gamma approximation. Relative PnL is null for a zero-net-value baseline. Heston numerical nonacceptance propagates through `converged`; no accepted value is silently substituted.
+Every position is priced at baseline and re-evaluated under every scenario to return per-position and portfolio-level values and P&L—true full revaluation rather than a Taylor-series delta-gamma approximation. Relative P&L returns `null` when baseline net portfolio value is zero, and any Heston numerical nonconvergence propagates directly into `converged` without substituting an unaccepted price.
 
-Supported scenario keys and their units:
-
-| Shock | Effect |
+| Shock key | Applied transformation |
 |---|---|
-| `spot_relative` | Multiply supplied equity spot or forward by `1 + shock`; must exceed -1. |
-| `rate_shift` | Add to continuously compounded flat equity/credit rates. Multiply supplied discount factors by `exp(-shift * time)`. Jointly shift swap projection curves. For forward options, shift discounting while the supplied forward is independently shocked. |
-| `volatility_shift` | Add to BSM/Black relative volatility or Bachelier absolute normal volatility, in that model's existing units. For Heston add to square roots of initial and long-run variances and square the results; leave volatility of variance unchanged. Negative resulting volatilities are rejected. |
-| `hazard_multiplier` | Multiply credit hazard rates by a nonnegative scalar. |
+| `spot_relative` | Multiplies equity spot or option forward by `1 + shock` (must exceed `-1`). |
+| `rate_shift` | Adds directly to flat continuous equity/credit rates, multiplies supplied discount factors by `exp(-shift * time)`, and shifts swap projection curves jointly. For forward options, shifts discounting while `spot_relative` shocks the supplied forward independently. |
+| `volatility_shift` | Adds to BSM/Black lognormal volatility or Bachelier normal volatility in that model's native units. For Heston, adds to `sqrt(initial_variance)` and `sqrt(theta)` and squares both while leaving `vol_of_vol` unchanged. Negative resulting volatilities are rejected. |
+| `hazard_multiplier` | Multiplies credit hazard rates by a nonnegative scalar. |
 
-Global spot/volatility shocks leave pure bond/swap/credit instruments unchanged; hazard multipliers leave non-credit models unchanged. This supports mixed portfolios without inventing exposure to irrelevant factors. All positions must already use the same currency. Scenarios are instantaneous; there is no time roll, FX translation, scenario probability, funding, collateral/netting, closeout or XVA. Repricing budget limits are 200 positions, 100 scenarios, 5,000 position-scenarios and 100 Heston instrument-valuations including baseline.
+Irrelevant shocks leave unaffected asset classes untouched—equity spot and volatility shocks leave pure bonds, swaps, and credit instruments invariant, while hazard multipliers do not alter non-credit models—allowing mixed-book stress tests without inventing spurious cross-exposures. All positions must already be denominated in a single currency, and scenarios represent instantaneous shifts with no time roll, FX conversion, scenario probabilities, funding, collateral/netting, closeout rules, or XVA. Resource caps limit requests to `200` positions, `100` scenarios, `5,000` position-scenario evaluations, and `100` total Heston valuations including baseline.
 
 ## Validation evidence
 
-`tests/test_protocol_models.py` contains 23 tests covering an independent one-feature ridge solution, collinear/constant features, candidate score aggregation and selection, train-only transforms, purged information endpoints, unavailable features, immature labels and future-data perturbations. Execution checks independently reconcile cash plus shares to equity, actual-fill costs, volume caps, partial-order cancellation/carry, asset-column symmetry, published signal lag, blocked fills, split/dividend cashflows, cash interest, total loss and incomplete terminal liquidation. Repricing checks use an independent BSM formula, explicit discounted bond cashflows, credit stress direction and offsetting positions.
+`tests/test_protocol_models.py` runs 23 automated checks against the native C++20 engine (with no Python numerical fallback):
 
-Run the normal suite after rebuilding the integrated engine:
+- **Nested research**: analytical one-feature ridge agreement, collinear and constant features, inner score aggregation and tie-breaking, training-only standardization, purged label endpoints, unavailable feature exclusion, immature target handling, and future-data perturbation invariance.
+- **Execution backtest**: independent cash-plus-shares equity reconciliation, fill-based cost accounting, participation caps, partial-fill carry and superseding cancellation, asset-column buy-scaling symmetry, signal publication lag, blocked/stale fills, split and dividend cashflows, cash interest, absorbing total loss, and incomplete terminal liquidation.
+- **Portfolio revaluation**: independent Black–Scholes verification, discounted bond cashflow repricing, credit-stress monotonicity, and offsetting long/short cancellation.
 
-```
+Run the suite after rebuilding `quantlab-core.exe`:
+
+```powershell
 python -m unittest discover -s tests -p test_protocol_models.py -v
 ```
 
-An optional `QUANTLAB_PROTOCOL_ENGINE` environment variable selects an isolated test executable for development. The tests exercise real C++ responses; there is no Python numerical fallback. Passing these checks establishes the tested numerical/accounting invariants, not live execution, calibrated transaction costs, real-time data entitlements or strategy profitability.
+During development, `QUANTLAB_PROTOCOL_ENGINE` can point the test harness at an isolated native binary. Passing these tests establishes numerical and accounting invariants rather than live execution fidelity, calibrated transaction costs, market-data entitlements, or strategy profitability.
 
-## Method references
+## References
 
-- [scikit-learn Ridge objective](https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.Ridge.html): the stated penalized least-squares objective. This implementation uses native C++ augmented QR and does not depend on scikit-learn.
-- [Preprocessing and data leakage](https://scikit-learn.org/stable/common_pitfalls.html): why fitting preprocessing only on training observations matters.
-- [Nested versus non-nested model selection](https://scikit-learn.org/0.22/auto_examples/model_selection/plot_nested_cross_validation_iris.html): inner selection and outer evaluation are distinct operations. Chronological label-end purging is an additional explicit rule in this implementation.
-- [CME discussion of liquidity and square-root impact](https://www.cmegroup.com/articles/2025/reassessing-liquidity-beyond-order-book-depth.hideRightRail.hideHeader.hideSubnav.hideFooter.hideAddThisExt.html): motivation and practical limits of size/volatility impact approximations. The formula above is a declared simulation assumption and is not claimed as a venue-certified execution rule.
-- [Deutsche Bank trading-cost-model paper](https://static.autobahn.db.com/microSite/docs/DBTradingCostModels-v1.1.pdf): background on normalized size, volatility and participation in transaction-cost modeling.
+- [scikit-learn Ridge objective](https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.Ridge.html): penalized least-squares objective (implemented natively in C++20 augmented QR without depending on scikit-learn).
+- [Preprocessing and data leakage](https://scikit-learn.org/stable/common_pitfalls.html): training-only preprocessing isolation.
+- [Nested versus non-nested model selection](https://scikit-learn.org/0.22/auto_examples/model_selection/plot_nested_cross_validation_iris.html): separation of inner hyperparameter selection from outer evaluation, extended here with explicit chronological label-end purging.
+- [CME discussion of liquidity and square-root impact](https://www.cmegroup.com/articles/2025/reassessing-liquidity-beyond-order-book-depth.hideRightRail.hideHeader.hideSubnav.hideFooter.hideAddThisExt.html): background and limitations of square-root participation impact approximations.
+- [Deutsche Bank trading-cost-model paper](https://static.autobahn.db.com/microSite/docs/DBTradingCostModels-v1.1.pdf): normalized trade size, volatility, and participation in transaction-cost modeling.

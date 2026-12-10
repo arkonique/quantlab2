@@ -1,12 +1,12 @@
 # Custom function nodes and user files
 
-Custom nodes convert functions in `.py` and `.cpp` files into typed nodes in the **Research** and **Listeners** node libraries. Importing or scanning inspects source AST/signatures without executing code; execution happens only when you run a graph or invoke `custom-node-run`.
+Custom nodes let you turn plain `.py` and `.cpp` functions into first-class typed nodes inside both the **Research** and **Listeners** workbenches. When you import or scan a file, QuantLab2 inspects its AST or C++ signature statically without executing a line of code; execution happens only when you run a graph, evaluate a deployed listener, or invoke `custom-node-run` from the terminal.
 
 ## 1. Add a custom node
 
-Open **Research**, expand **Code & Custom** in the node library, and choose **Import custom node** (`.py` / `.cpp`), or place files directly into `<UserData>\custom_nodes` and choose **Rescan folder**.
+Open **Research** (or **Listeners → Signal Studio**), expand **Code & Custom** in the node library, and click **Import custom node** to select a `.py` or `.cpp` file. Alternatively, save files directly into `<UserData>\custom_nodes` and click **Rescan folder**.
 
-Python example (two numeric inputs, one numeric output):
+Here is a minimal Python example taking two floats and returning a float:
 
 ```python
 def price_change(current: float, previous: float) -> float:
@@ -15,7 +15,7 @@ def price_change(current: float, previous: float) -> float:
     return current / previous - 1.0
 ```
 
-C++20 example (no `main()` required; QuantLab2 generates the JSON wrapper):
+Here is the equivalent native C++20 function (no `main()` required—QuantLab2 generates the JSON bridge automatically):
 
 ```cpp
 #include <stdexcept>
@@ -26,42 +26,42 @@ double price_change(double current, double previous) {
 }
 ```
 
-Type annotations map directly to typed ports (`float`, `int`, `bool`, `str`, `list`, `dict`, `"Dataset"`). Fixed tuple return annotations create separate named output ports. Limits: UTF-8 files up to 256 KiB, up to 64 files / 128 functions per folder, 32 inputs and 16 outputs per function.
+Type annotations map directly onto QuantLab2's color-coded socket types (`float`, `int`, `bool`, `str`, `list`, `dict`, `"Dataset"`), and fixed tuple return types automatically expand into separate named output ports. Imported files are bounded to UTF-8 text up to 256 KiB, with up to 64 files (128 functions) per folder and up to 32 inputs and 16 outputs per function.
 
 ## 2. Automatic Python-to-C++20 compilation
 
-When **Compile user Python to C++20** is enabled under **Setup → Compute Engine, GPU & C++20 Compiler** (enabled by default):
+When **Compile user Python to C++20** is enabled under **Setup → Compute Engine, GPU & C++20 Compiler** (on by default), QuantLab2 runs Python custom nodes through a three-tier pipeline:
 
-1. **Tier 1 (AST → C++20 + MSVC `/O2 /openmp /arch:AVX2`)**: Typed Python functions using scalars, `list[float]`, `list[int]`, `tuple[...]`, loops, comprehensions, and `math.*` transpile to standalone C++20, compile with MSVC `cl.exe`, and cache under `<UserData>\cache\compiled_nodes\`. Cached runs execute natively without recompiling.
-2. **Tier 2 (Optional Cython)**: If optional Cython was installed during setup, dynamic Python functions outside the static C++20 subset can compile as Cython C++ extensions.
-3. **Tier 3 (Bounded Python fallback)**: Dynamic Python code using arbitrary container libraries executes in bounded Python and records `execution_tier = "python_interpreted"` in the run receipt.
+1. **Tier 1 — Native C++20 (`AST → C++20 + MSVC /O2 /openmp /arch:AVX2`):** Typed functions using scalars, `list[float]`, `list[int]`, `tuple[...]`, loops, comprehensions, and `math.*` are transpiled to standalone C++20, compiled with MSVC `cl.exe`, and cached by content hash under `<UserData>\cache\compiled_nodes\`. Subsequent calls run natively without recompiling.
+2. **Tier 2 — Optional Cython:** If you opted into Cython during installation, dynamic Python functions outside the static C++20 subset can compile into native Cython extensions.
+3. **Tier 3 — Bounded Python fallback:** Dynamic scripts that rely on broader Python container libraries execute in bounded Python and record `execution_tier = "python_interpreted"` inside the run receipt.
 
-User-authored `.cpp` files always compile and execute directly as C++20.
+Hand-written `.cpp` files always compile and run directly as native C++20.
 
-## 3. Connect saved datasets
+## 3. Connect saved datasets and listeners
 
-Annotate a parameter with `"Dataset"` to wire a **Saved dataset** output directly into the node:
+Annotate a parameter with `"Dataset"` to wire any **Saved dataset** or upstream table directly into your custom node:
 
 ```python
 def observation_count(data: "Dataset") -> int:
     return len(data["records"])
 ```
 
-At runtime the function receives only the selected dataset's `id`, `records`, `raw`, `records_hash`, and `raw_hash`—never provider keys or `.env`. Use **Publish output** to store a returned table as a new dataset; unknown historical publication clocks remain unknown by default.
+At runtime the node receives only the connected dataset's `id`, `records`, `raw`, `records_hash`, and `raw_hash`—never your API keys or `.env` file. Enable **Publish output** to save a returned table as a new immutable dataset (unknown historical publication timestamps remain unknown by default). Numeric, boolean, or series outputs from custom nodes can also wire directly into **Metric Notification** or **Signal Notification (Bullish / Bearish / Hold)** nodes inside **Listeners**.
 
 ## 4. Isolated execution and reproducibility
 
-Containerized custom-function runs use the offline Linux **research runtime** (Docker running Linux containers; no network access, read-only inputs, bounded CPU/memory/time, no silent host fallback). Build the image once per workspace:
+Containerized custom-node executions run inside the offline Linux **research runtime** (requiring an existing local Docker Linux engine: no network access, read-only inputs, bounded CPU/memory/runtime, and no silent fallback to host execution). Build the runtime image once per workspace:
 
 ```powershell
 python -m quantlab --home "D:\QuantLab2 user files" research-runtime --build
 ```
 
-Every node placed on a canvas pins its source, signature, and hashes. Editing a file and rescanning updates the library entry without mutating existing saved graph revisions. Run receipts store the generated wrapper, input hashes, runtime identity, and output artifacts for exact replay.
+Every custom node dropped onto a canvas pins its exact source bytes, signature, and content hash. Editing the source file and rescanning updates the node library entry for future graphs without mutating existing saved graph revisions, and every run receipt records the generated wrapper, input hashes, runtime identity, and output artifacts for exact replay.
 
 ## 5. User data folder behavior
 
-The installer writes user data to your chosen **User content** directory (default `%LOCALAPPDATA%\QuantLab2\state`), keeping `registry.sqlite3`, `blobs/`, `custom_nodes/`, `workflows/`, `listeners/`, `saves/`, `config/`, `cache/`, and optional `.env` separate from versioned installs. Desktop (`QuantLab2.exe`), Listener (`quantlab-listener.exe`), and Terminal share this directory. Pass global `--home` on the CLI to target another directory without moving files.
+The Windows installer places your workspace in the **User content** directory you choose (default `%LOCALAPPDATA%\QuantLab2\state`), keeping `registry.sqlite3`, `blobs/`, `custom_nodes/`, `workflows/`, `listeners/`, `saves/`, `config/`, `cache/`, and any local `.env` separate from versioned application binaries. Desktop (`QuantLab2.exe`), the background Listener daemon (`quantlab-listener.exe`), and **QuantLab2 Terminal** all share this location, and you can target another directory for a single command by passing global `--home`.
 
 ## 6. CLI and SDK
 
@@ -72,4 +72,4 @@ python -m quantlab --home "D:\QuantLab2 user files" custom-node-run .\request.js
 python -m quantlab --home "D:\QuantLab2 user files" custom-node-result SAVED_RUN_ID
 ```
 
-The local (`LocalClient`) and HTTP (`APIClient`) SDKs expose `custom_nodes`, `import_custom_node`, `run_custom_node`, and `custom_node_result`.
+Both `LocalClient` and `APIClient` expose matching methods: `custom_nodes()`, `import_custom_node()`, `run_custom_node()`, and `custom_node_result()`.

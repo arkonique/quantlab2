@@ -1,27 +1,26 @@
-# Setup wizard and API configuration
+# Setup Wizard, Installation, and API Configuration
 
-Run `Install-QuantLab2.ps1` beside a portable release ZIP, or use the Windows
-setup executable. Choose an installation folder and a separate state folder.
-Python 3.12 or later must already be installed. The default solver option
-installs the pinned NumPy/SciPy wheels into the application's own virtual
-environment. Existing Python packages and older application versions stay intact.
-The installer can import an API config before opening the dashboard. The native
-Windows C++ desktop host embeds WebView2 in its own window. Microsoft's Evergreen
-WebView2 Runtime must be installed; the app identifies a missing runtime and
-provides the official installation link. Web and terminal launchers remain
-available. Closing the desktop stops only its own local backend process tree.
+Install QuantLab2 on 64-bit Windows by running `QuantLab2-2.11.1-setup.exe` or placing `Install-QuantLab2.ps1` alongside a portable release ZIP. Choose an application install folder and a separate **User Data Folder** (`state`, defaulting to `%LOCALAPPDATA%\QuantLab2\state`). 64-bit Python 3.12 or later must already be installed; the installer checks for MSVC C++20 Build Tools and Microsoft's Evergreen WebView2 Runtime (showing the official download link if WebView2 is absent), provisions the bundled native C++20 runtime DLLs (`opencv_world4120.dll`, `lib_lightgbm.dll`, `onnxruntime.dll`, and Visual C++ Redistributable), and installs the pinned HiGHS/SciPy/NumPy solver wheels required by `cvar_optimize` and `convex_calibrate` into QuantLab2's isolated virtual environment without altering system Python packages or overwriting previous versioned installs.
 
-Without a config, the dashboard opens **Sources → Keys → Review** on first run.
-Select the sources you want, enter their keys (including free keys), and save.
-Optional free keys are offered too. Providers without API support appear disabled.
-Reopen this flow through **Setup → Setup wizard**. Blank saved-key fields keep
-the existing value. Choosing fewer sources does not remove existing connections.
-Session sign-ins follow setup; IBKR and declared custom browser logins still
-require an interactive sign-in when their session is unavailable.
+During setup you can also configure your hardware compute budget (CPU OpenMP threads, memory limit, and DirectCompute GPU mode/adapter), optionally install Cython or the managed IBKR Client Portal Gateway (unchecked by default), optionally import an API config before first launch, and decide whether **QuantLab2 Listener Engine (`quantlab-listener.exe`)** should start automatically at Windows sign-in so native WinRT **Metric** and **Signal** notifications (`QuantLab2.Desktop`) run even when the desktop window is closed. The native desktop host (`QuantLab2.exe`) embeds WebView2 in its own window and shuts down only its own local backend process tree on exit, while terminal (`.\Start-QuantLab2.ps1 -Terminal`) and web launchers remain available.
 
-## JSON format
+## First-run wizard and the Setup view
 
-[Complete example](../examples/api-config.example.json):
+If no API configuration was imported during installation, the first launch opens **Data source setup** (**Choose data sources → Keys and connection settings → Review setup**). Select the working sources you want from the 140-entry catalog (unimplemented original-plan provider names are omitted from working **Sources** and setup choices; see [SOURCE_IMPLEMENTATION_AUDIT.md](SOURCE_IMPLEMENTATION_AUDIT.md)), supply required or optional free keys, and save.
+
+You can reopen this workflow anytime from **Setup → Setup wizard**, or manage every workstation setting directly in **Setup**:
+
+- **Compute Engine, GPU & C++20 Compiler:** adjust OpenMP threads, maximum memory budget, DirectCompute GPU mode/device, automatic Python-to-C++20 node compilation, and run the built-in GPU vs. CPU Monte Carlo benchmark.
+- **Signal Listener Engine & Windows Startup:** start or stop `quantlab-listener.exe` and toggle automatic startup at Windows sign-in (also accessible under **Listeners → Service & History**).
+- **IBKR:** toggle **Use IBKR** without erasing saved port or certificate-pin settings ([IBKR.md](IBKR.md)).
+- **Traffic feeds:** add optional state/provincial roadway API keys incrementally ([TRAFFIC_SETUP.md](TRAFFIC_SETUP.md)).
+- **Provider keys and settings & Saved connections:** configure individual connections or check saved vault entries. Leaving a masked key field blank preserves the existing secret, and deselecting sources in the wizard never deletes saved connections.
+
+After saving connections, **Connection checks** surfaces any interactive sign-ins needed for enabled sources such as IBKR or browser-authenticated custom feeds ([SESSION_START.md](SESSION_START.md)).
+
+## API config JSON format
+
+See the [complete example](../examples/api-config.example.json):
 
 ```json
 {
@@ -40,23 +39,13 @@ require an interactive sign-in when their session is unavailable.
 }
 ```
 
-Use source IDs and credential field names from `python -m quantlab catalog`.
-Each credential is either a literal string or an explicit `{"env":"NAME"}`
-reference. Prefer references so the config does not duplicate keys. An optional
-`session_auth` object uses the [session setup format](SESSION_START.md).
-The entitlement declaration records your intended permitted use; it does not
-grant provider rights or accept provider terms on your behalf.
+Use exact `source_id` values and credential field names from `python -m quantlab catalog`. Each credential accepts either a literal string or an `{"env": "NAME"}` reference; prefer environment references so secrets stay out of the JSON file. An optional `session_auth` block follows the structure documented in [SESSION_START.md](SESSION_START.md). The `entitlement` block records your intended permitted usage locally—it neither grants provider rights nor accepts vendor terms on your behalf.
 
-The environment file contains plain `NAME=value` lines, with optional matching
-single/double quotes, `export ` prefixes, blank lines and whole-line comments.
-No shell expansion or executable code runs. Duplicate names and missing referenced
-values reject the import. Inline comments are treated as part of a value.
+Referenced `.env` files accept plain `NAME=value` entries with optional matching single or double quotes, optional `export ` prefixes, blank lines, and whole-line `#` comments. No shell expansion or code execution occurs, inline `#` characters remain part of the value, and duplicate variable names or unresolved references cause the import to fail cleanly.
 
-## Import
+## Importing an API config
 
-In **Setup wizard → Import API config**, choose the JSON and, when it contains
-environment references, explicitly choose its `.env` file. Then select **Import
-and save config**. The browser never reads a server-side file based on `env_file`.
+In the desktop app, open **Setup → Setup wizard**, expand **Import API config**, select your JSON file (and explicitly pick the companion `.env` file when environment references are used), and click **Import and save config**. For security, the web UI never reads arbitrary server-side paths from `env_file` automatically.
 
 From the terminal:
 
@@ -65,26 +54,17 @@ python -m quantlab setup --config .\QuantLab2.api-config.json --dry-run
 python -m quantlab setup --config .\QuantLab2.api-config.json
 ```
 
-The terminal and installer resolve `env_file` relative to the JSON file's folder.
-The explicit file overrides same-named process environment variables. Omit
-`env_file` to use process variables alone. The dry run validates without saving
-credentials or contacting providers. Import also makes no provider data requests.
+Both the CLI and the installer resolve `env_file` relative to the JSON file's directory, with values in that `.env` file overriding matching process environment variables (omit `env_file` to read process environment variables directly). `--dry-run` validates schemas and references without writing to the vault or contacting providers, and full import makes no remote provider requests either.
 
-All sources and fields are validated before saving begins. A storage failure
-during saving reports the saved subset and leaves setup incomplete for a retry.
-No connection is deleted. Keys enter the local credential vault and are omitted
-from responses and installer logs. The import config sets up connections; it does
-not transfer research datasets or bypass login/MFA.
+Every source and credential field is validated before any write occurs. If local vault storage fails mid-save, QuantLab2 reports which subset succeeded and leaves setup incomplete for retry without deleting existing connections. Saved secrets reside in the local encrypted credential vault and are scrubbed from API responses and installer logs. Keep your personal `QuantLab2.api-config.json` and private `.env` outside release artifacts and copy both together when migrating workstations; importing a config sets up connections only—it does not copy datasets or bypass interactive MFA. To initialize a local-only workspace with no configured providers (preserving any prior connections), use `"sources": []` with `"local_only": true`.
 
-Your personal `QuantLab2.api-config.json` is kept outside release payloads.
-Keep it beside your private `.env` when moving it to another installation.
-For a deliberate setup with no providers, use `"sources":[]` and
-`"local_only":true`; existing connections remain saved.
+## Installer switches
 
-## Installation controls
+`Install-QuantLab2.ps1` supports unattended and scripted installs without administrator privileges or global PowerShell execution-policy changes:
 
-The PowerShell installer supports `-Quiet`, `-NoLaunch`, `-NoShortcuts`,
-`-SkipSolver`, `-InstallRoot`, `-StateDirectory`, `-ApiConfig`, `-Archive` and
-`-Python`. The setup executable and desktop host are unsigned. No administrator access or global
-execution-policy change is required. Data is retained independently of versioned
-application files; choosing an existing state folder reuses that workspace.
+- **Execution & shortcuts:** `-Quiet`, `-NoLaunch`, `-NoShortcuts`, `-NoStartMenu`, `-NoDesktopShortcut`
+- **Paths & archive:** `-InstallRoot`, `-StateDirectory`, `-ApiConfig`, `-Archive`, `-Python`
+- **Compute & optional runtimes:** `-CpuThreads`, `-MaxMemoryMB`, `-GpuMode` (`auto` | `gpu` | `cpu_only`), `-GpuDevice`, `-SkipSolver`, `-InstallCython`
+- **IBKR & Listener startup:** `-InstallIBKR`, `-SkipIBKR`, `-ListenerAutostart`, `-NoListenerAutostart`
+
+The underlying helper (`scripts/install_user.py`) exposes matching flags including `--ibkr` (`install` | `disabled` | `keep`) and `--listener-autostart` (`enable` | `disable` | `keep`). Both the setup executable and `QuantLab2.exe` are currently unsigned. Because your state folder (`saves`, `cache`, `workflows`, `custom_nodes`, `listeners`, `config`, `exports`, `blobs`, `engines`) stays separate from versioned application directories, pointing an upgrade at your existing state folder preserves all research projects, credentials, and listeners automatically.

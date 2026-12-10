@@ -1,30 +1,26 @@
-# Historical instrument data: accepted capability limits
+# Historical Instrument Data: Accepted Capability Limits
 
-Status updated December 6, 2026 by user decision: **accepted reduced capability; removed from the open development gaps.** The existing historical-data workflow is supported within the bounds below. Complete market-wide identity, corporate-action outcomes and original publication vintages are outside the current product scope. Optional licensed data can expand coverage. No purchase is required to continue development.
+On **December 6, 2026**, QuantLab2's historical US instrument-master scope was formally finalized as an **accepted reduced capability** and closed as an open development gap. Within the bounds documented below, the built-in listing, reconciliation, and coverage-gate workflow is fully supported; establishing a complete survivorship-free US security master with universal permanent identifiers, verified terminal delisting payoffs, and original historical publication vintages lies outside the free default product scope. Optional user-licensed datasets (such as Sharadar) can expand coverage, though no paid subscription is required to use QuantLab2.
 
 ## Supported dates and scope
 
-There is no single historical date cutoff for every numerical model. Pricing,
-risk and simulation methods operate on their declared inputs; usable history
-depends on the specific source, dataset and verified identity/event evidence.
+No single historical cutoff governs every model in QuantLab2. Pricing, risk, backtesting, and simulation methods in the native C++20 engine operate on their declared inputs, so usable history depends on each dataset's source coverage and verified identity or event evidence.
 
 | Capability | Current bound |
 | --- | --- |
-| Built-in Alpha Vantage historical listing queries | Requested dates **after January 1, 2010**, up to the receipt/current UTC date. This is a listing endpoint boundary, not a price-history or model boundary. |
-| Paired listing snapshots validated in this installation | **December 31, 2019; June 8 and 9, 2022; October 27, 2022; November 9, 2022; December 4, 2026.** Both active/delisted sides exist for each date. This is six exact dates, not continuous coverage between the earliest and latest. |
-| Latest validated listing date in the retained evidence | **December 4, 2026.** This is a saved validation snapshot, not a permanent platform end date. |
-| Reviewed Meta Class A alias evidence | FB from **January 1, 2013 to June 9, 2022**; META from **June 9, 2022 to January 1, 2024**. Intervals are start-inclusive/end-exclusive and retrospective. Other dates require additional evidence. |
-| Other price/fundamental histories | Source- and dataset-specific; inspect stored timestamps and provider coverage. The listing date bounds do not establish available price history. |
-| Imported historical data | Supported when the relevant import/model contracts and evidence checks pass. The listing adapter's 2010 boundary does not impose a global cutoff on imported data. |
-| Unsupported claims | A complete survivorship-free US universe/return history, universal permanent identity, all terminal outcomes, and original-vintage historical knowledge. |
+| Built-in Alpha Vantage historical listing queries | Requested dates **after January 1, 2010**, up to the receipt or current UTC date. This applies to the listing endpoint only, not to prices or numerical models. |
+| Paired listing snapshots validated in this installation | **December 31, 2019; June 8 and 9, 2022; October 27, 2022; November 9, 2022; December 4, 2026.** Both active and delisted files exist for each date—six exact anchor dates rather than continuous daily coverage between them. |
+| Latest validated listing date in retained evidence | **December 4, 2026** (a saved validation snapshot, not a hard platform end date). |
+| Reviewed Meta Class A alias evidence | `FB` from **January 1, 2013 to June 9, 2022**; `META` from **June 9, 2022 to January 1, 2024** (start-inclusive, end-exclusive, retrospective). Other intervals require additional source evidence. |
+| Other price and fundamental histories | Source- and dataset-specific; verify stored timestamps and vendor coverage directly rather than inferring availability from listing bounds. |
+| Imported historical data | Supported whenever the relevant import schema, model contract, and evidence checks pass; the Alpha Vantage 2010 listing floor does not restrict imported datasets. |
+| Out-of-scope claims | A complete survivorship-free US universe/return history, universal permanent security identity, verified terminal outcomes for every exit, and original-vintage historical knowledge. |
 
-Existing quarantine, receipt-cutoff and coverage checks remain active. An
-unsupported complete-universe request can still return a blocked result; that
-enforces the accepted capability boundary and does not reopen a development gap.
+Quarantine, receipt-cutoff, and coverage-gate enforcement remain active. When a workflow asks for complete-universe certification without complete underlying evidence, returning a blocked status enforces this boundary rather than signaling a bug.
 
-## Completed free-data work
+## Completed free-data reconciliation
 
-All twelve requested Alpha Vantage date/status queries now have valid saved CSV. The seven earlier JSON failures were recovered with seven paced requests. Rejected bodies remain archived. Every tested date has both exact-date sides.
+All twelve requested Alpha Vantage active/delisted listing queries have valid archived CSV payloads after seven paced requests recovered earlier JSON rate-limit responses (with the rejected payloads preserved in the archive). Every validated anchor date includes both active and delisted rosters:
 
 | Query date | Active episodes | Delisted episodes | Quarantined observations |
 | --- | ---: | ---: | ---: |
@@ -35,37 +31,39 @@ All twelve requested Alpha Vantage date/status queries now have valid saved CSV.
 | 2022-11-09 | 10,759 | 5,989 | 821 |
 | 2026-12-04 | 14,174 | 9,209 | 870 |
 
-Counts are source episodes/observations, not certified unique securities. More conflicting history increases quarantine; earlier saved views retain their original frozen inputs and reproduce exactly. Six date pairs do not establish continuous coverage of every intervening date. [Query and view evidence](evidence/security-master-validation.json).
+These figures count source listing episodes and observations rather than certified unique securities. As additional conflicting history enters the store, quarantine counts rise naturally while previously saved views keep their frozen inputs and reproduce identically. Six paired dates do not establish continuous membership across intervening trading days; see [query and view evidence](evidence/security-master-validation.json).
 
-Three full official documents were archived locally: Nasdaq's FB-to-META notice, Meta's 2023 annual report describing FB use since its 2012 IPO, and the NYSE Form 25 notice for Twitter. Six reviewed assertions retain two bounded alias intervals, a symbol-change boundary, cash-merger terms, trading suspension and legal delisting. Claims bind explicit local issuer/security IDs, provider listing IDs, source hashes, review identity and receipt timestamps. The identified implementation review is not independent external approval.
+Three complete official documents were archived locally to anchor concrete reconciliation cases: Nasdaq's `FB`-to-`META` symbol-change notice, Meta's 2023 annual report confirming `FB` trading history from its 2012 IPO, and the NYSE Form 25 notice for Twitter. Six reviewed assertions capture two bounded alias intervals, a symbol-change boundary, cash-merger terms, trading suspension, and legal delisting, binding local issuer/security IDs, provider listing IDs, content hashes, reviewer identity, and receipt timestamps (internal implementation review, not independent external audit).
 
-Real-data checks resolve provider META to economic alias FB in 2019 and on June 8, 2022, and to META on June 9. Today's unrelated FB ETF is not joined to Meta. Sprint and SentinelOne are not joined through S. Twitter's USD54.20 merger terms on October 27, suspension on October 28 and legal removal on November 8 remain separate. No confirmed payment or terminal return is invented. [Reconciliation and archived replay](evidence/official-reconciliation.json).
+Against real archived data, reconciliation resolves vendor `META` to economic alias `FB` on December 31, 2019 and June 8, 2022, switching to `META` on June 9, 2022 without conflating Meta with today's unrelated `FB` ETF. Similarly, Sprint and SentinelOne remain distinct despite reusing ticker `S`, and Twitter's USD 54.20 merger terms (October 27), trading suspension (October 28), and legal removal (November 8) remain separate events without fabricating confirmed cash settlement or terminal return figures; see [reconciliation and archived replay](evidence/official-reconciliation.json).
 
 ## Implemented software controls
 
-Terminal, SDK, authenticated HTTP and Instrument history support:
+Across the terminal CLI, Python SDK, authenticated HTTP API, and desktop **Tools → Securities** workbench, QuantLab2 supports:
 
-- Listing ingestion, explicit quarantine and exact-date view paging.
-- Event-evidence JSON imports, claim-bound reviews, correction lineage and conflict quarantine; issuer CIKs stay separate from individual securities.
-- Reviewed alias overlays through explicit listing IDs. Provider values remain intact, unknown aliases unresolved and trading eligibility separate.
-- A finite-scope master import/coverage gate checking identity, reference roster, aliases, actions, lifecycle, terminal outcomes and original vintages separately.
-- Immutable evidence and frozen-policy/archived-engine replay. Imports cannot promote their own verification registry into trusted policy.
-- Optional bring-your-own-key Sharadar master/actions/stock/fund adapters, tested with offline fixtures. Licensed live access remains unvalidated.
+- Listing ingestion with explicit conflict quarantine and paged exact-date views.
+- Event-evidence JSON imports with claim-bound reviews, correction lineage, and conflict quarantine while keeping issuer CIKs separate from individual share-class securities.
+- Reviewed alias overlays keyed to explicit listing IDs, leaving raw provider fields intact, unknown aliases unresolved, and trading eligibility separate.
+- A finite-scope master import and coverage gate that independently verifies security identity, reference rosters, aliases, corporate actions, lifecycle events, terminal outcomes, and original publication vintages.
+- Immutable evidence receipts and frozen-policy/archived-engine replay, ensuring imported payloads cannot promote their own verification registry into trusted host policy.
+- Optional bring-your-own-key Sharadar adapters (`sharadar_tickers`, `sharadar_actions`, `sharadar_stocks`, `sharadar_funds`), verified with offline unit fixtures while live licensed validation remains user-side.
 
-The actual official-event bundle correctly remains **blocked** at the coverage gate: it lacks a complete master/reference roster, full alias/lifecycle coverage, confirmed cash outcomes and original-vintage evidence. [Exact blockers and successful replay](evidence/official-coverage.json).
+Consistent with these rules, the free official-event bundle remains **blocked** at the coverage gate because it lacks a complete master/reference roster, full alias and lifecycle coverage, confirmed cash outcomes, and original-vintage records; see [exact blockers and successful replay](evidence/official-coverage.json).
 
 ## Optional expansion beyond the accepted scope
 
-Alpha Vantage documents dated listing queries after January 1, 2010, but does not establish all permanent issue IDs, historical aliases, action cashflows or original vintages. SEC filings and selected Nasdaq notices reconcile specific cases; they do not supply a complete ready-made issue history or economic outcome for every delisted security. Missing outcomes cannot become zero or the last observed price. Quarantining unknown records does not certify their absence.
+Alpha Vantage's dated listing endpoint extends back past January 1, 2010 but does not supply universal permanent issue IDs, complete alias ledgers, corporate-action cashflows, or original publication vintages. Targeted SEC filings and Nasdaq notices reconcile individual securities accurately, yet they do not assemble an all-US delisting return history, and quarantining ambiguous rows does not prove missing outcomes are zero or equal to the last traded price.
 
-Expanding these capabilities requires authorized source data and qualified evidence covering the chosen research universe and period. A finite documented scope can pass when every required component is supplied; it never implies global completeness. No paid package reviewed was proven to guarantee every terminal outcome or original historical vintage by itself. These upgrades are optional, rather than open completion blockers. [Primary-source audit and access paths](HISTORICAL_SOURCE_AUDIT.md).
+Closing those gaps for a chosen research universe and date span requires authorized third-party data and matching evidence covering every gate requirement. A bounded, well-documented universe can pass the coverage gate when all required evidence is supplied without implying global market completeness, and none of the commercial packages reviewed in [HISTORICAL_SOURCE_AUDIT.md](HISTORICAL_SOURCE_AUDIT.md) guarantees every terminal outcome or original historical vintage out of the box.
 
-## Validation and use
+## Historical milestone validation and CLI usage
 
-409 regression tests passed with Docker isolation enabled. All 6,901 independent numerical comparisons passed against the rebuilt C++ executable. Dashboard checks verified all six observed pairs, the actual FB alias overlay, evidence replay and blocked coverage. Native file-picker automation timed out; that upload step is not claimed verified. Authenticated HTTP JSON import and terminal import/replay passed their tests.
+During the December 2026 milestone that locked in these boundaries, 409 regression tests passed with Docker isolation enabled alongside 6,901 independent numerical comparisons against that release's C++ engine binary. Desktop checks confirmed all six observed listing pairs, the live `FB`/`META` alias overlay, archived evidence replay, and blocked coverage status; automated native OS file-picker interaction timed out and was explicitly left unverified, while authenticated HTTP JSON import and terminal import/replay passed.
+
+To replay saved evidence offline or inspect and certify local history bundles:
 
 ```powershell
-# Saved evidence only: no provider requests.
+# Saved evidence only — makes zero provider network requests.
 python scripts/validate_security_master.py --max-requests 0
 python scripts/collect_official_history.py
 python scripts/reconcile_official_history.py
@@ -78,4 +76,4 @@ python -m quantlab history-report REPORT_ID --section blockers
 python -m quantlab reproduce-history REPORT_ID
 ```
 
-See [events](SECURITY_EVENTS.md), [coverage/import](COVERAGE_GATE.md) and [optional Sharadar setup](SHARADAR.md). Local credentials, downloaded raw documents, registry and books are excluded from releases.
+Related guides: [SECURITY_EVENTS.md](SECURITY_EVENTS.md), [COVERAGE_GATE.md](COVERAGE_GATE.md), and [SHARADAR.md](SHARADAR.md). Local credentials, downloaded raw documents, registries, and books are excluded from release archives.

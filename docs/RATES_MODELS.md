@@ -1,196 +1,91 @@
-# Rates, fixed income, and volatility methods
+# Rates, Fixed Income, and Volatility Methods
 
-The original methods in `core/rates_models.hpp` remain supported. Release 0.5
-adds dated coupon and multicurve engines in `core/overnight_models.hpp` and
-`core/multicurve_models.hpp`, with date/source preparation in Python. Numerical
-valuation, bootstrap and quote-refit risk execute C++20. Values are conditional
-model valuations; missing trade conventions, market quotes and fixings remain
-explicit requirements.
-Decimal rates are fractions; one basis point is `0.0001`.
+QuantLab2's fixed-income and rates analytics execute in the native C++20 compute engine (`quantlab-core.exe`), spanning the legacy explicit-time contracts in `core/rates_models.hpp` alongside the dated overnight, multi-curve, and published-curve engines in `core/overnight_models.hpp` and `core/multicurve_models.hpp`. Schedule construction, holiday calendars, and market-data lineage live in Python, while numerical valuation, bootstrapping, curve rolling, and quote-refit risk run in C++20. All outputs are conditional model valuations whose required trade conventions, quotes, and fixings remain explicit inputs. Rates and spreads are expressed as annualized decimal fractions (one basis point equals `0.0001`).
 
-## Dated multicurve rates in 0.5
+## Dated Multi-Curve and Published-Curve Methods
 
 | Method | Delivered contract |
 |---|---|
-| `overnight_coupon` | Known/future daily observations, ACT/360 rate/application weights, explicit observation- or interest-period weighting and simple spread outside compounding |
-| `multicurve_swap` | Dated fixed/term/overnight legs, separate discount/projection curves, fixing cutoffs, actual payment dates and separate zero-curve sensitivities |
-| `multicurve_bootstrap` | Deposit, zero and scheduled OIS/term/basis quotes; discount curve first, then ordered projection groups, with full quote repricing gates |
-| `multicurve_quote_risk` | Quote-by-quote and parallel bumps with complete dependent-curve refits; known fixings remain unchanged |
+| `overnight_coupon` | Realized and projected daily overnight observations, currency-specific rate/application weights (ACT/360 or ACT/365F), explicit observation- or interest-period scaling, and simple spreads outside compounding |
+| `multicurve_swap` | Dated fixed, term-floating, and overnight legs, separate discount and projection curves, fixing cutoffs, actual payment dates, and separate continuous zero-curve sensitivities |
+| `multicurve_bootstrap` | Ordered deposit, zero, and scheduled OIS/term/basis calibration—solving the discount curve first, then ordered projection groups with full quote repricing gates |
+| `multicurve_quote_risk` | Per-quote and parallel quote bumps with complete dependent-curve refits while keeping realized fixings frozen |
+| `published_rates_curve` | Full-resolution C++20 loading, zero-to-discount conversion, log-linear interpolation, and frozen-date rolling for published clearing or vendor curves |
 
-The date builder supplies explicit calendars, accrual/payment schedules, stubs,
-lookback, observation shift, lockout and payment-lag anchor choices. Curve time
-uses an explicit valuation date; fixing/quote availability uses a separate
-knowledge instant. Missing or late required observations reject valuation.
-Future plain coupons alone can use exact telescopic forecast compression;
-payment lag still discounts at the actual payment date. Additional legal
-conventions, cross-currency instruments and XVA are outside this defined USD scope.
+The dated schedule builder handles explicit business calendars across all eight supported single-currency profiles (USD, CAD, EUR, GBP, JPY, CHF, AUD, and NZD), adjusted accrual boundaries, stubs, lookbacks, observation shifts, lockouts, and payment-lag anchors. Curve time is anchored to a declared model valuation date while fixing and quote availability are enforced against a separate UTC knowledge cutoff, rejecting any missing or late required observation. Only strictly future plain overnight coupons may use exact telescopic compression, and payment lags always discount at the actual payment date. Cross-currency swaps, XVA, and universal ISDA legal certification remain outside single-currency rates scope.
 
-Free Eris SOFR model curves/cashflows and official NYFed fixings/index are bound
-through the CLI, SDK, authenticated API and **Rates & conventions** dashboard,
-with archived source/convention/executable replay. Own typed term-fixing imports
-must declare index, tenor, source and availability semantics. Custom REST setup
-supports masked credentials for authorized providers. A receipt timestamp does
-not establish original historical publication, and a rolled frozen EOD curve is
-labelled as such.
+Public curves and official fixings—including Eris USD SOFR bundles, Eurex and Bank of England grids, the personal-use Atlantis CAD model curve, and central-bank overnight series—can be bound through the **Rates** workspace, visual **Research** canvas, CLI, Python SDK, and authenticated HTTP API, with full archived replay of source bytes, convention metadata, and engine inputs. Typed custom fixing imports must declare index, tenor, source identity, and availability semantics, and authorized REST feeds use masked credentials in **Setup**. Receipt timestamps never assert original historical publication times, and rolled frozen EOD curves remain explicitly labelled.
 
-Read [full numerical contracts](MULTICURVE_RATES.md),
-[setup and workflows](RATES_WORKFLOW.md), [validation](RATES_VALIDATION.md), and
-the [multicurve pipeline](../examples/multicurve_pipeline.json). The sections
-below describe the narrower original contracts, which do not gain implicit
-dated behavior.
+For full schemas and operational details, see [MULTICURVE_RATES.md](MULTICURVE_RATES.md), [CURRENCY_RATES.md](CURRENCY_RATES.md), [PUBLISHED_CURVES.md](PUBLISHED_CURVES.md), [RATES_WORKFLOW.md](RATES_WORKFLOW.md), [RATES_VALIDATION.md](RATES_VALIDATION.md), and the [multicurve pipeline example](../examples/multicurve_pipeline.json). The sections below describe the narrower legacy explicit-time contracts in `core/rates_models.hpp`, which retain their exact original schemas without gaining implicit dated behavior.
 
-## Yield-curve bootstrap: `rates_curve`
+## Yield-Curve Bootstrap (`rates_curve`)
 
-Inputs:
+`rates_curve` performs a spot-start, single-curve deposit and par-swap bootstrap using explicit year fractions:
 
-- `deposits`: objects with `maturity`, `rate`, and optional `accrual` (defaults to
-  maturity for a spot-start deposit).
-- `swaps`: objects with `maturity`, `rate`, `payment_times`, and `accruals`.
+- `deposits`: objects containing `maturity`, `rate`, and optional `accrual` (defaulting to `maturity` for a spot-start deposit).
+- `swaps`: objects containing `maturity`, `rate`, `payment_times`, and `accruals`.
 - Optional `query_times` and `extrapolate=false`.
 
-Quotes are sorted by increasing unique maturity. Deposits impose
-`D(T) = 1 / (1 + rate * accrual)`. Each swap imposes
-`rate * sum(accrual_i * D(t_i)) + D(T) = 1`. The terminal log-discount factor is
-solved by bracketed bisection. Coupon dates between the previous pillar and the
-new maturity participate in the solve through log-linear discount interpolation;
-they are not silently assigned flat or previously extrapolated discounts.
+Quotes are ordered by strictly increasing unique maturity. Deposits enforce `D(T) = 1 / (1 + rate * accrual)`, and each par swap solves `rate * sum(accrual_i * D(t_i)) + D(T) = 1` via bracketed bisection on the terminal log-discount factor. Intermediate coupon dates lying between the previous pillar and the new maturity participate in the root solve through log-linear discount interpolation rather than using flat or extrapolated values.
 
-Outputs include pillar discounts, query discounts, continuous zero rates,
-piecewise continuous forward rates, quote repricing residuals, and a convergence
-flag. The anchor is `D(0)=1`. Increasing discounts are permitted because negative
-interest rates are valid inputs; negative-forward segment count is diagnostic.
-Extrapolation is rejected by default. When enabled, the final instantaneous
-forward rate is extended rather than extrapolating the final zero rate.
+Outputs return pillar discounts, query discounts, continuous zero rates, piecewise continuous forward rates, quote repricing residuals, and a convergence flag anchored at `D(0)=1`. Because negative rates are valid inputs, increasing discount factors are allowed and a negative-forward segment count is reported diagnostically. Extrapolation is rejected by default; enabling it extends the terminal instantaneous forward rate rather than flattening the terminal zero rate.
 
-This is a spot-start, single-curve deposit/par-swap bootstrap. It does not
-calibrate OIS daily compounding, basis quotes, futures convexity, collateral
-conventions or date calendars. An explicit schedule is a requirement, not a
-promise that supplied year fractions equal an exchange convention. Use
-`multicurve_bootstrap` for the new explicit OIS/projection/basis workflow.
+This contract does not model daily OIS compounding, basis curves, futures convexity, collateral conventions, or holiday calendars—and supplied year fractions are treated strictly as caller inputs rather than certified exchange conventions. For dated OIS, multi-curve projection, and basis calibration, use `multicurve_bootstrap`.
 
-## Bond cashflows and risk: `bond`
+## Bond Cashflows and Risk (`bond`)
 
-Required inputs are equal-length `cashflow_times`/`cashflows`, plus `curve_times`
-and `discount_factors`. Cashflow times are years **from settlement**, strictly
-increasing; cashflows are nonnegative, including principal as an explicit final
-payment. Optional `accrued` uses the same currency/notional units as cashflows.
-The dirty price is discounted cashflow PV; clean price subtracts the supplied
-accrued amount. No coupon schedule or accrued-interest calculation is inferred.
+`bond` takes equal-length `cashflow_times` and `cashflows` arrays together with `curve_times` and `discount_factors`. Cashflow times must strictly increase in years **from settlement**, and cashflows must be nonnegative (with principal included explicitly as the final payment). An optional `accrued` amount uses the same currency and notional units as the cashflows: dirty price is the curve-discounted PV, and clean price subtracts `accrued`. Neither coupon schedules nor accrued interest are inferred.
 
-Yield to maturity solves the supplied clean `market_price` plus accrued, or the
-curve dirty price when no market price is supplied. Yield is nominal compounded
-at integer `yield_frequency` (default 2). Bracketed inversion respects the domain
-`yield > -yield_frequency`. Reported modified/Macaulay duration, convexity and
-yield DV01 use this frequency-compounded yield, rather than mixing a curve
-sensitivity with an IRR duration.
+Yield to maturity solves against `market_price + accrued` when `market_price` is supplied, or against the model dirty price otherwise, using nominal compounding at integer `yield_frequency` (default `2`) with bracketed inversion over `yield > -yield_frequency`. Modified duration, Macaulay duration, convexity, and `yield_dv01` are computed consistently from that nominal yield rather than mixing curve sensitivities with IRR duration.
 
-`curve_dv01` is `(PV(curve - 1bp) - PV(curve + 1bp))/2`: a central sensitivity in
-currency per basis point. `key_rate_dv01` applies the same continuous-zero-rate
-bump to one curve pillar at a time; interpolation determines exposure between
-pillars. `yield_dv01` is the first-order analytic IRR sensitivity. These risk
-measures differ by construction. Curve convexity is a central parallel-zero bump
-normalized by model dirty price and squared rate change. Credit/default recovery,
-embedded options, inflation indexation and settlement conventions are outside
-this explicit-cashflow model.
+Curve risk metrics are reported separately: `curve_dv01` measures `(PV(curve - 1bp) - PV(curve + 1bp)) / 2` in currency per basis point; `key_rate_dv01` applies the same continuous-zero bump to one curve pillar at a time (interpolating exposure between pillars); `yield_dv01` is the analytic first-order IRR sensitivity; and curve convexity normalizes the central parallel-zero second difference by model dirty price and squared rate shift. Credit recovery, embedded options, inflation indexation, and settlement conventions are outside this explicit-cashflow contract.
 
-## Fixed/floating swap: `swap`
+## Fixed/Floating Swap (`swap`)
 
-Provide increasing `payment_times`, explicit `accruals`, `fixed_rate`, discount
-curve pillars and optional `notional` (default 1,000,000), `spread`, `payer=true`,
-and `start_time=0`. A separate `projection_times`/`projection_discounts` pair
-selects two-curve valuation; otherwise the discount curve also projects forwards.
+`swap` requires strictly increasing `payment_times`, explicit `accruals`, `fixed_rate`, and discount curve pillars, plus optional `notional` (default `1,000,000`), `spread`, `payer=true`, and `start_time=0`. Supplying `projection_times` and `projection_discounts` enables two-curve valuation; omitting them reuses the discount curve for forward projection.
 
-Projected floating coupon amounts per unit notional are
-`P(previous)/P(payment)-1 + spread*accrual`, discounted with the discount curve.
-The fixed annuity is the sum of discounted accruals. The resulting par rate
-includes the specified floating spread. Payer PV means receiving floating and
-paying fixed. Receiver PV has the opposite sign. The output includes leg PVs,
-annuity, projected simple forwards, par rate and central joint curve PV01.
+Each floating coupon per unit notional is projected as `P(previous)/P(payment) - 1 + spread * accrual` and discounted off the discount curve. The fixed annuity equals the sum of discounted accruals, and the reported par rate incorporates the supplied floating spread. Payer PV corresponds to receiving floating and paying fixed (receiver PV reverses the sign). Outputs include leg PVs, annuity, simple projected forwards, par rate, and central joint curve PV01.
 
-This supports future payment periods, not already-fixed coupons. Projection
-curves are user-supplied pseudo-discount curves; accepting a separate curve is
-not equivalent to calibrating a collateral-consistent multi-curve framework.
-Historic fixings, payment lag, overnight compounding and counterparty/funding
-adjustments are not inferred. Joint curve PV01 is not separate discount/projection
-risk attribution. `multicurve_swap` and `multicurve_quote_risk` provide those
-separate dated valuation and quote-refit contracts.
+Because `swap` covers strictly future payment periods with user-supplied pseudo-discount curves, it does not handle historical fixings, payment lags, daily overnight compounding, counterparty/funding adjustments, or separate discount/projection attribution. Use `multicurve_swap` and `multicurve_quote_risk` for dated fixing-aware valuation and quote-refit sensitivities.
 
-## Forward options: `option_models`
+## Forward Options (`option_models`)
 
-`model` selects `black76` or `bachelier`; other inputs are `forward`, `strike`,
-`volatility`, `maturity`, `discount_factor=1`, `option='call'|'put'`, and `shift=0`.
-The multiplier is an explicitly supplied discount factor; an annuity or contract
-notional should be applied separately by the caller as appropriate.
+`option_models` selects either `black76` or `bachelier`, accepting `forward`, `strike`, `volatility`, `maturity`, `discount_factor=1`, `option='call'|'put'`, and `shift=0`. The discount factor acts as an explicit numeraire multiplier; callers apply swap annuities or contract notionals externally.
 
-Black76 uses lognormal relative volatility; shifted forward and strike must be
-positive. Bachelier uses absolute normal volatility, in forward units per square
-root of year, and supports negative forwards/strikes directly. Bachelier rejects
-a nonzero shift so a redundant convention cannot be silently ignored.
+Black76 expects relative lognormal volatility and requires strictly positive shifted forward and strike values. Bachelier expects absolute normal volatility (in forward units per square root of year), handles negative forwards and strikes natively, and rejects a nonzero `shift` so redundant inputs cannot be silently ignored.
 
-The methods return analytic forward delta/gamma, vega per unit volatility, and
-theta per year **holding the discount factor fixed**. This theta excludes any
-discount roll-down. At expiry or zero volatility, exact intrinsic value is
-returned and singular limiting Greeks are null. Put-call parity is expressed in
-unshifted forward-minus-strike units. No smile dynamics, Bermudan exercise or
-market calibration is inferred.
+Analytic forward delta, gamma, vega (per unit volatility), and theta (per year, **holding `discount_factor` fixed**, thus excluding discount roll-down) are returned. At zero maturity or zero volatility, exact intrinsic value is returned and singular Greeks are `null`. Put-call parity holds in unshifted `forward - strike` units. Smile dynamics, Bermudan exercise, and surface calibration are outside this single-option contract.
 
-## SABR smile: `sabr`
+## SABR Smile (`sabr`)
 
-Inputs are `forward`, increasing `strikes`, `maturity`, `alpha`, `beta`, `rho`,
-`nu`, optional `shift` and `discount_factor`. The implementation uses the Hagan
-2002 shifted-lognormal asymptotic implied-volatility approximation with stable
-near-ATM and small-z limits. Parameters require positive alpha/shifted values,
-beta in `[0,1]`, rho strictly between -1 and 1, and nonnegative nu/maturity.
+`sabr` accepts `forward`, strictly increasing `strikes`, `maturity`, `alpha`, `beta`, `rho`, `nu`, and optional `shift` and `discount_factor`. It implements the Hagan (2002) shifted-lognormal asymptotic implied-volatility approximation with numerically stabilized near-ATM and small-`z` limits, enforcing positive `alpha` and shifted values, `beta` in `[0, 1]`, `rho` strictly in `(-1, 1)`, and nonnegative `nu` and `maturity`.
 
-Outputs are Black implied volatilities, ATM volatility, corresponding call prices,
-and finite-grid vertical-spread/butterfly diagnostics. A large
-`nu*sqrt(maturity)` sets an approximation-validity warning. Invalid or nonpositive
-implied volatility is rejected. Finite-grid checks cannot certify absence of
-continuous-strike or calendar arbitrage. The model is an approximation at one
-expiry, not an arbitrage-free surface or calibration engine. Extreme strikes,
-large vol-of-vol and long maturities require stronger models and validation.
+Outputs return Black implied volatilities, ATM volatility, corresponding call prices, and finite-grid vertical-spread and butterfly diagnostics. Large `nu * sqrt(maturity)` triggers an approximation-validity warning, and invalid or nonpositive implied volatilities are rejected. Finite-grid diagnostics do not certify continuous-strike or calendar arbitrage-freedom: `sabr` is a single-expiry asymptotic approximation rather than a global arbitrage-free surface or calibration solver, and extreme strikes, high vol-of-vol, or long maturities require stronger models.
 
-## Validation evidence
+## Validation Evidence
 
-The original nine focused tests cover these legacy C++ implementations:
+Nine targeted unit suites validate the legacy `core/rates_models.hpp` implementations directly:
 
-- Reconstruct a flat curve from independently calculated deposit and par-swap
-  quotes, including coupon dates lying between calibrated pillars.
-- Permit negative rates and check the explicit extrapolation boundary.
-- Check zero-coupon yield, duration and convexity against closed-form identities.
-- Recover coupon-bond yield from an independently computed clean market price;
-  compare duration against finite differences and key-rate sums against parallel
-  curve risk.
-- Check zero PV at par, payer/receiver antisymmetry and a separate projection
-  curve against an independent coupon PV calculation.
-- Check Black76 and Bachelier price identities and finite-difference Greeks,
-  including negative-rate normal pricing.
-- Check SABR's constant-lognormal limit, its analytical ATM limit, near-ATM
-  continuity and invalid parameter rejection.
+- Exact flat-curve recovery from independently computed deposit and par-swap quotes, including intermediate coupon dates between calibrated pillars.
+- Negative-rate curve bootstrapping and strict extrapolation boundary enforcement.
+- Closed-form identity checks for zero-coupon bond yield, duration, and convexity.
+- Coupon-bond yield recovery from independent clean prices, finite-difference duration parity, and key-rate DV01 summation against parallel curve DV01.
+- Swap zero-PV at par, payer/receiver antisymmetry, and independent two-curve projection PV checks.
+- Black76 and Bachelier pricing identities and finite-difference Greeks, including negative-rate normal options.
+- SABR constant-lognormal and analytical ATM limits, near-ATM continuity, and invalid-parameter rejection.
 
-These establish targeted numerical behavior, not independently approved trade
-valuations or production market conventions. Heston pricing and calibration are
-implemented separately; see [advanced pricing](ADVANCED_PRICING.md) and
-[calibration](CALIBRATION.md).
+These tests verify numerical contracts rather than approved production valuations. Heston pricing and calibration are documented separately in [ADVANCED_PRICING.md](ADVANCED_PRICING.md) and [CALIBRATION.md](CALIBRATION.md).
 
-The 0.5 dated-rates extension adds 3,051 independent QuantLib/reference checks,
-including 50-year OIS, realized fixings, both shifted weighting variants,
-OIS/term/basis bootstraps and complete quote-refit sensitivities. Term/basis
-reference inputs are synthetic. The actual free SOFR run checks 24 instruments,
-510 cashflows, all 25 calibration/risk inputs and official index rounding, with
-2,110 public-data checks and 35 exact replays. Release totals are 555 tests and
-46,212 independent checks; details and scope are in
-[RATES_VALIDATION.md](RATES_VALIDATION.md).
+As historical validation milestones, the original v0.5 dated-rates delivery added 3,051 independent QuantLib and reference checks (covering 50-year OIS, realized fixings, both observation-shift weighting variants, synthetic OIS/term/basis bootstraps, and full quote-refit risk) alongside a live USD SOFR acceptance run covering 24 Eris instruments, 510 cashflows, 25 calibration/risk inputs, 2,110 public-data checks, and 35 exact replays (within that v0.5 release's 555 tests and 46,212 independent checks; see [RATES_VALIDATION.md](RATES_VALIDATION.md)). Subsequent multi-currency and published-curve validation suites are recorded in [CURRENCY_VALIDATION.md](CURRENCY_VALIDATION.md) and [CURVE_VALIDATION.md](CURVE_VALIDATION.md).
 
-## References consulted
+## References Consulted
 
-The implementation is original code. The following public model references were
-checked on 2026-12-05 for conventions and analytical definitions:
+All implementations are original C++20 code. The following public references were checked on 2026-12-05 for analytical definitions and market conventions:
 
-- [OpenGamma Strata Black formula reference](https://strata.opengamma.io/apidocs/com/opengamma/strata/pricer/impl/option/BlackFormulaRepository.html): forward-price and numeraire separation.
-- [OpenGamma Strata normal formula reference](https://strata.opengamma.io/apidocs/com/opengamma/strata/pricer/impl/option/NormalFormulaRepository.html): normal forward option pricing and Greek conventions.
-- [QuantLib cashflow analytics declarations](https://github.com/lballabio/QuantLib/blob/master/ql/cashflows/cashflows.hpp): nominal-yield duration and convexity definitions.
-- [Hagan, Kumar, Lesniewski and Woodward, Managing Smile Risk](https://www.researchgate.net/publication/235622441_Managing_Smile_Risk), 2002: SABR asymptotic model family.
-- [SABR formula and derivation reference](https://repository.tudelft.nl/file/File_1457ec8a-aa0a-4fc5-ab39-f9f1f4500041): Hagan's lognormal approximation and normal/lognormal distinction.
+- [OpenGamma Strata Black formula reference](https://strata.opengamma.io/apidocs/com/opengamma/strata/pricer/impl/option/BlackFormulaRepository.html) — forward-price and numeraire separation.
+- [OpenGamma Strata normal formula reference](https://strata.opengamma.io/apidocs/com/opengamma/strata/pricer/impl/option/NormalFormulaRepository.html) — normal forward option pricing and Greek conventions.
+- [QuantLib cashflow analytics declarations](https://github.com/lballabio/QuantLib/blob/master/ql/cashflows/cashflows.hpp) — nominal-yield duration and convexity definitions.
+- [Hagan, Kumar, Lesniewski, and Woodward, Managing Smile Risk](https://www.researchgate.net/publication/235622441_Managing_Smile_Risk) (2002) — SABR asymptotic model family.
+- [SABR formula and derivation reference](https://repository.tudelft.nl/file/File_1457ec8a-aa0a-4fc5-ab39-f9f1f4500041) — Hagan's lognormal approximation and normal/lognormal distinctions.
 
-The user-supplied Hull and Shreve books remain supplementary local references.
+Local copies of Hull and Shreve remain supplementary desk references.

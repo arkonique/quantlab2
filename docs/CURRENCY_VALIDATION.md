@@ -1,12 +1,10 @@
-# Major-currency rates validation
+# Major-Currency Rates Validation
 
-**9,934 independent checks passed**, including 224,624 individual calendar dates across USD, CAD, EUR, GBP, JPY, CHF, AUD and NZD. Calendar comparisons are grouped by month; the date count is not added again to the numerical-check total.
+Across USD, CAD, EUR, GBP, JPY, CHF, AUD, and NZD, **9,934 independent reference checks passed**, spanning 224,624 individual calendar dates. Calendar comparisons are grouped by month so the raw date count does not inflate the numerical check total.
 
-The independent runner compares QuantLib schedules, day counts, realized/future overnight coupons, negative rates, shifted/locked observations, historical term fixings, OIS/term/basis calibration and full quote-refit risk. Inputs in that runner are explicitly synthetic. [Reference evidence](evidence/currency-rates-reference.json).
+The independent verification runner compares QuantLab2 against QuantLib schedules, day-count conventions, realized and future overnight coupons, negative rates, shifted and locked observation windows, historical term fixings, OIS/term/basis curve calibration, and full quote-refit risk. Because these tests verify numerical contracts rather than live vendor pricing, every input to that runner is explicitly synthetic ([reference evidence](evidence/currency-rates-reference.json)).
 
-Saved primary and explicitly identified redistributed observations passed 63 comparisons/controls across 8 currencies. 8 native experiments were retained; exact archived replay: True.
-
-Full-precision SARON closing history is now fetched automatically from the exact SNB zirepo/H0 series. The received full snapshot ends on 2026-11-13 and omits 14 administrator correction dates. Historical realized-rate comparisons do not establish current freshness or complete history. See [published-curve and SARON coverage](PUBLISHED_CURVES.md).
+On saved primary and explicitly identified redistributed observations, 63 comparisons and controls passed across all eight currencies, with 8 native experiments retained and verified for exact archived replay (`True`).
 
 | Currency | Source or redistributor | State | Realized period | Day count |
 |---|---|---|---|---|
@@ -19,12 +17,14 @@ Full-precision SARON closing history is now fetched automatically from the exact
 | AUD | `dbnomics_aonia` | passed | 2026-11-18 to 2026-12-03 | ACT/365F |
 | NZD | `bis_nziona` | passed | 2026-11-12 to 2026-11-27 | ACT/365F |
 
-These checks compare native realized amounts against a separate product over the source's actual observation dates. Missing and late required values reject. CAD's official compounded index provides an additional rounding-bounded comparison where the saved index covers the interval.
+Each check compares native C++20 realized coupon amounts against an independent compounding product evaluated over the source's actual observation dates, while confirming that missing or late required observations are rejected. For CAD, the Bank of Canada's official compounded index provides an additional rounding-bounded check wherever the saved index covers the accrual interval.
 
-Official historical fixing access does not provide or validate every forward discount, term or basis curve. USD SOFR has separate public Eris curve/cashflow checks; published EUR, GBP, JPY and CHF curves have separate raw-source, QuantLib and replay checks. CAD/AUD/NZD full free curves remain unverified. Numerical loading is distinct from observed par-quote fit validation.
+For CHF, full-precision SARON closing history is fetched automatically from the exact SNB `zirepo/H0` series. That snapshot ends on 2026-11-13 and omits 14 administrator correction dates; historical realized-rate parity does not imply current freshness or complete history. Subsequent repair work added `six_saron_corrections` to supply those fourteen historical correction dates separately without modifying SNB snapshots, while retaining current exact SARON coverage as an accepted limitation (see [published-curve and SARON coverage](PUBLISHED_CURVES.md) and [the E1 repair record](RATES_DATA_REPAIR.md)).
 
-Built-in calendar rules are bounded and labelled projections outside verified observations. Japan ends in 2099; NZD ends in 2052. Known UK/Japan one-off closures and the NZD 2026 anniversary-calendar change are retained. UTC receipt availability is distinct from a local fixing date and original publication vintage.
+Access to historical official fixings neither supplies nor validates forward discount, term, or basis curves. Separate validation suites cover the public Eris USD SOFR bundle, published Eurex and Bank of England curves for USD, EUR, GBP, JPY, and CHF, and—added separately in v0.11.2 for personal research—the 32-point vendor-modelled Atlantis CAD CORRA curve (see [CURVE_VALIDATION.md](CURVE_VALIDATION.md)). Full free AUD and NZD OIS curves remain unverified, and numerical loading of vendor or clearing grids remains distinct from observed par-quote calibration validation.
 
-The release tests currency mixing, foreign parent rejection, exact index/tenor, calendar/source artifact integrity, explicit anchors, authenticated HTTP, terminal/SDK/pipelines and archived replay. The dashboard defaults to CAD and separates published-curve loading from quote calibration. Full market-quote refits require an actual quote-calibrated parent.
+Built-in calendar rules are bounded, labelled projections outside verified observations, terminating in 2099 for JPY and 2052 for NZD while retaining known UK and Japan one-off closures as well as the 2026 NZD regional-anniversary rule change. Conservative UTC receipt timestamps remain distinct from local fixing dates and original publication vintages.
 
-[Currency profiles and scope](CURRENCY_RATES.md), [workflow setup](RATES_WORKFLOW.md), [aggregate source evidence](evidence/currency-market.json).
+End-to-end suite coverage also validates cross-currency mixing rejection, foreign parent rejection, exact index and tenor enforcement, calendar and source artifact integrity, explicit valuation anchors, authenticated HTTP endpoints, CLI/SDK/pipeline execution, and archived replay. In the **Rates** workspace, CAD is selected by default and published-curve loading is separated from supplied-quote calibration, ensuring that full market-quote refits run only against a quote-calibrated parent.
+
+See [currency profiles and scope](CURRENCY_RATES.md), [workflow setup](RATES_WORKFLOW.md), [rates-data repair record](RATES_DATA_REPAIR.md), and [aggregate source evidence](evidence/currency-market.json).

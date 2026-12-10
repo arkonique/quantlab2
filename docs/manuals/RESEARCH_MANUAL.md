@@ -23,12 +23,12 @@ Exact computational replay establishes the first check only; a reproducible calc
 
 ## 2. Point-in-time clocks and leakage prevention
 
-QuantLab2 keeps these clocks separate and does not invent a missing one:
+QuantLab2 tracks four distinct clocks and never invents a missing timestamp:
 
-1. **`event_time` (observation time):** When the underlying economic or market event occurred (e.g., trading date, week start, or survey reference period).
-2. **`available_at` (publication time):** When the value first became publicly observable to a decision-maker. Unknown publication stays unknown.
-3. **`retrieved_at`:** When that feature row was retrieved. A dataset receipt stores the same kind of clock as **`fetched_at`**.
-4. **`known_from`:** When an assertion records that a label became known. There is no `ingested_at` field.
+1. **`event_time` (observation time):** When the underlying market or economic event occurred (for example, a trading session close, week anchor, or survey period).
+2. **`available_at` (publication time):** When the figure first became publicly observable to a decision-maker; if a vendor archive lacks release logs, this field stays explicitly unknown.
+3. **`retrieved_at` / `fetched_at` (download time):** When QuantLab2 locally fetched the record (`retrieved_at` on individual feature rows, `fetched_at` on the dataset snapshot receipt).
+4. **`known_from` (assertion clock):** When a user-curated label or metadata assertion was recorded as known.
 
 When historical feeds lack verified original publication timestamps (common in revised macroeconomic series, reanalysis weather grids, and adjusted price tables), `available_at` remains explicitly **unknown**. QuantLab2 never invents or backdates missing publication clocks.
 
@@ -52,7 +52,7 @@ Research-bound native models support two explicit clock modes:
 
 - **Lagged rolling features:** Always lag rolling means, standard deviations, and z-scores by at least one observation (`lag >= 1`) so target-period observations never enter feature standardization.
 - **Cross-sectional standardization:** On multi-asset panels (such as a 30-stock equity cross-section), standardize each continuous indicator across active assets on day $t$ using *only* day-$t$ values. This removes time-varying market-wide volatility drift without introducing future-sample statistics.
-- **Equal-weight targets:** Subtracting the equal-weight cross-sectional mean return on each rebalance date removes that common equal-weight move. It is an implicit beta of 1 against the cross-section, not a fitted market beta.
+- **Equal-weight targets:** Subtracting the equal-weight cross-sectional mean return on each rebalance date strips out the common equal-weight market move (equivalent to imposing a unit beta of `1` against the cross-section rather than estimating a noisy rolling regression beta).
 - **Continuous vs. discretized signals:** Collapsing continuous technical indicators into binary `±1` threshold triggers discards magnitude, volatility scale, and cross-sectional rank. Prefer continuous volatility-scaled ratios unless a step threshold is the explicit hypothesis under test.
 
 ## 4. Out-of-sample evaluation and Clark-West hypothesis testing
@@ -62,11 +62,11 @@ Research-bound native models support two explicit clock modes:
 In a chronological holdout test, the baseline model and augmented model are estimated strictly on training rows whose `label_end` matures before the first holdout date. Frozen coefficients are then scored unchanged on the untouched holdout sample (`forecast_comparison`), reporting:
 
 - **Holdout RMSE & MSE** on identical targets for baseline and augmented models.
-- **Out-of-Sample $R^2$ versus the baseline:** $R^2_{\text{OOS}} = 1 - \text{MSE}_{\text{aug}} / \text{MSE}_{\text{base}}$. A positive value means the augmented model beat that baseline. It does not say the forecast is useful on its own.
-- **Skill versus a zero forecast:** $1 - \text{MSE} / \text{mean}(y^2)$ for each model. For a return, zero is the natural "no change" forecast.
-- **Skill versus the holdout mean:** $1 - \text{MSE} / \text{mean}((y-\bar y)^2)$. The mean is this holdout sample's own mean. It is a diagnostic constant, not a forecast that was known in advance.
-- **Information Coefficient (IC):** Pearson and Spearman correlation between frozen predictions and realized holdout outcomes, reported for both models when the correlation is defined.
-- **Directional accuracy:** Sign agreement rate between predicted and realized returns (never used to override a worse prespecified MSE/RMSE comparison). A rate near one half is not a useful directional signal.
+- **Out-of-Sample $R^2$ versus the baseline:** $R^2_{\text{OOS}} = 1 - \text{MSE}_{\text{aug}} / \text{MSE}_{\text{base}}$, measuring relative error reduction over the baseline—which by itself does not prove the forecast is accurate on a standalone basis.
+- **Standalone skill versus a zero forecast:** $1 - \text{MSE} / \text{mean}(y^2)$ for each model, comparing forecasts directly against a natural "no change" zero benchmark.
+- **Standalone skill versus the holdout mean:** $1 - \text{MSE} / \text{mean}((y-\bar y)^2)$, a diagnostic comparison against the holdout sample's own average (which is unknown ex ante).
+- **Information Coefficient (IC):** Pearson and Spearman correlation between frozen predictions and realized holdout outcomes, reported for both models whenever variance is nonzero.
+- **Directional accuracy:** Sign agreement rate between predicted and realized outcomes (used as a secondary diagnostic rather than overriding prespecified MSE/RMSE tests, since rates near 50% carry no directional edge).
 
 ### Why Clark-West (2007) is required for nested models
 

@@ -1,60 +1,35 @@
-# Dated rates workflow and data setup
+# Dated Rates Workflow and Data Setup
 
-The **Rates** dashboard, terminal, SDK and authenticated API support
-dated fixed, term-floating and compounded overnight legs in USD, CAD, EUR, GBP,
-JPY, CHF, AUD and NZD, with OIS discount curves,
-ordered projection/basis curves and full-refit quote sensitivities. Release 0.7
-adds full published-grid loading to the four instrument/calibration contracts.
-All five run in C++: `overnight_coupon`, `multicurve_swap`,
-`multicurve_bootstrap`, `multicurve_quote_risk` and `published_rates_curve`.
+QuantLab2 supports dated fixed, term-floating, and compounded overnight legs across USD, CAD, EUR, GBP, JPY, CHF, AUD, and NZD—along with OIS discount curves, ordered projection and basis curves, published curve loading, and full-refit market-quote sensitivities. All five rates methods (`overnight_coupon`, `multicurve_swap`, `multicurve_bootstrap`, `multicurve_quote_risk`, and `published_rates_curve`) execute in the native C++20 compute engine (`quantlab-core.exe`) and can be driven from the **Rates** dashboard, visual **Research** canvas, CLI, Python SDK, or authenticated HTTP API.
 
-The dashboard begins with CAD selected. Each trade and saved parent has one
-currency. Choose **Published curve** to load a source grid or **Supplied quotes**
-to calibrate instruments. Both support same-currency dated valuation; quote-refit
-risk requires actual calibration instruments and rejects a published-grid parent. Inspect template defaults
-with `python -m quantlab instrument rate_profile --params '{"currency":"CAD"}'`.
-[Currency profiles, Canadian calendars and limits](CURRENCY_RATES.md) describe
-the exact local reference definitions, projection bounds and source distinctions.
+The **Rates** workspace opens with CAD selected, and every trade or saved curve parent belongs to a single currency. Choose **Published curve** to load a complete source discount grid or **Supplied quotes** to bootstrap caller-supplied calibration instruments. Both parent types support same-currency dated valuation and zero-curve sensitivities, whereas market-quote refit risk requires an actual calibrated instrument set and rejects published-grid parents. You can inspect a currency profile without fetching data via `python -m quantlab instrument rate_profile --params '{"currency":"CAD"}'`. For local reference identities, calendar coverage bounds, and currency-specific source limits, see [CURRENCY_RATES.md](CURRENCY_RATES.md).
 
-## Free data and connection setup
+## Free Data and Connection Setup
 
-Configure these sources in **Setup**. They need no API key, but
-research/storage/display choices are retained like other connections:
+Configure free rates adapters in **Setup**. None requires an API key, though each connection records your permitted research, storage, and display usage just like keyed feeds:
 
 | Source | Saved inputs |
 |---|---|
-| `eurex_curves` | Published USD SOFR, EUR ESTR, GBP SONIA, JPY TONAR and CHF SARON discount grids; four exact EURIBOR projection identities remain separate |
-| `boe_ois_curve` | Separate short/whole fitted GBP SONIA OIS spot grids from the current-month bundle |
-| `eris_sofr` | Exact-date public par coupons, fixed/overnight cashflows, daily model discounts and holiday tables |
+| `eurex_curves` | Published USD SOFR, EUR ESTR, GBP SONIA, JPY TONAR, and CHF SARON discount grids, plus four separately identified EURIBOR projection grids |
+| `boe_ois_curve` | Separate `short` and `whole` fitted GBP SONIA OIS spot grids from the current-month Bank of England bundle |
+| `atlantis_cad_ois` | Public Atlantis CAD CORRA vendor-modelled discount curve (32 coordinates from 3M through 30Y) for personal research |
+| `eris_sofr` | Exact-date public USD SOFR par coupons, fixed/overnight cashflows, daily model discounts, and holiday tables |
 | `nyfed_sofr_fixings` | Official SOFR rates converted from percent to annualized decimal ACT/360 |
-| `nyfed_sofr_index` | Official compounded index and backward-looking averages, with their published rounding |
-| `boc_corra` / `boc_corra_index` | CORRA rates and a separately typed official compounded index |
+| `nyfed_sofr_index` | Official compounded SOFR index and backward-looking averages with published rounding preserved |
+| `boc_corra` / `boc_corra_index` | Official Bank of Canada CORRA rates and separately typed CORRA Compounded Index |
 | `ecb_estr` | Official ECB euro short-term rate observations |
-| `boe_sonia` | Public BoE statistical SONIA observations, with their publication delay |
-| `boj_tona` | Official Bank of Japan overnight uncollateralized call-rate observations |
-| `snb_saron` | Exact historical SNB `zirepo/D0(H0)` SARON close, preserving supplied precision; received coverage ends 2026-11-13 with known correction omissions |
-| `rba_aonia` | Actual RBA overnight cash-rate observations, distinct from its policy target |
-| `rbnz_nziona` | RBNZ OCR observations used by the NZIONA reference definition |
+| `boe_sonia` | Public Bank of England statistical SONIA observations (subject to BoE publication delay) |
+| `boj_tona` | Official Bank of Japan uncollateralized overnight call-rate observations |
+| `snb_saron` | Exact historical SNB `zirepo/D0(H0)` SARON closing fixings at full precision (received snapshot ends 2026-11-13 and omits 14 correction dates) |
+| `six_saron_corrections` | Verified static transcription of the 14 historical SARON closing rates published in SIX Exfeed Message 11/2019 |
+| `rba_aonia` / `dbnomics_aonia` | Actual RBA overnight cash-rate observations (`AUD-AONIA`) directly or via DBnomics republication, distinct from the policy target |
+| `rbnz_nziona` / `bis_nziona` | RBNZ Official Cash Rate observations (`NZD-NZIONA`) directly or via the separately identified BIS daily series |
 
-Each adapter has its own catalog/live-query state; an entry does not establish
-that every bounded request passed or that a connected series is current. The
-SNB exact H0 snapshot has 6,903 eligible observations, 1999-06-30–2026-11-13, and
-omits 14 known correction dates. It is not a current complete SIX fixing feed.
-Rounded policy displays and missing rates are not substituted.
-[Currency definitions and SARON limits](CURRENCY_RATES.md),
-[published source identities](PUBLISHED_CURVES.md), and
-[validation evidence](VALIDATION.md) retain those distinctions.
+Each adapter tracks its own catalog and live-validation state, so listing a source does not imply that every bounded query passed or that a series is current. In particular, the SNB `zirepo/H0` snapshot contains 6,903 eligible observations from `1999-06-30` through `2026-11-13` and omits 14 known administrator correction dates (supplied separately via `six_saron_corrections` without altering raw SNB history). Current exact SARON closing history remains an accepted limitation, and rounded monetary-policy displays are never substituted for missing closing fixings.
 
-The current data decision is free sources only. No verified usable free full
-CAD/AUD/NZD OIS publication was found. DTCC's observed transaction candidates do
-not establish a complete curve or all cashflow/lifecycle/collateral conventions.
-No paid or time-limited trial feed was used to satisfy free coverage.
+Likewise, while `atlantis_cad_ois` provides a vendor-modelled CAD CORRA curve for personal research (distinct from executable par quotes), no verified complete free OIS discount curve was found for AUD or NZD, and DTCC transaction candidates do not establish a complete curve or full contractual conventions. No paid or trial feeds were used to satisfy free coverage. See [CURRENCY_RATES.md](CURRENCY_RATES.md), [PUBLISHED_CURVES.md](PUBLISHED_CURVES.md), [RATES_DATA_REPAIR.md](RATES_DATA_REPAIR.md), and [VALIDATION.md](VALIDATION.md).
 
-Eris's [public file guide](https://www.erisfutures.com/index.php/forum/ftp-site-guide)
-and the New York Fed's [SOFR methodology](https://www.newyorkfed.org/markets/reference-rates/additional-information-about-reference-rates)
-identify the inputs and conventions. Public access does not imply executable
-quotes or unrestricted redistribution. Private source tables stay in local state;
-release evidence exports aggregate diagnostics.
+For USD SOFR, Eris's [public file guide](https://www.erisfutures.com/index.php/forum/ftp-site-guide) and the New York Fed's [SOFR methodology](https://www.newyorkfed.org/markets/reference-rates/additional-information-about-reference-rates) define the input files and accrual conventions. Public access implies neither executable market quotes nor unrestricted redistribution; raw source tables stay in private local state while validation reports export aggregate diagnostics:
 
 ```powershell
 python -m quantlab fetch eris_sofr
@@ -65,14 +40,11 @@ python -m quantlab run multicurve_swap --rate-curve-fit ACCEPTED_FIT_ID --dated-
 python -m quantlab reproduce EXPERIMENT_ID
 ```
 
-An Eris request without `date` selects the latest observed file date. An explicit
-date requests that exact four-file bundle; missing files fail instead of falling
-back to another date. The current files cover par tenors from one day to 50 years.
-The forward-start quotes do not independently determine discounting before spot;
-the builder labels its short zero anchor as derived from the provider discount
-factor. It does not call that anchor an observed deposit.
+Fetching `eris_sofr` without a `date` parameter retrieves the latest published bundle; passing an explicit date requests that exact four-file set and fails closed if any file is absent rather than falling back to another date. The bundle spans par tenors from one day to 50 years, and because forward-start quotes do not independently determine discounting prior to spot, the builder labels its short continuous-zero anchor as derived from the provider's discount factor rather than as an observed deposit.
 
-## Load a complete published curve
+## Loading Complete Published Curves
+
+Use the dataset and curve IDs returned by `fetch` and `run`:
 
 ```powershell
 python -m quantlab connect eurex_curves
@@ -82,151 +54,50 @@ python -m quantlab run multicurve_swap --rate-curve-fit LOADED_CURVE_ID --dated-
 python -m quantlab reproduce EXPERIMENT_ID
 ```
 
-Use the IDs returned by fetch and run. **Rates** filters published datasets by
-the selected currency and discount role, distinguishes loaded from calibrated
-parents, and displays at most the first/last 20 nodes in a closed preview.
-Primary results appear before collapsed numerical output, assumptions and
-receipts. Actual stale/missing data and rejected calculations remain visible;
-failed submissions clear the previous result.
+In **Rates**, published datasets filter automatically by the active currency and discount role, loaded and calibrated curve parents carry distinct labels, and the collapsed knot preview displays at most the first and last 20 nodes while keeping the full grid in saved inputs. Primary valuation outputs render ahead of collapsed numerical tables, assumptions, and receipts; stale or missing data warnings remain visible, and rejected submissions clear any stale prior output.
 
-The bound loader accepts only `query_times` in native parameter JSON. Source
-values, interpolation and no-extrapolation policy come from the frozen source.
-Optional `rate_selection` fields are `currency`, `valuation_time`,
-`valuation_date`, `max_age_days` and `projection_dataset_ids`. Default age is
-seven calendar days; a larger explicit age limit accepts a stale model input
-without claiming it became fresh. Default clocks use actual snapshot receipt.
+Bound published-curve loads accept only `query_times` in native parameter JSON so that source knots, interpolation, and the no-extrapolation policy remain fixed by the frozen snapshot. Optional `rate_selection` controls include `currency`, `valuation_time`, `valuation_date`, `max_age_days`, and `projection_dataset_ids`. Source age defaults to seven calendar days (widening `max_age_days` explicitly accepts an older frozen input without marking it fresh), and omitted clocks anchor to the snapshot's actual receipt timestamp.
 
-Attach up to eight distinct saved same-date EURIBOR projection snapshots through
-`projection_dataset_ids`. Their exact indices and projection role remain separate
-from ESTR discounting. The source file's periodic zero conventions are retained;
-C++ loads the published factors without downsampling. BoE short/whole spot curves
-stay separate; their continuous percentage zeros and exact year coordinates do
-not become invented dates or instantaneous forwards.
+Up to eight distinct same-date EURIBOR projection snapshots can be attached via `projection_dataset_ids`, preserving their exact indices, projection roles, and periodic source zero conventions separately from ESTR discounting while loading the full grids into C++20 without downsampling. Bank of England `short` and `whole` spot curves remain separate and retain their fractional-year coordinates and continuous percent conventions without inventing calendar dates or instantaneous forwards.
 
-Published-grid `accepted` / `converged` flags mean successful numerical loading.
-They do not certify an independent par-instrument fit, liquidity or executable
-bid/ask bands. `multicurve_swap` and `overnight_coupon` can use a same-currency
-loaded parent; `multicurve_quote_risk` rejects one. Use that method only with an
-actual calibrated instrument set. Full loading conventions, node limits, source
-precision and roles are in [PUBLISHED_CURVES.md](PUBLISHED_CURVES.md).
+On a loaded curve, `accepted` and `converged` certify numerical grid loading—not an independent par-quote calibration or bid/ask liquidity check. While `multicurve_swap` and `overnight_coupon` accept a same-currency loaded parent, `multicurve_quote_risk` rejects it and requires an actual quote-calibrated curve. Full node limits, precision rules, and source roles are detailed in [PUBLISHED_CURVES.md](PUBLISHED_CURVES.md).
 
-## Curve epoch and historical availability
+## Curve Epoch and Historical Availability
 
-Curve/payment times use ACT/365F from an explicit **valuation date**. Quote and
-fixing availability use a distinct UTC **valuation instant**. The default dated
-workflow keeps the model valuation date within one day of that instant. It rejects source
-receipts later than the requested knowledge cutoff and conflicting trade/curve
-epochs.
+Curve and payment times use ACT/365F measured from an explicit **valuation date**, whereas quote and fixing eligibility are enforced against a separate UTC **valuation instant** (knowledge cutoff). By default, dated workflows keep the model valuation date within one calendar day of the knowledge instant and reject source receipts later than the cutoff or conflicting trade and curve epochs.
 
-For bound Eris and published-grid inputs, the source evaluation date remains
-visible. The frozen source curve is rolled to the declared valuation-date anchor
-(receipt date by default) using
-`D(date)/D(anchor)`. This is a model roll of a received curve, not a new market
-observation or a claim to the original historical vintage. Source cashflow
-alignment dates can be unadjusted; actual accrual ends and payment dates remain
-separate and are checked against the vendor's declared calendar and full legs.
+For bound Eris and published-grid snapshots, the original source evaluation date stays visible while the frozen curve rolls to the declared valuation-date anchor (the receipt date by default) via `D(date) / D(anchor)`. Rolling a frozen curve is a deterministic model transformation rather than a fresh market observation or an assertion of original historical publication vintage. Where vendor cashflow alignment dates are unadjusted, accrual ends and payment dates stay separate and are checked against the vendor's calendar and leg schedule.
 
-For published grids, every original source knot remains archived; nodes before
-the new anchor are not future rolled nodes. Interpolation is log-linear in
-positive discount factors with `D(0)=1`, and zero conversion/rolling execute in
-C++. Payment/query dates outside source support reject. A curve cannot be used
-before its receipt or bound to a different role/currency/date. The administrator
-source timestamp is retained separately from actual availability.
+Every original source knot stays archived in full (with pre-anchor nodes excluded from the rolled future curve), interpolation is log-linear in positive discount factors anchored at `D(0)=1`, and both zero-to-discount conversion and curve rolling execute in C++20. Queries or cashflows outside source support are rejected, and a curve can never be bound prior to its receipt or to an incompatible currency, role, or evaluation date.
 
-Every fixing record retains its exact index, tenor, fixing date and observed
-availability. A value date or expected publication time cannot prove original
-availability. The default official adapter therefore uses the received snapshot
-timestamp. Missing, late, ambiguous or unverified required fixings reject the
-valuation; no last-known-rate fill is performed.
+Fixing records likewise preserve exact index, tenor, fixing date, and observed availability. Because neither a value date nor a scheduled publication window proves original historical availability, official fixing adapters default to the received snapshot timestamp, and any missing, late, ambiguous, or unverified required fixing rejects valuation rather than applying last-known-rate fill.
 
-## Dated trades
+## Dated Trades and Calendars
 
-`dated_trade` has `currency`, `valuation_time`, optional `valuation_date`, `notional` and a
-list of legs. Each leg declares `kind` (`fixed`, `overnight`, `term`), start/end,
-frequency and its contractual parameters. The dashboard supplies a readable JSON
-template and fills the chosen curve's valuation anchors. A loaded or calibrated parent must be
-accepted and have that same currency and dated anchor; otherwise use explicit
-curves with their declared times. Omitted trade currency preserves the earlier
-USD contract. Individual legs cannot override the trade currency. Recognizable
-foreign currency/benchmark identities are rejected.
+A `dated_trade` object specifies `currency`, `valuation_time`, optional `valuation_date`, `notional`, and `legs`, where each leg declares `kind` (`fixed`, `overnight`, or `term`), start and end dates, frequency, and contractual terms. The **Rates** workspace generates an editable JSON template pre-populated with the selected parent's valuation anchors. Any bound loaded or calibrated parent must be accepted and match the trade's currency and valuation anchor (omitting `currency` retains the legacy USD contract); individual legs cannot override the trade currency, and recognizable foreign currency or benchmark labels are rejected.
 
-For supplied native quote calibration, pass `rate_selection` with explicit
-`currency` and `valuation_time`, plus optional `valuation_date`. This anchors a
-saved curve for later same-currency dated pricing and quote-refit risk. It does
-not certify the source of caller-supplied numerical quotes. The Eris public
-bundle is strictly USD; it cannot be rebound as CAD or another currency.
+When calibrating supplied native quotes, provide `rate_selection` with explicit `currency` and `valuation_time` (plus optional `valuation_date`) to anchor the resulting parent for same-currency dated pricing and quote-refit risk. Anchoring does not certify caller-supplied numeric quotes, and the public Eris bundle remains strictly USD.
 
-The dated builder supports adjusted accrual boundaries, modified-following and
-other explicit business-day rules, end-of-month treatment, short/long front/back
-stubs, payment lags and their anchor convention. Overnight lookback, observation
-shift and lockout remain distinct. Both raw observation-period and annualized
-interest-period weighting are explicit. Spreads are simple outside compounding.
-Term tenors and past term fixings are distinct from overnight reference rates.
+The schedule builder supports adjusted accrual boundaries, modified-following and other explicit business-day conventions, end-of-month rolls, short or long front/back stubs, payment lags and lag anchors, distinct lookback/observation-shift/lockout mappings, explicit `observation_period` vs. `interest_period` scaling, simple spreads outside compounding, and distinct term-tenor fixings.
 
-`US_GOVT_SECURITIES` and `US_SOFR` are separate versioned calendars. The former
-does not certify every securities-settlement system. Known publication exceptions
-are retained; dates beyond the verified snapshot use labelled projected rules or
-an explicit custom calendar. In particular, the New York Fed's
-[2026 Good Friday notice](https://www.newyorkfed.org/markets/opolicy/operating_policy_260312a)
-does not permit inventing a SOFR fixing on that trading-calendar date.
+`US_GOVT_SECURITIES` and `US_SOFR` are separate versioned calendars with known publication exceptions retained; in particular, the New York Fed's [2026 Good Friday notice](https://www.newyorkfed.org/markets/opolicy/operating_policy_260312a) prohibits inventing a SOFR fixing on that date. Built-in currency calendars span `2018–2100` except JPY (`2018–2099`) and NZD (`2018–2052`), using labelled rule projections and sourced overrides outside verified dates. Under `NZD_NZFMA`, Auckland and Wellington regional anniversaries become business days starting in 2026 in line with NZBD rules. Because local fixing dates in Japan or New Zealand can open on the preceding UTC calendar day, the conservative date guard permits that offset without fabricating an intraday publication time, while still enforcing observed receipt availability by the knowledge cutoff.
 
-Other currency templates use their local business calendars and ACT/360 or
-ACT/365 fixed observation weights. Calendars cover 2018–2100 except JPY through
-2099 and NZD through 2052, with projection/exception metadata and sourced
-overrides. The NZD default uses the current NZBD regime; Auckland/Wellington
-anniversaries are business dates from 2026. The timezone date guard allows a
-local fixing date to begin on the preceding UTC day without inventing publication
-availability. Every eligible rate still requires an observed timestamp by the
-declared knowledge cutoff.
+Only strictly future plain overnight coupons may use exact telescopic compression; shifted, locked, clipped, or realized coupons keep explicit daily observations, and discounting always applies at the actual payment date.
 
-Only strictly future plain overnight coupons can use exact telescopic forecast
-compression. Shifted, locked, clipped or realized periods retain explicit
-observations and fixing checks. Discounting always uses the actual payment date.
+## Eris Access Continuity
 
-## Eris access continuity
+Anonymous public Eris file access retires on January 1, 2027. Primary notice details, free registered alternatives, the unvalidated status of authenticated replacement transport, and frozen-receipt replay guarantees are documented in [PUBLISHED_CURVES.md](PUBLISHED_CURVES.md#source-rights-and-continuity).
 
-Eris anonymous file access retires January 1, 2027. The
-[source guide](PUBLISHED_CURVES.md#source-rights-and-continuity) records the
-primary notice, free-registration alternative, unvalidated replacement transport
-and retained frozen-replay policy.
+## Licensed Providers and Typed Fixing Imports
 
-## Your own licensed data and keys
+Paid or authorized feeds are optional expansion paths separate from free-source coverage and were not used in free market validation. To connect an authorized HTTPS JSON provider, configure `custom_rest` in **Setup** with a masked API key or token, then choose the provider's documented authentication mode and JSON record path on fetch—never embed credentials in trade JSON or model parameters. Feeds requiring custom OAuth flows or non-standard pagination still require dedicated adapters.
 
-These are optional expansion paths, separate from the current free-only delivery.
-No paid or trial request was used for its market validation. For an authorized
-HTTPS JSON provider, configure `custom_rest` in setup. Its API
-key/token prompt is masked. Choose its documented authentication mode and record
-path when fetching. Never put a key into trade JSON or a model parameter file.
-Provider-specific OAuth or pagination still needs its own adapter where required.
+You can also ingest permitted local fixing files via `import-json`. Every record must declare `record_type="fixing"`, `index`, `tenor` (for example `3M` or `ON`), `fixing_date`, decimal `value`, timezone-bearing `available_at`, `event_time`, `source_id`, `source_reference`, and `source_verified=true` as an explicit provenance assertion. Bind imported snapshots using `--fixing-datasets` in the CLI or `fixing_dataset_ids` in the SDK and API; untyped prices or mixed record sets are rejected. Imported and custom-provider provenance claims remain explicitly labelled in the receipt: while raw blob hashes and knowledge cutoffs are verified, vendor semantics are not independently certified.
 
-Alternatively import permitted typed fixing JSON with `import-json`. Each fixing
-must declare `record_type="fixing"`, `index`, `tenor` (for example `3M` or `ON`),
-`fixing_date`, decimal `value`, timezone-bearing `available_at`, `event_time`,
-`source_id`, `source_reference`, and `source_verified=true` as an explicit source
-identity assertion. Bind these saved IDs with `--fixing-datasets` or
-`fixing_dataset_ids` in the SDK/API. Untyped prices or mixed records are rejected.
+Ordered projection groups require actual supplied deposit, zero, fixed-term, or basis quotes rather than fabricated quotes derived from overnight fixings, and every original quote and bumped scenario must reprice within tolerance.
 
-Imported/custom-provider source identities and publication times remain declared
-assertions; they are labelled as such in the receipt. Immutable records, raw
-blobs and cutoff enforcement are verified, but vendor semantics are not
-independently certified. Official observations retain their separate provider basis.
+## Saved Evidence and Scope Boundaries
 
-Projection groups take actual supplied deposit, zero, fixed-term or basis quotes
-and explicit instruments, in dependency order. No independent term-index or
-basis quote is fabricated from an overnight fixing. All original calibration
-quotes and every bumped scenario must reprice within the declared tolerance.
+Every experiment archives source and raw hashes, dated translation dependencies, the method contract, engine binary metadata, resolved native inputs, and parent curve receipts. Replay verifies those artifacts and reruns the archived inputs directly without rebuilding schedules under newer calendars. Failed fits remain saved in history and block downstream pipeline binding, and published clearing or vendor outputs are never relabelled as independent calibration quotes to bypass fit checks.
 
-## Saved evidence and limits
-
-Experiments archive source/raw hashes, dated translation dependencies, the model
-contract, executable bytes, resolved native inputs and parent curve receipts.
-Replay verifies these artifacts and reruns the archived engine. It does not
-silently rebuild schedules using updated calendars. Failed fits remain saved and
-block downstream pipelines/approved curve binding. Published source outputs are
-never relabelled independent calibration quotes to bypass those checks.
-
-See [numerical contracts](MULTICURVE_RATES.md) and
-[independent/public-data results](RATES_VALIDATION.md) and
-[currency scope](CURRENCY_RATES.md). The defined single-currency workflows
-do not constitute universal ISDA certification, cross-currency valuation, XVA,
-stochastic-rate options or independent operational/model approval.
+For full numerical definitions and validation results, see [MULTICURVE_RATES.md](MULTICURVE_RATES.md), [RATES_VALIDATION.md](RATES_VALIDATION.md), and [CURRENCY_RATES.md](CURRENCY_RATES.md). These single-currency workflows do not represent universal ISDA certification, cross-currency swap valuation, XVA, stochastic-rate option pricing, or independent operational model approval.

@@ -1,62 +1,36 @@
-# Recurring research runs
+# Recurring Research Runs
 
-A recurring run queues an explicit saved workflow/script or a selected model,
-preparation, code or fetch request on the existing local job worker. It does not
-install a Windows service, Task Scheduler entry, autorun or Registry setting.
-The local service or `worker` command must remain running. One-shot jobs keep
-their existing behavior.
+Recurring schedules dispatch a saved workflow, saved script, native model, preparation, or connector fetch onto QuantLab2's local durable job worker at fixed elapsed intervals. Recurring research runs do not install Windows services, Task Scheduler jobs, autorun entries, or Registry keys—either the QuantLab2 local service or `python -m quantlab worker` must be running for due slots to execute. One-shot jobs retain their normal behavior.
 
-In **Research projects**, use **Recurring runs** to choose a saved workflow/code
-receipt or the current prepared-data/code/signal controls. Review its name,
-interval, timezone-qualified start, optional end and optional exact project
-revision. New schedules are paused by default. Explicitly enable/resume after
-review, or choose **Run now** for a separate immediate occurrence. Editing the
-timing/name appends a configuration revision; existing revision identities remain.
-Pause/cancel stops future dispatch. Already queued or running jobs retain their
-own lifecycle and receipts; cancel a queued job separately when appropriate.
+> **Note on Listeners vs. Recurring Runs:** If you want continuous background monitoring that fires native Windows Toast alerts (`Metric Notification` or `Signal Notification`) even after signing in to Windows, use the **Listeners** studio instead. Listeners are driven by `quantlab-listener.exe` with native C++20 WinRT notifications (`QuantLab2.Desktop`) and optional Windows sign-in startup configurable during installation or in Setup/Listeners.
 
-The interval is 60 seconds to 365 days of elapsed UTC time. This is not a market
-calendar or a daily-local-time/DST rule. End is exclusive. Missed intervals are
-skipped to one current slot rather than replaying a backlog. A queued/running
-occurrence, including an existing job retry, prevents overlap. Concurrent service
-or terminal workers share a transactionally unique due slot and durable leases.
+## Managing schedules in Research projects
 
-Configuration freezes source code, parameters, selected dataset identities and
-an optional project revision/receipt hash. It never silently selects the latest
-code, dataset or project revision. A pipeline can explicitly fetch fresh data,
-then use earlier-step references; each occurrence retains its new snapshots and
-outputs. A model/preparation bound to an existing dataset continues to use that
-same immutable dataset. Provider credentials stay in Connections and are not
-accepted in schedule payloads.
+In **Research projects**, open **Recurring runs** and pick either a saved workflow/code receipt or your current **Prepare data**, **Code**, or **Test a signal** configuration. Review the schedule name, interval, timezone-qualified start time, optional end time, and optional exact project revision.
 
-Inspect last job state and retained history. A failed model, source, script or
-workflow stays failed with its attempt/result evidence. A later interval may
-run again; it does not erase previous failures. Missing/changed project/source
-evidence blocks dispatch with a safe message. Limits are 100 schedules, 1,000
-configuration revisions, 2 MiB per queued payload, and 500 recent dispatch rows
-plus any older still-outstanding occurrence. The detail view returns the latest
-50 retained history rows. No claims of distributed high availability are made.
+New schedules are created paused by default so you can inspect the frozen configuration before activating them. Use **Resume** / **Enable** to begin recurring dispatch, or **Run now** to enqueue a single immediate execution without unpausing a paused schedule. Updating timing or metadata appends a new configuration revision while keeping prior revision receipts intact. Pausing or cancelling stops future dispatches without aborting jobs that are already queued or running (cancel queued jobs separately if needed).
 
-## API and SDK
+## Timing, concurrency, and immutability
 
-- `GET /api/research/schedules` lists bounded summaries.
-- `GET /api/research/schedules/<id>` adds frozen configuration and history.
-- `POST /api/research/schedules` accepts an explicit action.
+- **Elapsed UTC intervals**: Intervals range from 60 seconds to 365 days of elapsed UTC time rather than market calendars or local DST rules. `end_at` is exclusive.
+- **No backlog storms or overlap**: If the worker was offline across multiple missed slots, QuantLab2 skips ahead to a single current slot rather than replaying a backlog. An already queued or running occurrence (including retries) blocks overlapping dispatch. Concurrent service and CLI workers coordinate through a transactionally unique due slot and durable SQLite leases.
+- **Frozen inputs**: Saving a schedule freezes source code, parameters, selected dataset identities, and any linked project revision and receipt hash—it never silently drifts to newer code, datasets, or project edits. A scheduled `pipeline` with a `fetch` step explicitly acquires fresh snapshots on each occurrence and passes them downstream via `$ref`, whereas a model or preparation bound to a saved dataset always runs against that same immutable snapshot. Provider credentials remain in **Connections** and are rejected inside schedule payloads.
 
-Create with `name`, `operation` (`pipeline`, `script`, `prepare`, `model`, `fetch`),
-`payload` (the existing request body), `interval_seconds`, `start_at`, optional
-`end_at`, `enabled`, `max_attempts`, `project_id` and `project_revision`.
-Alternatively, `source:{kind:"workflow"|"script",id}` snapshots a completed saved
-workflow or saved research draft/successful run instead of operation/payload.
+Inspect the latest job status and retained dispatch history at any time. Failed fetches, scripts, models, or workflows keep their full attempt and error evidence; a subsequent scheduled interval may run again without overwriting earlier failure records. Missing or altered project or dataset evidence blocks dispatch with a clear error message.
 
-Actions `update`, `pause`, `resume`, `cancel`, `run_now` require `id` and
-`expected_revision`. Update sends only changed configuration controls, not the
-read-only hashes. `run_now` accepts an optional stable `request_id`; repeating it
-returns the existing occurrence rather than enqueuing another. It does not
-resume a paused schedule. API authentication and browser origin/CSRF rules apply.
+Operational bounds are **100 schedules**, **1,000 configuration revisions** per schedule, **2 MiB** per queued payload, **1 to 3** `max_attempts`, and **500 retained dispatch rows** (plus any older still-active job), with the detail view returning the 50 most recent dispatches. This is a single-host local durable queue with no claim of distributed high availability.
 
-Both SDK clients expose `schedules()`, `schedule(id)`, `save_schedule(**controls)`
-and `schedule_action(action,id,expected_revision,**controls)`.
+## HTTP API, Python SDK, and CLI
+
+- `GET /api/research/schedules` returns bounded schedule summaries.
+- `GET /api/research/schedules/<id>` returns full schedule details including the frozen configuration and recent dispatch history.
+- `POST /api/research/schedules` performs an explicit `action` (`create`, `update`, `pause`, `resume`, `cancel`, or `run_now`) subject to API authentication and same-origin/CSRF checks.
+
+To create a schedule (`quantlab2.research-schedule.v1`), supply `name`, `operation` (`pipeline`—supporting 1 to 20 explicit steps—`script`, `prepare`, `model`, or `fetch`), `payload` (the corresponding request body), `interval_seconds`, `start_at`, optional `end_at`, `enabled`, `max_attempts`, `project_id`, and `project_revision`. Alternatively, pass `source: {"kind": "workflow" | "script", "id": "<saved ID>"}` instead of `operation` and `payload` to snapshot a completed saved workflow or a saved research script draft/run.
+
+`update`, `pause`, `resume`, `cancel`, and `run_now` all require `id` and `expected_revision`. `update` accepts only the configuration fields being modified rather than read-only hashes. `run_now` accepts an optional idempotent `request_id`: submitting the same `request_id` again returns the existing occurrence instead of enqueueing a duplicate, and `run_now` leaves a paused schedule paused.
+
+Both `LocalClient` and `APIClient` expose `schedules()`, `schedule(id)`, `save_schedule(**controls)`, and `schedule_action(action, id, expected_revision, **controls)`.
 
 ```powershell
 python -m quantlab research-schedules
@@ -66,7 +40,4 @@ python -m quantlab research-schedule-action resume SCHEDULE_ID --expected-revisi
 python -m quantlab worker
 ```
 
-`reviewed-schedule.json` is a create/update request with its explicit payload or
-saved source. No credentials belong in it. Start/end strings must include a
-timezone; the service normalizes them to UTC. Resource/error policies are in the
-stored schedule and underlying job receipts.
+`reviewed-schedule.json` holds a create or update request with its explicit payload or saved `source` reference and must contain no provider credentials. All `start_at` and `end_at` timestamps require explicit timezone offsets and are normalized to UTC by the service; applied resource and error policies are recorded in both the schedule receipt and each underlying job receipt.

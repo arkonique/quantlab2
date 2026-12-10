@@ -1,19 +1,21 @@
 # Scoped historical instrument coverage gate
 
-`quantlab.coverage` validates user-supplied or licensed normalized master data
-and produces an evidence-bound certificate for an explicit finite roster and
-date range. It does not find unknown market members or certify the whole US
-market. Successful transport, quarantining bad rows, a source URL, an artifact
-hash and an arbitrary `complete=true` field are not coverage evidence.
+`quantlab.coverage` validates user-supplied or licensed normalized security-master
+data and issues an evidence-bound certificate for an explicit, finite instrument
+roster and date range. It neither discovers unknown market members nor certifies
+market-wide coverage. Successful transport, row quarantine, a source URL, an
+artifact hash, or an unverified `complete=true` flag never qualify as coverage
+evidence on their own.
 
-The current free historical listing workflow cannot pass this gate by itself:
-it provides source episodes and retrospective aliases, not independently
-verified persistent identity, original aliases, complete corporate actions or
-confirmed economic outcomes. Missing evidence is returned as named blockers.
-The software path for closing a declared scope is to import suitable historical
-data, archive its source files and supply a separately reviewed verification
-registry. No vendor is hardcoded and no account, API key or network call is used
-by this module.
+QuantLab2's free historical listing workflow cannot pass this gate by itself
+because it supplies source listing episodes and retrospective aliases rather than
+independently verified persistent identities, original historical aliases,
+complete corporate actions, and confirmed economic outcomes. Any missing evidence
+is surfaced explicitly as named blockers. To close a declared scope, researchers
+import suitable historical data, archive the underlying source files, and supply
+a separately reviewed verification registry. The module hardcodes no vendor and
+makes no account, API-key, or network calls; it operates strictly as an offline
+verification component within QuantLab2's local research workstation.
 
 ## API and normalized import
 
@@ -22,28 +24,32 @@ from quantlab.coverage import validate_import, certify, component_hashes, scope_
 
 scope = {
     "scope_id": "research-roster-2019",
-    "start": "2019-01-01", "end": "2020-01-01",
+    "start": "2019-01-01",
+    "end": "2020-01-01",
     "security_ids": ["your-persistent-security-id"],
-    "asset_types": ["Stock"], "venues": ["XNAS"],
+    "asset_types": ["Stock"],
+    "venues": ["XNAS"],
 }
 accepted = validate_import(bundle)
 result = certify(scope, bundle, verification_registry=trusted_registry)
 ```
 
-Scope dates are date-level, half-open intervals: start included, end excluded.
-All scope fields are required. `canonical_scope` sorts the three set-like arrays;
-`scope_hash(scope)` hashes that canonical form. Scopes identify a finite named
-roster, not an automatically enumerated market population.
+All scope fields are required, and scope dates define date-level half-open
+intervals (`[start, end)`, start inclusive, end exclusive) for a finite named
+roster rather than an automatically enumerated market population. Calling
+`canonical_scope` sorts the three set-like arrays (`security_ids`, `asset_types`,
+and `venues`), and `scope_hash(scope)` hashes that canonical form.
 
-`validate_import` accepts a JSON object with `schema_version=1`, a `source`
-object and the component arrays below. Omitted arrays are empty. A partial
-import can be structurally accepted while failing certification. Unknown fields,
-nonfinite values, more than 200,000 aggregate component records or a JSON body
-larger than 32 MiB are rejected; no rows are silently truncated. The caller
-archives the original files, canonical normalized bundle and returned
-`bundle_hash` in the existing immutable store.
+`validate_import` expects a JSON object carrying `schema_version=1`, a `source`
+metadata block, and any subset of the component arrays listed below (omitted
+arrays default to empty). A partial import can pass structural validation while
+still failing certification. To prevent silent data loss, the validator rejects
+unknown fields, nonfinite values, aggregate component counts above 200,000
+records, or JSON payloads exceeding 32 MiB without truncating rows. The caller is
+responsible for archiving the original source files, the canonical normalized
+bundle, and the returned `bundle_hash` in QuantLab2's immutable store.
 
-```
+```json
 {
   "source_id": "your-licensed-or-reviewed-import",
   "basis": "licensed_provider",
@@ -51,45 +57,48 @@ archives the original files, canonical normalized bundle and returned
 }
 ```
 
-| Array | Required meaning |
+| Array | Required semantics |
 | --- | --- |
-| `securities` | Explicit `security_id`, `identity_scope="persistent_security"`, `asset_type`, `lifecycle_status` (`ongoing` or `terminated`), termination date when applicable, and evidence references. A local UUID or listing episode alone does not establish persistence. |
-| `reference_membership` | Separately attested expected roster intervals: `security_id`, `venue`, `start`, `end`, evidence references and an `exit_reason` for exits inside the window. |
-| `membership` | Imported intervals to reconcile exactly against the declared reference roster. |
-| `aliases` | `security_id`, `venue`, `symbol`, explicit bounded start/end and evidence references. Unknown starts and boundary-only symbol-change observations do not fill history. |
-| `events` | Explicit `event_id` (or legacy `assertion_id`), security ID, event type, date-precision effective time, terms and evidence references. |
-| `terminal_values` | Explicit confirmed economic outcomes, independently evidenced; their absence is never interpreted as zero. |
-| `vintages` | Original publication/revision ledger, checked separately from economic completeness. |
-| `coverage_declarations` | Preserved declarations for review; their own completeness labels do not authorize certification. |
+| `securities` | Explicit `security_id`, `identity_scope="persistent_security"`, `asset_type`, `lifecycle_status` (`ongoing` or `terminated`), termination date when applicable, and `evidence_refs`. A local UUID or listing episode alone does not establish persistent identity. |
+| `reference_membership` | Separately attested expected roster intervals containing `security_id`, `venue`, `start`, `end`, `evidence_refs`, and an `exit_reason` for any exit occurring inside the window. |
+| `membership` | Imported venue intervals reconciled exactly against `reference_membership`. |
+| `aliases` | `security_id`, `venue`, `symbol`, explicitly bounded `start`/`end` dates, and `evidence_refs`. Unknown start dates and boundary-only symbol changes do not bridge missing history. |
+| `events` | Explicit `event_id` (or legacy `assertion_id`), security ID, event type, date-precision effective time, economic terms, and `evidence_refs`. |
+| `terminal_values` | Independently evidenced, explicitly confirmed economic outcomes; a missing record is never interpreted as zero. |
+| `vintages` | Original publication and revision ledger, evaluated independently of economic completeness. |
+| `coverage_declarations` | Preserved provider or user declarations retained for review; their own completeness flags never authorize certification. |
 
-The exact `lifecycle_status` labels are `ongoing` and `terminated`. They must be
-supplied and reviewed as master facts; source listing labels such as `Active`
-or `Delisted` are not automatically converted into an economic lifecycle.
+The `lifecycle_status` field accepts only `ongoing` or `terminated` as explicitly
+supplied and reviewed master facts; source listing statuses such as `Active` or
+`Delisted` are never converted automatically into economic lifecycle states.
 
-Every factual row needs `evidence_refs`. A reference can be an archived artifact
-hash, an independently verified registry ID, or the event reconciler's
-`{document_id, locator}` object. Document references resolve through
+Every factual row must carry `evidence_refs`, each referencing an archived
+artifact hash, an independently verified registry ID, or an event-reconciler
+`{document_id, locator}` pair resolved through
 `event_reconciliation.document_bindings` to declared artifact hashes. Hash
-agreement establishes binding, not semantic truth.
+matching establishes cryptographic binding to an input artifact, not semantic
+truth.
 
-`event_reconciliation` can contain the normalized output of
-`security_events.reconcile_manifest`. Its securities, aliases and events are
-used only when the corresponding top-level component is omitted. There is no
-runtime import or dependency on that module. Top-level security records can
-carry additional explicitly reviewed master/lifecycle fields while retaining
-the same provided security IDs. Reviewed `claim_bound_review` assertions are
-supported; unreviewed structural/artifact validation is not promoted to semantic
-verification. Reconciler quarantines remain blockers. Symbol-change
-`boundary_only` aliases are retained as evidence but do not contribute interval
-coverage and do not invalidate separately supplied bounded reviewed intervals.
-Missing actual intervals are reported by `alias_history_gap`.
+An optional `event_reconciliation` block may carry normalized output from
+`security_events.reconcile_manifest` without introducing a runtime import or
+dependency on that module. Its securities, aliases, and events are used only when
+the corresponding top-level component array is omitted, allowing top-level
+`securities` rows to add explicitly reviewed master and lifecycle fields while
+preserving the same security IDs. Reviewed `claim_bound_review` assertions are
+honored, whereas unreviewed structural or artifact checks are never promoted to
+semantic verification, and any reconciler quarantine stays a blocker.
+Symbol-change `boundary_only` aliases are retained as supporting evidence without
+contributing interval coverage or invalidating separately supplied bounded
+reviewed intervals; any remaining alias interval gaps are flagged under
+`alias_history_gap`.
 
 ## Separate verification registry
 
-The registry is a caller-trusted policy input, **outside the imported bundle**.
-Do not manufacture it from the import's own quality flags or accept it as trusted
-merely because a user included a JSON field. Each qualified entry identifies the
-named source/reviewer who accepts responsibility for the stated scope.
+The verification registry is a caller-trusted policy input supplied **outside the
+imported bundle**. Callers must never synthesize it from the import's own quality
+flags or treat an untrusted JSON block as verified merely because it is present.
+Each qualified entry names the source or reviewer accepting responsibility for
+the declared scope:
 
 ```python
 trusted_registry = {
@@ -106,104 +115,115 @@ trusted_registry = {
 }
 ```
 
-The registry must bind identity, population/reference membership, imported
-membership, aliases, actions and terminal outcomes. Entries may divide those
-components among multiple reviewers. The component hashes are exact hashes of
-the resolved normalized arrays, including empty arrays. A qualified scope
-attestation is still required for a no-event or no-termination case; an empty
-array does not prove absence. All cited document/artifact hashes must be covered
-by the attestation. Changing a row, evidence binding or scope invalidates its
-matching verification.
+Together, registry entries (which may split responsibility across multiple
+reviewers) must bind identity, reference membership, imported membership,
+aliases, corporate actions, and terminal outcomes. Each `component_hashes` entry
+hashes the exact resolved normalized array—including empty arrays—because an
+empty array alone does not prove the absence of events or terminations without a
+qualified scope attestation. Every cited document and artifact hash must be
+covered by the attestation, and any subsequent change to a row, evidence binding,
+or scope invalidates the matching verification.
 
-An entry with `role="official_document"` can support an individual reviewed
-event but cannot certify master coverage. Official notices do not automatically
-describe all market members or all corporate actions. A registry is a semantic
-attestation by its named authority, not a cryptographic proof that the authority
-is correct. The result records its vendor/user assertion basis and explicitly
-states that this is not an independent external data audit.
+Entries carrying `role="official_document"` can support an individual reviewed
+event, but they cannot certify master coverage because official notices do not
+automatically enumerate all market members or corporate actions. Fundamentally,
+the registry represents a semantic attestation by its named authority rather than
+cryptographic proof that the authority is accurate; the output certificate
+records each vendor or user assertion basis and states explicitly that it is not
+an independent external data audit.
 
 ## Economic checks and outcome records
 
-Every scoped ID must have exactly one persistent security record and match the
-declared asset classes. Imported venue membership must match reference interval
-unions. Aliases must cover each membership interval, and overlapping ownership
-of the same venue/symbol by different scoped IDs blocks certification. Conflict
-diagnostics use sorted prefix-maximum clusters, with bounded ID samples and
-explicit omitted-detail counts, rather than quadratically enumerating pairs.
-No input data is truncated by that diagnostic summarization.
+Certification enforces strict structural and economic consistency across the
+scoped roster. Every scoped `security_id` must have exactly one persistent
+security record matching the declared `asset_types`, imported venue membership
+must match the reference membership interval unions, and aliases must cover every
+membership interval without overlapping venue/symbol ownership across distinct
+scoped IDs. Conflict diagnostics group overlaps into sorted prefix-maximum
+clusters with bounded ID samples and explicit omitted-detail counts rather than
+enumerating quadratic pairs, summarizing output without truncating any input
+records.
 
-Interior membership exits require `venue_transfer`, `termination` or
-`universe_exit`. Termination exits must agree with the security lifecycle;
-membership cannot continue beyond termination. Legal delisting is not assumed
-to mean the underlying security ceased economically or that its last price was
-zero.
+Any membership exit occurring inside the scope window requires an explicit
+`exit_reason` of `venue_transfer`, `termination`, or `universe_exit`. Termination
+exits must match the security's lifecycle record, and membership cannot continue
+past termination. Legal delisting is never treated as proof that the underlying
+instrument ceased economically or settled at zero.
 
-Supported event terms include `symbol_change`, `alias_interval`, `delisting`,
-`trading_suspension`, `cash_merger`, `split` and `dividend`. Splits accept bounded
-positive integer `new_shares`/`old_shares` or an explicit positive ratio. Cash
-amounts accept finite nonnegative numbers or decimal strings with at most twelve
-fractional digits. Three-letter currencies are explicit. Unsupported or
-unresolved event types remain blockers; no economic terms are guessed.
+Supported event terms cover `symbol_change`, `alias_interval`, `delisting`,
+`trading_suspension`, `cash_merger`, `split`, and `dividend`. Splits accept
+either bounded positive integers (`new_shares` and `old_shares`) or an explicit
+positive ratio; cash amounts accept finite nonnegative numbers or decimal strings
+with at most 12 fractional digits paired with explicit three-letter currency
+codes. Unsupported or unresolved event types block certification so economic
+terms are never guessed.
 
-A terminal/outcome row specifies:
+A terminal or event-payment outcome row has the following form:
 
-```
+```json
 {
   "security_id": "your-persistent-security-id",
   "purpose": "terminal",
   "kind": "confirmed_cash",
   "status": "confirmed",
   "effective_date": "2019-10-02",
-  "value": "54.20", "currency": "USD",
+  "value": "54.20",
+  "currency": "USD",
   "evidence_refs": ["an archived artifact hash"]
 }
 ```
 
-Values use the same per-original-security-unit basis as the event entitlement;
-no contract multiplier, currency conversion, discounting or return calculation
-is inferred. A confirmed conversion additionally needs a resolved successor
-security and positive conversion ratio. A verified zero requires an explicit
-confirmed zero record. Announced merger consideration, a last trade, an
-unconfirmed dividend or a legal delisting date cannot substitute for a confirmed
-outcome. A terminated scoped instrument needs a terminal outcome at or after its
-reported economic termination.
-`purpose` is explicitly `terminal` or `event_payment`. Other confirmed kinds
-are `confirmed_recovery`, `verified_zero`, `confirmed_conversion` and
-`confirmed_payment`. An ordinary confirmed event payment cannot implicitly
-close the security or stand in for its final redemption/recovery.
+Outcome values use the same per-original-security-unit basis as the underlying
+event entitlement; the gate never infers contract multipliers, currency
+conversions, discounting, or return calculations. The `purpose` field must be set
+explicitly to `terminal` or `event_payment`, and supported confirmed `kind`
+values are `confirmed_cash`, `confirmed_recovery`, `verified_zero`,
+`confirmed_conversion`, and `confirmed_payment`. Confirmed conversions require a
+resolved successor security and a positive conversion ratio, while verified zeros
+require an explicit confirmed zero record rather than a missing value. Announced
+merger terms, a last traded price, an unconfirmed dividend, or a legal delisting
+date never substitute for a confirmed outcome.
 
-Cash events whose stated payment falls before the scope end need a corresponding
-confirmed outcome referencing the normalized event's `event_id`. Currency and
-per-unit amount must agree. The event reconciler's documented entitlements do not
-provide this confirmation. Actual settlement dates are retained, including
-later settlements; they are not backdated to announcement, ex-date or delisting.
+Every terminated scoped instrument requires a `terminal` outcome dated on or
+after its reported economic termination; an ordinary `event_payment` cannot close
+out the security or stand in for final redemption or recovery. Likewise, any cash
+event whose stated payment falls before scope end requires a matching confirmed
+outcome referencing that event's normalized `event_id` with matching currency and
+per-unit amount. Documented entitlements from the event reconciler do not provide
+payment confirmation, and actual settlement dates—including settlements after the
+scope window—are preserved rather than backdated to announcement, ex-date, or
+delisting.
 
 ## Original-vintage certification and receipts
 
-Economic completeness and original-vintage completeness are separate outputs.
-Default certification may report `scope_complete=true` and
-`original_vintage_complete=false`. With `require_original_vintage=True`, missing
-vintage evidence blocks overall status even if the economic checks pass.
+Economic completeness and original-vintage completeness are reported separately.
+Under default settings, a bundle can pass with `scope_complete=true` and
+`original_vintage_complete=false`; setting `require_original_vintage=True` causes
+missing vintage evidence to block overall certification even when all economic
+checks pass.
 
-Original-vintage qualification requires a separate registry role
-`original_vintage_coverage` binding the revision ledger hash. Every scoped fact
-needs a timezone-qualified `available_at` and
-`publication_basis="verified_original_publication"`. Each exact fact hash must
-appear in `vintages` with a unique `revision_id`, `record_hash`, `published_at`
-and evidence references. Extra historical versions require their complete
-`historical_record` payload matching that hash. Publication times must agree,
-supersession ancestors must exist, revisions cannot predate ancestors and cycles
-are rejected. A filing day or current retrieval time is never substituted for an
-unknown historical publication timestamp.
+Qualifying for original-vintage completeness requires a separate registry entry
+with `role="original_vintage_coverage"` bound to the revision ledger hash. Every
+scoped fact must supply a timezone-qualified `available_at` timestamp and
+`publication_basis="verified_original_publication"`, and its exact fact hash must
+appear in `vintages` with a unique `revision_id`, `record_hash`, `published_at`,
+and `evidence_refs`. Additional historical versions must include their full
+`historical_record` payload matching `record_hash`. The validator verifies that
+publication times agree, supersession ancestors exist, revisions never predate
+their ancestors, and revision graphs remain acyclic; a filing date or local
+retrieval timestamp is never substituted for an unknown historical publication
+time.
 
-Receipts contain scope/bundle/registry/component hashes, source code identity,
-component results, economic and vintage blockers, assertion bases and a
-deterministic `receipt_hash`. Source bytes are bound at module import so a
-long-lived process cannot attribute a later disk edit to code it already loaded.
-The gate performs no writes; the application archives this module and the full
-inputs for replay using its existing store/report mechanism.
+Every certification run produces a receipt containing scope, bundle, registry,
+and component hashes, the module's source-code identity (captured from source
+bytes at import time so later disk edits cannot be misattributed to already
+loaded code), per-component results, economic and vintage blockers, assertion
+bases, and a deterministic `receipt_hash`. The gate writes nothing to disk; the
+host application archives both inputs and receipts for replay through QuantLab2's
+immutable store and reporting pipeline.
 
-`global_complete` is always false. The certificate makes no claim about other
-assets, periods, market universes, price history, index constituents, execution
-or a complete return series. Complete all-US original-vintage coverage remains
-blocked until separately qualified data and evidence actually meet that scope.
+Finally, `global_complete` is always `false`. Passing this gate makes no claim
+about unlisted instruments, outside periods, market-wide universes, price
+histories, index constituents, execution realism, or complete return series.
+Market-wide US original-vintage coverage remains blocked until separately
+qualified data and evidence satisfy that broader scope.

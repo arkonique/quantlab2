@@ -1,11 +1,11 @@
 # QuantLab2 UI assets
 
-Static HTML/CSS/JavaScript frontend served to `QuantLab2.exe` (WebView2) by the local authenticated Python service. The desktop launcher exchanges a one-use ticket for an `HttpOnly`, `SameSite=Strict` session cookie. No token or provider credential is stored in `localStorage` or `sessionStorage`.
+Static HTML, CSS, and JavaScript frontend served to `QuantLab2.exe` (WebView2) by the local authenticated Python service. At launch, the desktop host exchanges a one-use ticket for an `HttpOnly`, `SameSite=Strict` session cookie; no API token or provider credential is ever written to `localStorage` or `sessionStorage`.
 
-Views include:
+Primary views:
 
-- **Workflow**: visual node editor for sources, preparation, text/imagery extraction, native models, visualizations, signal listeners, and custom nodes.
-- **Projects**, **Sources**, **Explorer**, **Listeners**, and model/portfolio/rates/risk/FX/paper workbenches backed by the C++20 core.
-- **Runs**, **Operations**, **Setup**, and **Manuals** for saved receipts, reproducibility checks, credentials, compute budgets, and documentation.
+- **Research** (`#workflow`): Typed node-based workbench supporting Data & Variables, Data Sources, Data Engineering, Logic & Control Flow, Technical Analysis, Statistics, Machine Learning, Computer Vision, NLP, Quantitative Finance, Interactive Displays, and Custom Nodes.
+- **Listeners** (`#listeners`): Visual Signal Studio for deploying **Metric Notification** and **Signal Notification (Bullish / Bearish / Hold)** listeners, managing `quantlab-listener.exe`, and toggling Windows sign-in startup.
+- **Projects**, **Sources**, **Explorer**, **Tools** (Options, Volatility, Rates, Portfolio Risk, Backtest, Paper Portfolios, Planner, Currencies, Monitoring, Runs, Operations), **Setup**, and **Manuals**.
 
-Check JavaScript syntax with `node --check web/app.js`. Numerical computation runs in the C++20 core (`core/`), not in the frontend.
+Validate JavaScript syntax with `node --check web/app.js`. All numerical, statistical, ML, vision, and NLP work executes natively in the C++20 core (`core/`), never in the browser frontend.

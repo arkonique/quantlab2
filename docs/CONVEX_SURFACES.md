@@ -1,6 +1,6 @@
 # Global convex-call surfaces
 
-`convex_surface` is a C++ evaluator for an explicitly bounded-support, atomic European-option surface. It provides a more flexible price representation than the fixed-shape SSVI family without claiming a smooth probability density. The companion `convex_calibrate` method fits the grid with constrained linear programming; its runtime, fitting gates and archived solver identity are separate from the C++ evaluator's model validation.
+`convex_surface` is a native C++20 evaluator in `quantlab-core.exe` for an explicitly bounded-support, atomic European option-price surface. Compared with the parametric SSVI family, it allows much more flexible strike-level fits without claiming a smooth continuous probability density. Its companion calibrator, `convex_calibrate`, fits the common-strike call grid via constrained linear programming using pinned native C++ HiGHS through the SciPy solver adapter (`scipy-highs` runtime—one of only two registered methods, alongside `cvar_optimize`, that execute via HiGHS instead of `quantlab-core.exe`). The calibrator's runtime, market-fit gates, and archived solver identity remain strictly separate from the C++ evaluator's algebraic validity checks.
 
 ## Reusable surface contract
 
@@ -17,126 +17,98 @@
 }
 ```
 
-The strike coordinate is `x=K/F(T)` and a normalized call is `c=C/(discount_factor*F)`. All maturity rows share the same strike grid. Grid knots must start at exactly zero, contain exactly represented one, be strictly increasing, and end at an explicit support endpoint `X>1` (at most `1e6`). There are at most 256 strike knots, 32 positive increasing maturity nodes up to 100 years, and 8,192 stored call values.
+Prices are expressed in normalized coordinates—strike ratio `x = K / F(T)` and normalized call price `c = C / (discount_factor * F)`—over a single strike grid shared across every maturity row. Strike knots must begin at exact `0`, include exact `1`, increase strictly, and terminate at an explicit finite support ceiling `X > 1` (at most `1e6`). Contract limits allow up to 256 strike knots, 32 strictly increasing positive maturity nodes (up to 100 years), and 8,192 stored call values.
 
-Each call row has exact endpoints `c(0)=1` and `c(X)=0`. Its segment slopes must lie in `[-1,0]` and be nondecreasing. Calls must lie between intrinsic value and one. Successive maturity rows must be nondecreasing at every shared strike knot. Unknown fields are rejected. The native validator performs **strict checks on serialized inputs with no hidden feasibility repair**. Any explicit solver-side correction must be recorded by the calibrator and followed by recalculated market-fit gates.
+Each maturity row must satisfy exact boundary values `c(0) = 1` and `c(X) = 0`, piecewise segment slopes in `[-1, 0]` that are nondecreasing across strikes, and call values bounded between intrinsic value and `1`. Across maturities, successive rows must be nondecreasing at every shared strike knot. Unknown JSON fields are rejected outright, and the native C++ validator enforces **strict checks on serialized inputs with no hidden feasibility repair**. Any tiny solver-side feasibility adjustment must be applied explicitly by `convex_calibrate`, recorded in its diagnostics, and followed by recalculated market-fit gates.
 
-## Why the certificate is global
+## Why the static-arbitrage certificate is global
 
-For strike knots `x_i`, let `s_i=(c_(i+1)-c_i)/(x_(i+1)-x_i)`. Piecewise-linear call prices imply the following atomic probabilities:
+Given strike knots `x_i` and piecewise segment slopes `s_i = (c_(i+1) - c_i) / (x_(i+1) - x_i)`, piecewise-linear normalized call prices define exact discrete atomic probabilities at every knot:
 
 ```text
-p_0 = 1+s_0
-p_i = s_i-s_(i-1)           at interior knots
+p_0 = 1 + s_0
+p_i = s_i - s_(i-1)         at interior knots
 p_X = -s_last
 ```
 
-The validated slope bounds and convexity make every probability nonnegative. Telescoping gives total probability one and, using the two call endpoints, `sum(x_i*p_i)=1`. Thus the normalized underlying law has mean one and support `[0,X]`, and its call payoff expectation is exactly the interpolated call price for **every** nonnegative strike ratio. Calls are zero beyond `X`. This proves the full vertical-spread/butterfly behavior rather than checking selected strikes.
+The validated slope bounds and convexity guarantee that every atom mass is nonnegative. Telescoping the slopes proves total probability sums to `1`, and the exact boundary conditions `c(0) = 1` and `c(X) = 0` imply `sum(x_i * p_i) = 1`. Consequently, each maturity row corresponds to a valid risk-neutral probability law with mean `1` on `[0, X]` whose call expectation reproduces the piecewise-linear interpolated price for **every** nonnegative strike ratio (and zero beyond `X`). Vertical-spread and butterfly bounds therefore hold globally, not merely at sampled strikes.
 
-The shared strike grid also makes calendar control global. Between adjacent maturity nodes, every call is the same nonnegative convex combination of the two node call functions. Since node calls are ordered at every common knot, their difference is nonnegative everywhere under the common linear strike interpolation. The same ordering holds when blending from the intrinsic origin. Positive blends preserve probability, mean, convexity and nonnegative mass.
+Sharing one strike grid across maturities makes calendar control global as well. Between adjacent maturity nodes (and between the intrinsic origin and the first node), the interpolated call curve is a nonnegative convex combination of two valid node call functions. Because node values are nondecreasing at every shared knot and linear interpolation preserves ordering, normalized call prices are nondecreasing in maturity everywhere while preserving unit mass, unit mean, and convexity.
 
-`certificate` reports these conditions, support, node mass/first-moment diagnostics, and the supported expiry domain. Floating-point sums can differ from one in the final few digits. This is an algebraic interpolation-family certificate under strictly validated numerical nodes, not a floating-point interval-arithmetic proof or a claim about unobserved market prices.
+The returned `certificate` summarizes these algebraic invariants, the support interval `[0, X]`, node mass and first-moment diagnostics, and the supported maturity domain. Floating-point sums can differ from `1` in the last few ulps, so this certificate should be read as an exact algebraic guarantee for the interpolation family under strictly validated nodes—not a floating-point interval-arithmetic proof and not a statement about unobserved market prices.
 
-Calendar comparisons are for normalized calls at fixed `K/F(T)`. Caller-supplied forward/discount curves need their own consistency checks. The finite support is an explicit modeling assumption: calls outside it are zero. It is not a claim that the real underlying has a known upper bound.
+Calendar ordering applies strictly to normalized calls at fixed `K / F(T)`; caller-supplied forward and discount curves require separate consistency checks. Likewise, the upper endpoint `X` is an explicit modeling assumption setting calls beyond `X` to zero, not a claim that the underlying asset has a real-world price ceiling.
 
 ## Maturity interpolation and extension
 
-For `T_low<T<T_high`, the interpolation weight is
+For maturities `T_low < T < T_high`, the evaluator blends adjacent nodes using square-root-time weights:
 
 ```text
-weight = (sqrt(T)-sqrt(T_low))/(sqrt(T_high)-sqrt(T_low)).
+weight = (sqrt(T) - sqrt(T_low)) / (sqrt(T_high) - sqrt(T_low))
 ```
 
-The origin row is `c(x,0)=max(1-x,0)`, whose entire probability is at `x=1`. Before the first positive node, the same formula blends intrinsic calls with that node. In particular, short-end ATM time value scales as `sqrt(T)`, rather than forcing it to scale linearly in time. This is a static option-price construction, not an assumed diffusion model.
+At `T = 0`, the origin row is the intrinsic payoff `c(x, 0) = max(1 - x, 0)` with all probability concentrated at `x = 1`. Blending from the origin to the first positive maturity node uses the same formula, so short-dated at-the-money time value scales naturally as `sqrt(T)` rather than linearly in `T`. This is purely a static price-interpolation construction, not an underlying diffusion model.
 
-`extrapolation="none"` rejects maturities beyond the last node. `flat_call` explicitly holds the last normalized call distribution fixed thereafter; its mathematical certificate covers all positive maturities, while numerical queries remain capped at 1,000 years. At each time node the evaluator supplies one-sided maturity derivatives. At the last node under `none` the unsupported right derivative is null. At zero maturity, implied volatility and maturity derivatives are null; the right derivative can be singular and is not fabricated.
+Under `extrapolation = "none"`, queries beyond the final maturity node are rejected. Setting `extrapolation = "flat_call"` holds the final normalized call distribution constant beyond the last node, extending the mathematical certificate to all positive maturities while keeping numerical queries capped at 1,000 years. At interior maturity knots, the evaluator reports separate left- and right-sided maturity derivatives; at the final node under `"none"`, the unsupported right derivative is `null`. At `T = 0`, implied volatility and maturity derivatives are `null` because the right derivative can be singular and is never fabricated.
 
 ## Evaluation contract
 
 ```json
 {
   "surface": {
-    "maturities": [0.25,1], "strike_ratios": [0,0.5,1,1.5,2],
-    "normalized_calls": [[1,0.53125,0.125,0.03125,0],[1,0.5625,0.1875,0.0625,0]],
-    "time_interpolation":"sqrt_time", "extrapolation":"none"
+    "maturities": [0.25, 1], "strike_ratios": [0, 0.5, 1, 1.5, 2],
+    "normalized_calls": [[1, 0.53125, 0.125, 0.03125, 0], [1, 0.5625, 0.1875, 0.0625, 0]],
+    "time_interpolation": "sqrt_time", "extrapolation": "none"
   },
-  "queries": [{"maturity":0.5625,"forward":100,"discount_factor":0.98,"strike":100,"option":"call"}]
+  "queries": [{"maturity": 0.5625, "forward": 100, "discount_factor": 0.98, "strike": 100, "option": "call"}]
 }
 ```
 
-Queries share the SSVI query contract: explicit maturity, forward and discount factor, exactly one of positive `strike` or `log_moneyness`, and optional `option="call"` or `"put"`. Forward and discount are never inferred or interpolated. At most 4,096 queries and 32,768 query-by-grid-knot output entries are allowed; batch larger requests.
+Queries follow the same contract as `ssvi_surface`: explicit `maturity`, `forward`, and `discount_factor`, exactly one of positive `strike` or `log_moneyness`, and optional `option` (`"call"` or `"put"`). Forward and discount inputs are never inferred or interpolated. Single requests accept at most 4,096 queries and 32,768 query-by-grid-knot output entries; larger workloads should be batched.
 
-The output has `surface`, `certificate`, `evaluations`, `warnings`, and a model identifier. Each evaluation reports price, normalized call, implied Black volatility where numerically identifiable, term region, atom probability at the query strike, all nonzero atoms, mass/first-moment diagnostics, and the derivatives described below. The original premium units are `discount_factor*forward*normalized_price`; put prices use parity.
-
-Implied volatility is a presentation/inversion of the option price. It does not turn the atomic marginal distribution into a smooth model. It is zero for an intrinsic-price option, null at zero maturity, and can be null if the numerical upper price bound prevents finite inversion.
+Each response returns `surface`, `certificate`, `evaluations`, `warnings`, and a model identifier. Per query, `evaluations` reports the currency option price (`discount_factor * forward * normalized_price`, with puts via put-call parity), normalized call price, implied Black volatility where numerically identifiable, term region, atom probability at the query strike, all nonzero atoms, mass/first-moment checks, and the one-sided derivatives detailed below. Implied volatility is strictly a price-inversion presentation—it does not convert an atomic law into a smooth distribution, evaluates to `0` at intrinsic value, returns `null` at zero maturity, and can be `null` if proximity to the numerical upper price bound prevents finite inversion.
 
 ## Atomic density and derivative conventions
 
-Every marginal law is atomic. Accordingly:
+Because every marginal distribution is purely atomic, the evaluator reports distributional quantities and Greeks explicitly without fabricating smooth densities:
 
-- `terminal_density` is intentionally **null everywhere**: no ordinary density represents the entire law.
-- `continuous_density` is zero. All mass resides in the returned `atoms`, each containing strike ratio, terminal underlying level `F*x_i`, probability and discounted strike-gamma measure mass.
-- Ordinary `strike_gamma` is zero between mass points and null at a mass point. The second derivative as a measure has weight `discount_factor*p_i` at `K=F*x_i`. Omitting the delta-function change-of-variable Jacobian would incorrectly divide this mass by the forward.
+- `terminal_density` is intentionally **`null` everywhere**, since no ordinary density function represents an atomic distribution.
+- `continuous_density` is identically `0`; all probability resides in `atoms`, where each entry lists its strike ratio `x_i`, terminal underlying level `F * x_i`, atom probability `p_i`, and discounted strike-gamma measure mass.
+- Ordinary `strike_gamma` is `0` between mass points and `null` directly on an atom. As a Radon measure, the second strike derivative places mass `discount_factor * p_i` at `K = F * x_i` (properly accounting for the Dirac-delta change-of-variable Jacobian rather than erroneously dividing by `F`).
 
-At a strike knot, the left/right call strike deltas are `D*s_left` and `D*s_right`. Their jump is `D*p_i`. Put strike deltas add `D`. Strict and inclusive digital call probabilities are separately reported as `-s_right` and `-s_left`. These differ by the atom probability, so one should not silently interchange `S>K` and `S>=K`.
+At any strike knot, left and right call strike deltas are `D * s_left` and `D * s_right` with jump `D * p_i`, while put strike deltas add `D`. Strict (`S > K`) and inclusive (`S >= K`) digital call probabilities are reported separately as `-s_right` and `-s_left` because they differ by the atom mass `p_i` and must not be conflated.
 
-Frozen-surface forward deltas hold the normalized call grid and discount fixed as `F` changes at fixed strike. Away from atoms, delta is `D*(c-x*s)`, subtracting `D` for a put. At a knot, a forward decrease uses the strike-ratio segment on the right, and a forward increase uses the segment on the left. Those one-sided values are reported explicitly.
+Frozen-surface forward deltas hold the normalized call grid and discount factor fixed while varying `F` at constant strike `K`. Away from atoms, call forward delta equals `D * (c - x * s)` (subtracting `D` for a put). At a knot, decreasing `F` enters the right strike-ratio segment while increasing `F` enters the left segment; both one-sided values are returned explicitly. Ordinary forward gamma is `0` away from positive atoms and `null` at a positive atom, with measure mass `D * x_i * p_i` matching the jump between left and right forward deltas. All reported partial derivatives are static surface sensitivities—they do not model smile recalibration, dynamic hedging costs, or stochastic volatility.
 
-Ordinary forward gamma is zero between positive atom crossings and null at a positive atom. As a measure in the forward coordinate its atom weight is `D*x_i*p_i`; the left/right forward-delta jump verifies that weight. These partial derivatives do not describe recalibration, smile dynamics, hedging transaction costs, or a stochastic volatility process.
+To keep floating-point rounding in `K / F` from misclassifying an intended knot query as an interior smooth point, queries within eight machine epsilons of a grid knot snap to that knot and record the snapped location in `evaluated_strike`. Grid node validation itself never uses a tolerance to admit negative atom probabilities.
 
-Floating-point queries within eight machine epsilons of a grid knot are snapped to that knot. `evaluated_strike` records the effective location; this policy prevents an intended knot query from being misreported as a smooth point because multiplication/division rounded the ratio. Node validation itself does not use a tolerance to accept negative masses.
+## Calibration, fixed objectives, and numerical feasibility
 
-## Calibration, fixed objectives and numerical feasibility
+`convex_calibrate` solves for the normalized call grid using the native C++ HiGHS linear-programming solver accessed through the pinned SciPy adapter (`scipy-highs`). It shares the explicit bid/ask quote schema and holdout roles of `ssvi_calibrate`, archiving its adapter source, native runtime identity, original quote snapshot, selector metadata, and generated inputs for exact replay with no approximate solver fallback.
 
-`convex_calibrate` uses the installed native C++ HiGHS solver through the pinned
-SciPy interface. It shares the explicit bid/ask quote schema and holdout roles
-with `ssvi_calibrate`. Its adapter, native runtime identity, original quote
-snapshot, selector dependencies and generated inputs are archived for replay.
-There is no approximate solver fallback.
+Only training quotes determine the maturity nodes and interior strike-ratio knots; the grid then appends `0`, `1`, and the fixed support endpoint `X = max(2, 2 * maximum_training_strike_ratio)`. Held-out prices, strike locations, forwards, and venue marks never influence grid construction. Calibration solves a fixed three-stage LP hierarchy:
 
-Only training quotes supply maturity nodes and strike-ratio knots. The grid adds
-zero, one and the fixed support endpoint
-`X=max(2,2*maximum_training_strike_ratio)`. Held-out prices, strike locations,
-expiry forwards and marks do not choose this structure. The fixed LP hierarchy
-minimizes maximum training half-spread residual, then total absolute residual
-within a disclosed numerical tie bound, then weighted variation of adjacent
-curvature masses within the first two objective bounds. Every stage must have
-successful solver status and pass primal, dual and complementarity checks.
-`time_limit` is a total solve budget across all stages, default 20 seconds,
-bounded to 60 seconds. Incomplete stages remain rejected.
+1. Minimize the maximum training half-spread residual.
+2. Minimize total absolute training half-spread residual within a disclosed tie tolerance of the stage-1 optimum.
+3. Minimize weighted variation between adjacent curvature masses within both prior objective bounds.
 
-Floating LP feasibility does not authorize negative probability. A disclosed
-convex mixture with a fixed strictly convex, calendar-ordered reference may
-correct small serialization errors. Its weight and maximum call-price shift
-are reported; a required weight above `1e-5` is rejected. Strict constraints and
-all price-fit gates are checked again after correction. The C++ evaluator
-independently validates the exact serialized surface.
+Every stage must report optimal HiGHS status and pass primal, dual, and complementarity feasibility checks within the total `time_limit` solve budget (default `20` seconds, capped at `60` seconds); any incomplete or failed stage rejects the calibration.
 
-Default price gates require spread RMSE no greater than one and at least 80%
-of prices inside their quoted spreads, separately for training and every supplied
-holdout class. These are empirical gates, separate from global static validity.
+Because floating-point LP tolerances can leave microscopic constraint violations on serialization, `convex_calibrate` may apply a disclosed convex mixture with a fixed, strictly convex, calendar-ordered reference surface to restore exact algebraic feasibility. The applied mixture weight and maximum call-price shift are reported explicitly, any required weight above `1e-5` triggers rejection, and both strict algebraic constraints and all price-fit gates are recomputed afterward—culminating in independent strict validation of the exact serialized surface by `quantlab-core.exe`.
 
-## Observed expiry approval and interpolation checks
+Default empirical price gates require half-spread RMSE `<= 1.0` and at least `80%` of fitted quotes inside their bid/ask spreads, checked separately for training and every supplied holdout class. These market-fit gates are completely independent of the global static-arbitrage certificate.
 
-Saved-chain selection has two explicit modes. The default `expiry_holdout`
-reserves entire interior expiries as well as individual strikes. A failed expiry
-holdout remains a failed calibration and blocks accepted-fit-bound use.
+## Observed-expiry approval and interpolation checks
 
-`observed_expiries` calibrates all selected expiry nodes while retaining the same
-fixed strike-holdout rule and price gates. It provides no whole-expiry validation.
-Its receipt has `surface_approval.pricing_scope="calibrated_expiries"`; accepted
-fit binding permits only the exact saved expiry maturities. Other maturities
-are rejected. An explicit surface can still price a separately labelled model
-scenario, carrying the interpolation assumptions without inheriting empirical
-approval. The dashboard displays the approval scope and builds its query grid
-from observed training-expiry forwards and discounts.
+Saved-chain selection supports two explicit calibration modes:
 
-This distinction supports observed-market calibration without presenting failed
-unseen-expiry predictions as validated prices. Current single-venue crypto
-snapshots do not establish historical, cross-venue or other-asset coverage.
+- `expiry_holdout` (default) excludes entire interior expiries in addition to individual held-out strikes. If whole-expiry holdout fails its price gates, the entire calibration is rejected and blocked from accepted-fit binding.
+- `observed_expiries` includes all selected expiry nodes while retaining the same strike-holdout rule and price gates. Because it provides no whole-expiry out-of-sample test, its receipt records `surface_approval.pricing_scope = "calibrated_expiries"`, restricting accepted-fit binding strictly to those exact calibrated maturities and rejecting interpolated maturities.
+
+Callers may still pass any explicit surface into `convex_surface` to price an explicitly labeled model scenario, carrying the square-root-time interpolation assumptions without inheriting empirical market approval. The desktop workspace surfaces the approval scope directly and builds its query grid from observed training-expiry forwards and discounts. Current validation snapshots cover single-venue BTC/ETH inverse options only and do not establish historical, cross-venue, or multi-asset coverage.
 
 ## Validation boundary
 
-Run `python -m unittest discover -s tests -p test_convex_surface.py -v`. Exact dyadic fixtures check mass, first moment and direct payoff sums, put/call parity, one-sided strike/forward delta jumps and atomic gamma weights, zero ordinary gamma off atoms, origin and square-root interpolation, one-sided time derivatives, tail policies, short ATM implied-volatility limit, strict rejection of invalid or microscopically decreasing calendar inputs, and unknown-field handling. Grid checks supplement the algebraic proof.
+Run `python -m unittest discover -s tests -p test_convex_surface.py -v` to execute the native surface suite. Exact dyadic test fixtures verify total mass, first moment, direct atomic payoff sums, put-call parity, one-sided strike and forward delta jumps, atomic gamma weights, zero ordinary gamma off atoms, origin and square-root-time interpolation, one-sided maturity derivatives, extrapolation policies, the short-maturity ATM implied-volatility limit, strict rejection of invalid or microscopically non-monotone calendar inputs, and unknown-field rejection.
 
-Independent pricing/library validation, observed bid/ask calibration acceptance, provenance, held-out target isolation, and solver feasibility/repair are distinct checks performed by the surrounding calibration workflow. A global mathematical shape certificate never substitutes for those market-fit and operational gates.
+Independent numerical reference sweeps, live bid/ask quote calibration acceptance, data provenance, holdout leakage isolation, and LP solver feasibility checks are separate controls in the calibration workflow. Passing the algebraic surface certificate never substitutes for empirical quote-fit or operational approval.

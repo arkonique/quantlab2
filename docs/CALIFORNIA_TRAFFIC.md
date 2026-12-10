@@ -1,17 +1,23 @@
 # California roadway data
 
-The existing `caltrans` connection uses the official free [Commercial Wholesale Web Portal](https://cwwp2.dot.ca.gov/). It now exposes cameras, explicit camera stills, lane closures and the portal's published travel-time feeds. No key or additional provider is required.
+The `caltrans` connector reads directly from Caltrans's free [Commercial Wholesale Web Portal](https://cwwp2.dot.ca.gov/) (CWWP2) with no API key or secondary service required. It exposes highway camera inventories, explicit camera stills, lane closures, and published corridor travel-time feeds.
 
-| Mode | Districts | Meaning |
+## Modes and coverage
+
+| Mode | Districts | Returned data |
 | --- | --- | --- |
-| `cameras` | 1–12 | Returned district camera metadata; source is the state-highway device network |
-| `camera_image` | 1–12 | One explicitly selected enabled camera's approved public JPEG/PNG |
-| `lane_closures` | 1–12 | Current and approved planned lane/ramp/road closures for the next seven days |
-| `travel_times` | 3, 8, 11, 12 | Published corridor travel-time observations; check their observation clocks before use |
+| `cameras` | 1–12 | State-highway CCTV camera metadata per district |
+| `camera_image` | 1–12 | Approved public JPEG or PNG still for one explicitly selected enabled camera |
+| `lane_closures` | 1–12 | Active and approved planned lane, ramp, and road closures over the next seven days |
+| `travel_times` | 3, 8, 11, 12 | Published corridor travel-time feeds (inspect observation timestamps before modeling) |
 
-The district selectors describe documented feeds, not all-road coverage or a guarantee that every district's current response is fresh/nonempty. [Lane-closure definition and file matrix](https://cwwp2.dot.ca.gov/documentation/lcs/lcs.htm), [travel-time file matrix](https://cwwp2.dot.ca.gov/travel-times.html).
+District numbers reflect the feeds documented in the [lane-closure file matrix](https://cwwp2.dot.ca.gov/documentation/lcs/lcs.htm) and [travel-time file matrix](https://cwwp2.dot.ca.gov/travel-times.html), not comprehensive all-road coverage or a guarantee that every district feed is fresh or populated.
 
-For new lane/travel modes, select `district` and optional `limit` (1–1000), `offset` (0–100000) and `bbox:[west,south,east,north]`. Requests use fixed official URLs. The complete district response is bounded at 32 MiB and schema-validated, then filtered/paged locally; `limit` does not reduce the downloaded provider response. The larger source-specific bound accommodates the published District 7 closure file and does not change other connectors' limits. Exact raw JSON is retained alongside normalized observations and source hashes. Invalid or unexpectedly large responses fail rather than silently substituting another feed.
+## Parameters and bounds
+
+For `lane_closures` and `travel_times`, specify `district` plus optional `limit` (`1–1000`), `offset` (`0–100000`), and `bbox` (`[west, south, east, north]`). All calls target fixed official portal URLs. QuantLab2 downloads and schema-validates the complete district response under a 32 MiB source-specific cap—sized to accommodate District 7's large closure feed without raising byte limits on other connectors—then filters and pages locally. Because `limit` is applied after download, it does not reduce upstream transfer size. Raw JSON, normalized observations, and content hashes are stored together, while malformed or oversized responses fail explicitly rather than falling back to another feed.
+
+Example payloads:
 
 ```json
 {"mode":"lane_closures","district":3,"limit":100,"offset":0}
@@ -21,25 +27,35 @@ For new lane/travel modes, select `district` and optional `limit` (1–1000), `o
 {"mode":"travel_times","district":3,"limit":100,"offset":0}
 ```
 
-Lane-closure record creation, planned start/end, actual start/end and cancellation fields have distinct meanings. The feed includes future plans: scheduled closures are not automatically confirmed road conditions. Indefinite end values remain explicit, and text lane descriptions such as `All` or shoulder labels are not converted into invented lane counts. The provider's estimated delay has no documented unit, so its unit remains unknown. [Official field definitions](https://cwwp2.dot.ca.gov/documentation/lcs/lcs-field-description.htm).
+## Field semantics and observed feed quality
 
-Travel duration and update interval are documented in minutes; reported accuracy retains the provider's 0–100 scale. No speed or distance is inferred. Both actual `calculatedTraveltime` and the documented layout's `routeTravelTime` field are handled without silently accepting contradictory values. A provider URL that responds successfully can still contain old measurements: the D3 discovery response had 2019 observation timestamps. It must not be presented as current traffic.
+### Lane closures
 
-The bounded district checks found these travel-time data conditions:
+Creation time, planned start/end, actual start/end, and cancellation timestamps carry distinct operational meanings, and the feed mixes live closures with upcoming schedules that are not yet confirmed on-road conditions. Indefinite end markers stay explicit, free-text lane descriptors such as `All` or shoulder labels are never converted into invented lane counts, and the provider's estimated-delay field keeps an unknown unit because the [official field definitions](https://cwwp2.dot.ca.gov/documentation/lcs/lcs-field-description.htm) do not specify one.
 
-| District | Returned source data | Interpretation |
+### Travel times
+
+Travel duration and update interval are documented in minutes, and reported accuracy retains the provider's `0–100` scale without inferring speed or corridor distance. The parser reconciles both `calculatedTraveltime` and the documented `routeTravelTime` field without silently accepting contradictory values.
+
+A successful HTTP response from CWWP2 does not guarantee fresh measurements. Bounded validation across all four published travel-time districts found the following conditions:
+
+| District | Returned source data | Assessment |
 | --- | --- | --- |
-| 3 | 14 observations dated 2019 | Historical/stale observations, not current conditions |
-| 8 | Schema-valid empty response | No duration observations supplied |
-| 11 | 75 observations dated 2022 | Historical/stale observations, not current conditions |
-| 12 | 18 recent provider-stamped records; reported values 121–1875 and two `-1` values | Outside the documented 1–99 minute nominal range; original values retained, normalized minutes null with quality flags |
+| 3 | 14 observations dated 2019 | Historical/stale records, not live traffic |
+| 8 | Schema-valid empty response | No duration observations provided |
+| 11 | 75 observations dated 2022 | Historical/stale records, not live traffic |
+| 12 | 18 recent provider-stamped records with values `121–1875` and two `-1` entries | Outside the documented `1–99` minute nominal range; raw values retained, normalized minutes left null with quality flags |
 
-The published definitions do not establish a seconds conversion or the meaning of `-1` for these records. The adapter does not divide by 60, clip values or invent a sentinel meaning. This check therefore does not establish a usable current duration feed from CWWP2. Its camera and closure data are separate working capabilities.
+Because published CWWP2 documentation neither defines a seconds-to-minutes conversion nor documents `-1` as a sentinel, the adapter refuses to divide by 60, clip values, or guess a sentinel meaning. Consequently, these checks do not establish a usable real-time travel-duration feed from CWWP2; the camera and lane-closure feeds operate independently as working capabilities.
 
-District 12 also reused the provider index `XX` in 12 records. Each retained row keeps its original `provider_index`, an explicit duplicate-index quality flag and a local content-based record identity. That identity is not a permanent segment identifier, and repeated route IDs are not silently deduplicated.
+District 12 also reused the provider index `XX` across 12 records. Every retained row preserves its raw `provider_index`, sets an explicit duplicate-index quality flag, and receives a local content-based identity rather than silently deduplicating repeated route IDs or treating the local key as a permanent segment identifier.
 
-UTC clocks are derived only from documented Unix-second fields. Source local PST/PDT strings remain retained. A closure record created long ago can still describe a current or future closure; record-creation age alone does not establish feed staleness. A travel-time observation's age does measure how old that reported observation is. In every mode, first publication remains unknown: `available_at` is null and `known_from` is actual retrieval.
+## Clocks and coordinates
 
-Begin/end coordinates describe reported endpoints. They do not reconstruct the intervening road alignment; bbox filtering selects known endpoints only. Unknown coordinate sentinels remain null; invalid or incomplete pairs reject the response instead of being replaced by zero. Camera coordinates locate the device and do not georeference the image or establish parking/vehicle counts.
+UTC timestamps are derived strictly from documented Unix-second fields while original local PST/PDT strings remain retained. Record age means different things across modes: an old creation timestamp on a lane-closure record can still describe a valid active or future closure, whereas observation age on a travel-time record directly measures measurement staleness. Across every mode, first publication time remains unknown (`available_at` is null and `known_from` records local retrieval).
 
-The dated [California/New York traffic validation](evidence/california-new-york-traffic-validation.json) retains the camera/event/still checks and individual failures. The twelve California camera inventories returned 3,624 entries during that check. All twelve lane-closure and four published travel-time district requests passed their operational/schema checks, including a valid empty travel response. District 7 supplied 5,377 closure records in its full retained response; 1,000 were selected as normalized rows. Final parser replay checked all sixteen retained lane/travel responses without fetching replacements. Travel-time measurement limitations above remain explicit. These are bounded snapshots, not continuous uptime or all-road completeness claims. [Caltrans conditions of use](https://dot.ca.gov/conditions-of-use) apply.
+Begin and end coordinates denote reported endpoints rather than full roadway geometry, so `bbox` filtering evaluates known endpoints only. Missing-coordinate sentinels normalize to null, whereas malformed or half-specified coordinate pairs reject the payload instead of substituting zero. Camera coordinates locate the mounted device and neither georeference the camera image nor establish vehicle or parking counts.
+
+## Validation and terms
+
+The dated [California/New York traffic validation](evidence/california-new-york-traffic-validation.json) records camera, event, and still checks alongside individual failures. During that run, California's 12 camera inventories returned 3,624 entries, and all 12 lane-closure feeds plus all 4 published travel-time feeds passed operational and schema validation (including the valid empty District 8 travel-time response). District 7 supplied 5,377 raw closure records, from which 1,000 normalized rows were selected, and a final parser replay verified all 16 retained lane-closure and travel-time responses without re-fetching. All travel-time limitations noted above remain in effect. These bounded snapshots confirm schema and ingestion behavior at capture time rather than continuous uptime or statewide roadway completeness. Usage is governed by [Caltrans conditions of use](https://dot.ca.gov/conditions-of-use).

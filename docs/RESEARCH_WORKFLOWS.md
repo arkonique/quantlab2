@@ -1,124 +1,90 @@
-# Saved research workflows
+# Saved Research Workflows
 
-Mixed workflows connect existing ingestion, preparation, isolated scripts,
-artifact publication and native models. They use the same operations and
-validation as the individual tools. Existing model-only pipelines retain their
-original behavior.
+Mixed research workflows chain data snapshots, live connector fetches, deterministic preparation, native C++20 analytics, isolated scripts, artifact publication, visualizations, and monitoring into a single audited execution receipt. Every step delegates to the same underlying operations and validation checks used when running tools individually, while legacy model-only pipelines retain their original behavior. Visual **Research** graphs ([RESEARCH_GRAPHS.md](RESEARCH_GRAPHS.md)) compile directly into this workflow runner.
 
-Submit a JSON specification using `pipeline --file workflow.json`, the SDK's
-`pipeline(specification)`, or `POST /api/workflows`. A specification contains
-`name` and one to twenty sequential `steps`. Each step has a unique `id` and an
-`operation`; its remaining fields are the corresponding operation's request.
+Submit a JSON specification via CLI (`python -m quantlab pipeline --file workflow.json`), Python SDK (`client.pipeline(specification)`), or authenticated HTTP (`POST /api/workflows`). A specification takes a `name` (1–300 printable characters) and **1 to 100** sequential `steps`. Each step has a unique identifier (`id`, starting with a letter and using letters, digits, or underscores up to 64 characters), an `operation` (defaulting to `model`), and that operation's request fields.
+
+## Supported workflow operations
+
+### Data, document, script, and quantitative model steps
 
 | Operation | Request fields | Output reference examples |
 | --- | --- | --- |
 | `dataset` | `dataset_id` for an existing retained snapshot | `saved.id`, `saved.records_hash` |
 | `fetch` | `source_id`, `params`, optional `name` | `source.id`, `source.records_hash` |
 | `prepare` | `dataset_id`, `operations`, optional `name` | `table.dataset.id`, `table.preparation.receipt_hash` |
-| `script` | `code`, `language`, `inputs`, `dataset_ids`, `asset_selections`, `timeout_seconds`, optional name/parent | `code.id`, `code.artifacts.0.id` |
-| `publish` | `script_id`, `artifact_id`, optional name/availability policy/column types | `features.id`, `features.records_hash` |
 | `document` | `dataset_id`, optional `start_page`, `max_pages` | `document.dataset.id`, `document.extraction.receipt_hash` |
-| `text_features` | Preview: `action=preview`, `dataset_ids`, text fields, aliases and counted terms. Reviewed publication: exact existing `preview_id`, `preview_hash`, explicit `numbers`/`documents` reviews | `text.preview_id`, `text.dataset.id`, `text.candidates` |
-| `raster_features` | `params` containing the explicit built-in raster tool request | `raster.dataset.id`, `raster.extraction.receipt_hash` |
-| `plot` | `spec` with exact dataset hashes, mappings/type/options; optional `name` | `chart.id`, `chart.receipt_hash` |
-| `model` | Existing model request, including `research_selection` | `fit.id`, `fit.result` |
+| `text_features` | Preview: `action="preview"`, `dataset_ids`, `text_fields`, `company_aliases`, `terms`, optional metadata fields. Publication: `action="publish"`, literal `preview_id`, `preview_hash`, explicit `numbers` and/or `documents` reviews | `text.preview_id`, `text.dataset.id`, `text.candidates` |
+| `raster_features` | `params` containing the built-in raster tool request (`band_summary` or `ndvi`) | `raster.dataset.id`, `raster.extraction.receipt_hash` |
+| `script` | `code`, `language`, `inputs`, `dataset_ids`, `asset_selections`, `timeout_seconds`, optional `name`, `parent_script_id` | `code.id`, `code.artifacts.0.id` |
+| `custom_node` | `definition`, `inputs`, `dataset_ids`, `asset_selections`, `timeout_seconds`, optional `name` | `node.script_id`, `node.outputs.<name>`, `node.output_artifacts.<name>.id` |
+| `publish` | `script_id`, `artifact_id`, optional `name`, `availability_policy`, `column_types` | `features.id`, `features.records_hash` |
+| `plot` | `spec` (`quantlab2.plot.v1` with exact dataset hashes, mappings, type, options), optional `name` | `chart.id`, `chart.receipt_hash` |
+| `model` | Native method request (`method`, `params`, optional `research_selection` or domain selection fields) | `fit.id`, `fit.result` |
 
-`operation` defaults to `model` inside a mixed workflow. A reference object has
-exactly one field, for example `{"$ref":"table.dataset.id"}`. It can name only
-an earlier step; a numeric component selects a list element. All reference
-targets and operation fields are checked before any step runs. Actual output
-paths are checked when resolved. The workflow stops at the first failure.
+### Native compute, flow, display, and listener steps
 
-A live fetch step uses the saved connection's credentials and permissions.
-Provider credentials belong in Connections, not in workflow parameters. A
-workflow can instead begin with preparation or code over an already saved
-dataset, avoiding any new provider request.
+The following steps execute on QuantLab2's native C++20 compute engine (`quantlab-core.exe`—Eigen 3.4, Boost.Math 1.87, TA-Lib 0.6.4, OpenCV 4.12 C++, LightGBM 4.7, ONNX Runtime 1.32, OpenMP, and DirectCompute GPU shaders) or typed canvas helpers and persist content-addressed output blobs:
 
-Built-in [document extraction](DOCUMENT_DATA.md) and [text tools](TEXT_FEATURES.md)
-compose without user-written code. A `document` step can feed extracted `text`
-into a `text_features` preview step, and its per-document count table can feed
-preparation or a compatible model. Numeric candidates retain their exact text
-spans and units for review. Publication binds an already inspected preview ID and
-hash; dynamic references cannot automatically approve numbers from a newly
-fetched article. A recurring workflow can collect fresh previews for review.
+| Operation | Request fields | Role |
+| --- | --- | --- |
+| `data_value` | `data_type`, `value`, `literal`, `file_path`, `inline_text`, `data_uri`, `params`, optional `name` | Typed literal, file-loaded, or wired pass-through values (`number`, `integer`, `boolean`, `string`, `series`, `table`, `json`, `image`). |
+| `data_op` | `op`, `params`, `table`, `table_b`, `dataset_id`, optional `name` | Native table transforms such as filter, join, and `train_test_split`. |
+| `indicator` | `indicator`, `params`, `series`, `secondary`, `dataset_id`, optional `name` | Technical indicators over `series` or `ohlcv` inputs. |
+| `logic` | `op`, `inputs`, `params`, `dataset_id`, `a`, `b`, `table`, optional `name` | Comparisons, boolean logic, crossovers, arithmetic, and OHLCV/series extraction. |
+| `control` | `op`, `inputs`, `params`, `condition`, `if_true`, `if_false`, `value`, `selector`, `items`, `a`, `b`, optional `name` | Conditional routing (`if_else`, `gate`, `switch`, `for_each`, `while_loop`, `merge`). |
+| `stats` | `op`, `params`, `inputs`, `series`, `series_b`, `table`, `dataset_id`, optional `name` | Descriptive statistics, regressions, ARIMA/SARIMA forecasting, Granger and hypothesis tests. |
+| `ml` | `op`, `params`, `inputs`, `table`, `model`, `y_true`, `y_pred`, `dataset_id`, optional `name` | LightGBM, ONNX, and classical ML training, prediction, and evaluation. |
+| `vision` | `op`, `params`, `inputs`, `image`, `image_b`, `band_a`, `band_b`, `dataset_id`, optional `name` | OpenCV image inspection, object detection, spectral indices, and change detection. |
+| `nlp` | `op`, `params`, `inputs`, `documents`, `table`, `text`, `dataset_id`, optional `name` | Native TF-IDF, topic modeling, summarization, and text analytics. |
+| `display` | `input`, `dataset_id`, `view_mode`, `chart_type`, `title`, `options`, optional `name` | Normalizes any plot, table, series, OHLCV, image, or JSON payload for Interactive Display rendering and optional folder export. |
+| `listener_action` | `action`, `params`, `inputs`, `condition`, `bullish_condition`, `bearish_condition`, `value`, `title`, `message`, `severity`, optional `name` | Evaluates **Metric Notification** (`metric_notify`), **Signal Notification** (`signal_notify`), and alert actions (dispatching native WinRT Windows Toast notifications when enabled). |
 
-## Code and publication
+Legacy `signal_listener` steps remain supported for existing workflows.
 
-The optional [research runtime](RESEARCH_RUNTIME.md) must be explicitly built
-before a `script` step runs. Scripts receive the selected frozen datasets and
-assets, with no host paths, provider keys or network access. A successful script
-does not itself publish a feature table.
+## Step references and source handling
 
-For publication, reference the exact script and output artifact:
+A reference object contains a single `$ref` string, such as `{"$ref": "table.dataset.id"}`. References may point only to earlier steps, with numeric components indexing into arrays. QuantLab2 validates all step names, allowed fields, and reference targets before executing step 1, checks concrete output paths as each step resolves, and halts immediately on the first failure.
+
+Live `fetch` steps draw credentials strictly from configured entries in **Connections**—credential and header keys are rejected inside workflow parameters. When you want purely offline execution, start the workflow with `dataset`, `prepare`, or `script` over an already saved snapshot.
+
+Built-in [document extraction](DOCUMENT_DATA.md) and [text feature](TEXT_FEATURES.md) steps compose cleanly without custom code: a `document` step feeds extracted text into a `text_features` preview step, whose per-document count table can feed preparation or a downstream model while numeric candidates retain exact source spans and units for human inspection. Because `text_features` publication requires literal, already reviewed `preview_id` and `preview_hash` fields, dynamic `$ref` links cannot auto-approve freshly fetched articles—schedule recurring workflows to gather previews for review instead.
+
+## Isolated code and artifact publication
+
+Running `script` or `custom_node` steps requires the optional Docker [research runtime](RESEARCH_RUNTIME.md) to be built and verified beforehand. Scripts operate strictly on staged frozen datasets and selected assets with no host paths, provider keys, or network access. Completing a script does not automatically turn its outputs into a saved dataset; add an explicit `publish` step referencing the script run and artifact index:
 
 ```json
 {
-  "id":"features",
-  "operation":"publish",
-  "script_id":{"$ref":"code.id"},
-  "artifact_id":{"$ref":"code.artifacts.0.id"},
-  "availability_policy":"unknown"
+  "id": "features",
+  "operation": "publish",
+  "script_id": {"$ref": "code.id"},
+  "artifact_id": {"$ref": "code.artifacts.0.id"},
+  "availability_policy": "unknown"
 }
 ```
 
-Use a stable artifact index whose name you have inspected in the prior run.
-The saved resolved request records the actual artifact ID and its producer
-hash; a later edit to output ordering does not silently change an old run.
-JSON tables preserve numeric values. CSV publication requires explicit
-`column_types`, such as `{"feature":"number","count":"integer"}`, to create
-numeric model inputs; unmapped cells stay strings. This avoids changing symbols,
-ZIP codes or identifiers through guessed types.
+Choose a stable artifact index you have inspected beforehand. Because the workflow receipt seals the resolved artifact ID and producer hash, later changes to output ordering never silently alter historical runs. JSON tables preserve numeric scalars automatically, whereas CSV publication requires explicit `column_types` (for example `{"feature": "number", "count": "integer"}`) so unmapped columns stay strings and identifiers such as symbols or postal codes are never corrupted by type inference.
 
-Publication defaults to unknown historical availability. `user_asserted` keeps
-explicit timezone-bearing `available_at` values as author assertions; it does
-not verify a historical provider release. Native research selections still
-enforce feature availability, label maturity and their documented model contracts.
-Successful execution and a numerical acceptance flag do not prove predictive
-validity or an economically correct hypothesis.
+Publication defaults to `availability_policy: "unknown"`. Setting `"user_asserted"` preserves explicit timezone-qualified `available_at` timestamps as author assertions without claiming independent provider verification. Native model bindings still enforce feature availability, label maturity, and numerical contracts, and a clean execution or numerical acceptance flag never proves economic validity or out-of-sample predictability.
 
-## Retained evidence
+## Receipts, limits, and offline reproduction
 
-A mixed workflow receipt uses `quantlab2.research-workflow.v1`. It freezes:
+Completed and failed mixed workflows alike store a `quantlab2.research-workflow.v1` receipt recording:
 
-- The original specification, its hash and the workflow implementation source.
-- Every attempted step's operation, resolved request and request hash.
-- Typed output identities and hashes: source raw/record/metadata hashes,
-  preparation receipts/code hashes, script/code/image/recipe/artifact identities,
-  publication producer links, and native experiment/engine hashes.
-- A completed or failed status and the exact step where execution stopped.
+- The original specification, its SHA-256 digest, and the workflow runner implementation hash.
+- Each attempted step's operation, resolved request, and request hash.
+- Typed output identities and content hashes across datasets, preparations, native compute blobs, scripts/custom nodes/images/artifacts, publications, plots, and native experiments.
+- Final `completed` or `failed` status and the exact step where execution stopped.
 
-A failed script or rejected numerical acceptance flag blocks downstream steps.
-Successfully produced evidence from earlier steps remains available. A failed
-step's retained receipt is evidence of failure, not a usable downstream result.
+A failed script or rejected native acceptance check halts downstream steps while preserving completed upstream evidence; the failed step's receipt serves as audit evidence of failure, never as a downstream input. Specifications and individual resolved requests are capped at **4 MiB**, and all resolved requests combined are capped at **16 MiB**—pass saved dataset references rather than inlining large record arrays.
 
-Specifications and individual resolved requests are limited to 4 MiB; all
-resolved requests together are limited to 16 MiB. Use saved dataset references
-instead of duplicating large record arrays in requests.
+Run `python -m quantlab workflow ID` to inspect a saved receipt, or link it in a **Research project** to verify all dependency hashes offline. Run `python -m quantlab reproduce-workflow ID` (or `client.reproduce_pipeline(ID)`) to execute a full offline verification check:
 
-## Reopen and reproduce
+1. Verifies saved source snapshots by hash without fetching fresh data from providers.
+2. Replays deterministic preparation steps and checks exact output record hashes.
+3. Reruns `script` and `custom_node` steps with the original code, parameters, inputs, and verified container image, comparing output artifacts, metrics, and logs.
+4. Verifies published datasets against their producer artifacts without creating duplicate datasets or substituting fresh timestamps.
+5. Replays native models and compute steps under their archived engine and contract checks, replays document and raster extraction evidence, recomputes text previews over frozen text, and keeps reviewed text publications pinned to their original review and source clocks.
 
-`workflow ID` reads the saved receipt. Research projects can link it along with
-its typed dataset/script/model dependencies. Reading the graph verifies hashes
-without running scripts, models or provider requests.
-
-Run `reproduce-workflow ID` or the SDK's `reproduce_pipeline(ID)` for an actual
-reproduction check. It:
-
-1. Verifies the original source snapshot rather than fetching a newer version.
-2. Repeats deterministic preparation and compares exact record hashes.
-3. Reruns scripts with the original code, parameters, inputs, image and runtime,
-   comparing actual artifacts, metrics and logs.
-4. Verifies the original publication and producer artifact without publishing a
-   new dataset or substituting new retrieval clocks.
-5. Repeats native models under their saved engine/contract checks.
-
-Built-in document/raster operations replay their retained extraction evidence.
-Text previews are actually recomputed over frozen text and their original
-configuration; reviewed text publications remain frozen snapshots, preserving
-the review and original source clocks.
-
-Reproduction stops on a mismatch and returns the actual per-step comparisons.
-It records zero provider requests and zero publisher reruns. Changed runtimes,
-missing evidence or stochastic output differences are reported; results are
-never forced to match. The overall check passes only for a completed workflow
-whose every step actually matches.
+Reproduction halts on the first mismatch and returns actual per-step comparisons with zero provider calls and zero re-publications. Runtime drift, missing blobs, or unseeded stochastic differences are reported honestly rather than masked, and the overall check passes only when every step of a completed workflow matches.

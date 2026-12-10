@@ -1,44 +1,20 @@
 # Crucix public data and imports
 
-The official [Crucix repository](https://github.com/calesthio/Crucix) links to
-the [public dashboard](https://www.crucix.live/). The bounded audit at commit
-`3db7068817e0c815df353fa0f19657c85142789d` found an important distinction:
+The official [Crucix repository](https://github.com/calesthio/Crucix) links to the hosted [public dashboard](https://www.crucix.live/). A bounded audit at commit `3db7068817e0c815df353fa0f19657c85142789d` established an important architectural distinction between the self-hosted source and the public site:
 
-- The self-hosted server source declares `/api/data` and `/api/health`.
-- Both routes returned HTTP 404 on the public hosted site in this audit.
-- The public root page supplied an inline JSON snapshot. QuantLab2 can read
-  that explicitly published value without running its JavaScript or querying
-  any private/local server. The sampled payload contained 30 top-level keys,
-  including metadata, and 29 data groups. These are not independently verified
-  native providers.
+- While the self-hosted server source defines `/api/data` and `/api/health`, both endpoints returned HTTP 404 on the hosted site during the audit.
+- Instead, the public root page embeds an inline JSON snapshot. QuantLab2 parses that published payload passively without executing page JavaScript or querying any private or local server. The audited snapshot contained 30 top-level keys—metadata plus 29 data groups—representing aggregated outputs rather than independently verified primary providers.
 
-Select `crucix_live` with `{"mode":"public_dashboard","limit":100}` to retain
-this public snapshot. Optional `groups` selects exact reported group names.
-Each normalized record is one group with nested `reported_data`; the entire
-payload and original HTML remain in raw data. The explorer can inspect raw
-collections and custom code can read selected snapshots. The HTML is inert
-stored input, not executed or embedded as an active page by the connector.
+## Modes and stored data
 
-Provider-generated time is separate from local retrieval. Original event and
-publication clocks are unknown. Observed availability is local retrieval,
-making the snapshot prospective evidence. Crucix success counts, contextual
-signals, interpretations and reference chokepoints remain labelled upstream
-claims; none becomes a calibrated market observation or automatic signal.
+Select `crucix_live` with `{"mode":"public_dashboard","limit":100}` (and optional `groups` listing exact reported group names) to capture the hosted snapshot without credentials or cookies. Each normalized record corresponds to one data group with nested `reported_data`, while the full JSON payload and original HTML stay archived in raw storage. The stored HTML is kept strictly as inert evidence and is never executed or embedded as an active page by the connector; datasets can be inspected in the data explorer or loaded into Research workflows and custom scripts.
 
-The existing `mode=import` remains separate: it accepts the user-run raw sweep
-schema containing `crucix` metadata and a `sources` map. The hosted dashboard's
-synthesized JSON is not silently passed off as that export, and no local sweep
-or upstream source code is executed. No key or cookie is used for the sampled
-public route.
+The separate `mode=import` path accepts a user-generated local raw sweep export containing `crucix` metadata and a `sources` map. QuantLab2 keeps these two formats strictly separated: it never disguises the hosted dashboard's synthesized JSON as a local sweep export, nor does it invoke local Crucix sweeps or execute upstream application code.
 
-The source audit inventories upstream endpoint and credential-name declarations,
-including free, keyed, account-approved and optional commercial services. A
-declaration is not proof those upstream APIs currently work or grant access to
-QuantLab2. Existing direct connectors have their own contracts and source
-evidence. The AGPL license governs application code; underlying provider content
-retains its own rights and attribution conditions. Source was downloaded for
-read-only audit only; no Crucix application implementation is copied into the
-connector.
+## Clocks, claims, and licensing
 
-See [evidence/crucix-request-audit.json](evidence/crucix-request-audit.json) for
-the pinned source/request facts and their verification limits.
+Provider-generated timestamps remain distinct from local retrieval time, and original upstream event or publication instants are unknown. Because observed availability equals local retrieval (`known_from`), captured dashboard snapshots serve strictly as prospective evidence. Crucix success counts, contextual signals, interpretations, and reference chokepoints remain labeled as upstream aggregator claims rather than calibrated market observations or automated trading signals.
+
+The read-only audit cataloged upstream endpoint and credential-name declarations across free, keyed, account-approved, and optional commercial services. A declaration inside Crucix's source code neither confirms that an upstream API currently works nor grants QuantLab2 access to it; QuantLab2's direct connectors maintain their own contracts and validation evidence. Crucix's AGPL license applies to its application code, whereas underlying data providers retain their own usage and attribution terms. Crucix source files were reviewed strictly read-only for audit purposes, and no Crucix implementation code is copied into QuantLab2.
+
+See [evidence/crucix-request-audit.json](evidence/crucix-request-audit.json) for the pinned commit, audited requests, and verification boundaries.

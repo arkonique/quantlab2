@@ -1,17 +1,13 @@
-# Live API and model validation
+# Live API and Model Validation (December 2026 Snapshot)
 
-The dated receipts below identify source observations from this Windows installation.
-A passing explicit check means its specific bounded query was fetched and normalized.
-`data_ingested` identifies a dated stored download; it is not a fresh passing
-validation query. Offline verification preserves the download's original time.
-Older explicit checks remain visible separately, and a later failed attempt is
-not hidden by an older success. These observations do not establish current
-uptime, every dataset, historical publication time, entitlement tier or production SLA.
+> **Historical validation snapshot:** This report records the dated live-provider, numerical-reference, and Deribit option-calibration checks executed on **December 5–7, 2026** across the 90 catalog entries audited at that release milestone. Several sources listed as `not_implemented` in this December 5 snapshot (such as `yahoo_finance`, `stooq`, `finra`, `opensky`, `copernicus`, `world_monitor`, and `osiris_ai`) were subsequently implemented as the working catalog grew to **140 entries** in QuantLab2 v2.11.1. See [DATA_SOURCE_COVERAGE.md](DATA_SOURCE_COVERAGE.md) and [SOURCE_IMPLEMENTATION_AUDIT.md](SOURCE_IMPLEMENTATION_AUDIT.md) for the current 140-entry dispatch inventory, and `docs/evidence/` for later per-adapter live receipts.
 
-## Latest source observations
+Each row below represents an observed run from that Windows installation. A `passed` explicit check means its bounded test query fetched and normalized cleanly, whereas `data_ingested` identifies a previously retained download verified offline with its original receipt timestamp rather than a fresh probe. Earlier explicit checks stay visible in their own columns, and a newer failure is never masked by an older pass. None of these dated observations guarantees current vendor uptime, every endpoint mode, verified historical publication clocks, your account tier, or a production SLA.
+
+## Provider observations (December 5–7, 2026)
 
 | State | Count |
-|---|---:|
+| --- | ---: |
 | blocked configuration | 1 |
 | blocked credentials | 11 |
 | data ingested | 1 |
@@ -20,7 +16,7 @@ uptime, every dataset, historical publication time, entitlement tier or producti
 | passed | 41 |
 
 | Provider | Latest observation | Rows | Observed at | Basis | Last explicit check | Checked at |
-|---|---|---:|---|---|---|---|
+| --- | --- | ---: | --- | --- | --- | --- |
 | `airbus` | not_implemented |  | 2026-12-05T18:57:37.431919+00:00 | explicit_provider_check | not_implemented | 2026-12-05T18:57:37.431919+00:00 |
 | `alfred` | passed | 100 | 2026-12-05T19:18:46.085384+00:00 | explicit_provider_check | passed | 2026-12-05T19:18:46.085384+00:00 |
 | `alpaca` | blocked_credentials |  | 2026-12-05T18:57:35.404890+00:00 | explicit_provider_check | blocked_credentials | 2026-12-05T18:57:35.404890+00:00 |
@@ -114,43 +110,27 @@ uptime, every dataset, historical publication time, entitlement tier or producti
 
 ## Independent numerical evidence
 
-QuantLib 1.44 and NumPy/SciPy comparisons: **6901 checks; status passed** against the final engine. See [reference evidence](evidence/reference-validation.json).
+Cross-validation against QuantLib 1.44 and NumPy/SciPy passed **6,901 checks** against the benchmarked C++ compute engine binary; see [reference evidence](evidence/reference-validation.json).
 
-## Current-chain calibration
+## Current-chain option calibration
 
 | Model | Expiries | Accepted | Train spread RMSE | Holdout spread RMSE | Exact replay |
-|---|---|---|---:|---:|---|
-| sabr_calibrate | 2026-12-18 | True | 1.671515 | 1.573952 | True |
-| sabr_calibrate | 2026-12-25 | True | 1.714069 | 1.310785 | True |
-| sabr_calibrate | 2027-01-29 | True | 1.964676 | 1.945485 | True |
-| sabr_calibrate | 2027-02-26 | True | 1.683456 | 1.412202 | True |
-| sabr_calibrate | 2027-03-26 | True | 1.187120 | 1.038800 | True |
-| sabr_calibrate | 2027-06-25 | True | 0.617601 | 0.407662 | True |
-| sabr_calibrate | 2027-09-24 | True | 0.330607 | 0.272720 | True |
-| heston_calibrate | 2026-12-25, 2027-02-26, 2027-06-25 | False | 2.070079 | 1.914964 | True |
+| --- | --- | --- | ---: | ---: | --- |
+| `sabr_calibrate` | 2026-12-18 | True | 1.671515 | 1.573952 | True |
+| `sabr_calibrate` | 2026-12-25 | True | 1.714069 | 1.310785 | True |
+| `sabr_calibrate` | 2027-01-29 | True | 1.964676 | 1.945485 | True |
+| `sabr_calibrate` | 2027-02-26 | True | 1.683456 | 1.412202 | True |
+| `sabr_calibrate` | 2027-03-26 | True | 1.187120 | 1.038800 | True |
+| `sabr_calibrate` | 2027-06-25 | True | 0.617601 | 0.407662 | True |
+| `sabr_calibrate` | 2027-09-24 | True | 0.330607 | 0.272720 | True |
+| `heston_calibrate` | 2026-12-25, 2027-02-26, 2027-06-25 | False | 2.070079 | 1.914964 | True |
 
-The fixed acceptance threshold is RMSE <= 2 in half-spread units for training
-and held-out quotes, alongside optimization/pricing/strike-grid arbitrage gates.
-Acceptance does not mean every individual fitted price lies inside its spread.
-A current single-venue inverse crypto chain is not historical OPRA. Thresholds
-are retained in experiment receipts. Rejected fits remain visible and stop
-downstream accepted pipelines.
+Acceptance requires RMSE ≤ 2 in half-spread units across both training and holdout quotes alongside optimization, pricing, and strike-grid arbitrage checks (saved inside each experiment receipt). Passing the gate does not imply that every individual fitted price falls inside its bid-ask spread, nor does a live single-venue inverse crypto option chain substitute for historical OPRA data. Rejected calibrations—such as the multi-expiry Heston run above—stay transparently visible and block downstream accepted pipelines.
 
-## External blockers
+## External blockers and security hygiene
 
-IBKR requires your locally running authenticated Client Portal Gateway, TLS
-trust or an explicitly verified certificate pin, and existing market-data rights.
-[Setup guide](IBKR.md). There is no API-key-only retail connection or enabled
-order route. Missing provider credentials remain unconfigured; no subscriptions
-are purchased. Generic REST needs an explicit authorized endpoint and mapping.
-Manual/candidate entries are named integration gaps, not connected products.
+Interactive Brokers (`ibkr_gateway`) requires a locally running, authenticated Client Portal Gateway, OS TLS trust or a verified certificate pin, and active brokerage market-data entitlements ([IBKR.md](IBKR.md)); there is no retail API-key-only flow or order submission route. Providers marked `blocked_credentials` simply lacked configured keys at check time (no commercial subscriptions were purchased for this check), `custom_rest` requires an explicit user-supplied endpoint and mapping, and unimplemented catalog entries represent documented integration gaps rather than connected products.
 
-Historical instrument history is an accepted reduced capability. XVA,
-venue queue/borrow/funding calibration, distributed
-compute and independent institutional approval remain boundaries documented in
-[MODEL_COVERAGE.md](MODEL_COVERAGE.md).
+Historical security-master reconstruction remains an accepted reduced capability, while XVA, venue queue/borrow/funding calibration, distributed clusters, and independent institutional model validation remain documented scope boundaries in [MODEL_COVERAGE.md](MODEL_COVERAGE.md).
 
-FRED/ALFRED, Census, BEA and SEC checks used locally configured credentials/identity.
-Keys and contact values are not in these summaries. Full raw snapshots and
-immutable experiment receipts remain under the private local `.quantlab` state.
-[Machine-readable sanitized evidence](evidence/live-validation.json).
+The FRED, ALFRED, Census, BEA, and SEC checks above ran using locally configured credentials and contact metadata that are stripped from all public summaries. Complete raw snapshots and immutable experiment receipts stay in the workstation's private local state directory; see [machine-readable sanitized evidence](evidence/live-validation.json).

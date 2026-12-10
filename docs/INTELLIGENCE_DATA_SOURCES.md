@@ -1,31 +1,16 @@
 # Intelligence dashboards and their upstream data
 
-QuantLab2 retrieves data from the public interfaces below and from their original
-providers. Source-code inspection identifies candidate requests; a URL in source
-code is not evidence of successful access. Validation receipts distinguish those
-two facts. No upstream application code is executed by these connectors.
+QuantLab2 pulls public datasets from the dashboard interfaces documented below and directly from their underlying providers. Inspecting upstream source code identifies candidate endpoints, but a URL found in a repository is never treated as proof of live access—validation receipts keep static discoveries and verified responses strictly separate, and QuantLab2 never executes upstream dashboard code.
 
-Topics are not filtered by an investment thesis. A user can investigate an
-unexpected connection. The implementation check is whether an adapter returns
-data, supports a defined file format, or implements an access-controlled API.
-Provider names with no implemented data path are excluded from the working source
-list and retained in the implementation audit as unmet requirements.
+Source inclusion is not filtered by any investment thesis, leaving researchers free to test unconventional cross-domain links. An entry belongs in the working source registry only when an adapter returns structured data, supports a defined file format, or implements an access-controlled API. Provider names without an implemented data path stay excluded from the working catalog and remain recorded as unmet requirements in the implementation audit.
 
 ## World Monitor
 
-The official public source declares credential-less bootstrap requests for fast,
-slow and on-demand groups. Both tier requests and all 67 on-demand requests passed
-on 2026-12-08. Together they returned **127 named groups** from a registry of 128;
-the remaining conditional group was not returned by its tested tier.
+World Monitor's public source defines credential-less bootstrap endpoints covering fast, slow, and on-demand dataset groups. On 2026-12-08, both bootstrap tier calls and all 67 on-demand requests succeeded, returning **127 named groups** out of a 128-group registry (the single conditional group was omitted by its tested tier).
 
-These are groups within one provider, not 127 independent providers. Some groups
-contain measurements, history arrays or reference records; others contain derived
-scores, cached summaries or explicit upstream-status information. Those fields
-are retained. A successful request does not establish that every underlying feed
-is current or that complete historical vintages exist.
+Those 127 groups belong to a single upstream aggregator rather than 127 independent providers. While some groups carry direct measurements, historical arrays, or reference tables, others contain derived scores, cached summaries, or upstream-status blocks. QuantLab2 retains all of those fields intact, and a successful fetch neither certifies that every upstream feed is fresh nor implies that historical vintages are archived.
 
-Use source `world_monitor`, mode `public_snapshot`, and an exact `key` from the
-source's `public_datasets` metadata. Examples:
+To fetch a group, query source `world_monitor` with `mode="public_snapshot"` and an exact `key` listed in the source's `public_datasets` metadata:
 
 ```json
 {"mode":"public_snapshot","key":"shippingStress","collection_path":["carriers"],"limit":100}
@@ -35,15 +20,9 @@ source's `public_datasets` metadata. Examples:
 {"mode":"public_snapshot","key":"climateAnomalies","collection_path":["anomalies"],"limit":1000}
 ```
 
-Without `collection_path`, an object is retained as a snapshot object. It is not
-labelled an individual physical observation. The provenance lists discovered
-collection paths and row counts so a later step can choose an exact array.
-Valid empty arrays retain zero rows and the original response. Missing groups
-fail explicitly. Observation timestamps are not certified publication clocks.
+When `collection_path` is omitted, the payload is saved as a single snapshot object rather than relabeled as individual physical observations, and provenance records all discovered array paths and row counts so follow-up steps can target a specific collection. Valid empty arrays store zero rows alongside the raw response, missing groups raise an explicit error, and observation timestamps are never treated as certified publication clocks.
 
-The existing `public_weather` mode remains available. Paid country-risk REST and
-authorized JSON import remain separate modes. Public requests attach no API key,
-cookie or manufactured browser session.
+The existing `public_weather` mode remains available, while paid country-risk REST access and authorized JSON imports stay on separate modes. Public requests send no API keys, cookies, or fabricated browser sessions.
 
 - [Official source and pinned interface facts](https://github.com/koala73/worldmonitor)
 - [Public interface registry](../data/world_monitor_public.json)
@@ -52,99 +31,43 @@ cookie or manufactured browser session.
 
 ## World news and article text
 
-`news_rss` reads selected publisher RSS/Atom feeds directly. Its registry contains
-1,377 distinct selectable endpoints, including the broad topic and language
-coverage identified in World Monitor's public configuration. Endpoints are
-deduplicated by URL. Tested routes and untested configuration facts are labelled
-separately; the registry is not a claim that all endpoints were live-tested.
-Each request selects at most eight feeds. Partial failures, text filtering,
-pagination limits and deduplication remain explicit.
+The `news_rss` adapter reads selected publisher RSS and Atom feeds directly from a fixed registry of 1,377 URL-deduplicated endpoints, incorporating the broad multilingual and topical coverage cataloged in World Monitor's public configuration. Tested publisher routes and untested catalog entries are labeled separately so the registry is never mistaken for a claim that every endpoint was live-verified. Each fetch selects up to eight feeds, keeping partial failures, text filters, pagination caps, and cross-feed deduplication explicit.
 
-`guardian` uses the user's registered Open Platform key to retrieve a bounded
-search page, including article body text when requested. `finnhub` supplies its
-separate company-news feed. `gdelt` supplies article discovery and official event
-batches. Publisher RSS descriptions are not silently replaced with scraped
-article bodies.
+For full article bodies or specialized news pipelines, `guardian` queries a single bounded page per call using your registered Open Platform key (including article `bodyText` when requested), `finnhub` provides its separate company-news feed, and `gdelt` handles article discovery and official event batches. QuantLab2 never scrapes linked article pages to replace RSS summaries silently.
 
-Published/updated timestamps retain their provider meaning. Current article text
-is conservatively available at its observed retrieval time; it is not backdated
-to the original headline's publication date. This supports prospective collection
-without claiming a historical text-version archive.
-
-See [news contracts and examples](NEWS_DATA.md), the selectable
-[feed registry](../data/news_feeds.json), and [text extraction tools](TEXT_FEATURES.md).
+Reported `published_at` and `updated_at` fields preserve publisher assertions, whereas current article text is conservatively marked available at actual retrieval time rather than backdated to the headline's original publication date. This preserves prospective snapshot integrity without claiming a historical text-revision archive. See [news contracts and examples](NEWS_DATA.md), the selectable [feed registry](../data/news_feeds.json), and [text extraction tools](TEXT_FEATURES.md).
 
 ## Osiris AI
 
-The pinned public source contains 96 application routes, 86 exporting GET.
-The [request inventory](evidence/osiris-request-audit.json) records paths, upstream
-URL literals, credential-variable names and source hashes. It includes dynamic,
-user-specific and active-tool routes as candidates; it does not call them public
-data feeds or execute scanning/reconnaissance tools.
+The pinned public Osiris repository declares 96 application routes, 86 of which export `GET` handlers. The static [request inventory](evidence/osiris-request-audit.json) documents route paths, upstream URL literals, credential environment variable names, and source hashes. Dynamic, user-specific, and active-tool routes are recorded solely as static candidates—they are never exposed as public feeds, and no network scanning or reconnaissance code is executed.
 
-The `osiris_ai` adapter also exposes 24 explicit anonymous `public_snapshot`
-selectors. All 24 passed bounded application-to-storage checks. Their data
-includes weather, flights, orbital context, news, transport and public events.
-Provider-derived estimates and known display constants are identified separately
-from measurements. The exact limits and normalization corrections are in the
-[Osiris contract](OSIRIS.md) and
-[public validation receipt](evidence/osiris-public-validation.json).
+Separately, the `osiris_ai` adapter exposes 24 explicit anonymous `public_snapshot` selectors covering weather, flights, orbital context, news, transit, and public events, all 24 of which passed bounded application-to-storage validation checks. Provider-derived heuristics and known display constants are separated from direct measurements. Full normalization rules and limits are detailed in the [Osiris contract](OSIRIS.md) and [public validation receipt](evidence/osiris-public-validation.json).
 
-Direct upstream integrations include:
+Where primary upstream APIs are available, QuantLab2 connects directly to the original providers:
 
 | Data | QuantLab2 source |
-|---|---|
+| --- | --- |
 | Earthquakes and water | `usgs_earthquakes`, `usgs_water` |
 | Weather, alerts, fires and natural events | `open_meteo`, `nws_alerts`, `nasa_firms`, `nasa_eonet` |
 | Air quality | `openaq`, using current v3 rather than the retired v2 URL in the inspected route |
-| Orbital elements | `celestrak`; this is orbital data, not satellite imagery |
-| Geomagnetic, solar-wind and X-ray data | `noaa_space_weather`, with current NOAA product paths |
-| Known exploited vulnerabilities | `cisa_kev`, a public dataset rather than an active scan |
+| Orbital elements | `celestrak` (orbital parameters, not satellite imagery) |
+| Geomagnetic, solar-wind and X-ray data | `noaa_space_weather`, using current NOAA product paths |
+| Known exploited vulnerabilities | `cisa_kev` (public vulnerability catalog, not active scanning) |
 | Facilities and places | `openstreetmap`, with explicit local tag and geographic filters |
-| Imagery and scene catalogs | Existing STAC sources and the separate satellite adapters |
+| Imagery and scene catalogs | STAC sources and dedicated satellite adapters |
 
-Original providers' identifiers, units, times, response bounds and access limits
-remain visible. Local dataset copies do not acquire the interpretation or
-classification assigned by a dashboard.
+Direct connectors keep original provider identifiers, units, timestamps, response limits, and access rules intact so local datasets never inherit an aggregator dashboard's editorial labels.
 
 ## Crucix.live
 
-The hosted page publicly embeds a strict JSON dataset. The `crucix_live` connector
-supports `mode=public_dashboard` to retain that exact public page and extracted
-JSON. The observed dataset contained 29 data groups. Underlying source status and
-the dashboard's generation timestamp are retained separately from local
-retrieval. The hosted `/api/data` and `/api/health` routes returned 404 during
-inspection; the connector does not pretend those routes worked.
+The hosted Crucix page embeds a strict JSON snapshot directly in its HTML response. Using `crucix_live` with `mode=public_dashboard` retains both the raw HTML page and the extracted JSON payload, which contained 29 data groups at inspection time, keeping upstream source status and dashboard generation timestamps separate from local retrieval. Because the hosted `/api/data` and `/api/health` endpoints returned HTTP 404 during inspection, the connector neither calls them nor implies they are active.
 
-The existing raw-sweep JSON import remains a separate contract. Direct upstream
-adapters add radiation (`safecast`), disaster alerts/history (`gdacs`), sanctions
-(`ofac_sdn`) and humanitarian reports (`reliefweb`). ReliefWeb RSS works without
-an API credential. Its separate v2 API requires an approved organization appname;
-that is not described as an obtainable personal Gmail credential.
-
-See [Crucix contract](CRUCIX_ACCESS.md),
-[request audit](evidence/crucix-request-audit.json), and
-[public-context source contracts](PUBLIC_CONTEXT_DATA.md).
+Local raw-sweep JSON imports remain on a separate `import` mode. Direct upstream adapters add radiation monitoring (`safecast`), disaster alerts and history (`gdacs`), current sanctions lists (`ofac_sdn`), and humanitarian reports (`reliefweb`). ReliefWeb's RSS feed works without credentials, whereas its separate v2 API requires an organization-approved appname that is not available to personal Gmail accounts. See the [Crucix contract](CRUCIX_ACCESS.md), [request audit](evidence/crucix-request-audit.json), and [public-context source contracts](PUBLIC_CONTEXT_DATA.md).
 
 ## Direct-source validation
 
-The [direct upstream receipt](evidence/direct-upstream-validation.json) records
-15 bounded queries across OpenAQ, CelesTrak, NOAA SWPC, CISA and OpenStreetMap,
-through normal setup, fetching and immutable storage. Each has its original
-timestamp and hashes. It contains no user credentials or provider observation
-rows. The working North America OSM endpoint is an explicit regional selection;
-the global Private.coffee instance returned an upstream database error at the
-time of testing. There is no silent instance substitution.
+The [direct upstream receipt](evidence/direct-upstream-validation.json) documents 15 bounded queries across OpenAQ, CelesTrak, NOAA SWPC, CISA, and OpenStreetMap executed end to end through standard connection setup, fetching, and immutable storage. Each record preserves capture timestamps and cryptographic hashes while excluding credentials and raw observation rows. For OpenStreetMap, the working North America Overpass endpoint is an explicit regional selection; because the global Private.coffee instance returned an upstream database error during testing, QuantLab2 does not silently substitute endpoints.
 
-Environmental, satellite and trade adapters have their own query examples,
-validation evidence and limits. A defined API is useful even when a particular
-bounded query has no observations. A schema-valid empty storm inventory, for
-example, is retained as zero rows with raw evidence; it is not turned into a
-fabricated observation.
+Environmental, satellite, and trade adapters maintain their own query contracts, validation receipts, and bounds. A well-defined API remains valid even when a bounded window contains no matching events—for instance, a schema-valid empty storm inventory is stored as a zero-row snapshot with raw evidence rather than turned into synthetic placeholder rows.
 
-For another public dataset, use a declared [ArcGIS service](ARCGIS_DATA.md) or
-[direct public file](PUBLIC_FILES.md). These are bounded retrieval tools with
-exact source identities, not a claim that every remote dataset is preconfigured.
-The [satellite tools](SATELLITE_DATA.md) include calibrated Sentinel reflectance,
-scene discovery and bounded imagery. [Documents](DOCUMENT_DATA.md) connect
-retained filings and PDF pages to the built-in text/numeric extraction path.
+For public datasets outside prebuilt adapters, use a declared [ArcGIS service](ARCGIS_DATA.md) or [direct public file](PUBLIC_FILES.md), both of which enforce explicit source identities and transport bounds without pretending every remote dataset is preconfigured. For remote sensing and filings, [satellite tools](SATELLITE_DATA.md) handle calibrated Sentinel reflectance, scene discovery, and bounded AOI cutouts, while [Documents](DOCUMENT_DATA.md) feed retained filings and digital PDF pages into QuantLab2's deterministic text and numeric extraction pipeline.

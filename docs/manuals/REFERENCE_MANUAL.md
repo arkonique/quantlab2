@@ -1,304 +1,174 @@
 # QuantLab2 reference manual
 
-The live appendices enumerate every registered method, source and terminal
-command directly from the shipped software. This avoids treating an old count or
-stale coverage paragraph as the current contract. The working source palette
-shows implemented/configurable adapters; original unimplemented named-provider
-requirements remain in the coverage audit. A registry state does not establish
-live access, complete historical coverage or a user's entitlement.
+The generated appendices at the bottom of this manual enumerate every registered quantitative method (`60`), data source entry (`140`), and terminal CLI command (`116`) directly from the shipped build so you never have to rely on stale hand-maintained counts. Keep in mind that a catalog entry documents an adapter's interface and status—it does not guarantee live vendor uptime, full historical depth, or your personal API entitlement.
 
-## Interface and state contracts
+## 1. Interface and execution architecture
 
-All clients use `quantlab.service.Service`. Numerical, statistical, technical-analysis,
-machine-learning, computer-vision, and text-matrix computations execute in the persistent
-C++20 engine (`build/quantlab-core.exe`, compiled with `/O2 /openmp /arch:AVX2` and
-DirectCompute D3D11 HLSL GPU shaders), linked against **Eigen 3.4**, **Boost.Math 1.87**,
-**TA-Lib 0.6.4**, **OpenCV 4.12 C++**, **Microsoft LightGBM 4.7**, and **Microsoft ONNX Runtime 1.32**.
-`cvar_optimize` and `convex_calibrate` use pinned native C++ HiGHS through the declared SciPy adapter.
-User Python custom nodes are automatically transpiled via Python AST to standalone C++20 and compiled
-with MSVC into cached native binaries under `<UserData>\cache\compiled_nodes\` (with optional Cython
-and transparent Python fallback). Python handles orchestration, source connectors, plotting, and archiving.
+Every client interface routes through `quantlab.service.Service` against the same User Data Folder (default `%LOCALAPPDATA%\QuantLab2\state`). Numerical finance models, statistics, technical analysis, machine learning, computer vision, and text-matrix operations execute inside the persistent C++20 engine (`build/quantlab-core.exe`, compiled with `/O2 /openmp /arch:AVX2` and DirectCompute D3D11 HLSL GPU shaders), backed by **Eigen 3.4**, **Boost.Math 1.87**, **TA-Lib 0.6.4**, **OpenCV 4.12 C++**, **Microsoft LightGBM 4.7**, and **Microsoft ONNX Runtime 1.32**. Two convex/CVaR optimization methods (`cvar_optimize` and `convex_calibrate`) delegate to pinned native HiGHS via the solver adapter. Typed user Python custom nodes are transpiled via AST into standalone C++20 and compiled with MSVC into cached native binaries under `<UserData>\cache\compiled_nodes\` (with optional Cython and bounded Python fallback). Python coordinates source connectors, graph compilation, plotting, and immutable receipt storage.
 
-| Interface | Entry | Authority and persistence |
-|---|---|---|
-| Native Windows Desktop | `build/QuantLab2.exe` | Own window, owned loopback backend, and isolated WebView2 profile |
-| Background Signal Listener | `build/quantlab-listener.exe` | Detached C++20 Windows System Tray daemon polling node-based listeners and firing Windows Toast alerts |
-| Terminal CLI | Terminal launcher / `python -m quantlab` | Trusted local user; global `--home` precedes command |
-| Local SDK | `LocalClient(home)` | Trusted local Python with current user's filesystem/credential authority |
-| HTTP SDK | `APIClient(base_url, token)` | Authenticated loopback API for Desktop and automated tests |
-| Bounded scripts | `script FILE --input JSON --timeout N` | Separate bounded Docker execution, not trusted-local isolation |
+| Interface | Entry point | Scope and persistence |
+| --- | --- | --- |
+| Native Windows Desktop | `build/QuantLab2.exe` | Integrated desktop window, owned loopback backend, and isolated WebView2 profile |
+| Background Signal Listener | `build/quantlab-listener.exe` | Detached C++20 daemon evaluating Metric & Signal listeners and dispatching native C++20 WinRT Windows notifications (`QuantLab2.Desktop`, never PowerShell) |
+| Terminal CLI | QuantLab2 Terminal / `python -m quantlab` | Scriptable local CLI (`116` subcommands); global `--home` precedes any subcommand |
+| Local Python SDK | `LocalClient(home)` | Direct in-process Python client sharing the user's workspace and encrypted vault |
+| Loopback HTTP SDK | `APIClient(base_url, token)` | Authenticated loopback client used by Desktop and automated test harnesses |
+| Isolated Code Runtime | `script` / Docker research runtime | Offline Linux container execution for Python, SQL (DuckDB), C++20, and digital PDF extraction |
 
 ```python
 from quantlab.sdk import LocalClient
+
 client = LocalClient(r"C:\Research\isolated-state")
-run = client.run("pricing", {"spot":100,"strike":100,"rate":0.03,
-    "volatility":0.20,"maturity":1,"option":"call"},
-    hypothesis="SYNTHETIC flat-GBM numerical exercise")
+run = client.run(
+    "pricing",
+    {"spot": 100, "strike": 100, "rate": 0.03, "volatility": 0.20, "maturity": 1, "option": "call"},
+    hypothesis="SYNTHETIC flat-GBM numerical exercise",
+)
 assert client.reproduce(run["id"])["matches"]
 ```
 
-The example uses synthetic prices. It neither connects a feed nor submits an
-order. `client.catalog()`, `.methods()`, `.dataset(id)`, `.validation()` and the
-retained receipts expose the exact current contracts and evidence.
+The snippet above uses synthetic parameters without contacting any provider or broker. Call `client.catalog()`, `client.methods()`, `client.dataset(id)`, and `client.validation()` to inspect live contracts and retained receipts programmatically.
 
-## Node research workspace
+## 2. Node research canvas and Listener Studio
 
-**Research** (`#workflow`) is the primary visual canvas. In **Node library**, search or filter across
-**Data Sources**, **Data Engineering**, **Logic & Control Flow**, **Technical Analysis**,
-**Statistics & Econometrics**, **Machine Learning & AI**, **Computer Vision & Imagery**,
-**Natural Language & Text**, **Quantitative Finance**, **Visualizations**, and **Code & Custom**.
-Every port carries a color-coded type (`Table`, `Series`, `OHLCV`, `Float`, `Int`, `Bool`, `Text`,
-`Array`, `Image`, `Model`, `Plot`, `Signal`, `Object`), enforced in both the canvas and compiler.
-Graphs support up to **100 nodes** and **500 edges**. **Listeners** (`#listeners`) mounts the same
-typed node canvas with trigger and notification/log/webhook output nodes for scheduled background execution.
+**Research** (`#workflow`) is the primary visual workbench, supporting up to **100 nodes**, **500 edges**, and **4 MiB** of finite JSON per saved graph. The **Node library** organizes operations into **Data & Variables**, **Data Sources**, **Data Engineering**, **Logic & Control Flow**, **Technical Analysis**, **Statistics & Econometrics**, **Machine Learning & AI**, **Computer Vision & Imagery**, **Natural Language & Text**, **Quantitative Finance**, **Visualizations** (including live **Interactive Display** cards and table/plot exports), and **Code & Custom**.
 
-Select a node to open the **Inspector**. Controls use typed fields, dataset/field
-choices and editable lists/tables. A connected input must be cleared before a
-wire can supply it. Drag an output socket to a compatible input socket; cycles,
-incompatible types and overlapping input assignments reject. The advanced-port
-view exposes supported result paths without changing a method's input contract.
-Provider credentials belong in **Connections / keys**, not source parameters or
-graph exports. A source node's sample request is a starting request, not proof of
-access, coverage or permission.
+Every input and output socket carries an explicit color-coded type (`Table`, `Series`, `OHLCV`, `Float`, `Int`, `Bool`, `Text`, `Array`, `Image`, `Model`, `Plot`, `Signal`, `Object`) enforced by both the interactive canvas and the server compiler. Parameterized nodes render compact in-node sliders and expose every numeric slider parameter as a typed `Int` or `Float` input socket so values can also be driven dynamically from upstream **Data & Variables** nodes.
+
+**Listeners** (`#listeners`) mounts the same typed node canvas alongside **Listener Actions**:
+- **Metric Notification (`metric_notify`)**: Alerts when any computed metric or series meets a threshold or range condition (`>`, `>=`, `<`, `<=`, `==`, `between`, `outside`).
+- **Signal Notification (`signal_notify`)**: Classifies a product as **Bullish**, **Bearish**, or **Hold** from numeric thresholds (`higher_is_bullish` / `lower_is_bullish`) or upstream boolean wires (`bullish_condition`, `bearish_condition`), emitting native notifications such as `"QQQ is Bullish"` with optional state-change deduplication.
+- Additional actions include **Threshold Trigger**, **Condition Gate**, **Custom Windows Notification**, **Log Event**, and **Webhook Dispatch**. Windows sign-in startup for `quantlab-listener.exe` can be configured during installation or toggled anytime under **Setup → Signal Listener Engine & Windows Startup** or **Listeners → Service & History**.
+
+In the **Inspector**, literal inputs must be cleared before wiring an incompatible override (except slider-parameter sockets, which seamlessly switch from slider control to wired input). Cycles, mismatched port types, and overlapping assignments are rejected before execution. Provider keys always live in **Setup → Connections**, never inside node parameters or exported graph JSON.
 
 | Control | Retained behavior |
-|---|---|
-| **Save**, **Saved graphs…** | Save/reopen a graph revision, including nodes, controls, wires and layout; stale-editor saves reject instead of overwriting another revision. |
-| **Check** | Check required controls and typed wiring. Provider access, clock eligibility and numerical acceptance are checked when their operations run. |
-| **Save & run** / **Run graph** | Save when needed, then queue the exact graph revision and inspect its durable job/result. Saving or reopening alone does not fetch providers. |
-| **Run node + inputs** | Execute the selected node and its required ancestors. Fetch ancestors make new explicit provider requests. |
-| **Use saved inputs** | Execute only the selected node using verified completed outputs from the same saved graph revision. It does not refetch prerequisites. |
-| **Node outputs**, **Saved runs…** | Inspect retained node status, datasets, plots, model diagnostics and failures. Old-revision results remain identified as previous results. |
-| **Reproduce** | Replay the selected stored workflow from frozen evidence; it does not refresh sources or repair missing/changed evidence. |
-| **Export saved graph**, **Import graph** | Transfer a saved recipe and its manifest. Input IDs do not transfer the underlying datasets, credentials, runtime or project state. |
+| --- | --- |
+| **Save**, **Saved graphs…** | Persists or reopens immutable graph revisions (nodes, controls, edges, layout); stale-revision saves reject instead of silently overwriting concurrent edits. |
+| **Check** | Validates required fields, acyclic topology, and typed socket compatibility without executing providers or models. |
+| **Save & run** / **Run graph** | Saves pending edits and queues an explicit run of that exact graph revision; opening or saving alone never fetches data. |
+| **Run node + inputs** | Runs the selected node and all upstream dependencies (including fresh requests for any wired Fetch ancestors). |
+| **Use saved inputs** | Runs only the selected node using verified completed predecessor outputs from the same saved graph revision without refetching prerequisites. |
+| **Node outputs**, **Saved runs…** | Inspects node status, tables, interactive charts, model diagnostics, and errors while labeling any prior-revision output clearly. |
+| **Reproduce** | Replays a completed workflow from frozen input hashes without contacting external providers. |
+| **Export / Import graph** | Transfers a content-hashed graph recipe without exporting local datasets, credentials, Docker state, or foreign project links. |
 
-A graph supports up to 100 nodes and 500 edges. Workflows execute in dependency
-order and stop downstream work after a failure. **Create project from graph**
-links retained work to a research project; **Open project / compare / report**
-opens its hypotheses, exact revisions, comparisons and report controls. Use
-**Research tools** for code/artifact exports, recurring runs and the other retained
-research controls. Detailed graph/API contracts are in
-[RESEARCH_GRAPHS.md](../RESEARCH_GRAPHS.md).
+Workflows execute deterministically in topological order and halt downstream nodes on error. Use **Create project from graph** or **Open project / compare / report** to bind runs into immutable project revisions and structured reports. See [RESEARCH_GRAPHS.md](../RESEARCH_GRAPHS.md) for the complete JSON recipe schema and port catalog.
 
-### No-code document, text and imagery branches
+### Document, text, and spectral-imagery branches
 
-**Extract document text** reads retained HTML/plain text or selected digital PDF
-pages. PDF extraction runs in the optional offline research image; image-only
-pages have no OCR. **Text features / review** produces lexical and numeric
-evidence, with source/page identity and text spans. In **Review text evidence**,
-select candidates, **Feature name**, **Reviewed unit**, explicit entity/date
-evidence and a range bound where applicable. **Publish … reviewed selections**
-creates a separate feature dataset tied to that exact preview. New text needs a
-new review; a wire or recurring fetch cannot approve unseen candidates.
+- **Extract document text** reads retained HTML, plain text, or selected digital PDF pages (PDF extraction runs in the offline Docker research runtime; image-only scans have no OCR).
+- **Text features / review** extracts deterministic keyword counts and numeric spans with page/source context. Inside **Review text evidence**, you explicitly select candidates, assign feature names, units, range bounds, and entity/date evidence, and publish a separate dataset bound to that exact preview hash—fresh feeds never auto-approve unseen text.
+- **Spectral band summary** and **NDVI + quality mask** compute calibrated metrics on matching-grid Sentinel-2 B04/B08 rasters with optional SCL quality masks, reporting valid and excluded pixel counts without treating RGB thumbnails or raw DN values as physical reflectance.
+- **Assert entity / feature labels** (`set_fields`) attaches evidence-linked text labels and explicit knowledge clocks without overwriting scientific values or backdating unavailable assertions into earlier as-of joins. See [RESEARCH_DATA.md](../RESEARCH_DATA.md), [DOCUMENT_DATA.md](../DOCUMENT_DATA.md), [TEXT_FEATURES.md](../TEXT_FEATURES.md), and [RASTER_FEATURES.md](../RASTER_FEATURES.md).
 
-**Spectral band summary** and **NDVI + quality mask** operate on retained supported
-spectral AOIs. NDVI requires calibrated same-scene/grid Sentinel-2 B04/B08 inputs;
-optional SCL screening preserves categorical masks. Rendered previews and stored
-DN are not silently treated as calibrated reflectance. Counts, exclusions, units
-and unknown publication remain explicit; these tools do not detect vehicles or
-assign facility ownership.
+### Native quantitative models and asset-class contracts
 
-Use **Rename fields** to normalize `mean` to `value` or `entity_id` to `symbol`.
-**Assert entity / feature labels** adds only explicit text labels with evidence
-and assertion knowledge/publication clocks; it cannot overwrite scientific
-values or source clocks. Unknown/later assertions remain ineligible for earlier
-joins and model inputs. Chain **Join by available time** → **Rename fields** to
-retain separate `news_features`, `satellite_features` and `earnings_features`
-objects, then select their nested value/clock fields directly. Project entity
-mappings remain evidence-linked assertions and do not change source rows
-automatically. See [preparation](../RESEARCH_DATA.md),
-[documents](../DOCUMENT_DATA.md), [text features](../TEXT_FEATURES.md) and
-[raster features](../RASTER_FEATURES.md).
+The **Quantitative Finance** palette exposes all 60 registered pricing, volatility, rates, risk, portfolio, time-series, and execution models. **Use a saved research dataset** (`research_selection`) applies specifically to `factor`, `factor_model`, `linear_prediction`, `nested_research`, `purged_cv`, and `execution_backtest`; other methods retain their own explicit parameter or specialized data bindings. Sample parameter arrays are hypothetical defaults meant to be replaced with your own inputs.
 
-### Native models and the six product exercises
+| Asset class | Supported research path and key boundary |
+| --- | --- |
+| Equities | Price, filing, news, and imagery studies, pure TA / factor modeling, and cash-share backtests; free feeds do not supply survivorship-free historical masters. |
+| Options | Pricing, implied volatility, surface calibration, and Greeks with explicit contract/exercise/carry conventions; historical OPRA equity-option chains are not bundled. |
+| Foreign Exchange | Explicit quote-direction valuation, multi-currency consolidation, FX stress, and ledger attribution; indicative reporting is not live FX execution. |
+| Futures | Pricing, positioning/crowding, and volatility studies with explicit multipliers and expiries; cash-share paper books do not model futures margin or rolls. |
+| Fixed Income & Rates | Dated cashflows, day-count/calendar schedules, curve bootstrapping, and rate/credit risk; curve coverage remains source-specific. |
+| ETFs | Multi-source price, volatility, portfolio, and non-margin cash-account studies; raw price series do not automatically decompose distributions or fund fees. |
 
-The **Models** palette exposes the registered pricing, time-series, portfolio,
-risk, execution and research methods. **Use a saved research dataset** is the
-specialized binding for `factor`, `factor_model`, `nested_research`, `purged_cv`
-and `execution_backtest`. It is not a universal interface for every model.
-Other methods retain explicit parameters or their supported price, calibration,
-surface, dated-rate or FX selections. Example parameter arrays are hypothetical;
-replace them or connect the appropriate saved-data binding deliberately.
+## 3. Units, clocks, and numerical conventions
 
-| Product | Research path and explicit boundary |
-|---|---|
-| Stocks | Price/news/filing/imagery evidence, causal feature studies, pricing/risk and supported cash/share simulation; historical identity and publication limits remain. |
-| Options | Explicit contract, premium/underlying, volatility/exercise/carry conventions and pricing/calibration/risk diagnostics; no automatic OPRA history or exercise accounting. |
-| Forex | Explicit pair/currency quote direction, valuation/reporting or supported currency-ledger analysis; reporting is not automated FX execution. |
-| Futures | Forward/futures pricing and scenario research with explicit multiplier, expiry and units; cash/share paper accounting does not implement futures margin/settlement/roll. |
-| Bonds | Dated cashflows, conventions, supported curves/fixings and rate/credit risk; quote coverage and curve-use scope remain source-specific. |
-| ETFs | Price/portfolio/risk and supported cash/share studies; distributions, fund fees and changing constituents are not inferred from a price series. |
+| Family | Required convention |
+| --- | --- |
+| Rates & volatility | Annual decimal rates and relative volatility unless otherwise stated (`1 bp = 0.0001`). |
+| Bachelier pricing | Volatility is expressed in absolute forward units per square-root year. |
+| Heston stochastic vol | `initial_variance` and `theta` are squared variances ($\sigma^2$), not standard deviations. |
+| Option & bond notionals | Prices, premiums, cashflows, quantities, and multipliers must share compatible currency and notional units. |
+| Legacy rate tenors | Measured in years from the declared settlement/valuation date rather than inferred calendars. |
+| Dated instruments | Currency, index, holiday calendars, business-day rules, and fixing/payment schedules are declared explicitly. |
+| Returns & covariance | Must share a single consistent observation interval and forecast horizon. |
+| PSR / DSR | Benchmark and trial Sharpe inputs use per-observation units; annualization is reported separately. |
+| Portfolio turnover | Constrained optimizers measure turnover as the L1 sum of absolute weight changes (never silently halved). |
+| Native FX quotes | Expressed as quote/pivot-currency units per one unit of each currency, with the pivot currency fixed at `1.0`. |
+| Event & publication clocks | `event_time` (observation), `available_at` (public release), `retrieved_at` (download), and `known_from` (label assertion) are kept strictly distinct; cutoffs require explicit timezones. |
 
-## Units, time and return conventions
+Never invent an `available_at` timestamp to force a strict historical query to pass, and never substitute a forecast when a dated historical rate fixing is missing.
 
-| Input family | Required interpretation |
-|---|---|
-| Rates/volatility | Annual decimal rates and relative volatility unless the method explicitly declares another unit; 1bp = 0.0001 |
-| Bachelier | Volatility is absolute forward units per square-root year |
-| Heston | `initial_variance` and `theta` are squared volatilities |
-| Option/bond notionals | Prices, premiums, cashflows, quantity and multiplier must use compatible currency/notional units |
-| Legacy rate times | Years from the explicitly declared settlement/valuation origin; supplied accruals are not inferred calendars |
-| Dated instruments | Currency, index, calendars, business-day rules, fixing and payment conventions are explicit |
-| Returns/covariance | Per-observation or declared per-interval quantities, with matching expected-return and covariance horizon |
-| PSR/DSR | Benchmark/trial Sharpe inputs use the contract's per-observation convention; reported annualization is separate |
-| Turnover | General constrained methods use L1 sum of absolute weight changes, not a silently halved value |
-| Native FX map | Quote/pivot-currency units per one unit of each listed currency; pivot quote exactly one |
-| Clock fields | Observation/event time, economic availability and local retrieval time are distinct; timezone-bearing cutoffs are required |
+## 4. Outputs, diagnostics, and acceptance gates
 
-`available_at` must not be invented to make a historical query pass. A dated
-historical fixing missing at the cutoff is not replaced by a forecast. Native
-indexed-array contracts cannot determine whether the caller's features or
-historical universe were causal.
+Every registered method declares its ID, strict parameter allowlist (unknown fields reject), sample parameters, assumptions, and output schema. Full templates ship in `examples/tutorials/method_samples.json` and in the generated appendix below, and can be executed offline via [examples/tutorials/README.md](../../examples/tutorials/README.md).
 
-## Inputs, outputs and acceptance
+| Result field | Meaning |
+| --- | --- |
+| `converged` | The numerical solver satisfied its declared residual and tolerance criteria. |
+| `accepted` | Downstream quality gates passed (fit error, holdout bounds, feasibility, or accounting reconciliation). |
+| Optimizer vs. pricing flags | Separate diagnostics; an optimizer can converge while still failing arbitrage or observed-quote tolerances. |
+| `data_binding` | Exact resolved dataset hashes, parent IDs, conventions, and clock policy used by the run. |
+| `receipt_hash` | SHA-256 seal protecting the saved calculation receipt against tampering. |
+| Engine / adapter identity | Exact binary and solver metadata archived for deterministic replay. |
+| Replay `matches` | Confirms archived numerical computation reproduces identically (not economic profitability). |
+| Approval scope | Declares valid expiries, instruments, and usage boundaries; passing one scope never authorizes extrapolation. |
 
-Every method registers an ID, parameter allowlist, sample parameters, assumptions
-and description. Unknown fields fail. Complete templates are available in
-`examples/tutorials/method_samples.json`, in the live method appendix and through
-`methods`. The [tutorial runner](../../examples/tutorials/README.md) can execute
-and archive any current template by ID.
+Negative interest rates are permitted where mathematically valid; discount factors follow each curve method's positivity and monotonicity contract, and extrapolation occurs only when explicitly supported and requested. Solver nonconvergence is reported as a numerical status rather than a proof of mathematical infeasibility.
 
-| Result field/control | Meaning |
-|---|---|
-| `converged` | Method-specific numerical solve completed its declared residual/error gates |
-| `accepted` | Method-specific downstream-use gates passed; may include fit, holdout, feasibility or reconciliation |
-| Optimizer/pricing flags | Independent diagnostics; a fit can optimize successfully yet fail pricing or observed bands |
-| `data_binding` | Resolved dataset/parent/convention/source controls, not merely a display label |
-| `receipt_hash` | Integrity of the retained calculation receipt |
-| Archived engine/adapter identity | Exact numerical/runtime artifact used for replay |
-| Replay `matches` | Archived computation reproduces; no market-data truth or profitability inference |
-| Scope/approval | Supported maturities, instruments and use; passing one scope does not authorize another |
+## 5. Source registry and dataset metadata
 
-Negative rates are not universally invalid. Discount factors must follow each
-method's positivity/coverage contract; a published curve is not rejected merely
-because its factors rise. Extrapolation must be explicitly supported and selected.
-Failure/nonconvergence is not a mathematical infeasibility certificate.
+The generated source appendix below lists all 140 catalog entries with their adapter status (`implemented`, `configurable`, `manual`, or `candidate`), required and optional credential fields, sample requests, coverage limits, and official documentation links. `Service.catalog()` and `GET /api/catalog` read this same registry directly. During **Setup**, QuantLab2 prompts only for the credentials required by sources you select, masks stored secrets without disclosing them back to the UI, and preserves custom browser-session instructions without attempting unattended logins.
 
-## Source registry and dataset schema
+Saved snapshots record dataset ID, source ID, local retrieval timestamp, row count, `raw_hash`, `records_hash`, sanitized request parameters, provenance, and warnings. Use `python -m quantlab dataset ID --as-of ISO` to filter by point-in-time availability and `python -m quantlab inspect-data ID` to audit field quality. Locally imported files preserve user-asserted metadata rather than provider transport signatures.
 
-The dynamic source appendix gives every source ID, adapter state, key/identity
-fields, required/optional and secret status, sample request, limitations and
-provider documentation. Keyless public feeds, free keyed feeds, permitted file
-imports and optional licensed adapters have distinct contracts. Unimplemented
-named-provider requirements are documented in the
-[source audit](../SOURCE_IMPLEMENTATION_AUDIT.md), not presented as working
-connections. Do not substitute a free-tier label for request entitlement or full
-historical coverage.
+## 6. Core HTTP API, SDK, and CLI map
 
-`Service.catalog()` and `GET /api/catalog` read the same registry used by setup.
-The wizard asks for every required key/identity field for the sources the user
-selects, including free keys. Existing saved fields are preserved/masked;
-optional fields and API-only requirements stay explicit. User-added feeds can
-declare their session checks. Connection checks do not authorize automatic login.
-SEC's contact identity is a User-Agent field; IBKR uses local session/TLS fields.
-`custom_rest` requires an authorized endpoint and mapping. OAuth/pagination/schema
-support is not inferred for a named manual provider.
-
-Saved metadata contains dataset ID/source ID, local creation/retrieval time,
-count, raw/records hashes, sanitized request, provenance and warnings. Records
-retain method/source-specific values and clocks. `dataset ID --as-of ISO` applies
-availability selection; `inspect-data ID` reports quality. Import records retain
-user assertions, not independent provider transport verification.
-
-## Core API and SDK map
-
-| Workflow | HTTP path | Local/HTTP SDK or terminal entry |
-|---|---|---|
-| Health/registry | `GET /api/health`, `/api/catalog`, `/api/methods` | `doctor`, `catalog`, `methods` |
-| Setup/sign-ins | `GET /api/setup-wizard`, `/api/session-setup`; declared POST actions | `setup`, `connect`, `connections`, `session-setup` |
+| Area | Loopback HTTP routes | Terminal CLI / SDK equivalents |
+| --- | --- | --- |
+| Health & registries | `GET /api/health`, `/api/catalog`, `/api/methods` | `doctor`, `catalog`, `methods` |
+| Setup & connections | `GET /api/setup-wizard`, `/api/session-setup`; declared `POST` actions | `setup`, `connect`, `connections`, `session-setup` |
 | Source evidence | `GET /api/validation` | `validation`, `LocalClient.validation()` |
-| Data | `GET /api/datasets`, `/api/datasets/ID` | `fetch`, `import-csv`, `import-json`, `dataset`, `inspect-data` |
-| Original files | `POST /api/research/files`; exact ID download route | `import-file`; both clients' `import_research_file` |
-| Visual graph recipes/runs | `/api/research/graphs`, `/api/research/graph-runs/ID` | `graphs`, `graph-create`, `graph-run`, `graph-runs`; both clients' graph methods |
+| Datasets & files | `GET /api/datasets`, `/api/datasets/ID`, `POST /api/research/files` | `fetch`, `import-file`, `import-csv`, `import-json`, `dataset`, `inspect-data` |
+| Research graphs | `/api/research/graphs`, `/api/research/graph-runs/ID` | `graphs`, `graph-create`, `graph-validate`, `graph-run`, `graph-runs` |
+| Signal listeners | `/api/listeners`, `/api/listeners/ID/evaluate`, `/api/listeners/daemon` | `listener-tick`, `listener-daemon` |
+| Custom nodes | `/api/custom-nodes`, `/api/custom-nodes/import`, `/api/custom-nodes/run` | `custom-nodes`, `custom-node-import`, `custom-node-run`, `custom-node-result` |
+| Plots & Explorer | `/api/plots`, `/api/plots/ID`, `/api/datasets/ID/raw` | Saved plot definitions and interactive workspace displays |
 | Prepared data | `/api/research/data/prepare`, `/api/research/data/ID` | `research-prepare`, `research-get`, `research-reproduce` |
-| Document/text/raster tools | `/api/research/documents/extract`, `/api/research/text-features`, `/api/research/raster-features` | `extract-document`, `text-features`, `raster-features`; corresponding SDK methods |
-| Native calculation | `POST /api/research/run` | `run`, `LocalClient.run`, `APIClient.run` |
-| Saved runs/workflows | `/api/experiments`, `/api/workflows` and ID routes | `experiment`, `reproduce`, `pipeline`, `workflow` |
-| Projects/comparison/report | `/api/projects`, `/api/projects/ID/compare`, `/api/projects/ID/report` | `projects`, `project`, `project-report`; exact chosen revision |
-| Recurring research | `/api/research/schedules` and exact ID route | `research-schedules`, `research-schedule-save`, explicit schedule actions |
-| Paper books | `/api/paper`, `/api/paper/accounts`, `/api/paper/replay` | `paper`, `paper-accounts`, `paper-account`, `paper-replay` |
-| Full paper history | `GET /api/paper/accounts/ID/history` | `paper-history`; both clients' `paper_history` |
-| Planning/currencies | `/api/planning`, `/api/fx` | `planning`, `planning-replay`, `fx`, `fx-refresh`, `fx-replay` |
-| Monitoring/jobs | `/api/monitoring`, `/api/jobs` | `monitoring`, `queue`, `worker`, `job`, `cancel-job` |
-| Security history | `/api/security-master` with documented view/report actions | `universe`, event reconciliation, coverage, resolution and replay commands |
+| Document, text & raster | `/api/research/documents/extract`, `/api/research/text-features`, `/api/research/raster-features` | `extract-document`, `text-features`, `raster-features` |
+| Native calculations | `POST /api/research/run` | `run`, `LocalClient.run`, `APIClient.run` |
+| Runs & workflows | `/api/experiments`, `/api/workflows` and exact ID routes | `experiment`, `reproduce`, `pipeline`, `workflow`, `reproduce-workflow` |
+| Projects & reports | `/api/projects`, `/api/projects/ID/compare`, `/api/projects/ID/report` | `projects`, `project`, `project-compare`, `project-report` |
+| Recurring runs & jobs | `/api/research/schedules`, `/api/monitoring`, `/api/jobs` | `research-schedules`, `monitoring`, `queue`, `worker`, `job`, `cancel-job` |
+| Paper portfolios | `/api/paper`, `/api/paper/accounts`, `/api/paper/accounts/ID/history`, `/api/paper/replay` | `paper`, `paper-accounts`, `paper-history`, `paper-replay` |
+| Planning & currencies | `/api/planning`, `/api/fx` | `planning`, `planning-replay`, `fx`, `fx-refresh`, `fx-replay` |
+| Security master | `/api/security-master` (declared view/report actions) | `universe`, `reconcile-events`, `certify-coverage`, `resolve-history`, `instrument` |
 
-Use the live command appendix or `COMMAND --help` for the exact argument surface.
-The table is a workflow map rather than an invitation to guess unsupported HTTP
-verbs. Local API requests require authentication; writes retain origin/client
-checks. Never place an API bearer token in a public URL or exported artifact.
+Run `python -m quantlab <command> --help` or check the generated CLI appendix below for exact options. All loopback HTTP calls require bearer authentication, and state-mutating endpoints enforce origin/client checks—never place bearer tokens in shared URLs or exported artifacts.
 
-### Frozen history pages
+### Paginated paper-account history
 
 ```python
 page = client.paper_history("ACCOUNT_ID", section="valuations", limit=25)
-older = client.paper_history("ACCOUNT_ID", section="valuations", limit=25,
-    cursor=page["next_cursor"]) if page["next_cursor"] else None
+older = (
+    client.paper_history("ACCOUNT_ID", section="valuations", limit=25, cursor=page["next_cursor"])
+    if page["next_cursor"]
+    else None
+)
 ```
 
-Sections are `valuations`, `events`, `receipts`; limits are integer 1–100. The
-response includes account/section, newest-first `items`, `total`, `offset`,
-`limit`, current `cursor`, optional `next_cursor`, `snapshot_revision` and
-`snapshot_receipt_id`. Keep account/section/limit unchanged when reusing a cursor.
-Passing no cursor starts the latest snapshot. A cursor is opaque navigation
-metadata, not a replacement for authentication or an API secret.
+Supported sections are `valuations`, `events`, and `receipts` (`limit` 1–100). Each response binds a consistent `snapshot_revision` and `snapshot_receipt_id` so newer commits cannot shift pages while you paginate; keep `section` and `limit` constant when passing `cursor`, or omit `cursor` to start a fresh snapshot.
 
-### Source-status observations
+### Source-validation records
 
-Source rows retain familiar `source_id`, `status`, `checked_at` and optional
-`count`, plus `basis`, `last_explicit_check`, `latest_ingestion`,
-`latest_successful_ingestion` and `explicit_check_superseded`.
-`data_ingested` is a dated download, `ingestion_empty` claims no observations,
-and `ingestion_attempt_failed` does not establish a provider outage. Explicit
-checks remain separate and immutable. Offline legacy verification retains the
-original download time and a separate verification date.
+Validation entries preserve `source_id`, `status`, `checked_at`, and optional `count` alongside `basis`, `last_explicit_check`, `latest_ingestion`, `latest_successful_ingestion`, and `explicit_check_superseded`. This distinguishes a dated ingestion (`data_ingested`) from an empty response (`ingestion_empty`), a transient ingestion failure (`ingestion_attempt_failed`), and an explicit live check without erasing earlier audit history.
 
-## Dates, securities and specialized workflows
+## 7. Calendars, securities, and export compatibility
 
-`instrument` exposes schedules, day-count fractions, business-day adjustment,
-NYSE sessions and rate profiles/calendars/schedules. Rates workbench bindings
-freeze dated trades, quote/fixing datasets and accepted parents. Published curves
-authorize loading/zero-curve risk, not arbitrary quote-refit risk.
+`python -m quantlab instrument` exposes coupon schedules, day-count fractions, business-day adjustments, NYSE sessions, and currency rate profiles. Security-master views distinguish `retrospective` universes from `observed` point-in-time universes (which require verified historical evidence at the cutoff), leaving unresolved rows visibly flagged. Paper, FX, and planning mutations verify expected account revisions and idempotent request IDs against frozen preview receipts.
 
-Security views expose exact-date listing scope. Reconciled event manifests,
-coverage certifications and reviewed identity resolutions retain their source
-artifacts and review policy. A price row stays unresolved when permanent identity
-is unproven. The `retrospective` and `observed` universe policies answer different
-questions; the latter requires eligible historical evidence at the cutoff.
+QuantLab2 separates three export mechanisms so provenance is never conflated:
+1. **Artifact and graph recipe downloads:** Export exact retained code/output files or a content-hashed graph JSON recipe (without local datasets or credentials).
+2. **Frozen signal packages (`export-signals`):** Package reviewed saved weights/alerts for offline inspection or standalone IBKR/Questrade review scripts without translating the producing model or submitting orders.
+3. **Supported strategy translation (`export-strategy`):** Translates the declared single-series long/cash SMA rule into TradingView Pine Script v6, IBKR Python, or Questrade Python with a provenance manifest, rather than acting as a lossless translator for arbitrary graphs or C++20 models.
 
-Paper/FX/planning workflows retain account revision and idempotent request
-identity. A preview is frozen evidence; a commit rechecks its exact baseline.
-Local monitoring uses configured thresholds and saved data, with durable alert
-state. Script containers and continuous workers require their external/local
-runtime to be available; neither is silently emulated.
+## 8. Generated method, source, and CLI appendices
 
-## Export compatibility
-
-Three exports have different meanings:
-
-- Exact retained research source, input/evidence manifests and output artifacts
-  can be downloaded; a saved graph export transfers the recipe.
-- Frozen target-weight/signal exports replay explicit saved observations for
-  TradingView alerts or standalone IBKR/Questrade review companions. They do not
-  translate the model or submit broker requests/orders.
-- Portable strategy translation supports the declared long/cash SMA subset and
-  its timing/cost limitations. It is not a lossless translator for arbitrary
-  hypotheses, C++ or every native method.
-
-Inspect the export manifest and target requirements. The optional IBKR connector
-uses a locally authenticated **Client Portal Gateway**, with explicit TLS/session
-configuration and manual sign-in/MFA; it remains read-only. This is distinct from
-IB Gateway/TWS and from an approved OAuth integration. Questrade export companions
-do not imply a native account connection or retail order API implementation.
-Paper portfolios and local monitoring use their own saved receipts and supported
-cash/share/alert contracts; exported source is not a live deployment.
-
-## Dynamic model, provider and command appendices
-
-The application appends current model contracts (including complete samples),
-every source's state/key/request/coverage metadata and the live terminal command
-registry below. In an offline source checkout the same complete model samples
-are in `examples/tutorials/method_samples.json`; `python -m quantlab methods`,
-`catalog` and `--help` emit the exact shipped registries.
+The sections below are generated directly from the shipped registries via `scripts/generate_learning_reference.py` (`python -m quantlab methods`, `catalog`, and `--help`). In a source checkout, complete model input templates also live in `examples/tutorials/method_samples.json`.
 
 <!-- BEGIN_GENERATED_REGISTRY -->
 ## Complete method contracts

@@ -1,30 +1,14 @@
-# Published curves in QuantLab2
+# Published Curves in QuantLab2
 
-`published_rates_curve` loads a complete published discount-factor or continuous
-zero-rate grid in C++. It converts zeros, interpolates positive discounts and
-rolls the frozen curve to a declared valuation date. This is separate from
-`multicurve_bootstrap`, which fits supplied calibration instruments and checks
-their repricing. A loaded curve's `accepted=true` certifies numerical loading;
-it does not establish an independent executable-market quote fit.
+The `published_rates_curve` method loads complete published discount-factor or continuous zero-rate grids directly in the native C++20 compute engine (`quantlab-core.exe`), converting zero rates, interpolating positive discount factors, and rolling the frozen curve to a declared valuation date. This workflow is strictly separate from `multicurve_bootstrap`, which calibrates supplied market instruments and verifies quote repricing. Setting `accepted=true` on a loaded curve confirms that numerical loading succeeded—it does not certify an independent executable-market quote fit.
 
-The release has 58 numerical methods, including two native HiGHS contracts
-through the pinned adapter. Its 98 catalog entries have
-individual access and validation states. These totals are not a count of live
-connections. Final numerical and market evidence is in [VALIDATION.md](VALIDATION.md).
+QuantLab2 v2.11.1 ships **60 quantitative methods** in `quantlab-core.exe` (with only `cvar_optimize` and `convex_calibrate` calling pinned HiGHS via the solver adapter) and **140 catalog source entries**, each carrying its own access and validation state rather than representing a count of active live connections. Aggregate numerical and market validation results are recorded in [VALIDATION.md](VALIDATION.md).
 
-## Free published curve inputs
+## Free Published Curve Inputs
 
-Configure `eurex_curves`, `boe_ois_curve` or `atlantis_cad_ois` in **Setup**. None requires an API
-key; the connection retains permitted research, storage and display use. **Data**
-defaults to free implemented sources. Fetching creates a private immutable
-snapshot with original response bytes, normalized records, hashes and actual
-receipt time.
+Three no-key curve adapters—`eurex_curves`, `boe_ois_curve`, and `atlantis_cad_ois`—can be configured in **Setup** without an API key; each connection still records your permitted research, storage, and display usage. **Data** defaults to free implemented sources, and every fetch writes a private immutable snapshot holding original response bytes, normalized records, cryptographic hashes, and the actual UTC receipt time.
 
-The [Eurex settlement-curve publication](https://www.eurex.com/ec-en/clear/eurex-otc-clear/settlement-prices)
-contains explicit curve IDs, valuation labels, exact maturity dates, maturity
-offsets, discount factors (`S`) and zero rates (`Z`). The received December 4,
-2026 report has the following supported identities. Counts and final dates
-describe this particular received file, not guaranteed future coverage.
+The [Eurex settlement-curve publication](https://www.eurex.com/ec-en/clear/eurex-otc-clear/settlement-prices) provides explicit curve IDs, valuation labels, exact maturity dates, maturity offsets, discount factors (`S`), and zero rates (`Z`). In the received December 4, 2026 report, QuantLab2 supports nine curve identities (node counts and terminal dates reflect that specific snapshot rather than guaranteed future file structure):
 
 | Curve ID | Normalized identity / role | Source nodes | Final maturity |
 |---|---|---:|---|
@@ -38,41 +22,17 @@ describe this particular received file, not guaranteed future coverage.
 | `EUR.EURIBOR.6M` | `EUR-EURIBOR-6M` projection | 22,332 | 2088-01-28 |
 | `EUR.EURIBOR.1Y` | `EUR-EURIBOR-12M` projection | 22,332 | 2088-01-28 |
 
-These are administrator clearing-curve outputs. Projection pseudo-discounts
-remain separate from OIS discounting. No collateral currency is guessed from
-the currency label. The source curve ID, index, role and administrator context
-remain in the receipt; the report is not presented as a complete CSA or a set
-of independently tradable par instruments.
+These are clearing-house settlement outputs rather than independently executable par instruments or complete CSA specifications. Projection pseudo-discounts stay separate from OIS discounting, collateral currencies are never inferred from currency labels, and the source curve ID, index, role, and administrator context are preserved in the receipt.
 
-The adapter verifies every selected `S`/`Z` pair against its exact offset and
-printed precision. Overnight pairs use continuous ACT/360 for USD/EUR/CHF and
-ACT/365 for GBP/JPY. The actual EURIBOR pairs use nominal periodic compounding
-with frequencies 12, 4, 2 and 1 per year for 1M, 3M, 6M and 12M. Source zero
-text, compounding and day count are retained separately from the native
-continuous ACT/365F zero derived from `S`. Negative rates and increasing positive
-discount factors are allowed. Other FX, inflation or unknown curve IDs are not
-silently treated as OIS.
+The adapter verifies every selected `S`/`Z` pair against its exact offset and printed precision. Overnight curves use continuous ACT/360 for USD, EUR, and CHF and continuous ACT/365 for GBP and JPY, whereas the EURIBOR projection curves use nominal periodic compounding at frequencies of 12, 4, 2, and 1 per year for 1M, 3M, 6M, and 12M. Original zero text, compounding basis, and day-count metadata are stored alongside—never overwritten by—the native continuous ACT/365F zero derived from `S`. Negative rates and increasing positive discount factors are permitted, while FX, inflation, or unrecognized curve IDs are rejected rather than coerced into OIS curves.
 
-The [Bank of England curve publication](https://www.bankofengland.co.uk/statistics/yield-curves)
-is a second source for fitted GBP SONIA OIS spot curves. The adapter selects the
-OIS workbook and its spot sheets, excluding gilt, inflation and instantaneous
-forward sheets. The received current-month bundle contains December 1–3, 2026;
-its latest curve is December 3. `segment="short"` retains 60 monthly horizons
-through five years; `segment="whole"` retains 50 half-year horizons through
-25 years. Missing values are not filled.
+For GBP, the [Bank of England yield-curve publication](https://www.bankofengland.co.uk/statistics/yield-curves) supplies a second source of fitted SONIA OIS spot curves. The adapter reads only the spot sheets from the OIS workbook—excluding gilt, inflation, and instantaneous forward sheets. In the received current-month bundle (covering December 1–3, 2026, with December 3 as the latest curve), `segment="short"` retains 60 monthly horizons out to 5 years and `segment="whole"` retains 50 half-year horizons out to 25 years, without backfilling missing cells.
 
-Short and whole are separate fitted curves. Their overlapping published values
-can differ, so they are never silently stitched. Source year coordinates and
-percentage text are retained; no calendar maturity is invented from a fractional
-year. Rates are converted from annual continuous percent to decimal, with the
-discount conversion performed by C++. The Bank's
-[methodology and terminology](https://www.bankofengland.co.uk/statistics/yield-curves/terminology-and-concepts)
-describe fitted curves, rather than executable prices or an available complete
-instrument-level calibration dataset.
+Because `short` and `whole` are independently fitted curves whose overlapping tenors can differ, they are never silently stitched together. Fractional-year coordinates and source percentage text are preserved verbatim without inventing calendar maturity dates, and rates convert from annual continuous percent to decimal before `quantlab-core.exe` computes discount factors. As outlined in the Bank of England's [methodology and terminology notes](https://www.bankofengland.co.uk/statistics/yield-curves/terminology-and-concepts), these are smoothed statistical fits rather than executable quotes or an instrument-level calibration set.
 
-## Load and value
+## Loading and Valuing with Published Curves
 
-Use the dataset ID returned by `fetch`:
+Pass the dataset ID returned by `fetch` into `published_rates_curve`, then bind the resulting parent ID into `multicurve_swap`:
 
 ```powershell
 python -m quantlab connect eurex_curves
@@ -82,146 +42,69 @@ python -m quantlab run multicurve_swap --rate-curve-fit LOADED_CURVE_ID --dated-
 python -m quantlab reproduce EXPERIMENT_ID
 ```
 
-The dashboard **Rates** page defaults to CAD. Choose the actual currency,
-**Published curve**, a saved same-currency discount dataset, and **Load published
-curve**. Optional valuation date/instant fields control the anchor; blank fields
-use the received snapshot. Saved loaded and calibrated curves have distinct
-labels. A loaded curve supports dated valuation and zero-curve risk; market-quote
-refit risk is disabled and rejected by the service. The preview renders at most
-the first and last 20 nodes; the complete grid remains in the saved inputs.
+In the **Rates** workspace (which defaults to CAD), select the target currency, choose **Published curve**, pick a saved same-currency discount dataset, and click **Load published curve**. Leaving the optional valuation date and instant blank anchors the load to the snapshot receipt. Saved loaded curves and calibrated curves carry distinct labels: a loaded curve supports dated valuation and zero-curve sensitivities, while market-quote refit risk is disabled in the UI and rejected by the service. The node preview shows at most the first and last 20 knots while keeping the entire source grid intact in the saved inputs.
 
-To select a Bank of England segment:
+To fetch a specific Bank of England segment and date:
 
 ```powershell
 python -m quantlab connect boe_ois_curve
 python -m quantlab fetch boe_ois_curve --params '{"segment":"whole","date":"2026-12-03"}'
 ```
 
-This explicit date is an example from the received bundle. A later current-month
-bundle may no longer contain it. Requests for absent dates fail; the adapter does
-not substitute another date or invent a Eurex download URL. Eurex file URLs are
-discovered from the administrator's actual published links.
+Because `2026-12-03` comes from the received current-month bundle, later bundles may no longer include it. Requests for absent dates fail closed rather than substituting another date, and Eurex download URLs are discovered dynamically from published administrator links rather than guessed.
 
-EURIBOR projections can be fetched by exact ID, then attached through CLI/SDK/API
-`rate_selection.projection_dataset_ids`:
+EURIBOR projection curves can be fetched by explicit `curve_id` and bound alongside an ESTR discount snapshot through `rate_selection.projection_dataset_ids`:
 
 ```powershell
 python -m quantlab fetch eurex_curves --params '{"currency":"EUR","curve_id":"EUR.EURIBOR.3M"}'
 python -m quantlab run published_rates_curve --dataset ESTR_DATASET_ID --rate-selection '{"currency":"EUR","projection_dataset_ids":["EURIBOR_3M_DATASET_ID"]}' --params '{"query_times":[]}'
 ```
 
-Each projection must have a distinct supported index, the same currency and
-source evaluation date, the projection role, and receipt eligibility at
-valuation. Its maturity coverage remains separate. An overnight alias can reuse
-its corresponding OIS curve; a term projection is not fabricated from an
-overnight fixing. Bound loading accepts only `query_times` as native controls;
-source knots and extrapolation policy cannot be replaced in the parameter JSON.
+Every attached projection snapshot must carry a distinct supported index, the same currency and source evaluation date as the discount parent, the projection role, and receipt eligibility at the valuation cutoff. Maturity bounds remain tracked per curve: an overnight alias may reuse its OIS discount curve, but term projections are never synthesized from overnight fixings. Bound loads accept only `query_times` in native parameter JSON—callers cannot inject custom knots or override the no-extrapolation policy.
 
-## Clocks, interpolation and replay
+## Clocks, Interpolation, and Replay
 
-The source evaluation date, the model valuation date and the UTC knowledge
-instant are separate. Actual completed receipt is the conservative availability
-of the snapshot and each node. A report's timezone-free evaluation label is not
-converted into an invented publication timestamp. The loader rejects receipts
-after the requested cutoff, mixed curve identities, incompatible currency or
-role, conflicting dates, bad offsets, duplicate nodes and unsupported values.
+Source evaluation date, model valuation date, and UTC knowledge instant are kept strictly separate. Actual completed download receipt serves as the conservative availability timestamp for both the snapshot and its individual knots; timezone-free administrator report labels are never promoted to invented publication timestamps. Loading rejects snapshots received after the requested cutoff, mixed curve IDs, mismatched currencies or roles, conflicting dates, invalid offsets, duplicate knots, and unsupported numeric values.
 
-Source age defaults to at most seven calendar days. `rate_selection.max_age_days`
-is an explicit integer from 0 to 3660; increasing it declares acceptance of an
-older frozen input and does not make the source fresh. An anchor before the
-evaluation date rejects. The source and anchor age remain in the receipt.
+Source age defaults to a maximum of seven calendar days. Setting `rate_selection.max_age_days` (an integer from `0` to `3660`) explicitly acknowledges an older frozen curve without claiming it is fresh, and anchoring before the source evaluation date is rejected. Both source age and anchor age are recorded in the receipt.
 
-The complete original grid is preserved without downsampling. The native limit
-is 100,000 nodes per curve and 200,000 total source nodes. Discount interpolation
-is log-linear with `D(0)=1`. Continuous source zeros are converted using
-`D(t)=exp(-z(t)*t)`. The frozen roll is
-`D_rolled(t)=D_source(t+roll)/D_source(roll)`. Source nodes before the new anchor
-remain in archived source inputs; the rolled future curve retains the remaining
-nodes with shifted times. Queries and payment dates outside available coverage
-reject; the bound workflow disables extrapolation.
+Grids are preserved at full resolution with no downsampling, up to native C++20 limits of 100,000 nodes per curve and 200,000 total source nodes. Interpolation is log-linear in positive discount factors anchored at `D(0)=1`, continuous source zeros convert via `D(t) = exp(-z(t) * t)`, and rolling a frozen curve forward by `roll` years computes:
 
-These transformations do not recreate a new observed market curve or the
-administrator's undisclosed interpolation. `accepted` and `converged` on a loaded
-curve are not quote-residual or bid/ask-fit approval. Source raw/record hashes,
-adapter dependencies, original inputs, parent receipt and exact executable are
-retained for archived replay. No source table or key is included in a portable
-software release.
+```text
+D_rolled(t) = D_source(t + roll) / D_source(roll)
+```
 
-## Personal CAD model curve
+Knots predating the rolled anchor remain in archived inputs while the active future curve retains the shifted post-anchor grid. Because bound published-curve workflows disable extrapolation, any query or payment date outside remaining curve coverage is rejected.
 
-`atlantis_cad_ois` downloads the public [Atlantis CAD CORRA discount export](https://atlantisdatasolutions.com/api)
-without a key. It preserves 32 published year coordinates from 0.25 through 30
-ACT/365F years. These are vendor-modelled discount factors, distinct from
-executable par quotes. The source response, attribution, smoothing declaration
-and source identity remain in the private snapshot. Original publication time
-and collateral conventions are not independently established; actual completed
-receipt controls availability.
+Rolling or interpolating a published grid neither recreates a fresh market curve nor reproduces an administrator's proprietary internal smoothing. Accordingly, `accepted` and `converged` flags certify numerical loading only—not quote-residual or bid/ask approval. Raw and normalized hashes, adapter dependencies, source inputs, parent receipts, and exact executable metadata are retained for deterministic archived replay, and no private data tables or credentials are bundled into portable releases.
 
-The existing C++ loader supplies an explicit unit epoch anchor, log-discount
-interpolation and frozen-date roll. It retains every source node and rejects
-queries beyond the remaining received horizon. In **Rates**, select CAD,
-**Published curve**, then the saved Atlantis dataset. Loaded curves support
-dated valuation and zero-curve risk. Market-quote refit risk requires calibration
-instruments and is unavailable for these vendor nodes.
+## Personal CAD Model Curve (`atlantis_cad_ois`)
+
+The `atlantis_cad_ois` adapter fetches the public [Atlantis CAD CORRA discount export](https://atlantisdatasolutions.com/api) without an API key, preserving all 32 published coordinates from `0.25` to `30` ACT/365F years. These are vendor-modelled discount factors rather than executable par quotes. The private snapshot retains the raw response, attribution text, smoothing declaration, and source identity; because original publication time and collateral conventions are not independently established, actual completed receipt governs availability.
+
+The C++20 loader applies the same `D(0)=1` anchor, log-discount interpolation, and frozen-date roll without downsampling and rejects queries past the remaining horizon. In **Rates**, choose CAD, select **Published curve**, and pick the saved Atlantis snapshot to run dated valuation and zero-curve sensitivities (market-quote refit risk remains unavailable without calibration instruments):
 
 ```powershell
 python -m quantlab connect atlantis_cad_ois
 python -m quantlab fetch atlantis_cad_ois --params '{"currency":"CAD"}'
 ```
 
-The local personal-use connection is already configured on this installation.
-[Actual source, independent PV and archived replay evidence](evidence/personal-cad-curve.json).
+On this installation, the local personal-use connection is already configured. Live ingestion, independent swap PV verification, and archived replay evidence are stored in [evidence/personal-cad-curve.json](evidence/personal-cad-curve.json).
 
-## Remaining free-data boundaries
+## Remaining Free-Data Boundaries
 
-Patch 0.11.1 supplied fourteen published historical SARON corrections. Patch
-0.11.2 connects the public CAD model curve for personal research. Current exact
-SARON coverage remains an accepted limitation. Bounded AUD/NZD source checks are
-complete: ASX supplies eighteen monthly cash-futures implied yields; checked NZD
-swap curves reference BKBM. Neither establishes full AONIA/NZIONA OIS coverage.
-[Current repair record](RATES_DATA_REPAIR.md).
+While v0.11.1 added the fourteen published historical SARON corrections (`six_saron_corrections`) and v0.11.2 connected the personal-use Atlantis CAD model curve (`atlantis_cad_ois`), both current exact SARON fixing coverage and complete free AUD/NZD OIS curves remain accepted limitations documented in [RATES_DATA_REPAIR.md](RATES_DATA_REPAIR.md).
 
-No full AUD AONIA or NZD OCR/NZIONA published discount curve was verified in the
-checked free sources. The actual Eurex report has no CAD/AUD/NZD identities;
-the separate Atlantis export supplies CAD. Government bond curves, past overnight fixings, term-rate
-fixings and sparse futures observations are not substituted as complete OIS
-curves. Ordinary NZD BKBM swaps and realized NZONIA remain distinct from OCR OIS.
+No verified complete free AUD AONIA or NZD OCR/NZIONA discount curve was identified in the checked public sources. The Eurex report contains no CAD, AUD, or NZD curve identities; ASX rate-tracker data provides 18 monthly cash-rate futures implied yields rather than a full compounded AONIA OIS curve; and public NZD swap curves reference BKBM rather than OCR/NZIONA. Government bond curves, historical overnight fixings, term fixings, and sparse futures observations are never substituted for complete OIS discount curves.
 
-The actual [DTCC December 4 public rates report](https://pddata.dtcc.com/ppd/api/report/cumulative/cftc/CFTC_CUMULATIVE_RATES_2026_12_04.zip)
-contains 477 CAD, 28 AUD and 8 NZD same-currency OIS rows. Restricting to recent
-new-trade, non-package candidates without the identified amendment/other-payment
-flags leaves 87, 19 and 4 respectively. These are candidate rows, not accepted
-independent quotes: lifecycle chains remain unreconciled, AUD/NZD coverage is
-sparse, and schedules, payment lags/calendars, overnight observation conventions
-and collateral agreements are not established. No complete curve is asserted or
-manufactured from that report.
+In the [DTCC December 4, 2026 public rates report](https://pddata.dtcc.com/ppd/api/report/cumulative/cftc/CFTC_CUMULATIVE_RATES_2026_12_04.zip), 477 CAD, 28 AUD, and 8 NZD same-currency OIS rows appear, narrowing to 87 CAD, 19 AUD, and 4 NZD recent new-trade, non-package candidates once amendment and other-payment flags are excluded. Because lifecycle chains remain unreconciled, AUD/NZD tenor coverage is sparse, and schedules, payment lags, calendars, overnight conventions, and collateral terms are absent, no curve is manufactured from those candidate rows.
 
-LCH public-page reuse restrictions prevented an automated integration; Chatham
-did not expose usable free numeric CORRA swap data in the checked page. Optional
-keyed provider code is separate from free coverage. The BlueGamma adapter is
-synthetic-fixture-tested and not live validated; its 14-day trial is not a
-permanent free source. No trial or paid request was used to satisfy this release.
+Other checked providers also remained outside free automated coverage: LCH public-page reuse terms barred automated ingestion, Chatham's checked page exposed no usable free numeric CORRA swap table, and the optional keyed BlueGamma adapter is synthetic-fixture-tested rather than live validated (its 14-day trial does not qualify as a permanent free source). No trial or paid feed was used to satisfy free coverage.
 
-Current SARON fixings are also a distinct issue: SNB's exact historical H0
-adapter is delivered, while its received data ends November 13, 2026 and omits
-14 known correction dates. A December 4 SARON discount curve cannot supply those
-missing realized fixings. See [currency data limits](CURRENCY_RATES.md).
-The current SIX page's history manifest was inspected, but its direct download
-returned HTML and its anonymous report-download API returned HTTP 403 from this
-installation; a current usable automated SIX feed was not established.
+Separately from curve availability, the exact SNB `zirepo/H0` SARON series ends on November 13, 2026 and omits 14 administrator correction dates; a December 4 Eurex SARON discount curve cannot supply missing historical realized fixings. On SIX's public reference page, the direct download returned HTML and the anonymous report-download API returned HTTP 403 from this installation, preventing an automated current feed (see [CURRENCY_RATES.md](CURRENCY_RATES.md)).
 
-## Source rights and continuity
+## Source Rights and Continuity
 
-The [Eurex website terms](https://www.eurex.com/ec-en/disclaimer) describe a
-personal, non-commercial informational copy with rights notices and unaltered
-content. QuantLab2 retains the original bytes losslessly and does not claim a
-commercial redistribution licence. Bank of England and other source-specific
-terms remain applicable to their own outputs. Access, permission to derive a
-particular analytic and permission to redistribute it are separate conditions.
-Local connection declarations do not create rights absent from the source.
+The [Eurex website terms](https://www.eurex.com/ec-en/disclaimer) permit personal, non-commercial informational copies retaining rights notices and unaltered content. QuantLab2 stores original bytes losslessly and makes no commercial redistribution claim; Bank of England, Atlantis, and other source terms remain binding on their respective outputs. Access rights, analytical derivation rights, and redistribution rights are distinct, and local connection flags never grant upstream permissions absent from the provider's terms.
 
-[Eris's October 7, 2026 notice](https://erisfutures.com/news/action-required-changes-erisfuturescom-and-eris-public-ftp-effective-january-1-2027)
-announces retirement of its anonymous public FTP and HTTPS file access on
-January 1, 2027. It describes free registered MarketView access and separately
-onboarded SFTP. Existing frozen receipts remain replayable, but this release
-does not claim to have validated a replacement authenticated Eris transport.
+[Eris's October 7, 2026 notice](https://erisfutures.com/news/action-required-changes-erisfuturescom-and-eris-public-ftp-effective-january-1-2027) schedules retirement of anonymous public FTP and HTTPS access on January 1, 2027, transitioning to free registered MarketView access and onboarded SFTP. Already-frozen Eris receipts remain deterministically replayable, though QuantLab2 does not claim a validated replacement authenticated Eris transport.

@@ -1,36 +1,14 @@
 # Dated instruments and allocation constraints
 
-`quantlab.instruments` supplies date-aware inputs for the C++ cashflow models.
-`constrained_portfolio` supplies general constrained mean-variance allocation in
-C++; `cvar_optimize` supplies scenario allocation through the native C++ HiGHS
-solver bundled with SciPy. These are numerical research tools. Numerical
-cross-checks do not constitute independent external review or production
-certification.
+`quantlab.instruments` generates date-aware schedules, day-count fractions, and calendar adjustments for the native C++20 cashflow models in `quantlab-core.exe`. For constrained asset allocation, `constrained_portfolio` solves general constrained mean-variance quadratic programs directly in `quantlab-core.exe`, while `cvar_optimize`—one of only two registered methods alongside `convex_calibrate` that execute outside `quantlab-core.exe`—runs scenario Conditional Value-at-Risk linear programs through the pinned native C++ HiGHS solver bundled with SciPy (`scipy-highs`). Both optimizers are numerical research tools; internal and independent numerical cross-checks do not constitute external model audit or production certification.
 
-## Dates and conventions
+## Dates, day counts, and schedule generation
 
-Dates are ISO `YYYY-MM-DD`, with no implicit timezone or intraday timestamp.
-Supported day counts are ACT/360, ACT/365F, ACT/ACT ISDA, 30/360 US (the USA
-February-end convention) and 30E/360 (European). `ACT/ACT` aliases ISDA; it does
-not select bond-coupon ISMA/ICMA accrual. `30/360` aliases US. Use the complete
-name in stored instrument terms. Reversed intervals return the negative of the
-forward interval.
+Dates are plain ISO `YYYY-MM-DD` strings carrying no implicit timezone or intraday clock. Five day-count conventions are supported: `ACT/360`, `ACT/365F`, `ACT/ACT ISDA`, `30/360 US` (the US February-end convention), and `30E/360` (European). The shorthand `ACT/ACT` aliases `ACT/ACT ISDA`—not bond-coupon ISMA/ICMA accrual—and `30/360` aliases `30/360 US`; stored instrument specifications should always record the full convention name. Reversed date intervals return the negation of the forward year fraction.
 
-`adjust(date, convention, calendar)` accepts following, modified following,
-preceding, modified preceding, and unadjusted, with underscore-separated names
-in Python. `advance_business_days` accepts positive or negative business-day
-lags; a zero lag leaves the supplied date unchanged.
+`adjust(date, convention, calendar)` supports `following`, `modified_following`, `preceding`, `modified_preceding`, and `unadjusted`. `advance_business_days` shifts forward or backward by an integer business-day lag, leaving the supplied date untouched when the lag is zero.
 
-`schedule` takes explicit start/end, frequency in months, generation direction,
-calendar, date adjustment, civil month-end flag, payment lag, accrual day count,
-settlement date and time day count. Month generation stays anchored to the
-initial start or maturity; a February truncation does not cause subsequent
-months to drift. The month-end flag preserves the last **calendar** day of an
-anchor month, with business-day adjustment applied subsequently. A short first
-or last stub is preserved. Accrual fractions use the unadjusted legal accrual
-dates, while payment dates use adjustment plus the specified business-day lag.
-The returned payment times are calculated from the explicit settlement date.
-Adjusted dates that collapse or reverse are rejected.
+`schedule` builds explicit coupon and cashflow legs from start and end dates, tenor frequency in months, generation direction, holiday calendar, business-day adjustment, civil month-end flag, payment lag, accrual day count, settlement date, and discount-time day count. Month stepping stays anchored to the initial start or maturity date so a February clamp never drifts subsequent dates, and `end_of_month = True` preserves the final **calendar** day of the anchor month prior to business-day adjustment. Short front or back stubs are preserved cleanly. Accrual year fractions are measured over unadjusted legal accrual dates, payment dates apply business-day adjustment plus `payment_lag`, and payment times are measured from the explicit settlement date; schedules whose adjusted dates collapse or invert are rejected.
 
 ```python
 from quantlab.instruments import schedule
@@ -46,43 +24,22 @@ cashflow_schedule = schedule(
 # and accruals to the native bond/swap model.
 ```
 
-No coupon day count, exchange, business calendar, ex-dividend window, fixing
-lag, historic fixing, settlement convention, OIS compounding or bond accrued
-interest is inferred from a ticker. A date-aware schedule does not, by itself,
-turn the generic C++ bond or swap model into a market-standard instrument.
+Nothing is inferred from a ticker symbol: coupon day counts, exchange calendars, ex-dividend windows, fixing lags, historical fixings, settlement cycles, OIS compounding rules, and accrued-interest conventions must be supplied explicitly. Attaching a dated schedule does not by itself convert the generic `bond` or `swap` contract into a legally complete market-standard instrument.
 
 ## Calendar coverage and sources
 
-| Calendar | Coverage | Meaning |
+| Calendar | Coverage | Scope |
 |---|---|---|
-| `WEEKENDS` | 1900–2100 | Saturday/Sunday only; no market holidays |
-| `NYSE` | 2026–2028 | Explicit published regular-core cash-equity closures and listed early closes |
-| `US_FEDERAL` | 2026–2028 | Federal employee holiday observance; no settlement-market claim |
-| Custom object | Declared start/end | User-supplied holidays plus Saturday/Sunday |
+| `WEEKENDS` | 1900–2100 | Saturday and Sunday closures only; no exchange or bank holidays |
+| `NYSE` | 2026–2028 | Published regular-core US cash-equity closures and listed early closes |
+| `US_FEDERAL` | 2026–2028 | OPM federal employee holiday observances; not a securities settlement calendar |
+| Custom object | Declared `start`–`end` | Caller-supplied holiday dates plus standard Saturday/Sunday weekends |
 
-The bundled snapshot is attributed as of 2026-12-05 to the
-[official NYSE hours and calendars](https://www.nyse.com/trade/hours-calendars),
-the [NYSE 2026 calendar PDF](https://www.nyse.com/publicdocs/nyse/ICE_NYSE_2026_Yearly_Trading_Calendar.pdf),
-and [OPM federal holidays](https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/).
-The snapshot can be superseded by emergency closures or subsequent notices.
-Operations outside declared coverage fail rather than extrapolating historical
-holiday rules. In particular, no historical Juneteenth observance is inferred.
-There is no bundled complete worldwide calendar or historical special-closure
-database.
+Bundled calendar tables are attributed as of 2026-12-05 to [official NYSE hours and calendars](https://www.nyse.com/trade/hours-calendars), the [NYSE 2026 calendar PDF](https://www.nyse.com/publicdocs/nyse/ICE_NYSE_2026_Yearly_Trading_Calendar.pdf), and [OPM federal holidays](https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/), and can be superseded at any time by unscheduled emergency closures or revised notices. Any date lookup outside declared coverage fails closed instead of extrapolating rules backward or forward (for instance, historical Juneteenth observances are never guessed), and QuantLab2 does not ship a universal global holiday or historical special-closure database.
 
-`NYSE` and `US_FEDERAL` are deliberately distinct. Good Friday is a NYSE closure
-but not an OPM federal holiday; Columbus Day is the converse. Friday 2027-12-31
-is a federal employee observance of the Saturday New Year but an open NYSE
-date. Neither calendar is presented as a US Treasury, SIFMA or DTCC settlement
-calendar. Choose or provide the calendar specified in the security's terms.
+`NYSE` and `US_FEDERAL` are intentionally distinct: Good Friday closes NYSE equities but is not an OPM federal holiday, Columbus Day is the reverse, and Friday `2027-12-31` is a federal observance of New Year's Day on which NYSE remains open. Neither table represents a US Treasury, SIFMA, or DTCC settlement calendar—select or supply the exact calendar dictated by the security's governing documentation.
 
-`nyse_session(date)` returns the published regular-core 09:30–16:00 Eastern
-session as UTC, or the published 13:00 early close. Its bounded modern US DST
-rule applies only within the declared 2026–2028 coverage. It does not describe
-NYSE Arca, overnight sessions or options sessions. The explicit early-close
-dates are 2026-11-27, 2026-12-24, 2027-11-26, 2028-07-03 and 2028-11-24.
-
-Custom calendars have this form:
+Within the 2026–2028 window, `nyse_session(date)` maps regular-core 09:30–16:00 Eastern hours (and 13:00 early closes on `2026-11-27`, `2026-12-24`, `2027-11-26`, `2028-07-03`, and `2028-11-24`) into UTC using bounded modern US DST transitions; it does not cover NYSE Arca extended hours, overnight trading, or options sessions. Custom calendars use the JSON schema below and support full-day closures with Saturday/Sunday weekends only (no alternate weekends or early closes):
 
 ```json
 {
@@ -95,116 +52,46 @@ Custom calendars have this form:
 }
 ```
 
-The custom list is authoritative only as supplied by its user. It supports full
-date closures and an ordinary Saturday/Sunday weekend; it does not infer
-alternate weekends, intraday sessions, or early closes.
+## Native constrained mean-variance allocation: `constrained_portfolio`
 
-## Native constrained mean-variance allocation
+Executing natively in `quantlab-core.exe`, `constrained_portfolio` minimizes the transaction-cost-penalized mean-variance objective:
 
-`constrained_portfolio` minimizes
+```text
+0.5 * risk_aversion * w' covariance w
+  - expected_returns' w
+  + sum(transaction_cost_bps_i / 10000 * abs(w_i - prior_i))
+```
 
-`0.5 * risk_aversion * w' covariance w - expected_returns' w
- + sum(transaction_cost_bps_i / 10000 * abs(w_i - prior_i))`
+subject to box bounds, net exposure `sum(w) = budget`, optional linear exposure bands `linear_lower <= linear_matrix * w <= linear_upper` (with `null` leaving a side unbounded), optional minimum expected return, optional gross leverage `sum(abs(w)) <= gross_limit`, and optional full L1 turnover `sum(abs(w - prior)) <= turnover_limit`. Negative lower bounds permit short positions; net budget and gross leverage are independent constraints; turnover measures full two-sided L1 change (not divided by two); and transaction costs accept either a scalar or a per-asset vector. Supplying transaction costs or a turnover limit requires a `prior` weight vector summing to the declared net `budget`.
 
-subject to box bounds, `sum(w) = budget`, optional general exposures
-`linear_lower <= linear_matrix * w <= linear_upper`, optional minimum expected
-return, optional `sum(abs(w)) <= gross_limit`, and optional
-`sum(abs(w - prior)) <= turnover_limit`. Negative lower bounds enable short
-positions. A null general-exposure bound means that side is unbounded. The
-budget is **net** exposure; gross leverage is a separate constraint. Turnover
-is the full L1 change, not the quantity divided by two. Cost inputs may be a
-scalar or one value per asset. A prior portfolio must have the specified net
-budget and is required for transaction costs or turnover caps.
+The optimizer implements an original convex ADMM splitting across a box/linear projection block, an L1 gross-leverage ball, and a weighted soft-threshold/turnover block, solving each primal weight update via positive-definite Cholesky factorization and rescaling dual variables across adaptive penalty updates. Because this is an original research solver rather than an externally audited commercial optimizer, it is cross-checked independently against SciPy SLSQP and analytical constrained optima.
 
-The implementation uses an original convex ADMM split into a box/linear block,
-an L1 leverage ball, and a weighted soft-threshold/turnover block. Each weight
-update solves a positive-definite linear system by Cholesky factorization.
-Adaptive penalty changes rescale dual variables. This solver is not a mature
-externally reviewed optimizer. It is independently cross-checked against
-SciPy SLSQP and analytical constrained solutions.
+Outputs expose convergence status, raw feasibility, primal and dual ADMM residuals, stationarity residual, per-constraint violations, realized gross exposure, L1 turnover, and transaction cost. Acceptance requires both stopping criteria and unscaled final feasibility/stationarity checks to pass. Simple box-versus-budget contradictions fail prior to iteration, whereas infeasible general linear bands may terminate without convergence because ADMM does not construct a Farkas infeasibility certificate—never treat a nonconverged weight vector as an accepted allocation.
 
-The response exposes convergence, raw feasibility, primal and dual ADMM
-residuals, stationarity residual, constraint-specific violations, realized gross
-exposure, full L1 turnover and transaction cost. A result is accepted only if
-both iteration stopping tests and final unscaled feasibility/stationarity
-checks pass. Infeasible general exposures may terminate without convergence;
-the method does not provide a Farkas infeasibility certificate. A nonconverged
-weight vector is diagnostic output, not an accepted allocation. Simple box/net
-contradictions are rejected before iteration.
+`covariance` must be symmetric positive semidefinite with at least one positive asset variance, and covariance, expected returns, and cost inputs must share one common investment horizon and capital base. Short borrow fees, cash interest, nonlinear market impact, integer lot sizes, and financing haircuts are not inferred.
 
-Covariance must be symmetric positive semidefinite with at least one positive
-variance. Covariance, expected returns and costs refer to the same investment
-horizon. Positions, net/gross exposure and turnover are fractions of the same
-capital base. Borrow fees, cash interest, nonlinear market impact, lot sizes,
-integer positions and funding constraints are not inferred.
+## Scenario CVaR allocation with pinned native HiGHS: `cvar_optimize`
 
-## Scenario CVaR allocation with native HiGHS
+`cvar_optimize` requires the optional pinned solver environment (`python -m pip install -r requirements-solver.txt`), validated against NumPy `2.5.4` and SciPy `1.18.1` to invoke the compiled C++ HiGHS linear-programming solver with no approximate fallback. It runs through `quantlab.solvers.run("cvar_optimize", params)` under catalog runtime `scipy-highs` rather than `quantlab-core.exe`.
 
-Install the pinned optional solver environment using
-`python -m pip install -r requirements-solver.txt`. The currently validated pins
-are NumPy 2.5.4 and SciPy 1.18.1. These dependencies supply the C++ HiGHS engine;
-there is no handwritten approximate optimization fallback. The method runs
-through `quantlab.solvers.run("cvar_optimize", params)` and has catalog runtime
-`scipy-highs`, rather than executing `quantlab-core.exe`.
+Each row of `scenarios` holds aligned simple single-horizon asset returns, weighted by optional nonnegative `scenario_probabilities` summing to `1` (expected returns default to the probability-weighted scenario means unless explicitly supplied). The linear program minimizes:
 
-Each row of `scenarios` contains aligned simple asset returns for one common
-horizon. Optional `scenario_probabilities` must be nonnegative and sum to one.
-The mean vector defaults to the probability-weighted scenario means, or can be
-supplied explicitly. The objective is
+```text
+risk_aversion * [eta + sum(p_s * z_s) / (1 - confidence)]
+  - expected_returns' w
+  + (transaction_cost_bps / 10000) * sum(abs(w - prior))
+```
 
-`risk_aversion * [eta + sum(p_s * z_s) / (1 - confidence)]
- - expected_returns' w + transaction_cost_bps / 10000 * sum(abs(w - prior))`
+subject to `z_s >= -scenario_s' w - eta` and `z_s >= 0`, using auxiliary epigraph variables to enforce gross leverage and full L1 turnover exactly inside the LP alongside box bounds, net budget, general linear exposure bands, and minimum expected return. `cvar_optimize` currently accepts a scalar `transaction_cost_bps`, which enters the optimization objective rather than shifting the scenario return distribution. Funding costs, integer share lots, and scenario-generation validity remain caller responsibilities.
 
-with `z_s >= -scenario_s' w - eta`, `z_s >= 0`. Absolute-value epigraph variables
-enforce gross leverage and L1 turnover in a genuine linear program. Position
-bounds, net budget, general linear exposures and minimum expected return use
-the same meanings as the native QP. The CVaR adapter currently accepts scalar
-transaction-cost bps. Costs affect the objective, not the scenario loss
-distribution. Cash/funding, integer lots and scenario statistical validity are
-not inferred.
+Reported empirical VaR evaluates the weighted inverse CDF and empirical CVaR integrates the exact worst `1 - confidence` probability tail including fractional boundary atoms; whenever the optimal LP VaR threshold `eta` is nonunique, `eta` may differ from the reported inverse-CDF VaR while achieving the identical optimal CVaR objective.
 
-The returned empirical VaR uses the weighted inverse CDF. Empirical CVaR
-integrates exactly the worst `1 - confidence` probability mass, including a
-fractional boundary atom. The optimized LP threshold may differ from the
-reported empirical VaR when the optimum threshold is nonunique; their CVaR
-objectives agree.
-
-HiGHS status is preserved, including infeasible, unbounded and time-limit
-outcomes. Success additionally requires absolute primal feasibility, dual
-stationarity, dual-sign and complementarity residuals at most `1e-7`. Missing
-dual diagnostics cannot produce an accepted result. The public SciPy wrapper
-does not expose an infeasibility certificate here, so
-`certificate_available` remains false. See the
-[SciPy HiGHS interface and status definitions](https://docs.scipy.org/doc/scipy/reference/optimize.linprog-highs.html).
-Runtime identity includes Python, NumPy, SciPy and native HiGHS versions, the
-adapter content hash and the native HiGHS extension hash. Experiments must
-archive this adapter and identity; the standard C++ executable alone cannot
-reproduce a CVaR run.
+HiGHS termination status (`optimal`, `infeasible`, `unbounded`, `time_limit`, etc.) is preserved verbatim. Acceptance additionally requires primal feasibility, dual stationarity, dual sign, and complementarity residuals all at most `1e-7`, rejecting runs where dual diagnostics are unavailable. Because the public SciPy wrapper does not expose a Farkas infeasibility ray here, `certificate_available` stays `false` (see the [SciPy HiGHS interface documentation](https://docs.scipy.org/doc/scipy/reference/optimize.linprog-highs.html)). Every run records Python, NumPy, SciPy, and HiGHS versions alongside hashes of the solver adapter and native HiGHS extension; reproducing a CVaR experiment requires archiving that adapter and matching solver runtime rather than `quantlab-core.exe` alone.
 
 ## Independent numerical evidence
 
-Run `python scripts/validate_reference.py` after building the core and installing
-the optional validation dependencies. QuantLib can be isolated in
-`.validation-deps`; it is not a shipping requirement. The validation script
-does not install packages or fetch credentials. It writes a new versioned
-`.quantlab/evidence/<id>/reference-validation.json` and exits nonzero when a
-comparison fails. The evidence records seeds, checks, tolerances, maximum
-errors, counterexamples, runtime versions and engine/script/native solver
-content hashes.
+After building `quantlab-core.exe` and installing the optional validation environment (QuantLib can stay isolated in `.validation-deps` and is not a shipping requirement), run `python scripts/validate_reference.py`. The script performs no network or package installs, writes a timestamped `.quantlab/evidence/<id>/reference-validation.json`, records seeds, tolerances, maximum errors, counterexamples, runtime versions, and binary/script hashes, and exits nonzero on any failure.
 
-The deterministic sweep compares all five day counts, NYSE full-day dates,
-business-day adjustment and anchored schedules against QuantLib; vanilla
-prices/Greeks, Black/Bachelier, SABR and selected Heston cases against its
-pricing implementations; compatible explicit curve/bond/swap cashflows against
-its discount curves and cashflow functions; covariance/PCA, regression/HAC and
-historical risk against NumPy/SciPy; native constrained QPs against SLSQP; and
-HiGHS CVaR against an independently evaluated two-asset mesh. It complements
-unit tests for known optima, signed leverage, hard L1 turnover, cost-induced
-inaction, infeasibility and nonconvergence. This finite suite does not validate
-every payoff, calibration, market convention, model assumption or trading
-decision.
+Its deterministic reference sweep validates all five day counts, NYSE closures, business-day adjustments, and anchored schedules against QuantLib; vanilla prices/Greeks, Black/Bachelier, SABR, and selected Heston benchmarks against QuantLib pricers; compatible curve, bond, and swap cashflows against QuantLib discount engines; covariance/PCA, HAC regression, and historical risk against NumPy/SciPy; `constrained_portfolio` QPs against SciPy SLSQP; and HiGHS CVaR optima against an independent two-asset evaluation grid—complementing unit tests for analytical optima, signed leverage, hard L1 turnover, cost-induced inaction, infeasibility, and nonconvergence. Passing this finite benchmark suite verifies numerical agreement on tested cases rather than certifying arbitrary payoffs, market conventions, or trading decisions.
 
-Day-count reference implementations are also inspectable in QuantLib's
-[Actual/Actual source](https://github.com/lballabio/QuantLib/blob/master/ql/time/daycounters/actualactual.hpp),
-[30/360 source](https://github.com/lballabio/QuantLib/blob/master/ql/time/daycounters/thirty360.hpp)
-and [date convention documentation](https://quantlib-python-docs.readthedocs.io/en/latest/dates.html).
+QuantLib day-count reference implementations are publicly inspectable in [Actual/Actual](https://github.com/lballabio/QuantLib/blob/master/ql/time/daycounters/actualactual.hpp), [30/360](https://github.com/lballabio/QuantLib/blob/master/ql/time/daycounters/thirty360.hpp), and [date convention documentation](https://quantlib-python-docs.readthedocs.io/en/latest/dates.html).

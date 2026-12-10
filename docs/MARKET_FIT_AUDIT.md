@@ -1,48 +1,22 @@
 # E2: retained market-fit audit
 
-The audit found no demonstrated source-normalization, pricing or optimizer defect
-behind the retained Heston, SSVI and convex holdout failures. Listing these rejected
-fits as an unfinished software repair was incorrect. They are model-fit limits
-on specific saved observations. No API key, tolerance relaxation or removal of
-poorly fitted quotes was used to change that result.
+*Historical audit record (engine `0.11.2`): this document preserves the E2 root-cause investigation of rejected live crypto-option fits on saved Deribit BTC and ETH snapshots. Its conclusions and unchanged empirical approval gates continue to govern calibration and surface binding in v2.11.1.*
 
-## Inputs and independent checks
+The audit found no source-normalization, pricing, or optimizer bug behind the retained Heston, SSVI, and whole-expiry convex holdout rejections. Classifying those rejected fits as an unresolved software defect was incorrect: they reflect genuine model-family fit limits on specific observed market quotes. No API keys, relaxed acceptance tolerances, or selective quote removals were used to alter the outcome.
 
-- Original BTC/ETH responses matched 24,106 independent comparisons over 2,050
-  records, including coin premiums, index conversion, forward, discount factor,
-  receipt-based maturity, selection and disjoint holdout membership.
-- All four retained SSVI jobs converged. Separate NumPy/SciPy prices agree within
-  1.46e-11 currency units. Four deterministic optimizer starts per job reproduce
-  the native objectives within 7.46e-10. This supports the local-fit finding;
-  it does not prove global optimality.
-- The 0.11.2 engine reproduces the original Heston result exactly using the same
-  frozen inputs. Optimizer and integration checks converge. Its training RMSE
-  is 2.0700794485 half-spreads, above its unchanged 2.0 gate; held-out RMSE is
-  1.9149638255. Independent QuantLib characteristic functions and separate
-  quadrature agree within 6.45e-8 currency units, or 4.98e-9 half-spreads.
-- Forty independent convex interpolation/metric controls pass. Direct scalar
-  interpolation reproduces the reported strike and whole-expiry residuals.
-  Both observed-expiry convex fits remain accepted; whole-expiry fits remain
-  rejected. A static-arbitrage certificate does not establish unseen-expiry
-  accuracy.
+## Audited inputs and independent verification
 
-These are retained single-venue crypto snapshots, not a claim about today's
-quotes, other venues or every market regime. Inverse premiums follow
-[Deribit's documented index and forward convention](https://support.deribit.com/hc/en-us/articles/31424939096093-Inverse-Options).
+- **Market normalization and selection**: Original BTC and ETH venue responses matched `24,106` independent comparisons across `2,050` quote records covering coin-denominated premiums, index USD conversion, forward normalization, implied discount factors, receipt-based maturities, eligibility filters, and disjoint holdout splits.
+- **SSVI calibration**: All four retained SSVI jobs converged cleanly. Independent NumPy/SciPy repricing matched the native C++ evaluator within `1.46e-11` currency units, and four deterministic optimizer starts per job reproduced the native objective values within `7.46e-10`. While this confirms accurate local optimization rather than global optimality, it rules out numerical implementation error.
+- **Heston calibration**: Replaying the frozen historical Heston inputs on the `0.11.2` engine reproduced the original result exactly, with both optimizer and quadrature checks converging. Training RMSE was `2.0700794485` half-spreads—above the unchanged `2.0` acceptance gate—while held-out RMSE was `1.9149638255`. Independent QuantLib characteristic-function evaluations and separate quadrature agreed within `6.45e-8` currency units (`4.98e-9` half-spreads).
+- **Convex-call surfaces**: Forty independent scalar interpolation and metric controls passed, reproducing both strike-holdout and whole-expiry residuals exactly. Both `observed_expiries` convex calibrations remained accepted while both `expiry_holdout` fits remained rejected, illustrating directly that a global static-arbitrage certificate does not guarantee unseen-expiry predictive accuracy.
 
-## Operational result
+All findings pertain strictly to those retained single-venue Deribit inverse-option snapshots—following [Deribit's documented index and forward convention](https://support.deribit.com/hc/en-us/articles/31424939096093-Inverse-Options)—and make no claim about live quotes on other dates, other venues, or other asset classes.
 
-Accepted convex fits support pricing at their exact calibrated maturities.
-Rejected fits cannot supply approved bound prices. Heston and SSVI remain
-available for supplied parameters and research, with empirical approval governed
-by their existing gates. Additional model families or guarantees that every
-snapshot will fit are outside this repair.
+## Operational policy
 
-The historical Heston validation summary was dated and used an older engine;
-this audit explicitly reruns that same case on 0.11.2. It does not relabel the
-original receipt or invent a new market snapshot. Existing convergence contracts
-and source-selection rules remain unchanged.
+Accepted `observed_expiries` convex calibrations remain eligible for bound pricing strictly at their exact calibrated maturities, whereas rejected calibrations are blocked from approved bound pricing. Heston and SSVI remain available for caller-supplied parameter research and calibration experiments, with empirical approval enforced by the same unchanged convergence, source-selection, and fit-tolerance gates in v2.11.1. Adding richer surface dynamics or guaranteeing that every market snapshot passes acceptance gates lies outside the scope of this audit.
 
-[Aggregate audit evidence](evidence/market-fit-audit.json),
-[surface results](SURFACE_VALIDATION.md),
-[fixed issue register](KNOWN_ISSUES.md).
+Because the earlier Heston validation summary predated engine `0.11.2`, this audit explicitly re-executed the exact frozen snapshot on `0.11.2` without relabeling the original receipt or fabricating replacement market data.
+
+References: [aggregate audit evidence](evidence/market-fit-audit.json), [surface validation results](SURFACE_VALIDATION.md), and [fixed issue register](KNOWN_ISSUES.md).

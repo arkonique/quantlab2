@@ -1,257 +1,111 @@
 # QuantLab2 model coverage and institutional gaps
 
-For current readiness and source limits, use the [limitations manual](manuals/LIMITATIONS.md).
-The current registry contains 58 models and 98 source definitions. Historical
-release paragraphs below retain their original context; CAD's public CORRA model
-curve and fourteen SARON corrections were delivered later, as recorded in the
-[rates repair](RATES_DATA_REPAIR.md).
+For current release readiness and source coverage limits, see the [limitations manual](manuals/LIMITATIONS.md). In **v2.11.1**, QuantLab2 ships **60 registered quantitative methods**, **140 catalog source entries**, **116 CLI commands**, **8 bundled real-data case studies** (5 supported out of sample, 3 not), and **7 PDF manuals**, backed by a native C++20 compute engine (`quantlab-core.exe`) that also powers high-throughput node operations on the visual **Research** canvas and background alerts in **Listeners**.
 
-The research-depth release expands the numerical library and its data/workflow
-controls. It is a research workstation with independently checked numerical
-building blocks. Neither model count nor passing tests establish independent
-model approval, live trading performance or production operations.
+QuantLab2 is a local quantitative research workstation built from independently cross-checked numerical components. Neither method counts nor passing numerical verification suites establish independent model approval, live trading performance, or production operations.
 
-## Implemented model families
+## Registered quantitative methods (60 total)
 
-| Discipline | Callable models | Material boundaries |
+All 60 callable quantitative methods share machine-readable schemas under `data/methods/` (plus the original ten baseline contracts in `quantlab/native.py`) and are discoverable across the CLI, SDK, authenticated API, and desktop workspace via `quantlab.native.definitions()`. Exactly **58** execute inside the standalone C++20 engine (`quantlab-core.exe`), while **`cvar_optimize`** and **`convex_calibrate`** execute native C++ HiGHS linear programming through the pinned SciPy solver adapter (`scipy-highs`).
+
+| Discipline | Callable methods | Count | Material boundaries |
+|---|---|---:|---|
+| Vanilla derivatives | `pricing`, `implied_vol`, `binomial`, `monte_carlo` | 4 | Flat-rate GBM, European terminal simulation, CRR early exercise; no generic exotic payoff engine |
+| Volatility and PDE | `option_models`, `sabr`, `heston`, `finite_difference` | 4 | Black76/Bachelier, supplied SABR/Heston parameters, European Heston Fourier integration, monotone implicit vanilla PDE with American PSOR; mesh/domain acceptance reported explicitly |
+| Legacy rates and bonds | `rates_curve`, `bond`, `swap` | 3 | Explicit settlement-relative times and accruals, deposit/par-swap bootstrap, optional projection curve; narrower contracts than dated multicurve methods |
+| Dated multicurve rates | `overnight_coupon`, `multicurve_swap`, `multicurve_bootstrap`, `multicurve_quote_risk` | 4 | USD/CAD/EUR/GBP/JPY/CHF/AUD/NZD single-currency fixed/term/overnight templates, fixing cutoffs, OIS and ordered projection/basis calibration, curve shifts, and full quote-refit PV01; quote-refit risk requires actual calibration instruments; cross-currency derivatives, FX basis, and XVA outside scope |
+| Published curve loading | `published_rates_curve` | 1 | Full source discount grids or explicit continuous zeros, C++20 conversion/interpolation/frozen roll, same-currency dated parents, and zero-curve risk; loaded acceptance is not market-par calibration approval and does not authorize quote-refit risk |
+| Credit | `credit_survival` | 1 | Piecewise-constant hazard survival, defaultable cashflows, exact recovery and default-premium integrals; not an ISDA-standard CDS pricer, no CVA/DVA/FVA or wrong-way risk |
+| Estimation | `factor`, `factor_model`, `covariance_model` | 3 | Univariate OLS; pivoted-QR multifactor regression with Newey–West HAC inference; sample/EWMA/OAS covariance and Jacobi PCA; no automatic economic-factor alignment or cluster-robust panel inference |
+| Conditional risk | `risk`, `risk_model`, `garch` | 3 | Historical empirical VaR/ES, Gaussian Euler component attribution, EWMA-filtered historical scenarios, explicit linear stress shocks, stationary Gaussian GARCH(1,1) filtering and QMLE; no regulatory capital approval |
+| Allocation | `portfolio`, `portfolio_optimize`, `black_litterman`, `hrp` | 4 | Long-only baseline minimum-variance/risk-parity, convex box/return optimization with residuals, Gaussian views, single-link HRP; quadratic holding penalties are not hard turnover caps |
+| Time series | `kalman_filter`, `stationarity`, `ou_model` | 3 | Local-level Kalman/RTS, ADF with MacKinnon calibration and AIC lags, exact-transition scalar OU calibration; RTS smoothing explicitly uses future observations and ADF is not a cointegration test |
+| Strategy simulation | `backtest`, `walk_forward`, `multi_asset_backtest` | 3 | Lagged SMA crossover and rolling holdouts; drifting multi-asset cash/holdings, explicit publication indices, and post-fee target solving; fixed bps fees, no order book, volume cap, or borrow book |
+| Inference and forecast validation | `event_study`, `purged_cv`, `performance`, `multiple_testing`, `linear_prediction`, `forecast_comparison` | 6 | AAR/CAR, interval-purged CV splits, block bootstrap/PSR/DSR, BH/BY/Holm corrections, frozen out-of-sample linear prediction with additive contributions, and HAC Clark–West / Diebold–Mariano forecast edge tests; statistical assumptions and unlogged search remain limitations |
+| Risk validation | `risk_backtest` | 1 | Ex-ante one-period VaR exception coverage and independence tests; forecasts must already be causally aligned; no ES backtest certification |
+| Attribution and execution | `attribution`, `execution_model` | 2 | Single-period Brinson–Fachler reconciliation, supplied square-root impact curves, and discrete Almgren–Chriss schedules; no fitted venue execution model or broker routing |
+| Market calibration | `sabr_calibrate`, `heston_calibrate` | 2 | Bounded multi-start bid/ask optimization, explicit holdouts, Jacobian conditioning, pricing/fit/grid-arbitrage gates; current Deribit inverse-option normalization |
+| Smooth volatility surface | `ssvi_surface`, `ssvi_calibrate` | 2 | Modified-power-law SSVI with global butterfly/calendar sufficient bounds, monotone ATM variance curve, explicit tail policies, and analytic Greeks; shared smile shape can reject tight market bands |
+| Flexible option-price surface | `convex_surface`, `convex_calibrate` | 2 | Pinned HiGHS LP common-strike call grids (`convex_calibrate`) with global convexity/calendar guarantees, training-only construction, and strict holdout gates; native C++20 atomic bounded-support pricing and one-sided Greeks (`convex_surface`) |
+| Signed constrained allocation | `constrained_portfolio`, `cvar_optimize` | 2 | Linear exposure bands, net budget, gross leverage, hard L1 turnover, and transaction costs via native C++20 ADMM QP (`constrained_portfolio`) and pinned HiGHS scenario CVaR LP with KKT residual checks (`cvar_optimize`) |
+| Nested research | `nested_research` | 1 | Training-only standardization and ridge alpha selection across purged forward inner/outer folds with complete logs, explicit feature availability, and label maturity; not unrestricted strategy discovery |
+| Capacity and corporate actions | `execution_backtest` | 1 | Lagged long-only cash/share replay, participation caps, carried partial orders, explicit splits/dividends, stale/halt masks, and costs; retrospective daily bar volume, no L2 book or borrow |
+| Full scenario valuation | `portfolio_revalue` | 1 | Full position-level repricing across supported equity, option, rate, and credit models under explicit instantaneous shocks; no XVA or legal netting |
+| Persistent paper portfolios | `paper_portfolio`, `paper_rebalance` | 2 | Long-only single-currency cash/share accounts, raw prices, average-cost P&L, unitized flows/returns, explicit actions, and frozen post-cost rebalances; no live order routing, leverage, implicit FX, margin, or tax lots |
+| Local health monitoring | `paper_monitor` | 1 | Native drawdown, concentration, quote-age, and PSI/KS distribution diagnostics with persisted rules/alerts; heuristic input checks never certify predictive stability |
+| Cash/share FX reporting | `currency_consolidation`, `fx_attribution` | 2 | CAD-pivot spot conversion, currency exposure totals, proportional FX stress, and fixed-holding local/FX/interaction attribution; no FX trade ledger, forwards/basis, cross-currency swaps, or XVA |
+| Ledger FX money bridge | `fx_ledger_attribution` | 1 | Full shadow replay across committed cash/share revisions, converted funding excluded from P&L, signed local/FX/interaction totals, and common-date daily FX lineage; no reporting-currency TWR, intraday FX, or GIPS claim |
+| Multi-period portfolio planning | `multi_period_portfolio` | 1 | Deterministic certainty-equivalent cash/share planning over 1–8 dated intervals, declared interval means/covariances/flows, proportional costs, fixed initial-NAV limits, and accepted first-step paper preview/commit; no stochastic scenario trees, integer/fixed-fee solvers, or margin |
+
+## Native C++20 engine and Research canvas node operations (v2.11.1)
+
+Beyond the 60 registered quantitative methods above, `quantlab-core.exe` compiles C++20 with **Eigen 3.4**, **Boost.Math 1.87**, **TA-Lib 0.6.4**, **OpenCV 4.12 C++**, **LightGBM 4.7**, **ONNX Runtime 1.32**, **OpenMP**, and **DirectCompute (D3D11) GPU shaders**. These native dispatchers back the visual **Research** canvas—supporting up to **100 nodes**, **500 edges**, and **4 MiB** finite JSON graphs with strict color-coded typed ports (`Table`, `Series`, `OHLCV`, `Float`, `Int`, `Bool`, `Text`, `Array`, `Image`, `Model`, `Plot`, `Signal`, `Object`), Interactive Display nodes, Typed Data/Variable nodes, and in-node sliders wired directly to typed parameter ports:
+
+| Native dispatcher | C++20 libraries | Node operations and capabilities |
 |---|---|---|
-| Vanilla derivatives | `pricing`, `implied_vol`, `binomial`, `monte_carlo` | Flat-rate GBM, European terminal simulation, CRR exercise; no generic exotic payoff engine |
-| Volatility and PDE | `option_models`, `sabr`, `heston`, `finite_difference` | Black76/Bachelier, supplied SABR/Heston parameters, European Heston integration, monotone implicit vanilla PDE with American PSOR; mesh/domain acceptance is reported, not assumed |
-| Legacy rates and bonds | `rates_curve`, `bond`, `swap` | Explicit settlement-relative times/accruals, deposit/par-swap bootstrap and optional supplied projection curve; these original methods retain their narrower contracts |
-| Dated multicurve rates | `overnight_coupon`, `multicurve_swap`, `multicurve_bootstrap`, `multicurve_quote_risk` | USD/CAD/EUR/GBP/JPY/CHF/AUD/NZD single-currency fixed/term/overnight templates, fixing cutoffs, OIS and ordered projection/basis calibration, separate curve shifts and full quote-refit PV01; quote-refit risk requires actual calibration instruments; free published grids cover USD/EUR/GBP/JPY/CHF separately, with CAD/AUD/NZD full free OIS data unresolved and cross-currency derivatives/FX basis/XVA outside scope |
-| Published curve loading | `published_rates_curve` | Full source discount grids or explicit continuous zeros, C++ conversion/interpolation/frozen roll, same-currency dated parents and zero-curve risk; loaded acceptance is not market-par fit approval, and does not authorize quote-refit risk |
-| Credit | `credit_survival` | Piecewise hazard survival, defaultable cashflows, recovery/default-premium integrals; no ISDA convention certification, CVA/DVA/FVA or wrong-way risk |
-| Estimation | `factor`, `factor_model`, `covariance_model` | Single-factor OLS; pivoted-QR multifactor regression with Newey-West inference; sample/EWMA/OAS covariance and PCA; no automatic economic-factor alignment or cluster-robust panel inference |
-| Conditional risk | `risk`, `risk_model`, `garch` | Historical tails, Gaussian/component and filtered historical risk, explicit stress scenarios, stationary Gaussian GARCH(1,1) filtering/QMLE; no regulatory capital approval or full-revaluation derivative portfolio aggregation |
-| Allocation | `portfolio`, `portfolio_optimize`, `black_litterman`, `hrp` | Long-only baseline allocations; box/minimum-return convex optimization with residuals; Gaussian views and single-link HRP; quadratic holding regularization is not a hard turnover cap |
-| Time series | `kalman_filter`, `stationarity`, `ou_model` | Local-level Kalman/RTS, ADF with verified MacKinnon calibration and optional AIC lags, exact-transition scalar OU estimation; a smoother is explicitly future-using and ADF is not a cointegration test |
-| Strategy simulation | `backtest`, `walk_forward`, `multi_asset_backtest` | Lagged SMA research and rolling holdouts; drifting multi-asset holdings, cash, explicit publication indices and post-fee target solving; fixed bps fees, no order-book/volume/borrow/fill model |
-| Inference | `event_study`, `purged_cv`, `performance`, `multiple_testing` | AAR/CAR, interval-aware CV splitting, block bootstrap/PSR/DSR, BH/BY/Holm corrections; statistical assumptions and incomplete research histories remain limitations |
-| Risk validation | `risk_backtest` | Ex-ante one-period VaR exception analysis with coverage/independence diagnostics; forecasts must already be correctly aligned; no ES validation claim |
-| Attribution/execution | `attribution`, `execution_model` | Single-period Brinson-Fachler reconciliation, supplied square-root impact assumptions and discrete Almgren-Chriss liquidation schedules; no fitted venue execution model or broker routing |
-| Market calibration | `sabr_calibrate`, `heston_calibrate` | Bounded multi-start bid/ask loss, explicit holdouts, local conditioning, pricing/fit/grid-arbitrage gates; current Deribit inverse-option normalization |
-| Smooth volatility surface | `ssvi_surface`, `ssvi_calibrate` | Modified-power-law SSVI with all-strike butterfly/calendar sufficient conditions, monotone variance term curve, explicit tail policies and analytic Greeks; a shared shape can reject real quote bands |
-| Flexible option-price surface | `convex_surface`, `convex_calibrate` | Native HiGHS constrained common-strike call grids with global convexity/calendar control, training-only construction and strict holdout gates; C++ pricing from an atomic bounded-support distribution, with one-sided Greeks |
-| Signed constrained allocation | `constrained_portfolio`, `cvar_optimize` | General linear bands, net budget, gross leverage, hard L1 turnover and costs; custom convex QP with residuals and native HiGHS CVaR with KKT checks; no stochastic scenario-tree policy |
-| Nested research | `nested_research` | Training-only transforms and ridge candidate selection in purged forward inner/outer folds with complete logs; explicit feature availability and label maturity; no unrestricted automatic strategy discovery |
-| Capacity and actions | `execution_backtest` | Lagged long-only cash/share replay, participation limits, carried orders, explicit splits/dividends, stale/halt masks and costs; daily retrospective volume, no venue L2 reconstruction or borrow book |
-| Full scenario valuation | `portfolio_revalue` | Position-level supported-model repricing and PnL aggregation under explicit spot/rate/volatility/hazard shocks; no regulatory XVA or legal netting implementation |
-| Persistent paper portfolios | `paper_portfolio`, `paper_rebalance` | Long-only single-currency cash/share accounts, raw prices, average-cost P&L, unitized flows/returns, explicit actions and post-cost frozen rebalances; no live orders, leverage, implicit FX, derivative margin or tax-lot accounting |
-| Local health monitoring | `paper_monitor` | Native drawdown/concentration/quote-age and PSI/KS input diagnostics with persisted local rules/alerts and frozen evaluations; heuristic input checks do not prove predictive stability or approve a model for trading |
-| Cash/share FX reporting | `currency_consolidation`, `fx_attribution` | CAD-pivot spot conversion, cash/position currency exposures, proportional FX stress and strict unchanged-holding local/FX/interaction attribution; no FX trade ledger, forwards/basis, cross-currency swaps, collateral or XVA |
-| Ledger FX money bridge | `fx_ledger_attribution` | Every committed cash/share revision, converted funding excluded from P&L, signed local/FX/interaction/category totals and retrospective common-date daily FX lineage; no reporting-currency TWR, intraday FX path, settlement conversion or GIPS-compliance claim |
-| Multi-period portfolio planning | `multi_period_portfolio` | Deterministic certainty-equivalent cash/share planning, declared interval means/covariances/flows, proportional costs, fixed initial-NAV limits and accepted first-step paper preview/commit; no stochastic scenario tree, integer/fixed-fee optimizer, future order schedule or margin book |
+| `technical_indicator` | TA-Lib 0.6.4 + Eigen 3.4 (`core/talib_wrapper.hpp`, `core/technical_indicators.hpp`) | Official TA-Lib overlap, momentum, volatility, linear-regression, and Hilbert Transform indicators (SMA, EMA, WMA, DEMA, TEMA, TRIMA, KAMA, T3, RSI, MACD, Bollinger Bands, ATR, MOM, ROC/ROCP/ROCR, CMO, TRIX, APO, PPO, STDDEV/VAR, etc.) plus native C++20 extensions such as HMA and Donchian channels |
+| `stats_compute` | Eigen 3.4 + Boost.Math 1.87 (`core/stats_engine.hpp`) | Descriptive moments/quantiles and Jarque–Bera; parametric and nonparametric hypothesis tests (1-sample, Welch/Student 2-sample, paired t-tests, one-way ANOVA, chi-square, Mann–Whitney U, 2-sample KS); Pearson/Spearman correlation matrices; OLS and Ridge regression; ACF/PACF with Ljung–Box; Granger causality; conditional-least-squares **ARIMA** and **SARIMA** forecasting; and seeded bootstrap CIs |
+| `ml_train`, `ml_predict`, `ml_unsupervised`, `ml_evaluate`, `onnx_infer` | LightGBM 4.7 + OpenCV 4.12 `cv::ml` + Eigen 3.4 + ONNX Runtime 1.32 (`core/ml_engine.hpp`) | Supervised training and scoring for LightGBM gradient boosting (`lightgbm_regressor`, `lightgbm_classifier`), OpenCV `cv::ml` (random forests, decision trees, SVM, k-NN, Normal Bayes, AdaBoost, MLP), and Eigen linear models (Ridge, Lasso, ElasticNet, logistic regression); unsupervised PCA/SVD, k-means, EM/GMM, and Mahalanobis/k-NN anomaly detection; classification/regression metrics; and ONNX Runtime inference |
+| `vision_compute` | OpenCV 4.12 C++ (`core/vision_engine.hpp`) | Image quality/entropy inspection, geometric and contrast transforms (resize, blur, bilateral, CLAHE), edge/contour extraction, morphology, segmentation, 2D feature extraction, object detection/auto-labeling, optical-flow change detection, and spectral indices (NDVI, SAVI) |
+| `nlp_compute` | Eigen 3.4 + OpenCV 4.12 + C++20 regex (`core/nlp_engine.hpp`) | TF-IDF vectorization, cosine document similarity, SVD/NMF topic modeling, k-means document clustering, TextRank extractive summarization, and structured regex entity extraction |
+| `logic_compute`, `table_transform`, `evaluate_signal_rule`, `text_polarity_batch`, `raster_ndvi`, `hardware_info`, `gpu_benchmark` | Eigen 3.4 + OpenMP + DirectCompute D3D11 (`core/logic_engine.hpp`, `core/engine_accelerators.hpp`, `core/hardware_runtime.hpp`) | Vectorized comparisons, series crossovers (`crosses_above`, `crosses_below`), boolean/arithmetic/math transforms, table filtering/aggregation, batch signal rule evaluation, OpenMP CPU threading, and DirectCompute GPU shader dispatch |
 
-Machine-readable contracts are in `data/methods/` and `quantlab.native.definitions()`;
-the original ten contracts are defined in the Python registry. Every exposed
-quantitative model executes the standalone C++ engine except `cvar_optimize` and
-`convex_calibrate`, which use native C++ HiGHS through a pinned SciPy adapter.
-The registry exposes 60 methods: 58 standalone C++ contracts and those two solver
-contracts. The 140 source catalog entries record individual adapter states. Python prepares data,
-dated conventions and contracts, resolves workflows, serves interfaces and
-persists evidence. User scripts run separately in bounded Docker containers.
+For continuous local alerting, the **Listeners** studio runs `quantlab-listener.exe` with native C++20 WinRT Windows Toast notifications (`QuantLab2.Desktop`, never PowerShell), supporting **Metric Notification** (numeric threshold and range conditions) and **Signal Notification** (`Bullish` / `Bearish` / `Hold`) with optional Windows sign-in startup configurable during installation or in Setup/Listeners. User-authored Python scripts remain isolated inside bounded Docker containers, while Python on the host prepares data, dated conventions, workflows, API/UI serving, and evidence archiving.
 
-## Controls that accompany these methods
+## Platform controls accompanying numerical methods
 
-- Unknown parameter names fail instead of silently selecting defaults.
-- Numerical nonconvergence is explicit. Pipelines stop downstream consumption of
-  failed convergence/eigensolver flags and retain partial workflow receipts.
-- Standalone runs archive exact executable bytes and the model contract. HiGHS
-  runs archive the loaded adapter and record the pinned native runtime identity.
-- Dataset hashes, column order, timestamps, transformation identity and resolved
-  parameters are preserved. A pipeline result refers to every saved step.
-- Economic publication and system receipt are different clocks. Unknown publication
-  times are excluded by historical queries. Revisions are selected by visibility.
-- Exact timestamp intersections do not infer exchange holidays or fill prices.
-- Split/dividend transformations require explicit raw-price conventions and carry
-  conservative dependency publication times; re-adjusting derived data is blocked.
-- Raw indexed-array simulations remain explicit input contracts. They do not prove
-  that the caller built features or a historical universe without leakage.
+- Unknown parameter names fail immediately instead of falling back to defaults.
+- Numerical nonconvergence is explicit: workflows halt downstream consumption of failed convergence or eigensolver flags while preserving partial receipts for inspection.
+- Standalone runs archive exact `quantlab-core.exe` binary bytes and the full model contract; pinned HiGHS runs (`cvar_optimize`, `convex_calibrate`) archive the solver adapter and pinned native runtime identity.
+- Dataset hashes, column ordering, timestamps, transformation identities, and resolved parameters remain bound across every workflow step.
+- Economic publication time (`available_at`) and system receipt time are tracked separately so historical queries exclude records lacking known publication provenance and select revisions strictly by point-in-time visibility.
+- Exact timestamp alignment does not infer exchange holidays or missing fill prices; split/dividend adjustments require explicit raw-price basis and block double-adjustment of already adjusted series.
+- Raw array-based simulation methods enforce their own input contracts without certifying that caller-built features or universes are free of upstream look-ahead leakage.
 
-## Committed-ledger FX P&L bridge delivered in 0.11
+## Historical milestone delivery context (v0.3–v0.11)
 
-`fx_ledger_attribution` binds paired paper receipts and verifies every committed
-intermediate revision, native event prefix and sealed valuation checkpoint.
-C++ shadow replay handles fills, funding, fees, dividends, interest, splits and
-boundary marks. Converted flows are excluded from P&L; local, FX and interaction
-terms and signed local categories reconcile the full money bridge.
+The summaries below retain the original milestone records and historical validation context from earlier development releases (noting that later work repaired CAD's public CORRA model curve and fourteen SARON historical corrections as documented in [RATES_DATA_REPAIR.md](RATES_DATA_REPAIR.md)):
 
-Daily indicative FX uses the latest common observed date on or before each
-checkpoint UTC day with an explicit carry lag. Availability is checked at one
-retrospective reporting cutoff; original historical vintages, linked percentage
-returns and a unique intraday attribution are not inferred. Limits are 20
-accounts, 500 stages and 20,000 shadow events. All paper/source/workflow/native
-identities remain replayable. No conversions, broker operations or claims to
-close free OIS/current SARON coverage gaps are introduced.
-[Workflow and scope](FX_LEDGER_ATTRIBUTION.md),
-[actual-source validation](FX_LEDGER_VALIDATION.md).
+### Committed-ledger FX P&L bridge (v0.11)
 
-## Multi-period planning delivered in 0.10
+`fx_ledger_attribution` pairs paper-account receipts, verifies every intermediate revision, native event prefix, and sealed valuation checkpoint, and runs C++ shadow replay over fills, funding, fees, dividends, interest, splits, and boundary marks. Converted capital flows are excluded from P&L so local, FX, interaction, and signed local category totals reconcile the complete money bridge. Daily indicative FX rates use the latest common observed date on or before each checkpoint UTC day with an explicit carry lag checked at one retrospective cutoff (without claiming historical vintages, reporting-currency TWR, or unique intraday attribution). Limits cap runs at `20` accounts, `500` stages, and `20,000` shadow events. See [workflow and scope](FX_LEDGER_ATTRIBUTION.md) and [actual-source validation](FX_LEDGER_VALIDATION.md).
 
-`multi_period_portfolio` optimizes 1–8 dated decision intervals for 1–12 explicitly
-ordered assets. Means and PSD covariances are declared interval assumptions;
-proportional costs, cash floors/flows and fixed initial-NAV holding/turnover/linear
-constraints feed a continuous certainty-equivalent plan. Withdrawals are due
-before trading; borrowing, fixed fees and nonfractional execution are unsupported.
-Stage covariance exposure is a risk penalty, not terminal wealth variance.
+### Multi-period portfolio planning (v0.10)
 
-Acceptance retains financial reconciliation and solver/KKT diagnostics. The host
-freezes paper/source/forecast lineage, revision and same-UTC-day execution expiry.
-Only the first step can be separately previewed and committed; future flows and
-trades never become instructions. Exact archived replay is distinct from forecast
-validity or realized performance. Failed acceptance does not prove infeasibility.
-[Workflow and exact limits](PORTFOLIO_PLANNING.md), [validation](VALIDATION.md).
+`multi_period_portfolio` optimizes 1–8 dated decision intervals across 1–12 explicitly ordered assets under declared interval means, PSD covariances, proportional costs, cash floors/flows, and fixed initial-NAV holding, turnover, and linear constraints. Withdrawals settle prior to trading, borrowing/fixed fees/nonfractional lots are excluded, and stage covariance enters as a period risk penalty rather than terminal-wealth variance. Acceptance retains financial reconciliation and KKT diagnostics while freezing paper/source/forecast lineage, revision, and same-UTC-day execution expiry; only step 1 may be previewed and committed to a paper account. See [workflow and limits](PORTFOLIO_PLANNING.md) and [validation](VALIDATION.md).
 
-## Spot-FX reporting delivered in 0.9
+### Spot-FX reporting (v0.9)
 
-Source-bound consolidation freezes existing paper receipts and one common-date
-set of positive Bank of Canada indicative CAD-pivot rates. Currency/account/position
-totals reconcile in the requested reporting currency, with proportional FX
-sensitivities and explicitly hypothetical stresses. Fixed-holding attribution
-requires matched accounts, unchanged cash/quantities and only intervening marks;
-local-price, FX and interaction terms reconcile exactly to the valuation change.
+Source-bound currency consolidation freezes paper receipts together with a single common-date set of positive Bank of Canada indicative CAD-pivot rates, reconciling currency, account, and position totals in the target reporting currency with proportional FX sensitivities and hypothetical stress shocks. Fixed-holding attribution requires unchanged cash and share quantities across intervening marks so local-price, FX, and interaction components sum exactly to valuation change. See [workflow and limits](FX_PORTFOLIOS.md) and [validation](VALIDATION.md).
 
-Actual source receipt times govern knowledge eligibility; daily observations do
-not establish original publication vintages or executable bid/ask prices. Source
-hashes, paper lineage, selection controls and archived calculations remain
-replayable. The extension does not convert account balances, route orders or
-supply FX forwards/basis, cross-currency derivatives, collateral or XVA.
-[Workflow and exact limits](FX_PORTFOLIOS.md), [validation](VALIDATION.md).
+### Persistent paper accounts and local monitoring (v0.8)
 
-## Paper accounts and monitoring delivered in 0.8
+Paper accounts record exact revisions, idempotent request IDs, hash-chained events, quote-availability checks, average-cost realized/unrealized P&L, income, flow-neutral unit NAV, and drawdown, with frozen rebalance previews re-verified on commit. Local monitoring persists account rules, frozen baseline distributions, periodic evaluations, and alert states using stored snapshots without issuing broker requests or live trades. See [exact cash/share scope](PAPER_PORTFOLIOS.md) and [validation](VALIDATION.md).
 
-Paper account mutations retain exact revisions, account-scoped idempotent
-request IDs, atomic hash-chained events, quote/identity/availability assertions
-and archived native replay. Positions, cash, costs, average-cost realized and
-unrealized P&L, income, flow-neutral unit NAV, returns and drawdown remain
-reconciled. Rebalance previews freeze source prices, costs and account state;
-commit rechecks the unchanged revision and source validity.
+### Published rate curves (v0.7)
 
-Local monitoring retains account rules, frozen same-population model/data
-baselines, periodic evaluations and acknowledged/resolved alert state. Automatic
-marks use new eligible stored snapshots without provider requests or trading.
-The worker requires a running local service/continuous worker. Input drift and
-model acceptance are distinct from economic predictive performance. The UI and
-terminal expose common paper workflows and evidence replay.
-[Exact cash/share scope](PAPER_PORTFOLIOS.md), [validation](VALIDATION.md).
+Free Eurex grids provide USD SOFR, EUR ESTR, GBP SONIA, JPY TONA, and CHF SARON discount curves alongside EURIBOR 1M/3M/6M/12M projection pseudo-discounts, while Bank of England whole and short fitted SONIA OIS spot grids retain published fractional-year coordinates without downsampling. `published_rates_curve` executes conversion, log-discount interpolation, and frozen-curve roll in C++ under strict receipt-time and role checks for dated valuation and zero-curve risk (never substituting for market-par instruments in quote-refit risk). At v0.7 release, free full CAD/AUD/NZD OIS publications remained unresolved and the received SNB H0 SARON series ended 2026-11-13 minus 14 correction dates; subsequent CAD CORRA and SARON repairs are tracked in [RATES_DATA_REPAIR.md](RATES_DATA_REPAIR.md). See [source guide](PUBLISHED_CURVES.md), [open gaps](OPEN_GAPS.md), and [validation evidence](VALIDATION.md).
 
-## Published curves delivered in 0.7
+### Eight-currency dated workflows (v0.6)
 
-Free Eurex outputs provide USD SOFR, EUR ESTR, GBP SONIA, JPY TONA and CHF SARON
-discount grids. EURIBOR 1M/3M/6M/12M projection pseudo-discounts keep their exact
-source identities and periodic zero conventions. BoE whole and short fitted
-SONIA OIS spot grids remain separate, with published fractional-year coordinates.
-No source grid is downsampled to fit the old bootstrap node budget.
+Explicit currency profiles and bounded calendars cover USD, CAD, EUR, GBP, JPY, CHF, AUD, and NZD—including Toronto CORRA (`ACT/365F`), NZIONA (RBNZ OCR), and current versus legacy NZBD holiday regimes—with calendar horizons running through 2100 (2099 for JPY, 2052 for NZD) and rejecting cross-currency benchmark mismatches. See [currency profiles](CURRENCY_RATES.md) and [validation evidence](VALIDATION.md).
 
-`published_rates_curve` preserves full source inputs and performs conversion,
-log-discount interpolation and a frozen-curve roll in C++. Actual receipt controls
-availability; source-date/age/currency/role checks reject unsupported binding.
-A loaded parent supplies dated valuation and zero-curve risk. Full market-quote
-refit risk requires calibration instruments and cannot consume published nodes
-as if they were independently observed quotes. Source fitting/collateral
-conventions and commercial rights are not independently certified.
+### Dated multicurve rates delivery (v0.5)
 
-The free-only search did not find usable verified full CAD/AUD/NZD OIS
-publications. The actual DTCC report has candidates, not a complete reconciled
-quote set or established cashflow conventions. SNB exact H0 SARON historical
-precision is delivered, but the received series ends 2026-11-13 and omits 14
-known correction dates; current SIX completeness remains unresolved. These
-boundaries remain open rather than being relabelled successful coverage.
-[Source guide and exact limits](PUBLISHED_CURVES.md), [open gaps](OPEN_GAPS.md),
-[final validation evidence](VALIDATION.md). No new check total is inferred from
-method counts. The 0.6 portable release remains intact.
+Added full dated cashflow workflows across CLI, SDK, API, pipelines, and the **Rates** workspace: separate accrual/payment schedules, lookback, observation-shift weighting variants, lockout, fail-closed fixing cutoffs, dependent-curve quote-refit PV01, free Eris SOFR curves, official NYFed fixings/index, custom term-fixing imports, and masked REST feed credentials. That historical milestone recorded 555 tests and 46,212 independent numerical checks (synthetic QuantLib OIS/term/basis fixtures plus 24 live vendor SOFR instruments, 510 cashflows, 25 calibration/risk runs, 2,110 checks, and 35 exact replays). See [contracts](MULTICURVE_RATES.md), [workflow](RATES_WORKFLOW.md), [validation](RATES_VALIDATION.md), and [pipeline example](../examples/multicurve_pipeline.json).
 
-## Eight-currency dated workflows delivered in 0.6
+### Core numerical and protocol gates (v0.3)
 
-USD, CAD, EUR, GBP, JPY, CHF, AUD and NZD have explicit profiles and local
-calendars. Toronto CORRA uses ACT/365 fixed and banking holidays; recognized
-foreign benchmark identities cannot be placed inside another currency's trade.
-NZIONA uses the RBNZ OCR by definition, and the NZD calendar distinguishes the
-current NZBD regime from legacy regional anniversaries. Calendar projections
-end in 2100, except JPY in 2099 and NZD in 2052. The boundaries and sourced
-exception dates remain visible in every prepared trade.
-
-The dashboard defaults to CAD, supports supplied quote calibration, dated
-same-currency parent binding and full quote-refit risk. Official historical
-fixings and market forward curves remain separate inputs. Release 0.7 adds the
-published-grid path described above; par OIS/term/basis calibration and quote
-refits still require actual supplied instruments. Synthetic independent
-references do not certify live market inputs.
-See [currency profiles and sources](CURRENCY_RATES.md) and
-[current numerical/market evidence](VALIDATION.md).
-
-## Retained dated multicurve delivery in 0.5
-
-The dated workflow is available in the terminal, SDK, authenticated API,
-pipelines and **Rates** dashboard. It supports separate accrual
-and payment dates, explicit day counts, versioned/custom calendars, stubs,
-lookback, both observation-shift weighting variants, lockout and known/pending
-fixing distinctions. Missing or late required observations fail closed.
-Discount/projection quote scenarios rebuild dependent curves and hold known
-fixings constant; they are distinct from direct zero-curve shifts.
-
-Free Eris SOFR par coupons, model cashflows and discount factors and official
-NYFed fixings/index have archived-source bindings and replay. Own term-fixing
-imports declare index/tenor/source/availability semantics; authorized custom
-REST feeds use masked credential setup. Source assertions and frozen-curve
-rolls remain visible rather than becoming implicit publication evidence.
-
-The release records 555 tests and 46,212 independent numerical checks.
-Independent OIS/term/basis comparisons use synthetic QuantLib fixtures. Actual
-SOFR validation covers 24 vendor instruments, 510 cashflows, 25 calibration/risk
-inputs, 2,110 checks and 35 exact replays. No independent live term/basis source
-is inferred from overnight SOFR. See [contracts](MULTICURVE_RATES.md),
-[workflow](RATES_WORKFLOW.md), [validation](RATES_VALIDATION.md), and the
-[pipeline example](../examples/multicurve_pipeline.json).
-
-## Gates closed or expanded in 0.3
-
-1. Dated cashflow schedules, five day counts and bounded official NYSE calendar
-   snapshots now have independent QuantLib comparisons. SOFR, ECB reference rates,
-   listing directories and typed SEC fact revisions are live checked.
-2. Real quote SABR/Heston calibration now has bid/ask weights, held-out strikes,
-   multi-start diagnostics and rejection gates. A model can correctly fail a
-   current market even when its implementation passes independent benchmarks.
-3. General signed exposure/gross/net/turnover allocation and native HiGHS CVaR
-   now retain primal/dual diagnostics and explicit infeasibility/limit states.
-4. Purged nested feature/ridge fitting now enforces information cutoffs and
-   logs every inner candidate and outer prediction. This automates that defined
-   protocol, not arbitrary future model implementations.
-5. Supported-model portfolio repricing and daily participation-limited execution
-   now retain accounting ledgers and explicit corporate-action/stale/halt inputs.
-6. Pinned resource-limited scripts, durable local schedules/attempts/leases and
-   provider/reference evidence are available in the terminal and dashboard.
+Delivered QuantLib-checked dated schedules, five day counts, and NYSE calendar snapshots; bid/ask-weighted SABR/Heston calibration with holdouts and rejection gates; native constrained QP and pinned HiGHS CVaR allocation; purged nested ridge research (`nested_research`); full-revaluation stress testing (`portfolio_revalue`) and participation-limited execution replay (`execution_backtest`); and bounded Docker script execution with durable local scheduling.
 
 ## Accepted historical data capability limits
 
-Historical security/universe data has been removed from the open development
-gaps by user decision. Built-in historical listing queries cover requested dates
-after January 1, 2010; six exact-date pairs are validated locally, most recently
-December 4, 2026. This does not imply continuous price or universe history.
-Numerical methods accept inputs according to their own contracts and have no
-common history cutoff. Complete all-market identity, terminal outcomes and
-original publication vintages are outside the accepted current scope.
-[Exact supported dates and limits](HISTORICAL_COVERAGE.md).
+By explicit scope decision, broad historical security and universe reconstruction is outside the open development gap list. Built-in historical listing queries cover dates after January 1, 2010 (with six exact-date pairs locally verified, most recently December 4, 2026) and do not imply continuous survivorship-free price or universe history. Numerical methods enforce only their own input contracts and impose no universal date cutoff. See [exact supported dates and limits](HISTORICAL_COVERAGE.md).
 
 ## Remaining external and research boundaries
 
-The supplied plan remains broader than this local workstation. Remaining work
-includes additional rates legal conventions and independently supplied term/basis
-market coverage; cross-currency instruments; calibrated stochastic surface
-dynamics and smooth flexible smile extensions; stochastic-rate/path-dependent
-exotics and XVA; multi-period allocation;
-calibrated L2/queue/borrow/funding execution; distributed storage/compute;
-multi-user identity and independent model/security/operational approval.
-Historical data upgrades are optional expansions of the accepted scope.
-Surface assumptions and supported maturity/strike domains are documented in
-[SURFACES.md](SURFACES.md) and [CONVEX_SURFACES.md](CONVEX_SURFACES.md).
-IBKR live validation requires your own authenticated local Gateway and data
-permissions. No trades or subscriptions are created. iOS delivery is deferred.
+Several institutional capabilities remain outside this local workstation's current scope: additional legal rate conventions and independently sourced term/basis markets; cross-currency derivatives and FX basis; calibrated stochastic-volatility surface dynamics and smooth flexible smile families beyond SSVI; stochastic-rate and path-dependent exotics with XVA; stochastic multi-period scenario-tree allocation; calibrated L2 order-book, queue-priority, borrow, and financing simulation; distributed storage and compute; multi-user identity and access control; and independent model, security, or regulatory approval. Surface modeling assumptions are detailed in [SURFACES.md](SURFACES.md) and [CONVEX_SURFACES.md](CONVEX_SURFACES.md). IBKR live validation requires your own authenticated local Gateway and market-data permissions (no orders or subscriptions are ever placed), and iOS delivery remains deferred.
 
-## Method references
+## Method reference index
 
-Details, units, numerical algorithms, sources and focused tests are documented in
-[RATES_MODELS.md](RATES_MODELS.md), [ADVANCED_PRICING.md](ADVANCED_PRICING.md),
-[STATISTICAL_MODELS.md](STATISTICAL_MODELS.md), [TIME_SERIES_MODELS.md](TIME_SERIES_MODELS.md),
-[PORTFOLIO_MODELS.md](PORTFOLIO_MODELS.md), [RESEARCH_VALIDATION.md](RESEARCH_VALIDATION.md),
-[RISK_VALIDATION.md](RISK_VALIDATION.md), and [DATA_INTEGRITY.md](DATA_INTEGRITY.md).
+Detailed contracts, equations, units, sources, and tests are documented in [RATES_MODELS.md](RATES_MODELS.md), [ADVANCED_PRICING.md](ADVANCED_PRICING.md), [STATISTICAL_MODELS.md](STATISTICAL_MODELS.md), [TIME_SERIES_MODELS.md](TIME_SERIES_MODELS.md), [PORTFOLIO_MODELS.md](PORTFOLIO_MODELS.md), [RESEARCH_VALIDATION.md](RESEARCH_VALIDATION.md), [RISK_VALIDATION.md](RISK_VALIDATION.md), and [DATA_INTEGRITY.md](DATA_INTEGRITY.md).

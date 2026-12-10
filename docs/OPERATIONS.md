@@ -1,51 +1,98 @@
 # Local research operations
 
-The authenticated dashboard remains bound to loopback and one Windows user.
-**Checks & jobs** exposes provider validation, dated schedules, isolated scripts,
-and a durable SQLite research queue. The CLI and SDK use the same operations.
+QuantLab2 v2.11.1 runs as a single-user Windows workstation bound to loopback
+and backed by one persistent User Data Folder (default
+`%LOCALAPPDATA%\QuantLab2\state`). The native desktop host (`QuantLab2.exe`),
+the browser dashboard, the 116-command terminal CLI (`python -m quantlab`), the
+Python SDK, the C++20 compute core (`quantlab-core.exe`), and the background
+Listener daemon (`quantlab-listener.exe`) all operate against that same local
+state store.
 
-## Queue and schedules
+## Queue and scheduled research jobs
 
-Queue JSON has `action` (`run`, `pipeline`, `fetch`, `script`, `validate_sources`),
-an object `payload`, optional timezone-aware `run_at`, and `max_attempts` from
-one to three. Up to 100 jobs may be queued/running. The dashboard service starts
-one worker; `python -m quantlab worker` is the terminal alternative. Neither
-executes scheduled work while stopped. An OS scheduler may invoke `worker --once`.
+The durable SQLite job queue (exposed in the UI alongside the CLI and SDK)
+accepts JSON job specifications containing a declared `action`, an object
+`payload`, an optional timezone-aware `run_at` timestamp, and `max_attempts`
+between 1 and 3. Supported job actions cover the core research, data, and paper
+workflows:
 
-SQLite claims are transactional. A running job has an owner and a renewable
-45-second lease. A crash leaves an unknown attempt outcome; lease recovery either
-consumes a remaining attempt or marks it failed. This is at-least-once research
-execution, not an exactly-once external transaction system. Only queued jobs can
-be cancelled. The retry delay increases from 60 seconds; retries are bounded.
-There is no trading or arbitrary host-command job action.
+`run`, `fetch`, `pipeline`, `graph_run`, `script`, `prepare`,
+`run_research_script`, `save_research_script`, `publish_research_artifact`,
+`validate_sources`, `universe`, `paper`, `monitoring`, `monitor_tick`, `fx`,
+and `planning`.
 
-Job rows retain payload hashes, attempts, due times, last errors and result
-receipts. Numerical rejection and workflow failure prevent a successful job
-state. Raw snapshots and experiments remain separate immutable artifacts even
-when a containing workflow fails. Queue payloads should contain dataset IDs or
-research inputs; provider secrets belong in connection setup.
+Up to 100 jobs may be queued or running at once. The local service starts one
+background worker automatically, while terminal users can run `python -m
+quantlab worker` for continuous polling or invoke `python -m quantlab worker
+--once` from an external Windows Task Scheduler rule. Neither mode executes
+scheduled jobs while stopped.
 
-## Scripts
+SQLite job claims are transactional, and every active job carries an explicit
+owner and a renewable 45-second lease. If a worker crashes mid-run, lease
+recovery marks the interrupted attempt outcome unknown and either consumes a
+remaining retry (with backoff increasing from 60 seconds) or transitions the job
+to failed. Late results from an expired lease are fenced so they cannot
+overwrite a newer owner's attempt. This provides bounded at-least-once research
+execution—never an exactly-once external transaction engine—and there is no
+order-routing or arbitrary host-command job action. Only queued jobs can be
+cancelled.
 
-See [SCRIPT_SANDBOX.md](SCRIPT_SANDBOX.md). The fixed Python image has no network,
-host application mounts, provider credentials or host numerical-engine access.
-Explicit script/JSON source and outputs are retained by hash. Docker is required;
-there is no automatic host execution fallback. Resource isolation is a concrete
-local control, not an independently audited multi-tenant security boundary.
+Each job row retains its payload hash, attempt history, due time, last error,
+and result receipt. Numerical nonconvergence, gate rejection, or workflow
+failure prevents a job from reporting success, while any raw snapshots or
+experiments created prior to failure remain preserved as immutable artifacts.
+Queue payloads should carry dataset IDs and research parameters only; provider
+credentials belong strictly in encrypted connection setup.
 
-## Verification and evidence
+## Background Signal and Metric Listeners
 
-`python -m quantlab validation` merges the latest check for each provider while
-retaining immutable earlier evidence. A targeted recheck cannot hide another
-provider's failure. API checks have a one-minute per-provider cooldown in the
-service. The opt-in CLI validator supports bounded parallel public requests;
-normal regression tests use fixtures and never require paid keys.
+Scheduled research alerting runs independently of the general job queue through
+the **Listeners** studio and its native C++20 daemon (`quantlab-listener.exe`),
+with `python -m quantlab listener-tick` available for explicit single-pass
+terminal evaluation. Listeners support two dedicated notification types:
 
-Backups include registry, immutable blobs and archived engines/adapters. Restore
-keys on the same Windows account/machine or reconfigure them; DPAPI is machine
-and account bound. A separately requested `.env` is a local plaintext file and
-is not included in backup archives or release packages.
+- **Metric Notification (`metric_notify`)**: Evaluates any calculated scalar or
+  series output against configured threshold or range rules.
+- **Signal Notification (`signal_notify`)**: Classifies a tracked instrument as
+  `Bullish`, `Bearish`, or `Hold` from numeric thresholds or upstream boolean
+  logic gates, with optional state-change deduplication.
 
-External hosting, user/tenant identity, regulatory approval, distributed storage,
-order routing and independent operational/security acceptance remain separate
-deployment work.
+When triggered, `quantlab-listener.exe` dispatches alerts via native C++20 WinRT
+Windows Toast notifications registered under `QuantLab2.Desktop` (never calling
+PowerShell). Running `quantlab-listener.exe` at Windows sign-in is strictly
+opt-in and can be toggled either during installation or later in **Setup** /
+**Listeners**. Scheduled Listeners fire only while `quantlab-listener.exe` is
+running (or when triggered manually via `listener-tick`).
+
+## Isolated research scripts and custom code
+
+Isolated multi-language code execution (Python, DuckDB SQL, custom C++20, and
+offline PDF/raster extraction) is documented in
+[SCRIPT_SANDBOX.md](SCRIPT_SANDBOX.md). The pinned Docker Linux image executes
+without outbound network access, host application mounts, provider credentials,
+or direct host compute-engine access, hashing all explicit scripts, JSON inputs,
+and outputs. Docker is required with zero automatic host fallback. Resource and
+network restrictions serve as concrete local workstation safeguards rather than
+an independently audited multi-tenant security boundary.
+
+## Source verification, evidence, and backups
+
+Running `python -m quantlab validation` merges each provider's latest live check
+into the validation summary while keeping earlier immutable receipts intact, so
+rechecking one working feed never masks another provider's failure. Service API
+checks enforce a one-minute per-provider cooldown, the opt-in CLI validator
+supports bounded parallel public checks, and standard automated regression tests
+run offline against fixtures without requiring paid API keys.
+
+Local backups package the SQLite registry, immutable content blobs, and archived
+compute engines and solver adapters so historical experiments remain replayable
+after recovery. Because saved API credentials are encrypted with Windows DPAPI,
+restored keys decrypt only under the same Windows machine and user account; on a
+different machine or account, reconfigure credentials through Setup. Any
+user-created `.env` file remains a local plaintext convenience outside both
+backup archives and release packages.
+
+External multi-user hosting, enterprise identity and tenancy, regulatory
+approval, distributed storage, broker order routing, and independent security or
+operational audits remain separate deployment work outside the local
+workstation.

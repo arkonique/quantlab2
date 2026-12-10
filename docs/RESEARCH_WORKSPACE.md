@@ -1,140 +1,114 @@
-# Research workspace
+# Research Workspace
 
-**Research projects** connects saved datasets, model runs, code, workflows and plots to a hypothesis. Source requests remain in **Sources**; project reads and data preparation do not contact providers.
+**Research projects** ties saved datasets, native model runs, code drafts, mixed workflows, and saved plots to an explicit, versioned hypothesis. Alongside the visual **Research** node canvas ([RESEARCH_GRAPHS.md](RESEARCH_GRAPHS.md)) and the **Listeners** studio (`quantlab-listener.exe`), it serves as the evidence ledger for iterative quantitative work. External provider calls stay isolated in **Sources**—opening projects or preparing saved data never initiates network fetches.
 
 ## Project lifecycle
 
-1. Choose **New project**, enter a name and hypothesis, then **Create project**.
-2. Add saved artifacts under **Linked evidence**. The model result viewer also has **Add to project…**.
-3. **Save revision** retains the current hypothesis, notes, links and entity mappings. Saving creates another immutable revision; it does not overwrite the previous one.
-4. Select a revision to inspect it. Historical project content is read-only. **Reload latest** returns to the current saved content and discards the current editor draft.
+1. Choose **New project**, enter a name and falsifiable hypothesis, and click **Create project**.
+2. Attach saved snapshots, plots, scripts, workflows, or experiments under **Linked evidence** (the model result viewer also provides **Add to project…**).
+3. Select **Save revision** to store the current hypothesis, notes, links, and entity mappings as a new immutable revision without overwriting prior versions.
+4. Pick any historical revision to inspect it read-only, or click **Reload latest** to discard unsaved editor edits and return to the current saved state.
 
-The project records direct artifact links and verified dependencies, including source hashes. A changed source or artifact fails verification instead of silently replacing research evidence. Revision saves use `expected_revision`: if another window saved first, the rejected save leaves the draft in the editor. Reopen the latest revision before reconciling the change.
+Every saved revision records direct artifact links and verified dependency hashes, so an altered dataset or artifact fails verification rather than silently substituting new evidence. Saves require `expected_revision` for optimistic concurrency: if another tab saves first, the conflicting save is rejected while keeping your draft intact in the editor so you can inspect the latest revision and reconcile changes cleanly.
 
-**Export saved report** downloads a printable offline HTML report for the selected saved revision. **Report manifest** downloads its canonical identities and hashes. Save editor changes before exporting; historical saved revisions can also be exported. The report assembles the retained hypothesis, notes, assumptions, linked evidence and variant comparisons. Chart specifications and supported retained images/series are included according to its rendering metadata; exporting does not claim automatic rasterization of every arbitrary chart. No provider fetch or model run occurs.
+Click **Export saved report** to download a self-contained offline HTML report for any saved revision, or **Report manifest** to download its canonical identities and SHA-256 hashes (save pending editor changes first). Reports assemble the hypothesis, notes, assumptions, linked evidence, variant comparisons, plot definitions, and supported retained figures without running models or contacting providers; arbitrary Explorer canvases are not automatically rasterized.
 
-An unverifiable project remains listed with **Integrity check failed**. Opening it reports the verification error and retains the healthy project already in the editor; it is not replaced with a blank or silently repaired manifest.
+If a stored project fails integrity checks, it remains visible in the list marked **Integrity check failed**. Selecting it surfaces the verification error while leaving any healthy open project intact in the editor rather than clearing or silently repairing the manifest. Unsaved project, code, and preparation buffers persist in page memory across in-app navigation, not in browser storage—use **Save revision** and **Save code draft** before closing or reloading the window.
 
-Unsaved project, code and preparation buffers survive navigation within the open page in memory. They are not browser storage or durable saves. Use **Save revision** and **Save code draft** before closing/reloading the browser.
+## Importing research files
 
-## Import research files
+In **Import file**, select a local CSV, JSON, Parquet, TIFF, PNG, JPEG, UTF-8 text, or PDF file between 1 byte and 64 MiB and click **Import and save file**. Intake retains the exact uploaded bytes and their SHA-256 digest in a separate dataset without running code or querying providers, and **Download original** returns the stored bytes unchanged.
 
-**Import file** accepts an explicitly selected CSV, JSON, Parquet, TIFF, PNG, JPEG, UTF-8 text or PDF of 1 byte–64 MiB. **Import and save file** retains the original bytes and their hash, then creates a separate dataset. Uploading does not execute code or fetch a provider. **Download original** returns the retained file unchanged.
+CSV and supported JSON tables parse into normalized rows. CSV values stay text unless you explicitly map columns to `string`, `number`, `integer`, or `boolean`, whereas JSON retains its native value types. Optional event and publication clock names match exact top-level column names (including names containing literal dots). Publication defaults to **Unknown publication**; choosing **Use mapped timestamps · user asserted, unverified** records those timestamps explicitly as author assertions rather than provider-verified historical release times.
 
-CSV and supported JSON tables become normalized rows. CSV cells remain text unless the optional column-type mapping selects `string`, `number`, `integer` or `boolean`; JSON preserves its value types. Optional event/publication column names are exact top-level names, including names containing dots. **Unknown publication** is the default. **Use mapped timestamps · user asserted, unverified** requires an explicit choice; it does not establish provider-verified historical availability.
+Image uploads preserve original pixels for inspection in **Data explorer** or canvas Display nodes. Parquet, plain text, and PDF uploads remain inert binary files with a single metadata row—intake does not decode Parquet tables, run OCR, or execute PDF scripts. Select those files explicitly under **Retained files / image assets** when running custom code so the runtime manifest exposes their staged read-only paths. CSV-specific typing and table clock controls stay disabled for non-tabular formats.
 
-Images retain their original pixels and can open in the explorer. Parquet, text and PDF remain inert files with one metadata record; intake does not claim automatic Parquet decoding, PDF text extraction or OCR. Select them explicitly under **Retained files / image assets** to read their bytes in custom code. The runtime manifest provides their staged paths. CSV-only typing and table clock controls are disabled for other formats.
+After upload, the summary distinguishes parsed rows from retained files or images and offers **Explore dataset**, **Add to project**, and **Download original**. Failed uploads keep your file selection and options intact for retry without saving file contents to browser storage. See [RESEARCH_FILES.md](RESEARCH_FILES.md) for full format limits and HTTP/SDK details.
 
-The result identifies parsed rows versus retained file/image data, and offers **Explore dataset**, **Add to project** and **Download original**. A failed upload retains the selected file and options for retry. File contents are not saved in browser storage.
+## Preparing data
 
-See [RESEARCH_FILES.md](RESEARCH_FILES.md) for exact intake limits, supported JSON table shapes and retained-file semantics.
+The **Prepare data** tab builds deterministic derived tables from a selected saved dataset. Add steps in execution order through the guided builder or edit the operations JSON directly, then click **Prepare and save dataset** to store a separate immutable snapshot binding parent IDs, operation specs, implementation hashes, output record hash, and quality diagnostics.
 
-## Prepare data
+Guided operations cover field selection, top-level rename, row filtering, aggregation, returns, lagged rolling windows, and publication-aware as-of joins (up to 32 operations per preparation). Nested fields use component arrays, while aggregate grouping and as-of entity keys use top-level field names. Source clocks are protected, renaming a derived field renames its `_available_at` and `_label_end` companions together, `count` applies strictly to non-null values inside `aggregate`, rolling features default to `lag: 1` (`lag: 0` explicitly includes the current row), and forward returns are labeled as future outcomes. Missing dependencies remain null rather than becoming zero, and duplicate event times or ambiguous revisions require explicit filtering or entity selection. See [RESEARCH_DATA.md](RESEARCH_DATA.md) for exact semantics (including `observation_join` and retrospective bindings).
 
-The **Prepare data** tab operates on a selected saved table. Add operations in execution order, or edit the explicit operations JSON. **Prepare and save dataset** creates a separate derived snapshot with parent identities, the operation specification, implementation hashes, output hash and quality information.
+The output panel shows a bounded row preview, the preparation receipt, **Explore dataset**, **Add to project**, and **Verify reproduction** (which replays the frozen parents and recorded implementation offline). Remember to click **Save revision** after attaching a new derived dataset to the project.
 
-Guided operations include field selection, top-level rename, row filters, aggregation, returns, lagged rolling features and publication-aware as-of joins. Nested fields use component paths. Aggregate grouping and as-of entity keys are top-level fields. Source clocks are protected. Renaming a derived field also renames its existing publication/label companions.
+## Testing signals with native C++20 methods
 
-The queue supports 32 operations. `count` counts non-null values and is aggregate-only. Rolling uses lag one by default; lag zero explicitly includes the current row. Forward returns are future labels. Missing dependencies remain null rather than becoming zero. Duplicate event times and ambiguous revisions require explicit preparation or entity selection. See [RESEARCH_DATA.md](RESEARCH_DATA.md) for exact clock and operation semantics.
-
-The result exposes a bounded row preview, the retained preparation receipt, **Explore dataset**, **Add to project**, and **Verify reproduction**. Reproduction uses frozen inputs and the recorded operation implementation, without fetching providers. Save the project revision after adding the derived dataset link.
-
-## Test a signal with existing C++ methods
-
-The project’s **Test a signal** panel binds saved fields directly to five existing native methods:
+The **Test a signal** panel binds saved table columns directly to five native methods executing in QuantLab2's C++20 compute engine (`quantlab-core.exe`):
 
 | Method | Purpose |
-|---|---|
+| --- | --- |
 | `factor` | Exploratory single-feature association |
-| `factor_model` | Exploratory multivariate factor fit with its HAC contract |
-| `nested_research` | Chronological nested training/holdout research |
+| `factor_model` | Exploratory multivariate factor fit with its HAC inference contract |
+| `nested_research` | Chronological nested training and holdout evaluation |
 | `purged_cv` | Purged validation splits over label-information intervals |
-| `execution_backtest` | Paper execution simulation with explicit bars, volumes and signals |
+| `execution_backtest` | Paper execution simulation with explicit bars, volumes, and signals |
 
-Choose feature/target fields and decision/publication/label clocks. Factor fits require an explicit UTC scoring cutoff. The multivariate HAC fit requires equally spaced eligible observations. Nested research uses the observed decision timeline; it does not turn an in-sample fit into held-out evidence. Execution requires an explicit symbol list and complete symbol/bar coverage.
+(The underlying `research_data.bind()` backend also supports `linear_prediction` and explicit retrospective mode via API, SDK, and CLI; see [RESEARCH_DATA.md](RESEARCH_DATA.md).)
 
-The JSON method controls retain algorithm assumptions and hyperparameters; source observation arrays are removed from the library templates. Optional selection JSON can supply per-feature publication clocks or corporate-action fields. It cannot replace the dataset selected in the UI. Backend validation enforces compatible fields, clocks and native contracts.
+Select feature, target, decision-time, publication, and label-maturity columns. Exploratory `factor` and `factor_model` fits require an explicit UTC `as_of` cutoff, and `factor_model` requires equally spaced observations when using positive HAC lags. `nested_research` evaluates strictly along the observed decision timeline without converting in-sample fits into holdout claims, while `execution_backtest` requires an explicit symbol list with complete symbol/bar coverage. Method JSON parameters hold hyperparameters and modeling assumptions with template arrays stripped, and optional selection JSON can specify per-feature publication clocks or corporate-action columns without overriding the dataset chosen in the UI.
 
-**Run saved-data analysis** retains the real native result and complete binding. **Add run to project** adds it to the editor draft; **Save revision** makes it a project variant. The full run viewer retains its parameters and receipt. Unknown publication in a free feed remains unknown; fetching, scripting or preparing it does not create historical release evidence.
+Click **Run saved-data analysis** to run the native calculation and retain its binding, then use **Add run to project** and **Save revision** to store it as a project variant. Unknown publication times in free feeds remain unknown—fetching, scripting, or preparing them never creates historical release evidence.
 
-## Compare variants
+## Comparing variants and curating entity mappings
 
-Save the project revision, choose 1–20 linked runs and select **Compare selected runs**. Scalar outputs appear side by side, with metric search and 50-row pages. The panel identifies changed parameter paths and retains each variant’s full parameters, diagnostics, warnings, dataset identities and receipt hash.
+From a saved project revision, select 1 to 20 linked runs and click **Compare selected runs** to inspect scalar metrics side by side with metric search and 50-row pagination. The comparison highlights changed parameter paths alongside each run's full parameters, diagnostics, warnings, dataset identities, and receipt hash. It is strictly a side-by-side record of saved outputs: it does not rank strategies, harmonize differing metric units, or claim statistical significance. Full arrays remain available inside each individual run receipt.
 
-This is a comparison of saved outputs. It does not rank models, reconcile differing metric units or claim statistical significance. Arrays remain available in the full run receipts.
+Under **Entity mappings**, associate project-curated brands, sites, facilities, or asset identifiers with an issuer ID using an effective interval (exclusive end date), optional publication timestamp (which requires linked project evidence and stays unknown when blank), and notes. **Resolve saved mappings** evaluates an effective date and optional timezone-qualified knowledge cutoff, reporting matched mappings, ambiguous issuers, and exclusions. Recording time stays separate from historical publication, and project mappings never alter the global security master or infer legal ownership.
 
-## Entity mappings
+## Code, isolated runtime, downloads, and publication
 
-Mappings connect a project-curated brand, site, facility or asset ID to an issuer ID. Each mapping has an effective interval, optional publication time, linked evidence and notes. The end date is exclusive. A claimed publication time requires linked project evidence; a blank time remains unknown.
+The **Code** tab manages retained Python, DuckDB SQL, and C++20 scripts. **Save code draft** persists source code, parameters, and immutable input selections without requiring Docker; reopening a saved entry restores the exact state, while **Load starter** and **New blank buffer** preserve the previous buffer for **Undo buffer change**. Imported code files are capped at 1 MiB and never run on selection.
 
-**Resolve saved mappings** selects an effective date and optionally a timezone-qualified knowledge cutoff. The result reports selected mappings, ambiguous issuers and exclusions. Curation/recording time is distinct from historical publication. This editor does not overwrite the security master or infer issuer ownership.
+**Run code** executes inside the verified Docker [research runtime](RESEARCH_RUNTIME.md), with live readiness displayed next to the controls and **Build research runtime** available as an explicit setup action. Execution is fully isolated with no provider network and no host fallback, and every receipt records the exact image ID, recipe hashes, library versions, and resource limits.
 
-## Code, runtime and outputs
-
-The **Code** tab supports retained Python, DuckDB SQL and C++20 source. **Save code draft** stores code, parameters and selected immutable inputs without requiring a built runtime. Reopening a saved code/run entry restores them. **Load starter** and **New blank buffer** retain the previous buffer for **Undo buffer change**. Code import accepts at most 1 MiB and never executes on selection.
-
-**Run code** requires the verified research runtime. Its status is shown beside the run controls; **Build research runtime** is an explicit setup action. The runtime is isolated, has no provider-network access and has no host execution fallback. The runtime receipt lists the actual image, recipe, language/library versions and limits.
-
-Container I/O:
-
-| Path / name | Meaning |
-|---|---|
+| Container path / alias | Contents |
+| --- | --- |
 | `/data/input.json` | Explicit user parameters |
-| `/data/manifest.json` | Selected datasets/assets and their retained identities |
+| `/data/manifest.json` | Selected datasets, binary assets, and verified hashes |
 | `/data/datasets/<id>/records.json` | Saved normalized records |
-| `/data/datasets/<id>/raw.json` | Retained raw value |
-| `/data/assets/<name>` | Selected retained image bytes |
+| `/data/datasets/<id>/raw.json` | Retained raw source value |
+| `/data/assets/<name>` | Explicitly selected retained file or image bytes |
 | `/outputs` | Writable output artifact directory |
-| `dataset_1`, `dataset_2`, … | DuckDB aliases in the submitted dataset order |
+| `dataset_1`, `dataset_2`, … | DuckDB table aliases in submitted dataset order |
 
-Selecting an image asset also includes its parent dataset identity in the request. The Python starter writes a JSON copy preserving numeric/nested records, a CSV table, summary and a bounded observation chart; selected asset bytes are copied unchanged. SQL’s final query writes `result.csv`. C++ includes nlohmann/json and can use the runtime’s Eigen headers.
+Selecting a binary or image asset automatically includes its parent dataset identity. The Python starter writes a JSON copy preserving nested values, a CSV table, a summary, and a bounded chart while copying selected assets unchanged; SQL writes its final query to `result.csv`; and C++20 scripts have `<nlohmann/json.hpp>` and Eigen available in the container.
 
-### Download saved source and inputs
+Saved code drafts and runs provide **Download source** (`.py`, `.cpp`, or `.sql`, preserving exact UTF-8 bytes and line endings) and **Download input manifest** (returned verbatim as canonical JSON without reserialization). Save pending changes via **Save code draft** before downloading. The manifest seals code, parameters, dataset/file identities, input hashes, runtime identity, and output hashes without including credentials or embedded source datasets.
 
-Saved code drafts and runs expose **Download source** (`.py`, `.cpp` or `.sql`) and **Download input manifest**. Both refer to the selected saved receipt; unsaved editor changes require **Save code draft** first. Source bytes preserve the original UTF-8 text and newlines. The canonical manifest is downloaded as returned by the service, without JSON reserialization.
+Output previews render PNG/JPEG, JSON, and CSV as inert data (CSV cells are never evaluated as spreadsheet formulas), capping inline text/table previews at 512 KiB and 100 rows and inline image previews at 16 MiB while keeping larger artifacts downloadable. Published TIFFs can be inspected in **Data explorer**, and Parquet files remain downloadable artifacts. Completed runs offer **Reproduce saved run**, which requires the exact original runtime identity and compares output bytes, finite metrics, and logs—reporting any mismatch openly rather than assuming research validity.
 
-The manifest binds the saved source, parameters, dataset/file identities, input hashes, runtime identity and output hashes where present. It adds no connection credentials or embedded source datasets. Downloads do not run the code or contact providers. A later edit creates another saved receipt and export.
+To promote a checked script output into a saved dataset, expand **Publish as a saved dataset**, review its name and clock policy, and confirm:
 
-Outputs retain names, media types, sizes and hashes. PNG/JPEG, JSON and CSV previews are inert data; CSV cells are not executed as formulas. Text/table previews are capped at 512 KiB and 100 rows; image preview downloads are capped at 16 MiB. Larger artifacts remain downloadable. TIFF pixels can be published and inspected in **Data explorer**. Parquet remains a downloadable artifact.
+- **Unknown publication** is the default; **Use output timestamps · user asserted, unverified** is explicit and does not certify provider release times.
+- CSV publication maps explicit column types (`string`, `number`, `integer`, or `boolean`) so unmapped columns remain strings, empty typed cells become null, and invalid cells reject publication. JSON tables keep their native numeric types.
 
-Successful scripts offer **Reproduce saved run**, which requires the original runtime identity/recipe and compares output bytes, finite metrics and logs. A differing rerun remains visible as a mismatch; successful execution alone is not a claim about research validity.
+Publishing creates a separate dataset linked to the script receipt, artifact hash, and input parents without mutating the original artifact.
 
-### Publish outputs
+## Recurring research runs
 
-Expand **Publish as a saved dataset**, review its name and publication policy, then confirm:
+**Recurring runs** lists saved local schedules and their latest job state. Build a schedule from a saved code receipt, a completed workflow, or your current **Code**, **Prepare data**, or **Test a signal** settings—selecting **Current preparation → current signal** creates a two-step workflow binding the model to the preparation output (verify transformed field names before saving).
 
-- **Unknown publication** is the default.
-- **Use output timestamps · user asserted, unverified** is explicit. It does not make an authored timestamp provider-verified.
-- CSV column typing is explicit: map chosen columns to `string`, `number`, `integer` or `boolean`. Unmapped values remain text, preserving identifiers such as `001`. Empty typed numeric/boolean values become null; invalid values reject publication.
+Configure an elapsed UTC interval between 60 seconds and 365 days, a timezone-qualified start time, an optional exclusive end time, and an optional pinned project revision. Use **Review configuration** to inspect the operation sequence and timing before saving. New schedules remain paused unless **Enable recurring execution after saving** is checked. **Enable**, **Pause**, **Run once now**, and **Cancel schedule** are explicit actions: running once leaves a paused schedule paused, reuses the same request identity on retry, and prevents overlapping queued/running occurrences while separating blocked capacity or overlap states from accepted runs.
 
-JSON tables preserve numeric types. Publishing records or supported images creates a separate dataset bound to the source script, output hash and selected input parents. It does not change the original output. Add the resulting dataset to the project and save its revision, or open it in the explorer. Use preparation or reviewed clocks before binding output tables to historical research.
+Schedules execute on QuantLab2's local job worker while the application or `python -m quantlab worker` is running; they never install OS services or Task Scheduler entries (continuous sign-in alert monitoring belongs in the **Listeners** studio via `quantlab-listener.exe`). Missed intervals skip cleanly to the next single slot without backlog floods, and inputs stay frozen unless the scheduled workflow contains an explicit `fetch` step. Inspecting a schedule displays its configuration hash, next due time, and the 50 most recent dispatches; **Inspect latest job** opens the underlying receipt so verified outputs can be added to your project draft. Timing and name updates enforce `expected_revision` while keeping the frozen operation and project link unchanged.
 
-## Recurring research
+## Exporting frozen signal series
 
-**Recurring runs** lists retained schedules and their latest job state. Configure a saved code receipt or completed workflow, or snapshot the current Code, Prepare data or Test a signal controls. **Current preparation → current signal** builds a two-step workflow: the model binds to the new preparation output, with the selected fields and clocks. Review those field names after any transformation.
+**Export signals** takes any retained prepared, imported, or code-published table and generates an offline signal handoff for **TradingView**, **IBKR**, or **Questrade**. Enter the explicit instrument and timeframe, then map distinct top-level effective-time, known-publication, and numeric target-weight columns (exact column names, including literal dots), plus an optional instrument-check column.
 
-Choose an elapsed interval of 60 seconds–365 days, a first due time with an explicit timezone, and an optional exclusive end time. Optionally bind the current saved project revision. **Review configuration** shows the operation sequence and timing; the exact frozen request remains available in its details.
+Validation requires 1 to 500 rows, a single explicit instrument, strictly ascending unique timezone-aware effective times at millisecond precision, known publication times no later than effective time, and target weights within `[-1, 1]`. Missing clocks or out-of-range weights reject cleanly without sampling, sorting, or silent repair. Clicking **Generate export** summarizes the export scope and enables exact source and canonical-manifest downloads (changing any mapping invalidates prior downloads).
 
-New schedules are paused unless **Enable recurring execution after saving** is checked. **Enable**, **Pause**, **Run once now** and **Cancel schedule** are explicit actions. Run once leaves a paused schedule paused and reuses the same request identity when retrying an uncertain request. A queued/running occurrence prevents another overlapping run. Blocked input/capacity and overlap outcomes are shown separately from an accepted run.
+Signal export replays frozen targets rather than translating strategy logic:
 
-Schedules run through QuantLab2’s existing local worker while the application is open. They do not create OS services or scheduler entries. Missed intervals are skipped, without a catch-up flood. Dataset/code references are frozen; obtaining fresh provider data requires an explicitly retained workflow with a fetch step.
+- **TradingView**: generates a Pine Script indicator plotting isolated points and alerts strictly on exact confirmed bar-close matches for the specified instrument and timeframe—it does not carry targets forward, simulate fills, or compute strategy P&L, and should still be checked in Pine Editor.
+- **IBKR and Questrade**: generates standalone offline target-review companion scripts to which you supply the broker instrument ID and exact signal timestamp. These companions never authenticate, contact a broker API, or submit orders; contract identity, currency, and exposure sizing remain explicit human review steps.
 
-Inspecting a schedule shows its configuration hash, next due time and latest 50 retained dispatches. **Inspect latest job** exposes the actual retained result and attempts; verified model, workflow, code or dataset results can be opened or added to the current project draft. Save a project revision to retain that new result link. Timing/name edits use the displayed expected revision and preserve the frozen operation/project reference; create another schedule to choose a different source. Pausing/cancelling stops future dispatches and leaves existing jobs in their own lifecycle.
+## Frontend bridge and QA boundaries
 
-## Export a frozen signal series
+`web/research.js` exposes `QuantLabResearch.mount`, `openProject`, `openScript`, `attach`, and `dispose`, paired with app-bridge helpers `openProject`, `openScript`, `openDataset`, `openPlot`, and the experiment viewer. All workspace calls use authenticated same-origin endpoints with the dashboard CSRF header, never evaluate untrusted JSON or code in the browser, never fetch arbitrary artifact URLs, and never store research buffers in persistent browser storage.
 
-**Export signals** accepts a retained prepared, imported or code-published table from any research source. Choose TradingView, IBKR or Questrade; enter the explicit instrument and timeframe; map distinct top-level effective-time, known-publication and numeric target-weight columns. The instrument-check column is optional and is not assumed automatically. Column names are exact, including literal dots.
+`tests/test_research_ui.py` exercises the production frontend handlers against a synthetic DOM/API harness covering revisions, conflict handling, evidence links, variant comparisons, preparation, code/runtime/output flows, all five native signal contracts, exact download bytes, raw file uploads, reviewed clocks/types, paused schedules, guarded actions, navigation, and stale-response cancellation, plus artifact-validator checks on Python starter I/O. Those unit tests do not verify native C++ math, real browser rendering/downloads, or container packages—those are verified separately by backend suites and real browser/runtime QA.
 
-The service requires 1–500 rows, a single explicit instrument, ascending unique timezone-aware effective times at millisecond precision, known publication no later than effective time, and weights in `[-1,1]`. It rejects missing/unknown clocks and invalid weights; it does not sample, sort or silently repair the source. **Generate export** shows the export scope and then offers exact source and canonical-manifest downloads. Changing a mapping clears the previous downloads.
-
-Frozen signal replay does not translate model logic. TradingView receives a Pine indicator with isolated points and alerts only at exact confirmed bar-close matches on the specified instrument/timeframe. It does not carry targets forward, simulate trades or calculate strategy P&L. The generated source still needs checking in Pine Editor on the intended chart.
-
-IBKR and Questrade receive standalone offline target-review companions. The user supplies the broker instrument ID and exact signal timestamp to the downloaded script. These companions do not authenticate, make broker requests or submit orders. Instrument/currency/contract identity and the meaning of exposure weights remain explicit review tasks. The exported manifest retains source, mapping, code and signal identities; code and dataset receipts remain available in QuantLab2.
-
-## Interfaces and validation
-
-`web/research.js` exposes `QuantLabResearch.mount`, `openProject`, `openScript`, `attach` and `dispose`. The app bridge includes `openProject`, `openScript`, `openDataset`, `openPlot` and the existing full experiment viewer. The UI uses authenticated same-origin APIs with the dashboard CSRF header. It does not evaluate JSON/code in the browser, follow arbitrary artifact URLs or use persistent browser storage for research buffers.
-
-`tests/test_research_ui.py` runs production handlers against a synthetic DOM/API fixture: revisions, conflicts, evidence, comparisons, preparation, draft/runtime/output flows, all five native request contracts, exact saved-source/manifest download bytes, raw file uploads, reviewed clocks/types, paused schedules, guarded actions, navigation and stale-response handling. Python starter file I/O is also executed with plotting-library stand-ins and checked by the actual artifact validator. These checks do not establish native calculations, browser downloads/layout or container-library behavior; backend suites and actual browser/runtime QA establish those separate boundaries.
-
-For isolated browser QA, `scripts/seed_research_qa.py --home build/explorer-qa-state` adds explicitly **SIMULATED** clocked data, two real C++ factor variants, a plot, a code draft and a research project. The resulting `research-qa.json` identifies the fixtures. They provide no evidence of live market predictability and do not modify installed/user-profile state.
+For isolated browser QA, run `scripts/seed_research_qa.py --home build/explorer-qa-state` to populate explicitly **SIMULATED** clocked data, two real C++ factor variants, a plot, a code draft, and a research project (indexed in `research-qa.json`) without modifying installed user state or implying live market predictability.

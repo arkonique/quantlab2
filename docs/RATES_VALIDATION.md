@@ -1,8 +1,8 @@
-# Dated rates and multi-curve validation
+# Dated Rates and Multi-Curve Validation
 
-**3,051 independent reference checks passed** against QuantLib and separate cashflow/fixing calculations. [Reference evidence](evidence/multicurve-reference.json).
+Across QuantLib comparisons and independent cashflow/fixing checks, **3,051 reference checks passed** with zero failures ([reference evidence](evidence/multicurve-reference.json)).
 
-The final public-data run used received Eris SOFR end-of-day files and official New York Fed SOFR observations. It did not purchase data or infer a term reference index from overnight rates.
+The public-data USD SOFR acceptance run used received Eris SOFR end-of-day files together with official New York Fed SOFR observations—requiring no paid data and never inferring a term reference index from overnight rates.
 
 | Check | Result |
 |---|---|
@@ -16,14 +16,12 @@ The final public-data run used received Eris SOFR end-of-day files and official 
 | Total public-data comparisons/controls | 2110 |
 | Failed checks | 0 |
 
-The realized daily SOFR product passes the official compounded-index comparison, including the index's eight-decimal endpoint rounding interval. Every used rate was observed at the declared valuation cutoff; deliberately missing or late required observations were rejected.
+Realized daily SOFR compounding matched the official NYFed compounded index within the index's published eight-decimal endpoint rounding interval. Every rate entering valuation was observed on or before the declared knowledge cutoff, and tests confirmed that missing or late required observations are rejected.
 
-Cashflow checks use each provider row's stated amount/PV precision. The source normalizer independently rejects mismatched indices, fixing offsets, spreads, notionals, coupon rates, accruals, discount factors, cashflow coverage and payment dates.
+Cashflow checks evaluate against each provider row's stated amount and PV precision, while the normalizer independently rejects mismatched indices, fixing offsets, spreads, notionals, coupon rates, accruals, discount factors, cashflow coverage, and payment dates.
 
-The source evaluation date and the observed receipt/knowledge time are distinct. For the live fit, the frozen vendor curve was explicitly rolled to the receipt's valuation date using D(date)/D(anchor). A short zero anchor was derived from its published discount factors and labelled as derived; it is not an invented deposit quote.
+Source evaluation dates remain distinct from observed receipt and knowledge timestamps. For the live USD fit, the frozen vendor curve was explicitly rolled to the receipt valuation date via `D(date) / D(anchor)`, and the short zero anchor derived from published discount factors was explicitly labelled as derived rather than presented as an observed deposit quote. Because historical API responses may contain revisions, no original publication timestamp is ever manufactured from a fixing date or a scheduled 08:00 publication window. Future calendar dates use versioned projections or explicit vendor holiday inputs while retaining known historical exceptions.
 
-Historical API replies can include revisions. No original-publication timestamp is manufactured from a fixing date or a scheduled 08:00 publication. Future calendar dates are versioned projections/custom vendor inputs, with known exceptions retained.
+Multi-curve OIS, term, and basis calibration suites rely on explicitly synthetic known-target fixtures; live public acceptance in this run covers USD SOFR OIS only. Distinct term-index or basis quotes and fixings must be supplied explicitly rather than inferred from SOFR. Additional end-to-end tests verify CLI, Python SDK, authenticated HTTP endpoints, pipelines, missing-fixing rejection, clock conflicts, source/parent tamper checks, and exact archived replay.
 
-Independent OIS/term/basis curve tests use synthetic known targets. The actual free market acceptance run is SOFR OIS. Distinct paid term-index/basis quotes and fixing sources must be supplied explicitly; their availability is not inferred from SOFR.
-
-The release also checks the terminal, SDK, authenticated HTTP, pipelines, missing-fixing rejection, clock conflicts, source/parent tampering and archive replay. [Workflow and setup](RATES_WORKFLOW.md), [numerical contracts](MULTICURVE_RATES.md), [sanitized market evidence](evidence/rates-market.json).
+See [workflow and setup](RATES_WORKFLOW.md), [numerical contracts](MULTICURVE_RATES.md), [sanitized market evidence](evidence/rates-market.json), [major-currency validation](CURRENCY_VALIDATION.md), and [published-curve validation](CURVE_VALIDATION.md).

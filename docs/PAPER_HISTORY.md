@@ -1,28 +1,16 @@
 # Paper-history browsing
 
-Paper portfolios retain valuation summaries, ledger events and calculation
-receipts. **Older** and **Newer** in each history section browse server pages
-through all retained rows. Each table shows its position, total and snapshot
-revision. **Latest** starts a new snapshot; refreshing or changing the account
-also resets paging. A failed request keeps the current page available to retry.
+Paper accounts retain three append-only audit streams—valuation summaries, ledger events, and calculation receipts—that can be paginated server-side without loading an entire account history at once. In **Tools → Paper portfolios**, each history table displays the current row slice, total retained count, and pinned snapshot revision, with **Older** and **Newer** controls to step through the stream. Selecting **Latest** (or refreshing or switching accounts) opens a fresh snapshot and resets pagination to the first page. If a page request fails, the current table stays intact so you can retry without losing your place.
 
-Pages are newest first. Valuations use revision order, events use ledger sequence,
-and receipts use their retained insertion order. Equal timestamps do not merge
-or reorder rows. Previews remain visible in receipt history without becoming
-committed account revisions. Receipt metadata includes its SHA256; existing
-account and receipt replay commands remain available.
+Rows are always returned newest first: valuations follow revision order, events follow ledger sequence, and receipts follow retained insertion order. Equal timestamps are never merged or reordered. Uncommitted rebalance previews remain visible in receipt history without advancing the account's committed revision, and every receipt carries its SHA-256 digest so existing account and receipt replay commands continue to work unchanged.
 
-Each table's first page freezes a verified account revision and receipt boundary. A new
-deposit, mark, rebalance or preview does not change subsequent pages in that
-snapshot. Start **Latest** to include that activity. Paged rows still pass the
-existing ledger and valuation-history integrity checks.
+Loading the first page of a history table pins a verified account revision and receipt boundary. Deposits, withdrawals, marks, rebalances, or new previews recorded afterward do not shift subsequent pages inside that snapshot; choose **Latest** to pull newer activity into view. Every paged row still passes the ledger and valuation-history integrity checks enforced on full-account replays.
 
-The compatible account-detail response retains its bounded recent arrays;
-dashboard tables use the complete paged history. Paging adds no provider requests
-and changes no accounting, source rights, execution rules or existing local
-account/event capacity limits.
+The existing `paper-account` detail endpoint keeps its bounded recent arrays for backward compatibility, while the desktop tables query the complete paged history. Pagination adds no external provider requests and leaves accounting rules, data-rights enforcement, execution constraints, and local account/event capacity limits unchanged.
 
-## API and clients
+## HTTP API, CLI, and Python SDK
+
+Three authenticated endpoints serve paginated history for a given account:
 
 ```text
 GET /api/paper/accounts/ACCOUNT_ID/history?section=valuations&limit=25
@@ -30,17 +18,16 @@ GET /api/paper/accounts/ACCOUNT_ID/history?section=events&limit=25
 GET /api/paper/accounts/ACCOUNT_ID/history?section=receipts&limit=25
 ```
 
-The authenticated response contains `items`, `total`, `offset`, `limit`,
-`cursor`, `next_cursor`, `snapshot_revision` and `snapshot_receipt_id`.
-Send `next_cursor` with the same account, section and limit for the next older
-page. Save page cursors to revisit newer pages. A null next cursor marks the end.
-Omit the cursor to start a new snapshot. Page size is an integer from 1 to 100.
-Malformed, duplicate or unsupported query parameters reject.
+Each response returns `items`, `total`, `offset`, `limit`, `cursor`, `next_cursor`, `snapshot_revision`, and `snapshot_receipt_id`. To request the next older page within the same frozen snapshot, pass `next_cursor` along with the same `ACCOUNT_ID`, `section`, and `limit`. Retain earlier cursors if you need to step back toward newer pages, omit `cursor` to open a new snapshot at the current head, and stop when `next_cursor` is `null`. Page `limit` must be an integer between `1` and `100`; malformed, duplicate, or unsupported query parameters are rejected.
+
+From the CLI:
 
 ```powershell
 python -m quantlab paper-history ACCOUNT_ID --section valuations --limit 25
 python -m quantlab paper-history ACCOUNT_ID --section events --limit 25 --cursor CURSOR
 ```
+
+From Python (`LocalClient` and `APIClient` share the same interface):
 
 ```python
 from quantlab.sdk import LocalClient
@@ -52,11 +39,12 @@ while True:
         print(row["revision"], row["equity"])
     if page["next_cursor"] is None:
         break
-    page = client.paper_history(account_id, section="valuations", limit=100,
-                                cursor=page["next_cursor"])
+    page = client.paper_history(
+        account_id,
+        section="valuations",
+        limit=100,
+        cursor=page["next_cursor"],
+    )
 ```
 
-`APIClient` exposes the same method. Cursors are opaque navigation metadata;
-they do not grant authentication or authorize changes to an account. Keep
-revisiting the same cursor for retries; reusing it does not create a transaction.
-The existing `paper-account` detail response remains compatible and bounded.
+Cursors are opaque navigation tokens—they neither grant authentication nor authorize mutations on an account. Reusing the same cursor to retry a failed read is idempotent and never records a transaction. For account creation, trading, rebalancing, and monitoring workflows, see [Paper portfolios and local monitoring](PAPER_PORTFOLIOS.md).

@@ -1,14 +1,10 @@
 # Direct public data files
 
-Use `public_file` to fetch an explicit public HTTPS data file into the same
-immutable storage used for local file intake. It needs no API key. This opens
-additional public datasets without presenting each file host as a separate
-implemented provider.
+The `public_file` connector downloads an explicit public HTTPS file directly into the same content-hashed immutable storage used by local file intake, with no API key required. This gives researchers access to arbitrary public CSV, JSON, document, and binary datasets without listing every file host as a separate catalog provider.
 
-CSV and arrays of JSON objects become tables. CSV cells remain strings unless
-`column_types` explicitly requests `number`, `integer`, `boolean` or `string`.
-For nested JSON, `json_path` selects an exact array of objects. The complete
-original document is retained alongside the selected rows.
+## Parsing and retained formats
+
+CSV files and JSON object arrays are parsed into normalized tables. CSV cells remain text unless `column_types` explicitly maps columns to `number`, `integer`, `boolean`, or `string`. For nested JSON documents, `json_path` targets an exact array of objects while keeping the complete raw JSON file attached alongside the extracted rows.
 
 ```json
 {
@@ -21,31 +17,16 @@ original document is retained alongside the selected rows.
 }
 ```
 
-PDF, Parquet, PNG, JPEG and TIFF files remain exact retained assets until a
-selected tool decodes them. UTF-8 text can go directly into
-[text feature extraction](TEXT_FEATURES.md). Use the
-[document extraction tool](DOCUMENT_DATA.md) for PDF pages. Other processing can
-use the isolated research runtime and its read-only asset input. These paths
-preserve the original file hash.
+Binary and document formats—PDF, Parquet, PNG, JPEG, and TIFF—remain stored as exact immutable assets with verified SHA-256 digests until decoded by a downstream operation. UTF-8 text files feed directly into [text feature extraction](TEXT_FEATURES.md), digital PDFs decode page by page through the [document extraction tool](DOCUMENT_DATA.md), images can be inspected in **Explorer** or processed through **Research** canvas vision nodes (OpenCV 4.12 C++), and any retained asset can be staged read-only inside the optional isolated research runtime for custom Python, SQL, or C++20 processing.
 
-An optional `filename` supplies a simple filename when the URL path lacks an
-extension. `media_type` can assert a supported format; conflicting signatures
-fail. `clock_columns` and `availability_policy` have the explicit semantics in
-[file intake](RESEARCH_FILES.md). The default publication clock is unknown.
-Fetching a current file does not establish when its rows first became public.
+## Options, clocks and transport limits
 
-The response defaults to a maximum of 8 MiB. `maximum_bytes` can explicitly raise
-that bound to 64 MiB. Transport accepts public HTTPS port 443, rejects private and
-loopback destinations, and follows no redirects. Credential query parameters,
-signed URLs and embedded account details are rejected. Authenticated sources
-belong in their masked provider connection; a permitted downloaded file can also
-be imported locally.
+When a URL path lacks a file extension, an optional `filename` parameter assigns a clean filename, and `media_type` can assert an expected format (conflicting file signatures fail explicitly). Time mapping via `clock_columns` and `availability_policy` follows the exact rules in [file intake](RESEARCH_FILES.md): publication clocks default to unknown because downloading a current file never proves when individual rows first became public.
 
-The catalog's sample is a current community-maintained S&P constituent CSV. It
-does not supply a historical security master, ticker history or delisting
-outcomes. Provider access conditions, source accuracy and revision coverage
-remain separate from successful file retrieval.
+Responses are capped at 8 MiB by default, though `maximum_bytes` may explicitly raise the limit up to 64 MiB. Transport enforces public HTTPS on port 443, blocks private and loopback addresses, follows no HTTP redirects, and rejects URLs containing credential query parameters, temporary signatures, or embedded account details. Authenticated feeds belong in masked provider connections under **Setup → Connections**, or users can import permitted downloaded files locally.
 
-[Live validation](evidence/public-file-validation.json) records bounded CSV and
-nested-JSON requests through normal connection setup, fetching and storage,
-followed by exact-byte/hash verification. It contains no provider rows or keys.
+## Scope and validation
+
+The catalog sample for `public_file` points to a current community-maintained S&P constituent CSV, which provides neither a point-in-time historical security master nor ticker-change and delisting history. Access terms, data accuracy, and revision coverage stay independent of whether the HTTP transfer succeeded.
+
+The [live validation receipt](evidence/public-file-validation.json) records bounded CSV and nested-JSON downloads run through normal connection setup, fetch, and immutable storage, followed by exact byte and SHA-256 verification without retaining provider rows or keys.

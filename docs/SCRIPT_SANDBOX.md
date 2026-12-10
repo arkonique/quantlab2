@@ -1,18 +1,20 @@
-# Isolated Python research scripts
+# Isolated Python Script Sandbox
 
-`quantlab.sandbox.run_script(script, inputs=None, timeout_seconds=10)` runs research Python in a restricted Linux Docker container. There is no host Python fallback. Docker must be installed and running, and the exact image must already exist locally. The runner never downloads an image or installs packages.
+`quantlab.sandbox.run_script(script, inputs=None, timeout_seconds=10)` executes short, standard-library-only Python research scripts inside a tightly locked-down Linux Docker container. It is a lightweight companion to the full multi-language [research runtime](RESEARCH_RUNTIME.md) (Python scientific libraries, DuckDB SQL, and C++20) and completely separate from QuantLab2's native C++20 compute engine (`quantlab-core.exe`). There is never a host Python fallback: Docker must already be installed and running, the exact pinned image must exist locally, and the runner never pulls images or installs packages.
 
-The pinned image is:
+## Image verification
 
-```
+The sandbox pins a single Linux base image by digest:
+
+```text
 python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
 ```
 
-Before creating a container the runner inspects this reference, requires a Linux image and the exact repository digest, and records its immutable image ID. If Docker cannot resolve the combined tag/digest reference locally, the runner may inspect the existing local `python:3.13-slim` tag; that lookup must still prove the same exact repository digest and Linux image. A resolved image with the wrong identity is rejected immediately. Neither lookup pulls an image. The container starts from the verified immutable ID with `--pull=never`. A missing Docker executable, unavailable daemon or wrong/missing image raises `SandboxUnavailable`; user code never runs locally to compensate.
+Before starting a container, the runner inspects this reference, verifies that it resolves to a Linux image matching the exact repository digest, and captures its immutable image ID. If Docker cannot resolve the combined tag-and-digest reference directly, the runner falls back to inspecting the local `python:3.13-slim` tag only to confirm that it matches the exact same repository digest and Linux OS—never pulling from a registry. Any digest mismatch, missing Docker binary, or unavailable daemon raises `SandboxUnavailable` immediately rather than executing untrusted code on the host. Containers always launch from the verified immutable image ID with `--pull=never`.
 
-## Script interface
+## Script interface and input limits
 
-The script receives two read-only files: `/task/script.py` and `/task/input.json`. The environment variable `QUANTLAB_INPUT` also identifies the input file. It can read finite JSON data with the Python standard library:
+Each run mounts two read-only files inside `/task`: `/task/script.py` and `/task/input.json` (also exposed via `QUANTLAB_INPUT`). Scripts use the Python standard library to read finite JSON inputs and write results to stdout:
 
 ```python
 import json
@@ -23,65 +25,65 @@ values = inputs['values']
 print(json.dumps({'average': sum(values) / len(values)}))
 ```
 
-The runner returns bounded stdout/stderr and a structured execution receipt. It does not interpret stdout as a numerical model result or execute commands printed by the script. Python runs with `-I -B -u`; the image supplies its standard library. Additional packages and external API calls are not available in this environment. Supply a prepared data extract as `inputs`.
+The runner returns bounded stdout, bounded stderr, and a structured execution receipt without interpreting stdout as a numerical model output or executing printed commands. Python launches with `-I -B -u` (isolated mode, no `.pyc` writes, unbuffered output), so only the Python standard library is available and outbound network calls are blocked; pass any required prepared extract through `inputs`.
 
-Limits are checked before invoking Docker:
+All input and runtime caps are validated before invoking Docker:
 
-- Script: 1–65,536 UTF-8 bytes.
-- JSON input: at most 1 MiB, finite JSON values only.
-- Execution timeout: greater than zero and at most 30 seconds; default 10 seconds.
-- Captured stdout plus stderr: at most 65,536 raw bytes. Invalid UTF-8 is decoded with replacement characters.
+- **Script size**: 1 to 65,536 UTF-8 bytes.
+- **JSON input**: up to 1 MiB of strictly finite JSON values.
+- **Timeout**: greater than 0 and at most 30 seconds (default 10 seconds).
+- **Combined stdout + stderr**: up to 65,536 raw bytes, with invalid UTF-8 sequences decoded using replacement characters.
 
-Only the temporary directory containing the script and input is mounted, read-only at `/task`. The script cannot access the project tree, credential files or Docker socket through this mount. Script output is user-controlled data and may repeat supplied input; the runner does not automatically redact text the script chooses to print. Avoid putting credentials into research inputs.
+Only the ephemeral task directory containing `script.py` and `input.json` is mounted read-only at `/task`, preventing access to the project tree, credential vault, or Docker socket. Because stdout and stderr are user-controlled and never automatically redacted, do not place credentials inside research inputs.
 
-## Container policy
+## Container isolation policy
 
 | Control | Applied setting |
-|---|---|
+| --- | --- |
 | Network | `--network none` |
 | User | `65534:65534` |
 | Root filesystem | Read-only |
-| Host mount | One ephemeral task directory, read-only |
-| Writable scratch | `/tmp` tmpfs, 64 MiB, noexec/nosuid/nodev |
-| Linux capabilities | Drop all |
+| Host mount | One ephemeral task directory, read-only at `/task` |
+| Writable scratch | `/tmp` tmpfs, 64 MiB, `noexec`/`nosuid`/`nodev` |
+| Linux capabilities | Drop all (`ALL`) |
 | Privilege escalation | `no-new-privileges:true` |
-| Processes/threads | PID limit 64 |
-| Memory and memory+swap | Both 256 MiB |
+| Processes/threads | PID limit `64` |
+| Memory and memory+swap | Both `256 MiB` |
 | CPU | One CPU quota |
-| Open files | 128 |
+| Open files | `128` |
 | IPC | None |
-| Docker logging | Disabled |
+| Docker logging | Disabled (`none`) |
 
-The runner drains stdout and stderr concurrently with a shared retained-byte budget. On timeout or excess output it kills the Docker attach client and reaches forced container removal in a `finally` block. It also attempts removal after partial creation or inspection failure. Temporary task files are removed when the call ends. Cleanup success is reported explicitly; if Docker cannot remove the container, the receipt status is `cleanup_failed` and includes the cleanup error. A daemon failure cannot be represented as successful cleanup.
+Stdout and stderr are drained concurrently under a shared retained-byte budget. If the script hits the timeout or output ceiling, the runner terminates the attach process and forces container removal inside a `finally` block (and also cleans up after partial creation or inspection errors), removing temporary task files once the call concludes. Cleanup status is recorded honestly: if Docker fails to remove the container, the receipt reports `cleanup_failed` together with the cleanup error rather than masking a daemon failure.
 
-These are Docker isolation and resource controls, not a separate virtual machine or a claim of immunity to host-kernel/container-runtime vulnerabilities. The application should limit simultaneous script submissions as well as applying these per-container limits.
+These settings enforce strong Docker resource and namespace isolation, not a hardware virtual machine or immunity to host-kernel or container-runtime bugs. Callers should also bound concurrent script submissions at the application layer.
 
-## Receipt
+## Execution receipt
 
-The receipt records:
+Every invocation returns a receipt capturing:
 
-- `status`: `succeeded`, `failed`, `timeout`, `output_limit`, `infrastructure_error` or `cleanup_failed`.
-- Container process `exit_code` when available, `oom_killed`, timeout/output-limit flags and bounded stdout/stderr.
-- Script/input SHA-256 hashes and byte counts, rather than script/input contents.
-- Exact image reference, repository digest, immutable image ID, OS and architecture.
-- Applied resource policy, requested timeout, duration and cleanup status.
-- The create command with ephemeral container name and temporary host mount path replaced by placeholders.
+- `status`: `succeeded`, `failed`, `timeout`, `output_limit`, `infrastructure_error`, or `cleanup_failed`.
+- `exit_code` (inspected directly from Docker container state rather than trusting the attach client's return code), `oom_killed`, timeout/output-limit flags, and bounded stdout/stderr.
+- SHA-256 hashes and byte sizes of the script and input payload rather than storing raw input/script bodies.
+- Verified image reference, repository digest, immutable image ID, OS, and architecture.
+- Applied resource policy, requested timeout, elapsed duration, and container cleanup status.
+- The sanitized `docker create` command with ephemeral container name and temporary host mount path replaced by placeholders.
 
-Container exit status comes from inspected Docker state, independently of the attach client's return code. Zero container exit is not treated as success when attach itself failed. A script may legitimately exit nonzero; that is a failed research script, not permission to retry it on the host.
+A zero container exit code is never treated as success if attaching itself failed, and a nonzero script exit represents a failed research script rather than grounds to retry on the host.
 
 ## Verification
 
-Offline policy and bounded-process tests:
+Run the 17 offline unit tests covering command and resource-policy checks, digest verification, fail-closed local-tag lookup, pre-execution validation, no-host-fallback behavior, timeout and output-limit cleanup, creation/cleanup errors, exit/OOM handling, and real bounded-pipe subprocess tests:
 
-```
+```powershell
 python -m unittest discover -s tests -p test_sandbox.py -v
 ```
 
-There are 17 offline tests, including exact command/resource assertions, digest identity checks and fail-closed local-tag lookup, validation-before-execution, no-host-fallback behavior, timeout/output cleanup, create/cleanup failures, container exit/OOM handling and real trusted test processes checking the pipe budget and timeout helper. Two additional integration tests require an explicit local opt-in:
+Two additional live Docker integration tests require an explicit local opt-in:
 
 ```powershell
 $env:QUANTLAB_DOCKER_TEST = '1'
 python -m unittest discover -s tests -p test_sandbox.py -v
 ```
 
-The integration tests use the existing pinned image and check JSON input, non-root UID, read-only task/root filesystems, writable scratch, blocked external network, script exit status, timeout removal and output-limit removal. They create and remove short-lived test containers. Their result is separate from the offline suite; skipped integration tests do not establish live Docker isolation.
+Using the already-present pinned image, those integration tests verify JSON input reading, non-root UID execution, read-only root and `/task` mounts, writable `/tmp` scratch, blocked outbound networking, script exit status propagation, and forced container removal on timeout and excess output. Live integration outcomes are tracked separately from the offline suite; skipped integration tests do not prove live Docker isolation.

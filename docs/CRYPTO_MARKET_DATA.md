@@ -1,33 +1,27 @@
 # Public crypto market data
 
-These modes extend the existing four sources. Their default candle/chain-TVL
-requests stay available. No account key is needed or forwarded by the new public
-modes. They perform bounded HTTPS GETs, not trading or WebSocket subscriptions.
+QuantLab2's `binance`, `kraken`, `coinbase`, and `defillama` connectors expose public spot microstructure and DeFi history modes alongside their default candle (OHLCV) and chain-TVL endpoints. None of these public modes require or forward account credentials; all execute bounded HTTPS GET requests without order placement or WebSocket subscriptions.
 
-| Existing source | Explicit mode and controls | Retained observations |
-|---|---|---|
-| `binance` | `trades`: symbol, limit 1–1000 | Recent spot trades, exact price/quantity strings, quote quantity, trade ID, exchange milliseconds, buyer-maker and match flags. |
-| `kraken` | `trades`: symbol, limit 1–1000, optional decimal `since` cursor | One public trade page, direction/order type, trade ID where reported and exact next `last` cursor. Explicit further pages can retrieve venue history. |
-| `coinbase` | `trades`: symbol, limit 1–1000, either `before` or `after` trade ID | One page; **side is the maker's side**, with the opposite taker side labelled separately. |
-| All three | `quote`: one symbol | Best bid/ask and venue-populated ticker fields. Kraken lot/whole-lot sizes remain distinct. Coinbase's last-trade timestamp is not assigned to its quote. |
-| All three | `order_book`: symbol, depth 1–100 per side | Aggregated price levels, bid/ask side, rank, quantities, update ID/sequence where supplied and original raw JSON. |
-| `defillama` | `stablecoins`: numeric stablecoin ID, chain or `all`, dates/paging | Per-peg circulating/unreleased quantities and explicitly USD-denominated valuation fields. Missing values stay null; non-USD supply is not valued as USD. |
-| `defillama` | `fees`: protocol slug, `data_type` of `dailyFees`, `dailyRevenue` or `dailyHoldersRevenue`, dates/paging | Actual daily chart observations, including reported negative or missing values; current summaries are retained in raw evidence rather than substituted for history. |
-| `defillama` | `yield_history`: exact pool UUID, dates/paging | Actual APY/TVL observations from the currently accessible **deprecated** free route. APY is percent, not a decimal fraction. |
+## Modes and parameters
 
-For Coinbase books, `level=1` returns the inside market and requires depth 1.
-Larger depths use `level=2`: the provider sends its full aggregated snapshot,
-subject to the 8 MiB transport cap, and QuantLab2 selects the requested levels.
-Number of orders is separate from total size; size is never multiplied by it.
-Level 3 is unsupported. Auction flags and source sequence remain available.
-Kraken book timestamps describe individual levels; Binance books/quotes and
-Kraken ticker quotes do not acquire invented exchange timestamps.
+| Source ID | Mode and controls | Retained observations |
+| --- | --- | --- |
+| `binance` | `trades`: `symbol`, `limit` (`1–1000`) | Recent spot trades with exact price/quantity strings, quote quantity, trade ID, exchange milliseconds, buyer-maker flag, and match flag |
+| `kraken` | `trades`: `symbol`, `limit` (`1–1000`), optional decimal `since` cursor | One public trade page with trade direction, order type, trade ID (when reported), and the exact `last` cursor for explicit pagination |
+| `coinbase` | `trades`: `symbol`, `limit` (`1–1000`), optional `before` or `after` trade ID | One trade page; **Coinbase's `side` is the maker's side**, with the opposite taker side labeled separately |
+| `binance`, `kraken`, `coinbase` | `quote`: `symbol` | Best bid/ask and venue-supplied ticker fields; Kraken lot vs whole-lot sizes remain distinct, and Coinbase's last-trade timestamp is never reassigned to its quote |
+| `binance`, `kraken`, `coinbase` | `order_book`: `symbol`, `depth` (`1–100` per side) | Aggregated price levels, bid/ask side, level rank, quantities, update ID or sequence (when supplied), and raw JSON |
+| `defillama` | `stablecoins`: numeric stablecoin ID, chain or `all`, date/paging controls | Per-peg circulating and unreleased quantities plus explicitly USD-denominated valuation fields; missing values stay null and non-USD supply is never valued as USD |
+| `defillama` | `fees`: protocol slug, `data_type` (`dailyFees`, `dailyRevenue`, or `dailyHoldersRevenue`), date/paging controls | Daily chart observations including reported negative or missing values; current summary totals stay in raw evidence instead of replacing history |
+| `defillama` | `yield_history`: exact pool UUID, date/paging controls | Historical APY and TVL observations from the currently accessible **deprecated** free endpoint; APY is stored as percent rather than a decimal fraction |
 
-DeFi requests accept `start`/`end` as YYYY-MM-DD with at most 366 days between
-them, `limit` 1–1000 and zero-based `offset`. The default is the last 30 days.
-The source sends one bounded single-entity history response; dates/paging are
-applied locally and disclosed as such. `scope.has_more` and `next_offset` show
-remaining selected rows. There is no unrestricted automatic archive sweep.
+## Order-book and DeFi paging mechanics
+
+For Coinbase order books, `level=1` returns the inside market and requires `depth=1`. Larger depths request `level=2`: Coinbase returns its full aggregated book snapshot (subject to QuantLab2's 8 MiB transport cap), from which QuantLab2 retains the requested depth. Order count is stored separately from aggregate size and never multiplied into it, auction flags and sequence numbers remain intact, and Level 3 books are unsupported. Across venues, Kraken book timestamps describe individual price levels, whereas Binance books/quotes and Kraken ticker quotes never receive fabricated exchange timestamps.
+
+DeFiLlama modes accept `start` and `end` as `YYYY-MM-DD` spanning at most 366 days (defaulting to the last 30 days), alongside `limit` (`1–1000`) and zero-based `offset`. Because the provider returns a single bounded history payload per entity, date slicing and paging run locally and are disclosed in provenance via `scope.has_more` and `next_offset`; there is no unrestricted archive sweep.
+
+Example usage via the Python SDK:
 
 ```python
 from quantlab.sdk import LocalClient
@@ -39,34 +33,24 @@ fees = client.fetch("defillama", mode="fees", protocol="aave", data_type="dailyF
                     start="2024-01-01", end="2024-01-31", limit=31)
 ```
 
-Price and quantity units are defined by the exact venue pair. Requested aliases
-and provider pair labels are retained; this adapter does not silently turn
-USDT, USD and other quote assets into one currency. Raw source decimal strings,
-nanosecond-formatted clocks and large IDs remain available even when normalized
-numeric fields or UTC timestamps use ordinary floating-point/microsecond
-precision. Rows from the same response share a source-payload hash.
+## Precision, quote currencies, and clocks
 
-Every payload is first known locally at retrieval. `available_at` and
-`known_from` record that observation, explicitly labelled
-`observed_payload_at_retrieval`. Trade, level and daily period timestamps are
-separate. A current response does not establish a historical release vintage.
-Snapshots from different venues or separate requests are not synchronized or
-consolidated, and REST books do not provide a historical full-depth archive.
+Price and quantity units follow each venue's exact trading pair. Requested aliases and provider pair labels stay intact, and QuantLab2 never merges `USDT`, `USD`, or other quote currencies into a single implicit unit. Raw source decimal strings, nanosecond-formatted clocks, and large integer IDs remain accessible even where normalized numeric columns or UTC timestamps use standard floating-point or microsecond precision. Every row parsed from a single fetch shares the same source-payload hash.
 
-Binance availability depends on the venue's geographic/access rules. A denial
-is reported directly; QuantLab2 does not switch hosts, proxies or identities.
-Current access from one test environment does not establish permission or
-availability elsewhere. Provider rate limits and terms apply to every source.
+Payloads become known locally at retrieval time: `available_at` and `known_from` record that receipt timestamp and are explicitly labeled `observed_payload_at_retrieval`, separate from exchange trade, book-level, and daily period timestamps. A current response does not prove a historical release vintage, snapshots across venues or sequential requests are neither time-aligned nor consolidated, and REST order books provide point-in-time snapshots rather than historical full-depth archives.
 
-DeFiLlama currently documents free yield-history access as deprecated and due to
-close. This adapter does not send a paid key or switch to the paid API when that
-happens. Stablecoin/fee endpoints remain separate public modes. A reported APY
-is an estimate of a pool's historical observation, not a guaranteed return.
+## Venue access and deprecation boundaries
 
-Primary contracts: [Binance market endpoints](https://developers.binance.com/en/docs/catalog/core-trading-spot-trading/api/rest-api/market),
-[Kraken public trades](https://docs.kraken.com/api-reference/market-data/get-recent-trades),
-[Kraken book](https://docs.kraken.com/api-reference/market-data/get-order-book),
-[Coinbase trades and maker side](https://docs.cdp.coinbase.com/api-reference/exchange-api/rest-api/products/get-product-trades),
-[Coinbase books](https://docs.cdp.coinbase.com/api-reference/exchange-api/rest-api/products/get-product-book),
-[DeFiLlama free endpoint and deprecation contracts](https://api-docs.defillama.com/llms-free.txt),
-[DeFiLlama definitions](https://docs.llama.fi/analysts/data-definitions).
+Binance endpoint access is governed by Binance's regional and geographic restrictions. Any denial surfaces directly without host, proxy, or identity switching, and successful access from one network location does not imply permission or availability elsewhere. Provider rate limits and usage terms apply across all four connectors.
+
+DeFiLlama currently marks free `yield_history` access as deprecated and scheduled for shutdown. QuantLab2 will not inject a paid API key or silently redirect to a paid endpoint when that route closes; `stablecoins` and `fees` remain independent public modes. Reported pool APY represents a historical estimate rather than a guaranteed yield.
+
+## Primary contracts
+
+- [Binance spot market endpoints](https://developers.binance.com/en/docs/catalog/core-trading-spot-trading/api/rest-api/market)
+- [Kraken public trades](https://docs.kraken.com/api-reference/market-data/get-recent-trades)
+- [Kraken order book](https://docs.kraken.com/api-reference/market-data/get-order-book)
+- [Coinbase product trades and maker side](https://docs.cdp.coinbase.com/api-reference/exchange-api/rest-api/products/get-product-trades)
+- [Coinbase order book](https://docs.cdp.coinbase.com/api-reference/exchange-api/rest-api/products/get-product-book)
+- [DeFiLlama free endpoints and deprecation notices](https://api-docs.defillama.com/llms-free.txt)
+- [DeFiLlama data definitions](https://docs.llama.fi/analysts/data-definitions)

@@ -1,74 +1,36 @@
-# Session-start sign-ins
+# Session-Start Sign-Ins
 
-QuantLab2 gathers sign-in and missing-setup requirements for **all enabled,
-configured connections** when a workspace service or interactive research shell starts.
-Unused catalog providers are not requested. Saved API keys remain in the vault;
-they are not requested again simply because a new session started.
+When a QuantLab2 desktop workspace or interactive research shell starts, it evaluates startup sign-in and missing-configuration requirements strictly for **enabled, configured connections**. Unconfigured catalog providers are ignored, and API keys already saved in the local encrypted vault are never re-prompted simply because a new session started.
 
-The dashboard opens one **Connection checks** checklist when action is needed.
-**Connections** in the top bar reopens it. **Recheck** refreshes supported session
-checks. Newly added or edited connections are included without restarting the
-service. Missing keys are entered in masked connection setup.
+Whenever one or more enabled connections need attention, the desktop app opens the **Connection checks** dialog automatically. You can reopen it at any time via **Connections** in the top bar or **Setup → Connection checks**, and click **Recheck** to re-run supported live probes. Connections added or modified during a session appear immediately without restarting the workspace, and any missing credentials are entered through the masked connection form.
+
+Note that interactive session sign-ins apply to the desktop workspace and interactive shell. The background **Listeners** daemon (`quantlab-listener.exe`) evaluates scheduled Metric and Signal Notification graphs using saved vault credentials and does not execute browser logins or MFA challenges on your behalf.
 
 ## IBKR Client Portal Gateway
 
-IBKR is optional and starts disabled on a new installation. Selecting the IBKR
-installer option downloads the Web API's **Client Portal Gateway** and private
-Java runtime, prepares a private localhost certificate and its exact Python pin,
-and enables the connection. No Windows certificate-store or Registry change is
-made. This is a different application from **IB Gateway**
-or **TWS**. [Installation choices and certificate scope](IBKR.md).
+IBKR is optional and disabled by default on new installations. Choosing **Use IBKR** in the Windows installer downloads IBKR's **Client Portal Gateway** alongside a checksum-pinned private Java 17 runtime, generates a private localhost leaf certificate with its exact SHA-256 pin for QuantLab2's client, and enables the connection without modifying Windows certificate stores or the Registry. Client Portal Gateway is distinct from **IB Gateway** and **TWS** (see [IBKR.md](IBKR.md)).
 
-At workspace startup, QuantLab2 starts its managed Gateway only while IBKR is
-enabled. Login and MFA remain your manual steps. A disabled IBKR connection is
-omitted from the checklist even when its previous port, certificate fingerprint
-or other connection settings are still saved. Disabling does not erase them.
-Select **Setup → Use IBKR** when you want to use it again. Completing the source
-wizard without IBKR selected also turns it off. An external Gateway remains
-supported; start that Gateway yourself and configure its port and TLS settings.
+When IBKR is enabled, QuantLab2 launches the managed Gateway process at workspace startup while leaving interactive login and MFA to you. If you disable IBKR via **Setup → Use IBKR** (or finish **Setup → Setup wizard** without selecting IBKR), it disappears from **Connection checks** even though its saved port, fingerprint, and settings remain intact until you re-enable it. Running an external Client Portal Gateway remains supported: launch it yourself and enter its port and TLS pin in **Sources**.
 
-The checklist checks Client Portal Gateway's SSO session through a fixed read-only
-GET endpoint, with the configured TLS trust/pin, a bounded response and a
-one-minute cache. Identity fields and tokens are not exposed. A failed or
-unrecognized response is labelled unverified; it does not prove logout.
+**Connection checks** probes Client Portal Gateway's SSO status over a fixed read-only GET endpoint using your configured TLS trust or certificate pin, a bounded response cap, and a one-minute workspace cache, without exposing identity fields or session tokens:
 
-An unavailable Gateway requires installation/startup or a port check, rather
-than a login attempt. Certificate/trust errors require connection setup.
-When the reachable Gateway requests sign-in, open its same-computer local page
-(`https://localhost:5000` by default), review any browser certificate warning
-yourself and complete IBKR login/MFA. QuantLab2 does not bypass browser warnings.
-An authenticated
-SSO session avoids a redundant login prompt. Brokerage-session
-initialization and market-data permissions remain distinct from SSO status.
-Starting the managed Java process does not authenticate to the broker. The
-connector does not automate login or session takeover. It has no registered
-OAuth adapter; approved third-party OAuth is a separate IBKR integration, as
-described in the [authentication scope](IBKR.md#oauth-scope).
+- **Unavailable** means no Gateway answered on the configured port (install or start the Gateway, or verify the port).
+- **Setup required** indicates a port, OS trust, or SHA-256 certificate-pin mismatch that must be fixed in source setup.
+- **Sign in** means the reachable, TLS-verified Gateway requires interactive SSO authentication (including an HTTP 401 response, even with an empty body). Open the same-machine local Gateway URL (`https://localhost:5000` by default), inspect any browser certificate warning yourself—QuantLab2 never bypasses browser warnings—and finish IBKR login and MFA.
+- **SSO signed in** suppresses redundant login prompts, though brokerage-session initialization and market-data permissions remain separate from SSO status.
+- **Unverified** covers HTTP 403 or unrecognized responses without asserting that you have been logged out.
 
-The fixed, TLS-verified SSO endpoint can return HTTP 401 before login, including
-an empty body; the checklist treats this as sign-in required without reading
-identity data. HTTP 403 and unrecognized responses remain unverified.
+Starting the managed Java process does not authenticate your brokerage account, and QuantLab2 implements neither automated login/session takeover nor registered OAuth (see [OAuth scope](IBKR.md#oauth-scope)).
 
 ## Custom feeds and other browser-session sources
 
-In a connection's **Session sign-in** section, select **Browser sign-in each
-session**, then enter the provider's HTTPS login URL and manual instructions.
-This includes the existing custom REST connection. Login URLs cannot contain
-credentials, query tokens or fragments. Editing these settings preserves saved
-keys when their masked fields are left blank.
+For any connection that requires a periodic manual browser login—including `custom_rest`—open its **Session sign-in** section, enable **Browser sign-in each session**, and record the provider's HTTPS login URL along with brief manual instructions. Login URLs cannot embed credentials, query tokens, or fragments, and updating session settings preserves saved credentials whenever masked key fields are left blank.
 
-Declared logins appear together at startup. **Confirm signed in** records a
-self-report for the current running workspace/shell session; it is labelled
-**Confirmed by you**, not provider-verified. A new service/shell session requires
-confirmation again. Removing a connection also removes its sign-in declaration.
+All declared browser sign-ins appear together in **Connection checks** at startup. Clicking **Confirm signed in** marks the source **Confirmed by you** for the lifetime of the current desktop or shell session (not independently provider-verified); restarting the workspace or shell clears that confirmation, and deleting the connection removes its sign-in declaration. A session reminder does not implement OAuth or extract browser cookies—the underlying adapter still uses its configured authentication mechanism, and actual secrets belong in masked credential fields rather than instruction text.
 
-A reminder does not add OAuth support or make a REST connector reuse browser
-cookies. The data connector must still support the provider's authentication
-method. Credentials belong in masked setup, not sign-in instructions.
+## Terminal workflow
 
-## Terminal
-
-The interactive shell displays the grouped checklist before its research prompt.
+Running the interactive research shell prints the grouped connection checklist before opening the prompt:
 
 ```powershell
 python -m quantlab shell
@@ -76,6 +38,4 @@ python -m quantlab session-setup --check
 python -m quantlab connect custom_rest --session-login-url https://example.com/login --session-instructions "Complete provider MFA, then update the connection token if required."
 ```
 
-Inside a running shell, `session-setup --confirm-source custom_rest` records a
-manual confirmation for that shell session. A separate one-shot CLI process is
-a separate session. No provider password, MFA code or cookie is requested.
+Inside an active shell session, run `session-setup --confirm-source custom_rest` to record your manual sign-in confirmation for that session. Each standalone one-shot CLI invocation runs as its own independent session, and QuantLab2 never asks for provider passwords, MFA codes, or browser cookies.

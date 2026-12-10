@@ -1,65 +1,47 @@
-# Data-source guides and historical validation
+# QuantLab2 Data Sources
 
-The fixed [original-plan coverage](DATA_SOURCE_COVERAGE.md) and
-[implementation audit](SOURCE_IMPLEMENTATION_AUDIT.md) describe the current
-source boundary. [Traffic feeds setup](TRAFFIC_SETUP.md) collects optional
-state/provincial credentials gradually; California and New York's current native
-paths are keyless. See [California roadway data](CALIFORNIA_TRAFFIC.md) and
-[global shipping data](GLOBAL_SHIPPING.md) for the expanded contracts and limits.
+QuantLab2 v2.11.1 exposes **140 working catalog entries** through `Service.catalog()`: **139** implemented provider and typed-import adapters plus **1** configurable generic HTTPS JSON adapter (`custom_rest`). These 140 entries share a single consistent inventory across the **Sources** browser, **Setup**, the **Research** canvas (**Data Sources** nodes), **Listeners**, and the terminal (`python -m quantlab catalog`).
 
-## Historical validation snapshot: version 0.3
+Ten additional provider names retained from the original architecture plan have no native adapter and are intentionally excluded from working **Sources** and setup counts so the interface never presents an unimplemented label as a working connector. The fixed original-plan checklist in [DATA_SOURCE_COVERAGE.md](DATA_SOURCE_COVERAGE.md) and the full dispatch inventory in [SOURCE_IMPLEMENTATION_AUDIT.md](SOURCE_IMPLEMENTATION_AUDIT.md) track those unmet requirements transparently alongside every resolved route.
 
-At version 0.3 the catalog had 75 entries, including five new typed/reference adapters.
-See [LIVE_VALIDATION.md](LIVE_VALIDATION.md) for actual queries, counts, blockers
-and timestamps. FRED, ALFRED, Census, BEA and SEC have been checked using the
-user-configured credentials/identity. API keys and local `.env` files are excluded
-from portable packages. Census requires a free key under its May 2026 policy.
+An implemented adapter covers only its declared endpoint, parameters, and normalization schema—it is not a claim that every product sold by that vendor is integrated, that a paid subscription is bundled, or that every endpoint has been live-tested under your account.
 
-Additional adapters cover New York Fed SOFR/EFFR/OBFR, Nasdaq current listing
-directories, Deribit inverse-option bid/ask snapshots, read-only local IBKR
-market data and typed SEC companyfacts. See [IBKR.md](IBKR.md),
-[FUNDAMENTALS.md](FUNDAMENTALS.md), and [CALIBRATION.md](CALIBRATION.md).
-A current Nasdaq listing alias is not a permanent security ID or historical
-universe. The IBKR adapter is an explicit fixed-loopback exception to the generic
-public-only transport; its narrow GET allowlist cannot access orders or accounts.
+## Setup, sources, and credentials
 
-The older implementation table below documents the original 70-source catalog.
+Before fetching from a provider that requires authentication or explicit terms confirmation, configure its connection in **Setup** or **Sources**:
 
-# QuantLab2 data sources
+- **First-run and batch setup**: Open **Setup → Setup wizard** (**Choose data sources → Keys and connection settings → Review setup**), or expand **Import API config** inside the wizard to load a `quantlab2.setup.v1` JSON file and optional `.env` file (see [SETUP_CONFIG.md](SETUP_CONFIG.md)).
+- **Per-source management**: Browse all 140 working entries in **Sources** to inspect provider documentation, declared modes, sample parameters, and limitations, or update saved credentials from **Setup → Provider keys and settings**. State and provincial traffic keys can be added incrementally via **Setup → Traffic feeds** ([TRAFFIC_SETUP.md](TRAFFIC_SETUP.md)), and local IBKR Gateway enablement is controlled through **Setup → Use IBKR** ([IBKR.md](IBKR.md)).
+- **Session checks and terminal setup**: **Connection checks** (in the top bar or **Setup**) groups startup sign-in requirements for enabled connections ([SESSION_START.md](SESSION_START.md)). From the CLI, use `python -m quantlab catalog`, `python -m quantlab connect <source_id>`, and `python -m quantlab fetch <source_id>`.
 
-The catalog in `data/catalog.json` contains 70 source entries from the supplied architecture plan: 35 implemented endpoint parsers, one configurable generic HTTPS JSON adapter, and manual/access-review entries. An implemented parser is not a claim that every product sold by that provider is integrated, that a subscription is included, or that every network endpoint was live-tested.
+Supply your own credentials, including free registered API keys; QuantLab2 ships no embedded demonstration or shared keys. Optional free keys are marked where applicable (such as OpenFIGI, BLS, GitHub, CFTC/Socrata, and TfL), US Census requires a free API key under its May 2026 policy, SEC EDGAR requires your name or organization and contact email in the `user_agent` field, and public unauthenticated endpoints require no key at all.
 
-## Setup and credentials
+Connection entitlements are enforced locally by the host. Holding a personal API key does not grant commercial redistribution rights—select personal/research use, storage, and display options only where your provider agreement permits them, and review the actual provider terms linked from each entry's `terms_url` (which points to an authoritative provider resource or documentation page rather than a platform-supplied license). Secret values shorter than three characters are rejected before any network call, credentials are sent only to their intended provider and redacted from returned request metadata and echoed response bodies, and encrypted local credential storage is handled by the host vault rather than individual adapters.
 
-Set up each connection before fetching. Setup displays its documentation, source-specific limitations, credential fields and intended usage rights. Supply your own credentials, including free registered API keys. No demonstration or shared provider keys are embedded. Optional keys are marked for OpenFIGI, BLS, GitHub, CFTC/Socrata and TfL. Census requires its free API key. SEC requires your name/organization and contact email in its `User-Agent` field. Public endpoints without authentication need no key.
+## Working catalog scope (140 entries)
 
-Connection entitlements are enforced by the host. A user key does not grant redistribution rights. Select personal/research use, storage and display only when your agreement permits them; link the actual provider terms to the connection. Catalog `terms_url` points to an authoritative provider resource to start this review, which may be a documentation page containing the relevant terms links. It is not a platform-supplied commercial license.
+The 140 working catalog entries span native public/keyed APIs, typed local export parsers, and one configurable REST adapter:
 
-Keys are passed only to their provider request and are redacted from returned request metadata and response text if a provider echoes them. Secret values shorter than three characters are rejected before network access. Windows credential encryption and connection storage are implemented by the host, not by the adapters.
+| Domain | Working Source IDs | Declared Scope & Guides |
+| --- | --- | --- |
+| Official macro & national statistics | `bank_of_canada`, `fred`, `alfred`, `world_bank`, `statcan`, `bls`, `bea`, `census`, `eia`, `usda_nass`, `cftc`, `ecb` | Valet series, FRED observations, explicit ALFRED historical vintage windows, World Bank indicator pages, Statistics Canada WDS vectors, BLS series, BEA NIPA tables, Census ACS 1-year tables, EIA open-data series, USDA NASS Quick Stats, CFTC disaggregated COT reports, and ECB FX series. |
+| Interest rates, fixings & curves | `nyfed_rates`, `nyfed_sofr_fixings`, `nyfed_sofr_index`, `eris_sofr`, `boc_corra`, `boc_corra_index`, `atlantis_cad_ois`, `ecb_estr`, `eurex_curves`, `boe_sonia`, `boe_ois_curve`, `boj_tona`, `rba_aonia`, `dbnomics_aonia`, `snb_saron`, `six_saron_corrections`, `rbnz_nziona`, `bis_nziona`, `bluegamma_curves` | Official overnight fixings, compounded indices, fallback republished fixings (DBnomics AONIA, BIS NZIONA), SIX SARON corrections, and published/fitted OIS discount curves (plus optional BYO BlueGamma curves). See [RATES_WORKFLOW.md](RATES_WORKFLOW.md) and [PUBLISHED_CURVES.md](PUBLISHED_CURVES.md). |
+| Equity prices, options & instrument reference | `alpha_vantage`, `alpaca`, `tiingo`, `massive`, `twelve_data`, `yahoo_finance`, `stooq`, `nasdaq_data_link`, `openfigi`, `nasdaq_symbols`, `alpha_listings`, `deribit_options`, `occ`, `finra`, `aqr`, `ibkr_gateway`, `sharadar_tickers`, `sharadar_actions`, `sharadar_stocks`, `sharadar_funds` | Daily equity bars (Alpaca IEX only; Alpha Vantage unadjusted), Yahoo/Stooq bounded requests, OpenFIGI and current Nasdaq listing directories (not permanent security masters), dated Alpha Vantage listings, Deribit inverse-option snapshots ([CALIBRATION.md](CALIBRATION.md)), OCC batch volume, FINRA Public Treasury aggregates and short-sale volume, AQR factor imports, read-only local IBKR Client Portal Gateway ([IBKR.md](IBKR.md)), and optional BYO Sharadar tables ([SHARADAR.md](SHARADAR.md)). |
+| Filings, fundamentals & disclosures | `sec_edgar`, `sec_companyfacts`, `sec_archive`, `sedar_plus`, `issuer_ir`, `finnhub` | SEC submissions, typed XBRL fact ledger ([FUNDAMENTALS.md](FUNDAMENTALS.md)), complete filing HTML/text/PDF and Forms 3/4/5/13F XML ([DOCUMENT_DATA.md](DOCUMENT_DATA.md)), SEDAR+ official search CSV imports, issuer IR RSS/HTML/PDF documents, and Finnhub company news. |
+| Crypto & DeFi | `kraken`, `coinbase`, `binance`, `defillama` | Public venue OHLC candles, recent trades, tickers, bounded order-book snapshots, chain TVL, stablecoin series, and protocol fees/revenue (no exchange order routing or private accounts). See [CRYPTO_MARKET_DATA.md](CRYPTO_MARKET_DATA.md). |
+| News, filings feeds, software & social | `gdelt`, `news_rss`, `guardian`, `issuer_rss`, `bluesky`, `github`, `npm`, `indeed_hiring_lab`, `product_reviews`, `google_trends` | GDELT DOC discovery, bounded RSS/Atom (`news_rss`, `issuer_rss`), Guardian API ([NEWS_DATA.md](NEWS_DATA.md)), Bluesky AppView public search, GitHub releases/metadata/commits/issues/PRs ([PUBLIC_ACTIVITY_DATA.md](PUBLIC_ACTIVITY_DATA.md)), npm downloads, Indeed Hiring Lab CSVs, and typed user-file imports for Google Trends and product reviews. |
+| Public records, trade & procurement | `clinicaltrials`, `openfda`, `federal_register`, `usaspending`, `canadabuys`, `uspto`, `ofac_sdn`, `usda_fas`, `un_comtrade` | ClinicalTrials v2, openFDA labels/adverse/enforcement records ([PUBLIC_ACTIVITY_DATA.md](PUBLIC_ACTIVITY_DATA.md)), Federal Register, USAspending, CanadaBuys tenders, USPTO ODP metadata, OFAC SDN lists, USDA FAS agricultural supply/trade ([AGRICULTURAL_TRADE.md](AGRICULTURAL_TRADE.md)), and UN Comtrade ([GLOBAL_TRADE.md](GLOBAL_TRADE.md)). |
+| Weather, climate & environment | `noaa`, `usgs_earthquakes`, `usgs_water`, `nasa_eonet`, `noaa_ndbc`, `noaa_nhc`, `nws_alerts`, `nasa_firms`, `open_meteo`, `openaq`, `noaa_space_weather`, `safecast`, `gdacs`, `celestrak`, `cisa_kev`, `reliefweb` | NOAA CDO GHCND stations, seismic/hydrological/storm/wildfire feeds, Open-Meteo, OpenAQ, space weather, radiation/disaster alerts, CelesTrak orbital catalogs, CISA KEV advisories, and ReliefWeb reports. See [ENVIRONMENTAL_DATA.md](ENVIRONMENTAL_DATA.md) and [PUBLIC_CONTEXT_DATA.md](PUBLIC_CONTEXT_DATA.md). |
+| Satellite, geospatial & public infrastructure | `copernicus`, `landsat`, `nasa_earthdata`, `planetary_computer`, `nasa_cmr`, `openstreetmap`, `municipal_open_data`, `public_arcgis`, `public_file` | Public STAC/CMR scene discovery and bounded approved imagery/band retrieval ([SATELLITE_DATA.md](SATELLITE_DATA.md), [RASTER_FEATURES.md](RASTER_FEATURES.md)), OpenStreetMap infrastructure, municipal CKAN/Socrata portals, public ArcGIS queries ([ARCGIS_DATA.md](ARCGIS_DATA.md)), and exact public-file downloads ([PUBLIC_FILES.md](PUBLIC_FILES.md)). |
+| Roadways & regional traffic | `tfl`, `ontario_511`, `us_wzdx`, `caltrans`, `iowa_511`, `wsdot`, `wisconsin_511`, `new_york_511`, `oregon_tripcheck`, `austin_traffic`, `alaska_511`, `arizona_511`, `idaho_511`, `nevada_511`, `connecticut_roads`, `georgia_511`, `louisiana_511`, `utah_traffic`, `colorado_traffic`, `penndot_traffic`, `minnesota_511`, `us_road_activity` | TfL and Ontario 511 events/cameras, US WZDx work zones, 12-district Caltrans cameras/closures plus 4 published travel-time feeds ([CALIFORNIA_TRAFFIC.md](CALIFORNIA_TRAFFIC.md)), New York 511, and optional keyed/keyless state feeds managed in [TRAFFIC_SETUP.md](TRAFFIC_SETUP.md) (50 states + DC coverage matrix marks missing/keyed scopes; no nationwide live camera coverage is implied). |
+| Aviation & maritime shipping | `adsb_lol`, `opensky`, `faa_nas_status`, `aviation_weather`, `bts_transportation`, `marine_cadastre`, `global_fishing_watch`, `imf_portwatch`, `barentswatch_ais` | Public aircraft state vectors, US NAS airport status, METAR/TAF weather, BTS transport series ([FLIGHT_DATA.md](FLIGHT_DATA.md)), bounded NOAA AccessAIS CSV import, Global Fishing Watch v5.0 grids/events (CC BY-NC 4.0 noncommercial), IMF PortWatch worldwide port/chokepoint series, and Norwegian BarentsWatch AIS ([GLOBAL_SHIPPING.md](GLOBAL_SHIPPING.md)). |
+| Discovery aggregators & custom REST | `crucix_live`, `world_monitor`, `osiris_ai`, `custom_rest` | Public snapshot/bootstrap selectors for Crucix, World Monitor (127 verified public groups), and Osiris AI ([INTELLIGENCE_DATA_SOURCES.md](INTELLIGENCE_DATA_SOURCES.md)), plus user-configured authenticated HTTPS JSON endpoints (`custom_rest`). |
 
-## Implemented endpoint scope
+Use each entry's `sample_params` as a syntax starting point rather than a guarantee of provider entitlement or current availability, and adjust symbols, dates, and dataset identifiers for your research question. Most endpoints honor a `limit` bound, World Bank exposes `page`, and ClinicalTrials exposes `page_token`; bounded single-page adapters report when additional pages exist instead of silently crawling full history.
 
-| Area | Source IDs | Implemented scope |
-|---|---|---|
-| Official macro | `bank_of_canada`, `fred`, `alfred`, `world_bank` | Valet observations; FRED series observations; explicit ALFRED historical vintage bounds; World Bank indicator pages |
-| Crypto / DeFi | `kraken`, `coinbase`, `binance`, `defillama` | Public venue candles and historical chain TVL. No exchange order routing or private account endpoints |
-| Equity prices | `alpha_vantage`, `alpaca`, `tiingo`, `massive`, `twelve_data` | Daily equity bars/series. Alpaca uses IEX only. Alpha Vantage daily prices are unadjusted. Coverage/range depend on subscription |
-| Data / identifiers | `nasdaq_data_link`, `openfigi` | Bounded dataset rows and current identifier mapping; no historical security-master reconstruction |
-| Filings / news | `sec_edgar`, `finnhub` | Recent SEC submission metadata or one company-facts concept; Finnhub company-news metadata |
-| Official statistics | `bls`, `bea`, `census`, `eia`, `usda_nass`, `cftc`, `ecb` | BLS series; BEA NIPA table; Census ACS one-year state tables; EIA daily value datasets; USDA national commodity/year; CFTC disaggregated futures-only reports; ECB EXR CSV series |
-| News / software | `gdelt`, `github`, `npm`, `bluesky` | GDELT last-day article-link discovery; public GitHub releases; previous-month npm download totals; public Bluesky post search |
-| Public records | `clinicaltrials`, `openfda`, `federal_register`, `usaspending` | Trial search; drug enforcement reports; Federal Register document metadata; federal contract-award search |
-| Weather / transport | `noaa`, `tfl`, `ontario_511` | NOAA CDO GHCND station observations; TfL/Ontario road events, public camera metadata and supported still images |
-| US roads | `us_wzdx`, `caltrans`, `iowa_511`, `wsdot`, `wisconsin_511`, `new_york_511` | Official work-zone registry/selected feeds; selected state events/cameras. The coverage view enumerates50states+DC and marks missing/keyed scopes. No complete nationwide traffic/camera coverage is implied. |
-| Aviation / transport activity | `adsb_lol`, `opensky`, `faa_nas_status`, `aviation_weather`, `bts_transportation` | Public aircraft positions; US airport disruptions; worldwide selected-station METAR/TAF; national historical passenger/cargo and other transport series. See [flight-data guide](FLIGHT_DATA.md). |
+## Configurable HTTPS JSON (`custom_rest`) and transport security
 
-Use each entry's `sample_params` as a starting point. Example symbols, years and dataset identifiers are examples, not a promise of provider entitlement or current publication availability. Change them to match the source and your research question. `limit` bounds output for endpoints that support it. World Bank exposes `page`; ClinicalTrials exposes `page_token`. Some bounded first-page adapters report that more pages exist but do not automatically traverse all history.
-
-## Paid and custom APIs
-
-`custom_rest` is operational with catalog status `configurable`. It can fetch an authorized public HTTPS JSON API with bearer-token, custom-header, query-key or no authentication. It does not replace provider-specific OAuth flows, binary/raster downloads, WebSockets, proprietary SDKs or custom response interpretation.
-
-Parameters:
+`custom_rest` ships with catalog status `configurable` for fetching any user-authorized public HTTPS JSON API using bearer-token, custom-header, query-parameter, or unauthenticated requests. It does not replace provider-specific OAuth handshakes, binary or raster downloads, WebSockets, proprietary SDKs, or domain-specific schema parsers.
 
 ```json
 {
@@ -71,65 +53,32 @@ Parameters:
 }
 ```
 
-Enter the actual key in the connection's `api_key` credential field, not inside the endpoint or ordinary parameters. For `auth="bearer"`, the credential becomes an Authorization bearer token. For `auth="query"`, `auth_name` selects the provider query parameter. For `auth="none"`, no credential is sent. `records_path` selects a dotted object path leading to an object or list; custom field names are retained for later interpretation. Custom source publication semantics are not guessed.
+Store the secret key in the connection's masked `api_key` credential field rather than inside `endpoint` or ordinary parameters. Setting `auth="bearer"` sends an `Authorization` bearer header, `auth="query"` populates the query parameter named by `auth_name`, and `auth="none"` omits credentials. `records_path` traverses a dotted path to a JSON object or list while preserving custom field names without guessing publication semantics.
 
-Transport accepts HTTPS on port 443 only. Redirects and proxy forwarding are disabled. Destination addresses must be public; DNS results are validated again at connection time, and the selected numeric address is pinned while TLS verifies the original hostname. These controls prevent the generic adapter from accessing local/private services or following a redirect to them. Normal provider requests have a 20-second socket timeout, an 8 MiB response cap and a single bounded retry for a short HTTP 429 cooldown. Larger cooldowns and authentication/access errors are returned for explicit handling rather than bypassed.
+QuantLab2's generic public transport accepts HTTPS on port 443 only, disables redirects and proxy forwarding, validates that DNS results resolve exclusively to public IP addresses both before and at connection time, and pins the resolved numeric IP while verifying TLS against the original hostname. Standard provider calls enforce a 20-second socket timeout, an 8 MiB response cap, and at most one bounded retry on a short HTTP 429 cooldown; longer cooldowns and authentication failures are returned directly. The `ibkr_gateway` adapter is a narrow, explicit exception restricted to fixed loopback `127.0.0.1` GET requests over pinned TLS, with no order or account endpoints ([IBKR.md](IBKR.md)).
 
-## Live adapters, file imports and access limits
+## Access boundaries, file imports, and product modes
 
-The [source coverage audit](DATA_SOURCE_COVERAGE.md) maps the original plan to exact implemented modes. Native adapters now include bounded Yahoo/Stooq requests, issuer RSS/Atom, FINRA Public aggregates, OCC reports, Indeed Hiring Lab, STAC satellite search and permitted asset retrieval, municipal endpoints, CanadaBuys and USPTO metadata. Stooq and other providers may reject a particular automated request; a connector does not guarantee provider access. FINRA Public aggregates do not include all licensed security-level TRACE products.
+Native adapters include bounded Yahoo Finance and Stooq requests, issuer RSS/Atom, FINRA Public aggregates, OCC reports, Indeed Hiring Lab, STAC satellite discovery and approved asset downloads, municipal open-data endpoints, CanadaBuys, and USPTO metadata. Automated requests to providers such as Stooq can still be challenged or rate-limited by the upstream host, and FINRA Public aggregates do not replace licensed security-level TRACE products.
 
-SEDAR+ search results, AQR files, product/review observations, Marine Cadastre AIS, Google Trends and authorized Crucix/Osiris snapshots have explicit file-import contracts. An import contract requires the user's file and does not imply a continuously fetched feed. The research workspace also retains arbitrary supported files for user-authored processing; its isolated runtime includes image/raster and statistical libraries.
+Several sources use explicit typed file-import contracts—SEDAR+ search CSVs, AQR factor tables, user-authorized product/review exports, NOAA Marine Cadastre AccessAIS files, Google Trends chart CSVs, and authorized Crucix/Osiris exports—meaning you supply the downloaded file rather than polling an unapproved scraper. The isolated research workspace also accepts arbitrary permitted files for custom Python, SQL, C++20, text, or raster processing.
 
-World Monitor has verified anonymous fast/slow/on-demand bootstrap routes that returned 127 public groups, plus its compatible weather mode, country-risk JSON import and separate optional paid REST mode. Crucix supports an explicit public-page JSON snapshot as well as raw-sweep imports. The [intelligence-source audit](INTELLIGENCE_DATA_SOURCES.md) distinguishes these working interfaces from static request candidates. OpenSky supports anonymous current positions or a complete OAuth client pair; authenticated positions were verified separately from its approval-only Trino historical database. Global Fishing Watch has its own token and permitted API scope.
+Among the discovery aggregators, World Monitor exposes verified anonymous bootstrap routes covering 127 public groups alongside its weather mode, country-risk import, and separate optional paid REST mode; Crucix exposes a public-page JSON snapshot alongside raw-sweep imports; and Osiris exposes 24 bounded public snapshot selectors ([INTELLIGENCE_DATA_SOURCES.md](INTELLIGENCE_DATA_SOURCES.md)). OpenSky supports anonymous current state vectors or an OAuth client pair, separate from its approval-gated Trino historical database. Global Fishing Watch requires a registered token and remains governed by its noncommercial CC BY-NC 4.0 license.
 
-Additional tools provide [public ArcGIS discovery and queries](ARCGIS_DATA.md),
-[exact public-file retrieval](PUBLIC_FILES.md), [calibrated satellite AOIs and
-science catalogs](SATELLITE_DATA.md), [world news](NEWS_DATA.md),
-[agricultural trade](AGRICULTURAL_TRADE.md) and [UN Comtrade](GLOBAL_TRADE.md).
-[Document extraction](DOCUMENT_DATA.md) connects retained filings, issuer
-documents and PDF pages to [built-in numeric/text features](TEXT_FEATURES.md).
-These data paths have stated bounds; they do not imply that every remote dataset
-or provider product has been validated.
+Expanded product modes on existing adapters—including [earnings calendars](EARNINGS_CALENDAR.md), [openFDA and GitHub activity](PUBLIC_ACTIVITY_DATA.md), [crypto market/DeFi depth and trades](CRYPTO_MARKET_DATA.md), [retained filing/PDF extraction](DOCUMENT_DATA.md), [text features](TEXT_FEATURES.md), and [satellite raster summaries and NDVI](RASTER_FEATURES.md)—extend existing catalog IDs rather than inflating provider counts under new names.
 
-Existing providers also expose their declared
-[earnings-calendar](EARNINGS_CALENDAR.md), [FDA/repository](PUBLIC_ACTIVITY_DATA.md)
-and [crypto market/DeFi](CRYPTO_MARKET_DATA.md) modes. Built-in
-[raster summaries and NDVI](RASTER_FEATURES.md) operate on retained numeric
-satellite bands. These additions are product modes and research tools, not extra
-providers counted under new names.
-
-Paid or account-controlled providers such as Reddit, X, Planet, Maxar, Airbus,
-Placer.ai, Consumer Edge and Similarweb are named in the original plan. Their
-accounts and product entitlements are not bundled subscriptions, and their
-provider-specific adapters are not implemented. Permitted user files and the
-separate configurable REST tool remain available within their stated formats.
-EarningsCalendar.net access has not been established. Website pages, catalog
-entries and saved credentials alone are not evidence of a successful request.
-
-Named providers with no executable adapter are now excluded from working Sources
-and setup counts. They remain explicit unmet requirements in the
-[implementation audit](SOURCE_IMPLEMENTATION_AUDIT.md). This does not exclude a
-subject area: working broad news feeds, typed imports and user-configured REST
-sources remain available.
-
-Additional working data contracts cover [environmental observations](ENVIRONMENTAL_DATA.md),
-[direct public context](PUBLIC_CONTEXT_DATA.md), [agricultural supply and trade](AGRICULTURAL_TRADE.md),
-[global trade](GLOBAL_TRADE.md), [news and article text](NEWS_DATA.md), and the
-direct upstream examples in the [intelligence-source audit](INTELLIGENCE_DATA_SOURCES.md).
+Paid or account-gated platforms named in the original architecture plan—Reddit, X, Planet, Maxar, Airbus, Placer.ai, Consumer Edge, Similarweb, and EarningsCalendar.net—are not bundled subscriptions and have no native adapters. Permitted user files and `custom_rest` remain available within their documented contracts, while those unmet provider requirements remain listed in [SOURCE_IMPLEMENTATION_AUDIT.md](SOURCE_IMPLEMENTATION_AUDIT.md).
 
 ## Point-in-time integrity
 
-Every normalized record receives `event_time`, `available_at`, `retrieved_at` and `source_id`. Unknown values remain null. Observation periods, award start dates, COT positioning dates and release dates with only day precision are not converted into fabricated intraday publication timestamps. FRED vintage intervals and SEC filing/amendment fields are retained. SEC acceptance timestamps and explicit provider article-publication timestamps are retained where provided.
+Every normalized observation carries `event_time`, `available_at`, `retrieved_at`, and `source_id`, leaving unknown fields null instead of inventing intraday clocks from calendar dates, award start dates, COT dates, or filing days. FRED/ALFRED vintage intervals, SEC filing and amendment metadata, SEC acceptance timestamps, and explicit provider article-publication timestamps are preserved whenever the upstream payload supplies them.
 
-Kraken's currently forming final candle is excluded. Binance candles whose close timestamp is still in the future are excluded. Coinbase results are sorted chronologically. Other price sources may return current or revised observations; review their supplied timestamps and warnings before backtesting. Generic data access does not itself solve corporate actions, delistings, exchange calendars, survivorship bias or historical revisions.
+To prevent lookahead on live crypto feeds, Kraken's still-forming final candle and Binance candles with future close timestamps are excluded, and Coinbase bars are sorted chronologically. Other feeds may deliver current or retroactively revised values, so review each receipt's timestamps and warnings before running a backtest; raw data ingestion does not automatically resolve corporate actions, delistings, exchange calendars, survivorship bias, or historical revisions (see [DATA_INTEGRITY.md](DATA_INTEGRITY.md)).
 
-The adapter returns `raw` as the original decoded UTF-8 response text, with credential values redacted if echoed, plus redacted request metadata and normalized records. The host stores and hashes these receipts. Retaining the downloaded snapshot preserves what this installation received; it does not retrospectively reconstruct what every historical researcher could have known.
+Every adapter returns `raw` containing the original decoded UTF-8 response body (with any echoed secret redacted), redacted request metadata, and normalized records. The host hashes and stores these receipts locally; preserving what your workstation downloaded creates an auditable receipt trail, not retroactive proof of what was historically public.
 
-## Validation evidence
+## Historical validation baseline and references
 
-`python -m unittest discover -s tests -p test_connectors.py -v` passes 12 tests. The fixtures exercise all 35 implemented parsers, schema rejection, required credentials, free optional-key metadata, credential redaction, exact response-text preservation, explicit vintages, SEC acceptance times, unfinished-candle filtering, invalid parameters, custom record selection, and private-address/DNS-rebinding rejection. These are offline deterministic tests; some fixtures deliberately exercise empty valid responses rather than exhaustive provider-schema coverage.
+Early milestones validated the initial 70-source / 35-parser core and the v0.3 75-entry catalog before the working inventory expanded to the current 140 entries. The baseline offline suite (`python -m unittest discover -s tests -p test_connectors.py -v`) verifies core parsers, schema rejection, credential requirements and redaction, raw response preservation, ALFRED vintages, SEC acceptance times, unfinished-candle filtering, custom JSON path extraction, and private-IP/DNS-rebinding defenses using deterministic fixtures. Dated live-check observations across 90 providers—including user-configured FRED, ALFRED, Census, BEA, and SEC queries—are recorded in [LIVE_VALIDATION.md](LIVE_VALIDATION.md), while additional per-adapter live receipts reside under `docs/evidence/`. End-to-end verification of any keyed endpoint always requires your own configured credentials, entitlements, and ongoing operational checks against provider quotas and schema changes.
 
-During this build, integrated host validation successfully fetched live Kraken public OHLC data. Separate sandbox attempts against Bank of Canada, Kraken and World Bank initially failed because network access was unavailable; the subsequent approval request was interrupted before yielding a result. No other adapter is represented here as live-verified. Provider-key endpoints need your own configured credentials and entitlements for end-to-end verification. Real provider availability, quota behavior, complete pagination, revisions and licensed usage need ongoing operational checks.
-
-Official references reviewed for endpoint and availability semantics include [Bank of Canada Valet](https://www.bankofcanada.ca/valet/docs), [FRED series observations](https://fred.stlouisfed.org/docs/api/fred/series_observations.html), [FRED/ALFRED real-time periods](https://fred.stlouisfed.org/docs/api/fred/realtime_period.html), [SEC EDGAR APIs](https://www.sec.gov/search-filings/edgar-application-programming-interfaces), [World Bank V2](https://datahelpdesk.worldbank.org/knowledgebase/articles/889392), [Kraken historical limitations](https://support.kraken.com/articles/360047124832-downloadable-historical-ohlcvt-open-high-low-close-volume-trades-data), [openFDA authentication](https://open.fda.gov/apis/authentication/) and [USAspending endpoint documentation](https://api.usaspending.gov/docs/endpoints).
+Official provider specifications reviewed for endpoint and availability semantics include [Bank of Canada Valet](https://www.bankofcanada.ca/valet/docs), [FRED series observations](https://fred.stlouisfed.org/docs/api/fred/series_observations.html), [FRED/ALFRED real-time periods](https://fred.stlouisfed.org/docs/api/fred/realtime_period.html), [SEC EDGAR APIs](https://www.sec.gov/search-filings/edgar-application-programming-interfaces), [World Bank V2](https://datahelpdesk.worldbank.org/knowledgebase/articles/889392), [Kraken historical limitations](https://support.kraken.com/articles/360047124832-downloadable-historical-ohlcvt-open-high-low-close-volume-trades-data), [openFDA authentication](https://open.fda.gov/apis/authentication/), and [USAspending endpoint documentation](https://api.usaspending.gov/docs/endpoints).

@@ -1,140 +1,82 @@
-# Ledger FX P&L attribution
+# Ledger FX P&L Attribution
 
-QuantLab2 0.11 adds `fx_ledger_attribution`, an additive reporting-currency wealth
-bridge across committed paper-account revisions. It supports trades, external
-flows, fees, dividends, interest, splits and valuation marks. Existing
-`fx_attribution` remains the narrower fixed-holding calculation; select the method
-explicitly in **Currencies**.
+The `fx_ledger_attribution` method (executed in the native C++20 engine, `quantlab-core.exe`) computes an additive reporting-currency wealth bridge across committed paper-account revisions, covering trades, external cash flows, fees, dividends, interest, splits, and valuation marks. The narrower fixed-holding calculation remains available as `fx_attribution`; select the desired mode explicitly in the **Currencies** workspace.
 
-Each paper account keeps its own currency and ledger. CAD is the reporting
-default; USD, EUR, GBP, JPY, CHF, AUD and NZD are also supported. This workflow
-reads frozen records. It creates no cash conversion, FX hedge, order, funding
-instruction or broker operation, and calculates no reporting-currency
-time-weighted return.
+Every paper account keeps its own base currency and ledger, with CAD as the default reporting currency and full support for USD, EUR, GBP, JPY, CHF, AUD, and NZD. Ledger FX attribution reads frozen receipts only—it performs no cash conversion, FX hedging, trade execution, funding transfer, or broker routing, and it does not compute reporting-currency time-weighted returns (TWR).
 
-## Dashboard
+## Dashboard Workflow
 
-1. Open **Currencies**, expand **FX P&L bridge and attribution**, and choose
-   **Ledger P&L bridge**. Select one starting and ending committed receipt for
-   each account. The selector uses retained committed valuation history;
-   receipt IDs may also be entered directly. Previews and unchanged/no-op
-   requests are not valid checkpoints.
-2. Choose the reporting currency and report knowledge cutoff in the controls
-   above. The cutoff governs when the report's source and paper receipts were
-   available. This is retrospective current-vintage reporting, not an assertion
-   that later-downloaded FX was known at every original event.
-3. Use the latest eligible saved FX pool or select one shared snapshot pool for
-   all checkpoints. There are no separate endpoint FX dates in ledger mode:
-   the host walks every committed revision and chooses the observed date for
-   each checkpoint automatically.
-4. Review maximum FX/account age and checkpoint FX lag. The shared dashboard
-   age controls remain explicit; historical intervals may require wider limits.
-   **Maximum checkpoint FX lag** is separate and defaults to seven calendar days.
-5. **Calculate attribution** shows the wealth bridge, signed local categories,
-   account totals and committed checkpoints. Checkpoint rows retain the original
-   valuation timestamp, actual observed FX date, lag and later-availability flag.
-   Event components and complete source/receipt details remain collapsed.
-6. **Verify archived replay** checks the frozen source and ledger lineage and
-   archived numerical calculation. It does not substitute today's quotes or book.
+1. Open **Currencies**, expand **FX P&L bridge and attribution**, and choose **Ledger P&L bridge**. For each included account, select a starting and ending committed receipt from retained valuation history (or enter receipt IDs directly). Uncommitted previews and unchanged no-op requests are not valid checkpoints.
+2. Select the reporting currency and report knowledge cutoff in the top controls. That cutoff governs when both FX snapshots and paper receipts were known to the workspace—this is retrospective current-vintage reporting rather than a claim that later-downloaded FX series were available when each historical event occurred.
+3. Choose either the latest eligible saved FX pool or a single explicit snapshot pool shared across all checkpoints. Unlike fixed-holding mode, ledger mode exposes no manual endpoint FX dates: the host walks every committed revision and automatically binds the eligible observed FX date for each checkpoint.
+4. Review the age and lag limits. The shared dashboard maximum FX and account age controls apply to the whole report interval (historical ranges often need wider limits), while **Maximum checkpoint FX lag** is controlled separately and defaults to seven calendar days.
+5. Click **Calculate attribution** to inspect the reporting-currency wealth bridge, signed local P&L categories, per-account totals, and committed checkpoints. Each checkpoint row displays its valuation timestamp, observed FX date, lag, and later-availability flag, while granular event components and full source receipts stay collapsed until expanded.
+6. Click **Verify archived replay** to re-verify frozen FX snapshots, paper ledger lineage, and the archived C++20 calculation without substituting newer quotes or later book states.
 
-Choose **Fixed-holding attribution** to retain the 0.9 endpoint-date workflow.
-That method still rejects intervening trades, funding, income, fees and splits;
-it has not silently acquired ledger-event semantics.
+To run the endpoint-only fixed-holding workflow instead, choose **Fixed-holding attribution**. That contract continues to reject any intervening trades, funding flows, income, fees, or splits rather than adopting ledger-event semantics.
 
-## Wealth bridge and ordering
+## Wealth Bridge and Discrete Ordering
 
-The reporting-currency identity is:
+In reporting currency, the wealth bridge satisfies the exact accounting identity:
 
-`end equity = start equity + converted external flows + local P&L + FX P&L + interaction P&L`
+```text
+end equity = start equity + converted external flows + local P&L + FX P&L + interaction P&L
+```
 
-`total P&L = local P&L + FX P&L + interaction P&L`; gross value change is simply
-ending equity minus starting equity. Deposits and withdrawals are converted at
-the owning checkpoint's rate and excluded from P&L.
+Total P&L equals `local P&L + FX P&L + interaction P&L`, while gross wealth change is `end equity - start equity`. External deposits and withdrawals translate at their owning checkpoint's FX rate and are excluded from P&L.
 
-For each ordered native event, let E0/E1 be the local-currency equity before/after,
-C the signed external flow, and F0/F1 the preceding/new reporting cross rate.
-Local change excluding funding is L = E1 - E0 - C. The exact bridge is:
+For each ordered native event, let `E0` and `E1` denote local-currency equity before and after the event, `C` the signed external flow, and `F0` and `F1` the preceding and updated reporting cross rates. Defining local economic change excluding funding as `L = E1 - E0 - C`, the exact discrete decomposition is:
 
-`E1*F1 - E0*F0 = L*F0 + E0*(F1-F0) + L*(F1-F0) + C*F1`
+```text
+E1*F1 - E0*F0 = L*F0 + E0*(F1 - F0) + L*(F1 - F0) + C*F1
+```
 
-These terms are local P&L, FX P&L, interaction and converted funding. The new
-checkpoint FX rate applies at its stage's first retained event, or at the
-valuation boundary if the stage adds no event. Subsequent events in that stage
-keep that rate. This is a defined discrete ordering; it does not infer an
-intraday FX path or claim a unique economic attribution.
+The four terms correspond to local P&L, FX P&L, interaction P&L, and converted external funding. A checkpoint's new FX rate takes effect at the first retained event of that stage—or at the valuation boundary if the stage introduces no ledger event—and persists through any remaining events in that stage. This is an explicit discrete ordering convention rather than an inferred intraday FX trajectory or a claim to a uniquely canonical economic decomposition.
 
-Native shadow replay inserts valuation boundary marks so that a receipt's final
-marks are represented even when they were not separate original ledger events.
-The original paper receipts remain unchanged. Shadow endpoints must reproduce
-the original account's native cash, holdings and equity.
+During replay, the native engine inserts synthetic valuation boundary marks so that each committed receipt's final marks are captured even when they were not recorded as standalone ledger events. Original paper receipts remain untouched, and the shadow replay must reproduce each committed endpoint's exact native cash, holdings, and equity.
 
-## Signed local categories
+## Signed Local P&L Categories
 
-The following reporting-currency components partition **local P&L** at the
-preceding cross rate. FX and interaction remain separate:
+Local P&L (translated at the preceding cross rate `F0`) partitions cleanly into seven signed reporting-currency components while FX and interaction remain separate:
 
 | Component | Meaning |
 |---|---|
-| `price_pnl` | Mark and valuation changes |
-| `execution_pnl` | Fill-versus-mark wealth effects with fill fees separated; includes declared slippage effects |
+| `price_pnl` | Mark and valuation price changes |
+| `execution_pnl` | Fill-versus-mark wealth impact (excluding fill fees, including declared slippage) |
 | `fee_pnl` | Signed fill commissions and explicit account fees |
 | `dividend_pnl` | Declared total cash dividends |
-| `interest_pnl` | Declared cash interest, including negative interest when permitted by the paper ledger |
-| `split_roundoff_pnl` | Bounded floating roundoff from mechanical splits, not economic profit |
-| `flow_roundoff_pnl` | Bounded floating cancellation residue from external flows, not a funding return or price profit |
+| `interest_pnl` | Declared cash interest, including negative interest where allowed by the paper ledger |
+| `split_roundoff_pnl` | Bounded floating-point roundoff from mechanical splits (not economic profit) |
+| `flow_roundoff_pnl` | Bounded floating-point cancellation residue from external flows (not funding return or price profit) |
 
-A split preserves aggregate local equity within the native paper tolerance.
-Funding creates no local economic P&L. Roundoff categories make those numerical
-residues explicit instead of assigning them economic meaning. Components by
-original event type and synthetic boundary marks are available in the details.
+Splits preserve aggregate local equity within native paper tolerances and external funding generates zero local economic P&L; isolating `split_roundoff_pnl` and `flow_roundoff_pnl` keeps floating-point residues transparent rather than absorbing them into economic categories. Per-event-type breakdowns and synthetic boundary marks are included in the expandable details.
 
-## FX observations and clocks
+## FX Observations and Clocks
 
-The same seven free Bank of Canada indicative daily average series provide a
-CAD pivot: `FXUSDCAD`, `FXEURCAD`, `FXGBPCAD`, `FXJPYCAD`, `FXCHFCAD`, `FXAUDCAD`
-and `FXNZDCAD`. No new API key or paid data is required. The existing no-key
-connection must still have permitted research, storage and display configured
-before the explicit FX refresh action fetches data.
+Cross rates are built via a CAD pivot from seven free Bank of Canada indicative daily average series—`FXUSDCAD`, `FXEURCAD`, `FXGBPCAD`, `FXJPYCAD`, `FXCHFCAD`, `FXAUDCAD`, and `FXNZDCAD`. No API key or paid feed is required, though the `bank_of_canada` connection must have permitted research, storage, and display usage configured before running an explicit FX refresh.
 
-At each checkpoint the selector uses the latest **common observed date on or
-before its UTC valuation day** across required account/reporting currencies.
-A weekend/holiday may use a retained earlier observation only within the explicit
-lag. The report records that actual date; it does not invent a missing daily rate,
-interpolate a rate or select a later observation for an earlier checkpoint.
+At each checkpoint, the selector binds the latest **common observed date on or before that checkpoint's UTC valuation day** across all required account and reporting currencies. Weekends and holidays may roll back to an earlier retained observation only within `max_fx_lag_days`; the actual observed date is recorded explicitly, and missing daily rates are never invented, interpolated, or backfilled from later dates.
 
-`max_fx_lag_days` bounds checkpoint UTC date minus observed FX date.
-`max_age_days` bounds each selected FX observation's age at the common report
-cutoff. The host ledger default for the latter is 3,660 days; the dashboard's
-shared age fields are sent explicitly. `max_account_age_days` defaults to seven
-and checks **every** checkpoint valuation and held mark against that report
-cutoff, including intermediate committed revisions. Historical ranges can
-therefore need wider report-age limits as well as an appropriate checkpoint lag.
+Three distinct time controls govern eligibility:
 
-Source snapshot/row availability and paper receipt creation must be visible by
-the report cutoff. A source received after an original checkpoint may be used
-for this retrospective report and is flagged. Original historical publication
-vintages are not reconstructed. Indicative daily averages are not executable
-bid/ask quotes or evidence of realizable FX conversion.
+- `max_fx_lag_days` bounds `checkpoint UTC date - observed FX date` (default `7` days).
+- `max_age_days` bounds each selected FX observation's age relative to the common report cutoff (the host default for ledger attribution is `3,660` days; the dashboard passes its shared age field explicitly).
+- `max_account_age_days` defaults to `7` days and checks **every** checkpoint valuation and held mark—including intermediate committed revisions—against the report cutoff. Multi-month or multi-year historical intervals therefore require widening report-age limits alongside choosing an appropriate checkpoint FX lag.
 
-As context, the [CFA Institute August 2025 currency-conversion discussion](https://www.gipsstandards.org/wp-content/uploads/2025/08/august2025.pdf)
-describes translating valuations and external cash flows at their respective
-dates as one approach; it does not prescribe a unique conversion method.
-QuantLab2's bounded daily-observation money bridge does not claim GIPS compliance
-or calculate composite performance returns.
+Both source snapshots and paper receipts must exist on or before the report cutoff. When an FX snapshot fetched after a historical checkpoint is used in a retrospective report, the checkpoint is explicitly flagged as later-available rather than reconstructing original publication vintages. Bank of Canada daily averages are indicative reference rates, not executable bid/ask quotes or evidence of realizable FX liquidity.
 
-## Terminal and SDK
+For conceptual context, the [CFA Institute August 2025 currency-conversion discussion](https://www.gipsstandards.org/wp-content/uploads/2025/08/august2025.pdf) describes translating valuations and external cash flows at their respective dates as one recognized practice without mandating a single convention. QuantLab2's daily-observation wealth bridge makes no claim of GIPS compliance and does not compute composite performance returns.
 
-Inspect saved inputs and refresh the free series only when intended:
+## Terminal, SDK, and API Usage
+
+Inspect retained FX inputs and refresh the free BoC series explicitly when desired:
 
 ```powershell
 python -m quantlab fx
 python -m quantlab fx-refresh --limit 60
 ```
 
-Save the following as `ledger-fx-report.json`, replacing the paired committed
-receipt IDs. The example allows an explicitly chosen one-year report lookback
-but retains a seven-day observation lag. Those limits are example research
-controls; choose them for the actual retained interval and evidence.
+Save the following request as `ledger-fx-report.json` with your paired committed receipt IDs (the 366-day report lookback and 7-day FX lag below are illustrative research controls—adjust them to match your actual history):
 
 ```json
 {
@@ -150,15 +92,14 @@ controls; choose them for the actual retained interval and evidence.
 }
 ```
 
+Execute and verify archived replay from the CLI:
+
 ```powershell
 python -m quantlab fx --file ledger-fx-report.json
 python -m quantlab fx-replay EXPERIMENT_ID
 ```
 
-Omitting `as_of` freezes the report cutoff at run time. Exact snapshot mode
-replaces `latest_saved` with one `dataset_ids` array shared by every checkpoint.
-`start_dataset_ids`, `end_dataset_ids` and selected endpoint FX dates belong to
-the fixed-holding method and are not ledger controls.
+Omitting `as_of` freezes the report knowledge cutoff at execution time. To pin exact snapshots across every checkpoint, replace `latest_saved` with a single shared `dataset_ids` list (`start_dataset_ids`, `end_dataset_ids`, and endpoint FX dates apply only to `fx_attribution`).
 
 ```python
 from quantlab.sdk import LocalClient
@@ -173,31 +114,14 @@ report = client.fx("run", method="fx_ledger_attribution",
 verification = client.fx("replay", id=report["id"])
 ```
 
-`APIClient.fx` uses the same authenticated `GET/POST /api/fx` service. Generic
-research runs and pipeline steps use `fx_selection`; prepared native parameters
-cannot be overridden in a source-bound ledger report.
+`APIClient.fx` exposes the same payload over authenticated `GET/POST /api/fx`, and generic research runs or pipeline steps can bind snapshots via `fx_selection` (prepared native parameters cannot be overridden on a source-bound ledger report).
 
-## Retained lineage and scope
+## Retained Lineage and Scope Limits
 
-The host verifies the complete committed revision path, exact native event
-prefixes, hash-chained valuation history, paper receipt identities and original
-source records. Missing, reversed, duplicated, changed or unavailable checkpoints
-reject. Frozen FX dates, selected raw rows, rate maps, availability flags,
-workflow dependencies, native contract and engine remain bound to the report.
+Before running C++20 attribution, the host verifies the complete committed revision chain, exact native event prefixes, hash-chained valuation history, paper receipt identities, and raw FX source records. Missing, reversed, duplicated, altered, or out-of-cutoff checkpoints fail closed. Every report permanently binds its selected FX dates, raw rows, cross-rate maps, later-availability flags, workflow dependencies, native contract, and engine metadata.
 
-Supported limits are 20 accounts, 500 total committed stages after the selected
-starts and 20,000 total shadow events, including inserted valuation boundary
-marks and the retained event prefixes needed for native replay. Every paper
-account still has one currency. Empty start/end intervals produce zero interval
-P&L rather than fabricating trades or flows.
+Hard native limits are 20 accounts, 500 total committed stages after the selected starting checkpoints, and 20,000 total shadow events (combining inserted valuation boundary marks and retained event prefixes needed for shadow replay). Each paper account remains single-currency, and identical start/end checkpoints yield zero interval P&L without inventing trades or flows.
 
-This closes the defined transaction-aware FX **money P&L bridge** for existing
-cash/share ledgers. It does not implement reporting-currency TWR, benchmark or
-regulatory attribution, intraday FX execution, FX swaps/basis, collateral, XVA,
-multi-currency trade settlement or broker routing. Free full CAD/AUD/NZD OIS
-coverage and current SARON coverage remain open at their documented boundaries.
-Accepted historical security limits and deferred iOS delivery remain unchanged.
+This completes the defined transaction-aware FX **money P&L bridge** for QuantLab2's cash/share paper ledgers. Reporting-currency TWR, benchmark or regulatory attribution, intraday FX execution, FX swaps and cross-currency basis, collateral, XVA, multi-currency trade settlement, and broker routing remain out of scope. In the adjacent rates domain, full free AUD/NZD OIS coverage and current exact SARON fixing history remain documented limitations (while CAD uses the connected personal-use Atlantis model curve and historical SARON omissions are supplied separately via `six_saron_corrections`; see [RATES_DATA_REPAIR.md](RATES_DATA_REPAIR.md)), and the accepted historical-security limits and deferred iOS delivery remain unchanged.
 
-[Ledger validation and actual-source evidence](FX_LEDGER_VALIDATION.md),
-[FX reporting](FX_PORTFOLIOS.md), [paper accounts](PAPER_PORTFOLIOS.md),
-[current validation](VALIDATION.md), [remaining scope](OPEN_GAPS.md).
+See [ledger validation and actual-source evidence](FX_LEDGER_VALIDATION.md), [FX portfolio consolidation](FX_PORTFOLIOS.md), [paper accounts](PAPER_PORTFOLIOS.md), [current validation](VALIDATION.md), and [remaining scope](OPEN_GAPS.md).

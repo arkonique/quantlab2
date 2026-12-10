@@ -1,8 +1,6 @@
 # Volatility-surface validation
 
-The native C++ evaluators and native HiGHS calibration have separate mathematical,
-numerical, quote-fit and interface checks. Fixed selection and price gates were
-declared before the final public-chain snapshots were fetched.
+Volatility-surface validation separates mathematical checks, independent numerical reference sweeps, empirical bid/ask quote fits, and replay verification across the native C++20 evaluators (`ssvi_surface`, `ssvi_calibrate`, and `convex_surface` in `quantlab-core.exe`) and the pinned HiGHS linear-programming calibrator (`convex_calibrate` via the `scipy-highs` solver adapter). All quote-selection rules and acceptance gates were fixed before the final public option-chain snapshots were fetched.
 
 ## Independent numerical evidence
 
@@ -24,23 +22,10 @@ declared before the final public-chain snapshots were fetched.
 | BTC | `convex_calibrate` | `expiry_holdout` | False | 0.023156 | 0.288256 | 2.750387 | True |
 | BTC | `convex_calibrate` | `observed_expiries` | True | 0.021472 | 0.342917 | n/a | True |
 
-RMSE is measured in half-spreads. Default gates are RMSE <= 1 and at least 80%
-inside bid/ask, separately for training and supplied holdout classes. Solver
-convergence, strict model constraints and archived replay are additional checks.
+All RMSE values above are measured in half-spread units. Default acceptance requires half-spread RMSE `<= 1.0` and at least `80%` of quotes priced inside their bid/ask spread, evaluated independently across training and every supplied holdout scope, alongside solver convergence, strict algebraic no-arbitrage checks, and exact archived replay.
 
-`expiry_holdout` excludes complete interior expiries from fitting. Rejected
-fits remain rejected and accepted-fit binding blocks them. `observed_expiries`
-uses every selected expiry node, retaining fixed strike holdouts. Its approval
-is restricted to exact calibrated maturities; other bound queries are rejected.
-An explicit model scenario does not inherit that market approval. A passing
-mathematical certificate does not establish unseen-expiry prediction accuracy.
+Under `expiry_holdout`, complete interior expiries are removed before fitting; rejected fits stay rejected and cannot be bound for accepted downstream pricing. Under `observed_expiries`, every selected expiry node enters calibration while fixed strike holdouts remain active, so approval is restricted strictly to the exact calibrated maturities and any query at an unseen maturity is blocked from bound pricing. Supplying an explicit surface manually for a model scenario never inherits empirical market approval, and a passing global static-arbitrage certificate never establishes unseen-expiry forecasting accuracy.
 
-The convex family assumes bounded terminal support and atomic distributions.
-It reports atom masses and one-sided Greeks; smooth density at the atoms is not
-invented. SSVI supplies a smooth but more restrictive shared smile shape.
+The two families reflect a direct modeling trade-off: `convex_surface` imposes bounded terminal support with atomic distributions—reporting explicit atom masses and one-sided Greeks without inventing smooth densities—to fit observed strike smiles tightly, whereas `ssvi_surface` enforces a smooth, globally shared smile shape that can legitimately reject tight market quote bands.
 
-These are received current BTC/ETH inverse-option snapshots from one venue.
-Index/forward discounting follows that venue's convention. This does not prove
-historical, equity-option, cross-venue or execution coverage. See
-[sanitized market evidence](evidence/surface-market.json),
-[SSVI contracts](SURFACES.md) and [convex surfaces](CONVEX_SURFACES.md).
+These results come from received live BTC and ETH inverse-option snapshots from a single venue (Deribit), using that venue's index/forward discounting convention. They do not establish historical coverage, equity-option calibration accuracy, cross-venue consistency, or live execution liquidity. See the [sanitized market evidence](evidence/surface-market.json), [SSVI contracts](SURFACES.md), and [convex surface contracts](CONVEX_SURFACES.md).

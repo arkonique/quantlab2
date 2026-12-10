@@ -1,290 +1,317 @@
 # QuantLab2 delivery targets
 
-The [current limitations manual](manuals/LIMITATIONS.md) describes what is ready
-to use now. Release sections and baseline package statuses below are historical
-scope records.
+For what is ready to use today and where hard boundaries apply, see the
+[current limitations manual](manuals/LIMITATIONS.md). Completion against the
+original specification and user-accepted exclusions is governed by the fixed
+[delivery contract](DELIVERY_CONTRACT.md); the historical release sections below
+document milestone progression rather than adding new mandatory scope.
 
-The fixed [delivery contract](DELIVERY_CONTRACT.md) defines completion against
-the original plan and accepted exclusions. The release sections below are
-historical evidence and do not add new mandatory scope.
+The original architecture plan remains the product specification, while this
+document separates delivered capabilities from deferred or out-of-scope
+enterprise gates. A passing local build establishes single-user workstation
+readiness, not institutional multi-user deployment approval. Under the December
+6, 2026 scope decision, historical security-master coverage is an accepted
+reduced capability rather than an open development gap; exact boundaries are
+recorded in [HISTORICAL_COVERAGE.md](HISTORICAL_COVERAGE.md) and current
+priorities are tracked in [OPEN_GAPS.md](OPEN_GAPS.md). Data-level integrity and
+unsupported-coverage gates remain enforced across all releases.
 
-The supplied architecture is the product specification. This document separates
-implemented acceptance targets from later capabilities. A successful local build
-does not establish readiness for institutional deployment.
+## Current platform target: QuantLab2 v2.11.1
 
-Current scope decision, December 6, 2026: historical security/universe data is
-an accepted reduced capability and has been removed from the open development
-gaps. [Exact history limits](HISTORICAL_COVERAGE.md) and
-[next open gap](OPEN_GAPS.md) define the current priorities. Data-level integrity
-and unsupported-coverage checks remain active.
+QuantLab2 v2.11.1 targets a self-contained, local single-user Windows research
+workstation spanning desktop GUI, terminal CLI, background alerting, and Python
+SDK over a shared immutable state store:
 
-## Release 0.1: local research workbench
+- **Native C++20 compute engine (`quantlab-core.exe`)**: Executes quantitative,
+  statistical, technical-analysis, machine-learning, computer-vision, and text
+  workloads using **Eigen 3.4**, **Boost.Math 1.87**, **TA-Lib 0.6.4**,
+  **OpenCV 4.12 C++**, **LightGBM 4.7**, and **ONNX Runtime 1.32**, with OpenMP
+  parallelism and DirectCompute GPU shaders. Only `cvar_optimize` and
+  `convex_calibrate` invoke pinned native HiGHS through the solver adapter.
+- **Visual Research canvas**: Node-based research workspace supporting up to
+  **100 nodes**, **500 edges**, and **4 MiB** finite JSON with strict color-coded
+  typed ports (`Table`, `Series`, `OHLCV`, `Float`, `Int`, `Bool`, `Text`,
+  `Array`, `Image`, `Model`, `Plot`, `Signal`, `Object`), Interactive Display
+  nodes, Typed Data/Variable nodes, and in-node sliders wired directly to typed
+  parameter ports.
+- **Listeners studio (`quantlab-listener.exe`)**: Evaluates scheduled node graphs
+  for two dedicated notification types—**Metric Notification** (value/range
+  thresholds) and **Signal Notification** (`Bullish` / `Bearish` / `Hold`)—and
+  dispatches alerts via native C++20 WinRT Windows Toast notifications
+  (`QuantLab2.Desktop`, never PowerShell), with optional Windows sign-in startup
+  configurable during installation or in Setup/Listeners.
+- **Shipped registry, studies, and documentation**: **60 quantitative methods**,
+  **140 catalog source entries**, **116 CLI commands**, **8 bundled real-data
+  case studies** (5 supported out of sample, 3 not), and **7 PDF manuals**.
+- **Boundaries retained**: Read-only broker integrations with no order routing,
+  deferred iOS delivery, single-user Windows deployment without external
+  multi-tenant infrastructure, and explicit acceptance of documented free-data
+  and historical coverage limits.
 
-- Compile the numerical engine as C++20; every exposed quantitative calculation
-  must execute that engine, with input validation and numerical benchmark tests.
-- Price European options with Greeks, American/European binomial options, seeded
-  Monte Carlo with confidence intervals, and invert implied volatility.
-- Measure historical tail risk and portfolio risk; optimize constrained long-only
-  allocations; run lagged moving-average backtests including trading costs;
-  estimate a single-factor regression; aggregate event studies and run rolling
-  walk-forward parameter selection with explicit holdout and fold-boundary costs.
-- Register the plan's data sources with explicit integration states, provider
-  documentation, credentials, entitlement declarations, and access limitations.
-- Prompt for keys, including free-tier keys, in terminal and GUI setup. Allow
-  skipping providers without claiming those providers are connected.
-- Retain immutable, hashed raw responses and normalized records; retain event,
-  availability, and receipt timestamps. Unknown publication times stay unknown.
-- Persist experiment input/output, engine hash, data hash, parameters, assumptions,
-  warnings, and reproducibility receipts in a local SQLite registry.
-- Supply a terminal CLI and interactive research shell plus a usable dashboard.
-- Supply a native SwiftUI iOS client using the same API. Build, signing, simulator,
-  and physical-device acceptance require macOS/Xcode and are separate gates.
-- Keep the service loopback-only by default, require client authentication, check
-  browser origins, encrypt credentials with Windows DPAPI, and never print keys.
-- Verify offline end-to-end flows and real public feeds where networking permits.
+---
 
-## Release 0.2: implemented research-depth expansion
+## Historical release milestones (v0.1–v0.11)
 
-The model library now exposes extended C++ pricing, rates/credit, robust estimation,
-conditional risk, portfolio construction, time-series inference, validation,
-attribution and execution research. See [MODEL_COVERAGE.md](MODEL_COVERAGE.md) for
-the complete callable inventory and exact limits.
+The milestones below are preserved as historical scope records showing how the
+numerical engine, rates, volatility surfaces, paper ledgers, FX reporting, and
+multi-period planning matured prior to the v2.x desktop workstation architecture.
 
-Implemented workflow controls include saved sequential model pipelines,
-nonconvergence gates, archived executable/model-contract replay, typed data imports,
-publication/revision-safe historical reads, exact multi-asset alignment, diagnostics,
-and explicit corporate-action wealth transformations. Multi-asset simulation tracks
-cash/shares and publication-delayed targets. Purged CV generates fold indices;
-it does not automatically train arbitrary estimators within those folds.
+### Release 0.11: transaction-aware FX money P&L bridge
 
-The 0.2 review identified authoritative instrument/calendar data, calibrated
-arbitrage-controlled volatility surfaces, convention-complete rates instruments,
-broader portfolio/execution constraints, and automated nested research protocols.
-Subsequent releases expanded these methods. Historical data is now an accepted
-scope limitation rather than an open delivery requirement.
+- Expanded the registry to 58 numerical contracts (56 standalone C++ contracts
+  plus two pinned native HiGHS contracts) while retaining 96 individually scoped
+  source definitions.
+- Walked every committed paper-account revision between paired endpoints with
+  native shadow replay across trades, funding flows, fees, dividends, interest,
+  splits, and marks.
+- Reconciled reporting-currency starting and ending wealth while excluding
+  converted funding flows from P&L, decomposing results into local, FX, and
+  interaction terms alongside signed local event categories.
+- Used existing free Bank of Canada indicative daily series on common observed
+  dates on or before checkpoint UTC days, enforcing explicit carry-lag and
+  report-age bounds with frozen raw-source and receipt lineage (retaining the
+  distinction between retrospective availability and original publication
+  vintages).
+- Exposed ledger and fixed-holding choices, account/checkpoint totals, collapsed
+  event breakdowns, and archived replay across CLI, SDK, API, and pipelines,
+  bounded to 20 accounts, 500 total stages, and 20,000 shadow events across eight
+  reporting currencies with one currency per paper account and no order routing.
+- Kept reporting-currency TWR, benchmark/regulatory attribution, intraday FX
+  execution, FX swaps/basis, collateral, XVA, and multi-currency settlement out
+  of scope. Full free CAD/AUD/NZD OIS and current SARON limits remained active at
+  0.11.0 (CAD CORRA and historical SARON corrections were later added in
+  0.11.1–0.11.2). See [FX_LEDGER_ATTRIBUTION.md](FX_LEDGER_ATTRIBUTION.md) and
+  [FX_LEDGER_VALIDATION.md](FX_LEDGER_VALIDATION.md).
 
-## Release 0.11: transaction-aware FX money P&L bridge
+### Release 0.10: multi-period planning and reviewed first-step execution
 
-- 58 numerical contracts: 56 standalone C++ contracts plus two pinned native
-  HiGHS contracts; the source catalog retains 96 individually scoped definitions.
-- Paired committed paper endpoints, a complete verified revision path and native
-  shadow replay for trades, funding, fees, dividends, interest, splits and marks.
-- Reconciled reporting-currency start/end wealth, converted funding excluded
-  from P&L, local/FX/interaction terms and signed local event categories.
-- Existing free indicative Bank of Canada daily data, common observed dates on
-  or before checkpoint UTC days, explicit carry lags/report-age limits and frozen
-  raw-source/receipt lineage. Retrospective availability is not original vintage.
-- Compact ledger/fixed-holding method choice, account/checkpoint totals, collapsed
-  events and archived replay through the existing FX CLI/SDK/API/pipeline paths.
-- Bounded to 20 accounts, 500 total stages and 20,000 total shadow events; one
-  currency per paper account, eight supported reporting currencies and no orders.
+- Shipped 57 numerical contracts (55 standalone C++ plus two pinned native HiGHS)
+  and 96 source definitions.
+- Added deterministic certainty-equivalent planning for 1–12 ordered assets over
+  1–8 dated intervals in a single fractional, long-only paper account with
+  nonnegative cash, proportional costs, explicit return/covariance forecasts, and
+  zero fixed fees.
+- Enforced fixed initial-NAV holding, turnover, and linear limits,
+  account-currency cash floors, known cash-flow assumptions (withdrawals before
+  trades), and interval cash returns, treating stage covariance penalties as a
+  planning proxy rather than terminal wealth variance or validated forecasts.
+- Bound immutable plan, forecast, source, and paper lineage to financial/KKT
+  acceptance gates and archived replay; only the accepted first rebalance could
+  advance to a separate frozen preview and commit guarded by account revision,
+  quote age, same-UTC-day validity, and expiry (never scheduling future flows or
+  orders).
+- Kept stochastic scenario trees, contingent policies, integer/fixed-fee
+  optimization, multi-currency ledgers, derivative margin, and live routing out
+  of scope. See [PORTFOLIO_PLANNING.md](PORTFOLIO_PLANNING.md) and
+  [VALIDATION.md](VALIDATION.md).
 
-Reporting-currency TWR, benchmark/regulatory attribution, intraday FX execution,
-FX swaps/basis, collateral, XVA and multi-currency settlement remain separate.
-Free full CAD/AUD/NZD OIS and current SARON coverage retain their existing limits.
-[Workflow and examples](FX_LEDGER_ATTRIBUTION.md),
-[actual-source validation](FX_LEDGER_VALIDATION.md).
+### Release 0.9: spot-FX consolidation and fixed-holding attribution
 
-## Release 0.10: multi-period planning and reviewed first-step execution
+- Shipped 56 numerical contracts (54 standalone C++ plus two pinned native HiGHS)
+  and 96 source definitions.
+- Added reporting-currency consolidation for frozen single-currency cash/share
+  paper receipts (defaulting to CAD across eight supported currencies), producing
+  reconciled account, position, and currency exposures plus proportional FX
+  sensitivities and hypothetical stresses.
+- Connected seven free Bank of Canada daily FX series with explicit setup and
+  strict common-date, positivity, ambiguity, age, and knowledge-cutoff gates,
+  distinguishing indicative daily marks from executable quotes and original
+  publication vintages.
+- Added strict paired-receipt attribution for unchanged holdings and cash with
+  intervening marks only, reconciling local-price, FX, and interaction terms with
+  archived replay across the dashboard, CLI, SDK, API, and pipelines without
+  creating FX trades or balance conversions.
+- Kept FX forwards/basis, cross-currency swaps, derivative collateral, XVA, and
+  transaction-aware FX attribution separate. See
+  [FX_PORTFOLIOS.md](FX_PORTFOLIOS.md) and [VALIDATION.md](VALIDATION.md).
 
-- 57 numerical contracts: 55 standalone C++ contracts plus two pinned native
-  HiGHS contracts; 96 individually scoped source definitions remain.
-- Deterministic certainty-equivalent planning for 1–12 ordered assets and 1–8
-  dated intervals in one fractional long-only paper account, with nonnegative
-  cash, proportional costs, explicit forecasts and no fixed fee.
-- Fixed initial-NAV holding/turnover/linear limits, account-currency cash floors,
-  known flow assumptions and interval cash returns. Withdrawals precede trades;
-  forecasts and stage covariance penalties do not imply terminal variance or
-  validated future returns.
-- Immutable plan/source/forecast/paper lineage with financial/KKT acceptance,
-  archived replay and rejected-plan execution gates. Only the first step has a
-  separate frozen preview/commit, enforcing revision, quote age, same UTC day
-  and bounded expiry. Future flows and orders are never scheduled.
-- Compact Portfolio planner with basic mean/volatility and dated interval tables,
-  optional advanced constraints, shared CLI/SDK/API and pipeline/job selection.
+### Release 0.8: persistent paper accounts and local monitoring
 
-Stochastic scenario trees, contingent controls, integer/fixed-fee optimization,
-multi-currency trade ledgers, derivative margin and live routing remain separate.
-[Workflow and examples](PORTFOLIO_PLANNING.md), [current validation](VALIDATION.md).
+- Shipped 54 numerical contracts (52 standalone C++ plus two pinned native HiGHS)
+  and 96 source definitions.
+- Added persistent long-only, single-currency cash/share paper accounts across
+  eight currencies (CAD default) with native average-cost accounting, explicit
+  fees, slippage, corporate actions, unitized external flows, P&L attribution,
+  returns, and drawdown history—without implicit FX, borrowing, or broker
+  routing.
+- Supported declared manual scenarios and saved raw-price snapshots with exact
+  source/instrument identity, event/availability/age bounds, immutable quote
+  receipts, full native replay, and guards preventing adjusted prices from
+  double-counting share actions.
+- Enforced atomic revisions, idempotent mutations, a hash-chained event ledger,
+  and native post-cost rebalance preview/commit with source and revision
+  revalidation before commit.
+- Added local account and model/data-health monitoring rules, periodic checks,
+  persisted alerts separating acknowledgement from resolution, and frozen
+  evaluation replay; automatic marks consumed newer saved snapshots only while
+  the local worker remained active and initiated no provider requests or trades.
+- Kept institutional multi-user deployment, derivative margin books, and live
+  broker execution separate. See [PAPER_PORTFOLIOS.md](PAPER_PORTFOLIOS.md) and
+  [VALIDATION.md](VALIDATION.md).
 
-## Release 0.9: spot-FX consolidation and fixed-holding attribution
+### Release 0.7: published grids, exact SARON history, and compact UI
 
-- 56 numerical contracts: 54 standalone C++ contracts plus two pinned native
-  HiGHS contracts; 96 individually scoped source definitions remain.
-- Reporting-currency consolidation of existing frozen cash/share paper receipts,
-  CAD default across eight currencies, with reconciled account/position/currency
-  exposures and proportional FX sensitivities/hypothetical stresses.
-- Seven free Bank of Canada daily FX series, explicit provider setup, selected or
-  latest saved inputs, common-date/positive/ambiguity/age/knowledge-cutoff gates.
-  Indicative observations remain distinct from executable prices and original
-  historical publication vintages.
-- Strict paired-receipt attribution: unchanged cash/quantities, only intervening
-  marks, exact local-price/FX/interaction reconciliation and archived replay.
-- Compact Currencies dashboard, CLI/SDK/authenticated API and pipeline selection,
-  retaining paper/source lineage and immutable source/native dependencies.
+- Shipped 51 numerical contracts (49 standalone C++ plus two pinned native HiGHS)
+  and 96 individually validated source catalog entries.
+- Added C++ `published_rates_curve` to retain full source grids without
+  downsampling, performing continuous zero conversion, log-discount
+  interpolation, bounded queries, and a declared frozen-curve roll while keeping
+  loaded-curve acceptance distinct from par-quote fitting.
+- Integrated free Eurex USD/EUR/GBP/JPY/CHF OIS curves, four exact EURIBOR
+  projection curves, and separate Bank of England short and whole fitted SONIA
+  OIS spot curves without silent segment stitching or benchmark substitution.
+- Enforced same-currency source/role/date checks, receipt cutoffs, a default
+  seven-day age limit, full source hashes, and archived native replay; published
+  parents enabled valuation and zero-curve risk, while quote-refit risk still
+  required calibrated market instruments.
+- Imported exact SNB H0 SARON history at supplied precision (6,903 observations,
+  1999-06-30 through 2026-11-13), documenting the 14 missing historical
+  correction dates (later supplied in 0.11.1) and unresolved current SIX
+  acquisition.
+- Recorded the free-only curve check showing no verified usable free full
+  CAD/AUD/NZD OIS curve at 0.7 (the public CAD CORRA model curve was later added
+  in 0.11.2), noting that the December 2026 DTCC candidate audit lacked full
+  maturities and conventions.
+- Compacted dashboard navigation, source/setup tables, primary outputs, collapsed
+  receipts, and bounded first/last-20 curve previews while preserving the 0.6
+  archive intact. See [PUBLISHED_CURVES.md](PUBLISHED_CURVES.md),
+  [OPEN_GAPS.md](OPEN_GAPS.md), and [VALIDATION.md](VALIDATION.md).
 
-The extension reads existing accounts and creates no FX trades or cash conversion.
-FX forwards/basis, cross-currency swaps, derivative collateral, XVA and general
-transaction-aware FX attribution remain outside this defined spot reporting scope.
-[Workflow and examples](FX_PORTFOLIOS.md), [current validation](VALIDATION.md).
+### Retained release 0.6: major currencies and Canadian rates
 
-## Release 0.8: persistent paper accounts and local monitoring
+- Added explicit USD, CAD, EUR, GBP, JPY, CHF, AUD, and NZD currency profiles
+  defining benchmarks, observation and coupon day counts, dated calendars, and
+  research templates.
+- Enforced dated trade currency and calibration currency/date/knowledge anchors,
+  same-currency parent binding, foreign-index rejection, and exact fixing/tenor
+  identities.
+- Shipped versioned projected holiday calendars with sourced exceptions covering
+  2018–2100 (through 2099 for JPY and 2052 for NZD) without inventing emergency
+  closures or unpublished Matariki dates.
+- Enabled CAD-first currency selection, supplied native quote calibration, dated
+  valuation, and full quote-refit risk across UI, CLI, SDK, and API, alongside
+  official fixing adapters and typed imports retaining receipt timestamps and
+  exact precision.
+- At release 0.6, the registry held 50 methods (including the four C++20 rates
+  methods), required supplied non-USD forward quotes, and kept cross-currency
+  swaps, FX conversion, collateral switching, and XVA separate. See
+  [CURRENCY_RATES.md](CURRENCY_RATES.md), [RATES_WORKFLOW.md](RATES_WORKFLOW.md),
+  and [VALIDATION.md](VALIDATION.md).
 
-- 54 numerical contracts: 52 standalone C++ contracts plus two pinned native
-  HiGHS contracts; source catalog remains 96 individually scoped definitions.
-- Persistent long-only, one-currency cash/share accounts across the eight
-  supported currencies, with CAD defaults. Native average-cost accounting,
-  explicit fees/slippage/actions, unitized cash flows, P&L attribution, returns
-  and drawdown history. No implicit FX, borrowing or broker order route.
-- Declared manual scenarios or saved raw-price snapshots, exact source and
-  instrument identity, event/availability/age limits, immutable quote receipts
-  and complete native replay. Adjusted data cannot double-count share actions.
-- Atomic revisions, idempotent mutation requests and a hash-chained ledger.
-  Native post-cost rebalance preview/commit retains prices, costs and account
-  state and rechecks source/revision validity before applying events.
-- Local account and model/data-health rules, periodic checks, persisted alerts,
-  acknowledgement distinct from resolution and frozen evaluation replay.
-  Automatic marks consume newer stored snapshots only; the local worker must
-  remain active and creates no provider requests or trades.
-- Dashboard forms and shared terminal/SDK/authenticated API flows.
+### Release 0.5: dated multicurve rates
 
-[Paper workflow and exact limits](PAPER_PORTFOLIOS.md),
-[current validation](VALIDATION.md). Institutional multi-user/operational
-deployment, derivative margin books and live broker execution remain separate.
+- Introduced four standalone C++ methods: `overnight_coupon`, `multicurve_swap`,
+  `multicurve_bootstrap`, and `multicurve_quote_risk`.
+- Modeled USD fixed, term-floating, and compounded overnight instruments with
+  explicit accrual/payment schedules, day counts, stubs, lookbacks, observation
+  shifts, lockouts, payment lags, and availability gates for required past
+  fixings.
+- Supported OIS discount curves and ordered projection/basis groups with quote
+  repricing gates, zero-curve sensitivities, and complete quote-bump refits that
+  rebuild dependent curves while holding known fixings constant.
+- Connected free Eris SOFR model quotes/cashflows/discounts and official NYFed
+  fixings/index with snapshot and curve-epoch binding, receipt-time availability,
+  archived replay, typed own term-fixing imports, and authorized custom REST
+  sources with masked credentials across CLI, SDK, API, pipelines, and the
+  **Rates** view (see [examples/multicurve_pipeline.json](../examples/multicurve_pipeline.json)).
+- Recorded 50 numerical methods (48 standalone C++ and two pinned native HiGHS:
+  `cvar_optimize`, `convex_calibrate`), 83 source definitions, 555 tests, 46,212
+  independent checks, and 2,110 public rates checks with 35 exact replays;
+  term/basis checks used synthetic targets while actual public-data acceptance
+  covered SOFR OIS. See [MULTICURVE_RATES.md](MULTICURVE_RATES.md),
+  [RATES_WORKFLOW.md](RATES_WORKFLOW.md), and
+  [RATES_VALIDATION.md](RATES_VALIDATION.md).
 
-## Release 0.7: published grids, exact SARON history and compact UI
+### Release 0.4: controlled volatility surfaces
 
-- 51 numerical contracts: 49 standalone C++ contracts plus two pinned native
-  HiGHS contracts; 96 source catalog entries with individual validation states.
-- C++ `published_rates_curve` keeps complete source grids and performs continuous
-  zero conversion, log-discount interpolation, bounded queries and a declared
-  frozen-curve roll. Loaded-curve acceptance is distinct from market-par fitting.
-- Free Eurex USD/EUR/GBP/JPY/CHF OIS outputs and four exact EURIBOR projection
-  identities; separate BoE short/whole fitted SONIA OIS spot curves. No silent
-  segment stitching, benchmark substitution or dense-grid downsampling.
-- Same-currency source/role/date checks, actual receipt cutoffs, default seven-day
-  source-age limit, full source hashes and archived native replay. Published
-  parents permit valuation/zero-curve risk; quote-refit risk requires instruments.
-- Exact SNB H0 SARON history at supplied precision: 6,903 received observations,
-  1999-06-30–2026-11-13. Current completeness is not achieved: 14 known correction
-  dates are missing and current SIX acquisition remains research.
-- Free-only coverage decision: no paid or trial feed used. No verified usable
-  free complete CAD/AUD/NZD OIS publication found; the actual DTCC candidate
-  audit does not establish full curves or all required conventions.
-- Compact dashboard navigation, table-based sources/setup, primary results,
-  collapsed assumptions/receipts and bounded first/last-20 curve previews.
-- The earlier 0.6 bundle and its checksums/validation records remain intact.
+- Added C++ SSVI calibration and evaluation with algebraic static-arbitrage
+  sufficient conditions and explicit variance-curve, wing, and extrapolation
+  policies.
+- Added native HiGHS calibration and C++ evaluation for flexible normalized-call
+  grids enforcing global convexity, calendar ordering, explicit finite support,
+  and atomic Greeks.
+- Enforced frozen quote selection, training-only grid construction, strike and
+  whole-expiry holdouts, separate acceptance gates, archived runtime/input
+  replay, and approval scopes across CLI, SDK, API, pipelines, and UI.
+- Verified fresh BTC and ETH observed-expiry fits at exact calibrated nodes while
+  keeping failed whole-expiry interpolation fits explicitly rejected. See
+  [SURFACE_VALIDATION.md](SURFACE_VALIDATION.md); static arbitrage control does
+  not establish stochastic hedge dynamics or unseen-expiry prediction accuracy.
 
-[Published curve sources and limits](PUBLISHED_CURVES.md),
-[current gaps](OPEN_GAPS.md) and [validation evidence](VALIDATION.md) define the
-actual release scope. Eris access continuity requires separate transport
-validation; see the source guide. No new regression or independent-check total
-is inferred here.
+### Release 0.3: market checks and controlled research
 
-## Retained release 0.6: major currencies and Canadian rates
+- Added seven model contracts covering SABR and Heston calibration, signed
+  general constrained allocation, native HiGHS CVaR, nested purged feature/ridge
+  selection, participation-limited execution accounting, and supported-model
+  portfolio revaluation.
+- Implemented dated schedules, five day counts, and bounded official NYSE
+  sessions independently checked against QuantLib, alongside current reference
+  listing and typed fundamentals feeds.
+- Introduced live API validation with immutable raw snapshots, quality
+  diagnostics, and dated per-provider evidence keeping missing keys,
+  entitlements, and provider errors explicit, plus Deribit-bound option
+  calibration that blocks downstream pipelines on rejected fits.
+- Added Docker-only isolated scripts using a pinned image with CPU, memory,
+  process, output, and time bounds, no egress, read-only inputs, and zero host
+  fallback; added durable SQLite jobs with future due times, bounded retries,
+  renewable leases, retained attempts, and fenced late results.
+- Verified CLI, dashboard, and fresh portable-release extraction checks while
+  noting that lakehouse, general notebooks, geospatial/text/imagery processing,
+  and distributed deployment remained future work at 0.3 (later addressed on the
+  local workstation in v2.x; current model boundaries are in
+  [MODEL_COVERAGE.md](MODEL_COVERAGE.md)).
 
-- USD, CAD, EUR, GBP, JPY, CHF, AUD and NZD profiles with explicit benchmark,
-  observation/coupon day counts, dated calendars and research-template defaults.
-- Dated trade currency and supplied calibration currency/date/knowledge anchors;
-  same-currency parent binding, recognizable foreign-index rejection and exact
-  fixing/tenor identity controls.
-- Versioned projected calendars with sourced exceptions. Coverage is 2018–2100,
-  except JPY through 2099 and NZD through 2052. No future emergency closure or
-  unpublished Matariki date is invented.
-- CAD-first dashboard currency selection, supplied native quote calibration,
-  dated valuation and full quote-refit risk, with shared terminal/SDK/API support.
-- Official fixing adapters and typed provider imports, retaining observed receipt
-  times and numeric precision. The provider report records actual live fetches;
-  official historic fixings do not constitute a full forward curve.
+### Release 0.2: research-depth expansion
 
-At the 0.6 release, the four rates methods were C++20 and the numerical registry
-contained 50 methods. That release required supplied non-USD forward quotes;
-examples and numerical calibration targets remain explicitly hypothetical.
-Cross-currency swaps, FX conversion, collateral switching and XVA remain separate
-capabilities. See [currencies and CAD](CURRENCY_RATES.md),
-[workflow](RATES_WORKFLOW.md) and [current evidence](VALIDATION.md).
+- Expanded the C++ library across pricing, rates/credit, robust estimation,
+  conditional risk, portfolio construction, time-series inference, validation,
+  attribution, and execution research (see [MODEL_COVERAGE.md](MODEL_COVERAGE.md)).
+- Added saved sequential model pipelines, nonconvergence gates, archived
+  executable/model-contract replay, typed imports, publication/revision-safe
+  historical reads, exact multi-asset alignment, diagnostics, explicit
+  corporate-action wealth transforms, multi-asset simulation tracking cash/shares
+  and publication-delayed targets, and purged CV fold index generation.
+- Identified follow-on priorities (instrument/calendar data, arbitrage-controlled
+  surfaces, convention-complete rates, broader portfolio/execution constraints,
+  and automated nested protocols) that shaped subsequent releases, with
+  historical security-master data later settled as an accepted scope boundary.
 
-## Release 0.5: dated multicurve rates
+### Release 0.1: initial local research workbench
 
-- Four standalone C++ methods: `overnight_coupon`, `multicurve_swap`,
-  `multicurve_bootstrap` and `multicurve_quote_risk`.
-- Defined USD fixed, term-floating and compounded overnight instruments with
-  explicit accrual/payment dates, day counts, stubs, lookback, observation shift,
-  lockout and payment lag. Required past fixings must be available at valuation.
-- OIS discount curves and ordered projection/basis groups with quote repricing
-  gates; separate zero-curve sensitivities and complete quote-bump refits that
-  rebuild dependent curves while preserving known fixings.
-- Free Eris SOFR model quotes/cashflows/discounts and official NYFed fixings/index;
-  exact snapshot and curve-epoch binding, conservative receipt-time availability
-  and archived executable/adapter replay.
-- Typed own term-fixing imports with declared index/tenor/source/availability
-  semantics; authorized custom REST sources with masked credential setup.
-- Shared CLI, SDK, authenticated API, pipelines and **Rates**
-  dashboard. The [example pipeline](../examples/multicurve_pipeline.json) is a
-  hypothetical calibration/valuation/risk workflow.
+- Established the C++20 numerical engine with input validation and benchmark
+  tests covering European options and Greeks, American/European binomial trees,
+  seeded Monte Carlo with confidence intervals, implied-volatility inversion,
+  historical tail/portfolio risk, constrained long-only allocation, lagged
+  moving-average backtests with costs, single-factor regression, event studies,
+  and rolling walk-forward selection with holdout and fold-boundary costs.
+- Built the initial source catalog with integration states, entitlement
+  declarations, masked terminal/GUI setup allowing providers to be skipped,
+  immutable hashed raw/normalized snapshots preserving event, availability, and
+  receipt timestamps (leaving unknown publication times unknown), and a local
+  SQLite experiment registry recording full reproducibility receipts.
+- Shipped the loopback-authenticated service with origin checks and Windows DPAPI
+  credential encryption, terminal CLI/shell, web dashboard, and deferred SwiftUI
+  iOS source pending macOS/Xcode build and device gates.
 
-The 0.5 registry recorded 50 numerical methods: 48 standalone C++ methods and two
-pinned native HiGHS methods (`cvar_optimize`, `convex_calibrate`), with 83 source
-definitions. The release records 555 tests, 46,212 independent checks and 2,110
-public rates checks with 35 exact experiment replays. Independent term/basis
-comparisons are synthetic; actual rates acceptance validates SOFR OIS. Further
-legal conventions, cross-currency instruments, XVA and external deployment
-approval remain separate boundaries. See [contracts](MULTICURVE_RATES.md),
-[workflow](RATES_WORKFLOW.md) and [rates evidence](RATES_VALIDATION.md).
+---
 
-## Release 0.4: controlled volatility surfaces
+## External production deployment gate (outside local workstation scope)
 
-- C++ SSVI calibration/evaluation with algebraic static-arbitrage sufficient
-  conditions and explicit variance-curve/wing/extrapolation policies.
-- Native HiGHS flexible call-grid calibration and C++ evaluation with globally
-  convex, calendar-ordered calls, explicit finite support and atomic Greeks.
-- Frozen quote selection, training-only structure, strike/whole-expiry holdouts,
-  separate acceptance gates, archived runtime/input replay and approval scopes.
-- Terminal, SDK, authenticated API, pipelines and a dedicated dashboard workbench.
-  Fresh BTC/ETH observed-expiry fits pass; failed interpolation validation remains
-  rejected. Approved observed-expiry pricing is limited to exact calibrated nodes.
+Historical instrument data retains its tested, bounded free-feed workflow,
+quarantine, and archived replay as accepted scope ([HISTORICAL_COVERAGE.md](HISTORICAL_COVERAGE.md)).
 
-See [surface validation](SURFACE_VALIDATION.md) for actual accepted/rejected fits.
-Static model validity does not establish stochastic hedge dynamics or predictive
-accuracy at an unseen expiry.
-
-## Release 0.3: implemented market checks and controlled research
-
-- Seven additional model contracts: SABR/Heston calibration; signed general
-  constrained allocation; native HiGHS CVaR; nested purged feature/ridge selection;
-  participation-limited execution accounting; supported-model portfolio revaluation.
-- Dated schedules, five day counts and bounded official NYSE sessions, independently
-  compared against QuantLib; current reference/listing and typed fundamentals feeds.
-- Real API validation with immutable raw snapshots, quality diagnostics and dated
-  per-provider evidence. Keys, missing entitlements and provider errors stay explicit.
-- API/CLI/dashboard calibration from stored Deribit snapshots, retaining quote
-  selection, holdouts, source hash and engine identity. Rejected fits block pipelines.
-- Docker-only scripts with pinned image, CPU/memory/process/output/time limits,
-  no egress, read-only inputs and actual isolation tests. There is no host fallback.
-- Durable jobs, future due times, bounded retries, renewable leases, independently
-  retained attempts and fenced late results; bounded metadata-only polling.
-- CLI and dashboard flows checked against real local state, plus fresh extraction
-  and exact artifact verification for the portable release.
-
-SQL/columnar lakehouse, general notebooks, geospatial/text/imagery feature processing
-and distributed deployment remain
-future architecture work. Current release boundaries are in [MODEL_COVERAGE.md](MODEL_COVERAGE.md).
-
-## Release 1.0: production deployment gate
-
-Historical instrument data has a tested, bounded free-feed workflow, quarantine
-and archived replay. Its reduced coverage is accepted product scope;
-[the capability limits](HISTORICAL_COVERAGE.md) remain visible to researchers.
-
-External authentication/MFA, tenant isolation, TLS deployment, scoped runtime
-secret injection, role-based permissions, backups and restore drills, observability,
-quotas, operational alert delivery, load/security review, and operational runbooks.
-The local cash/share paper accounts and health monitoring in 0.8 do not imply
-these externally deployed multi-user operations are complete.
-Live trading remains outside the initial research product.
+Full multi-user production hosting—covering external identity/MFA, tenant
+isolation, TLS server deployment, scoped runtime secret injection, role-based
+permissions, centralized observability, quotas, external operational alert
+routing, load/security audits, and institutional runbooks—remains separate from
+the local single-user Windows workstation. Neither the local paper-account
+monitoring introduced in 0.8 nor the local desktop Listener daemon introduced in
+v2.x implies external multi-user operational readiness, and live broker order
+execution remains outside the research product.
 
 ## Reference discipline
 
-Books under `books/` are local user-supplied references, not redistributable software
-assets. The core documentation identifies assumptions and model families. These
-references do not replace independent derivations, benchmark tests, or review.
+Books stored under `books/` are user-supplied local references rather than
+redistributable software assets. Platform documentation identifies model families
+and explicit assumptions, but reference texts never substitute for independent
+mathematical derivations, numerical benchmark suites, or formal review.

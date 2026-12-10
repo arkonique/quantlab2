@@ -1,109 +1,64 @@
-# Source implementation audit
+# Source Implementation Audit
 
-This audit separates working data paths from provider names that were retained
-only because the plan mentioned them. It does **not** restrict subject matter or
-remove broad news coverage. The original source requirements remain visible here
-when their named adapters are not implemented.
+This audit cleanly separates working data adapters from provider names carried over solely because the original architecture plan mentioned them. Excluding unimplemented names from active selectors does **not** restrict research domains or drop broad news coverage—instead, unmet requirements remain explicitly documented here instead of appearing as dead catalog items.
 
-The current snapshot contains **150 named catalog entries**: **140** have a
-resolved implemented/configurable dispatch path and **10** are unimplemented
-names or a grouping alias. `Service.catalog()` now returns only the 140 working
-entries, so Sources, setup choices and generated tour counts share that boundary.
-The raw connector catalog retains the ten requirements for audit; it does not
-make them executable adapters. Counts describe this snapshot, not a permanent
-target or a claim that every provider was checked live.
+Across the **150 named catalog entries** in this inventory, **140** resolve to an implemented or configurable dispatch route (139 implemented adapters plus `custom_rest`) and **10** are unimplemented provider names or grouping aliases. In QuantLab2 v2.11.1, `Service.catalog()` exposes only those **140 working entries**, keeping **Sources**, **Setup**, the **Research** canvas data-source nodes, **Listeners**, and the guided tour aligned on one exact boundary. The raw catalog retains the ten unmet entries strictly for audit traceability. These counts reflect this verified snapshot rather than a static quota or a claim that all 140 providers were live-queried.
 
-The full [machine audit](evidence/source-implementation-audit.json) lists each
-exact source ID, declared capability, actual dispatch entrypoint/file/line,
-credential field **names**, file-import contract, access boundary, located test
-references and prior retained live-evidence references. It is sealed by a
-SHA-256 receipt. Route tracing stopped before transport with synthetic markers;
-no provider was queried or saved credential read during this audit. Resolving a
-route is not a new live-provider certification or proof that every API mode works.
+The complete [machine audit](evidence/source-implementation-audit.json)—sealed by a SHA-256 receipt—records each source ID, declared capability, resolved dispatch file and line number, credential field **names**, file-import contract, access boundary, test references, and prior retained live-evidence links. Route tracing stopped ahead of network transport using synthetic markers without querying external servers or reading local credentials; resolving a route proves executable dispatch wiring, not fresh live connectivity or validation of every sub-mode.
 
-## Removed from working Sources and setup counts
+## Excluded from working Sources and setup counts
 
-| Exact ID | Actual implementation state | Requirement retained honestly |
-|---|---|---|
-| `broker_apis` | Grouping alias with no own fetch adapter | Read-only IBKR is implemented separately as `ibkr_gateway`; other broker providers are not implied. |
-| `earnings_calendar` | No EarningsCalendar.net-specific adapter | Provider API/free-tier eligibility and a typed integration remain unimplemented. |
-| `reddit` | No native Reddit Data API adapter | Provider-approved access/authentication and a dedicated normalizer remain unimplemented. |
-| `x_api` | No native X API adapter | Account/paid access and a dedicated normalizer remain unimplemented under the free default. |
-| `planet` | No native Planet API adapter | Permitted licensed imagery can enter through generic file intake; that is not a Planet API implementation. |
-| `maxar` | No native Maxar API adapter | Generic licensed-image intake exists; provider API/authentication is not implemented. |
-| `airbus` | No native Airbus API adapter | Generic licensed-image intake exists; provider API/authentication is not implemented. |
-| `placer_ai` | No provider-specific adapter/export schema | Permitted generic CSV/JSON/file inputs remain separate from a Placer.ai connector. |
-| `consumer_edge` | No provider-specific adapter/export schema | Permitted generic inputs do not imply a Consumer Edge integration. |
-| `similarweb` | No provider-specific adapter/export schema | A user-configured permitted REST source is possible; no native Similarweb adapter is claimed. |
+| Exact ID | Implementation state | Requirement retained honestly |
+| --- | --- | --- |
+| `broker_apis` | Grouping alias with no standalone fetch adapter | Read-only IBKR is shipped separately as `ibkr_gateway`; other brokers are not implied. |
+| `earnings_calendar` | No EarningsCalendar.net adapter | Provider API/free-tier access and a typed integration remain unimplemented. |
+| `reddit` | No native Reddit Data API adapter | Approved API access, authentication, and a dedicated normalizer remain unimplemented. |
+| `x_api` | No native X API adapter | Account/paid API access and a dedicated normalizer remain unimplemented under the free default. |
+| `planet` | No native Planet API adapter | Permitted licensed imagery can enter via generic file intake, which is not a Planet API integration. |
+| `maxar` | No native Maxar API adapter | Generic licensed-image intake exists; no native provider API or auth flow is implemented. |
+| `airbus` | No native Airbus API adapter | Generic licensed-image intake exists; no native provider API or auth flow is implemented. |
+| `placer_ai` | No provider-specific adapter or export parser | Permitted generic CSV/JSON imports stay distinct from a Placer.ai connector. |
+| `consumer_edge` | No provider-specific adapter or export parser | Generic user imports do not imply a Consumer Edge integration. |
+| `similarweb` | No provider-specific adapter or export parser | User-configured permitted REST endpoints are possible via `custom_rest`; no native Similarweb connector is claimed. |
 
-Their previous generic label “manual file import” did not identify an executable
-provider-specific path. They are therefore absent from the working selector.
-Existing saved connections/credentials are retained, marked unavailable in the
-connection response and excluded from startup sign-in checks. De-listing does
-not delete user data, create a new login failure or mark these requirements done.
+Because their earlier "manual file import" label did not correspond to an executable provider-specific parser, these ten entries are hidden from working selectors. Any pre-existing saved connections or credentials for them remain intact on disk, report as unavailable in connection responses, and are skipped by startup sign-in checks so de-listing never deletes user state, triggers login errors, or quietly marks unmet requirements complete.
 
-## Working paths that must remain
+## Working categories retained in the 140-entry catalog
 
-- **Typed imports:** SEDAR+, AQR, Google Trends, product reviews and AccessAIS
-  exports have real parsers, required schemas and tests. They are useful file
-  paths, not live-provider APIs. Other adapters also offer a separate typed
-  import mode; the machine audit records the exact file parameter and mode.
-- **User-configured REST:** `custom_rest` has a bounded authenticated HTTPS JSON
-  implementation. It needs a permitted user endpoint and mapping; it is not a
-  native implementation of every named paid vendor.
-- **Key/account/entitlement-gated adapters:** a required free key, provider
-  approval, broker login or licensed plan is an access boundary, not evidence
-  that the implementation is a no-op. Setup does not establish connectivity.
-  Paid/BYO adapters stay clearly labelled and are not queried automatically.
-- **Accepted data limits:** historical-security caps, SARON and free non-USD
-  full-curve limits remain documented. An outage or limited historical feed does
-  not make a working parser/fallback/import disappear, and does not become a
-  claim that unavailable history was obtained.
-- **Public aggregators:** Crucix public-dashboard snapshots, World Monitor
-  public groups and supported Osiris payloads are secondary data, with their
-  precise mode/source bounds. A public snapshot is not independent verification
-  of every underlying provider.
-- **Broad RSS:** `news_rss` is one working bounded RSS/Atom adapter. Its 1,377
-  fixed endpoint facts remain selectable across all subjects; 23 primary routes
-  had a live parsed sample, while the additional source-catalog facts were not
-  individually checked. These are not counted as 1,377 independently verified
-  provider adapters. Each selected response is validated when fetched.
+- **Typed local imports:** SEDAR+, AQR, Google Trends, product reviews, and NOAA AccessAIS have real parsers, strict schemas, and unit tests. They are documented as typed file paths rather than live network APIs, alongside optional file-import modes on hybrid adapters recorded in the machine audit.
+- **User-configured REST (`custom_rest`):** Provides a bounded authenticated HTTPS JSON client for user-authorized URLs and field mappings without pretending to be a native adapter for every commercial vendor.
+- **Key-, account-, and entitlement-gated adapters:** Requiring a free registered key, provider approval, broker login, or paid plan is an access boundary rather than an empty stub. Saving credentials never establishes live access on its own, and paid/BYO adapters stay clearly labeled and are never polled automatically.
+- **Documented data limits:** Historical security-master bounds, SARON correction scope, and free non-USD OIS curve coverage remain explicit limits; an upstream outage or bounded history does not erase a working parser or imply unavailable history was fetched.
+- **Public discovery aggregators:** Crucix public-page snapshots, World Monitor public bootstrap groups, and supported Osiris selectors provide secondary context under declared bounds rather than independent certification of every underlying upstream feed.
+- **Broad RSS (`news_rss`):** Ships as a single bounded RSS/Atom adapter covering 1,377 selectable endpoint definitions across subjects (23 primary routes have live parsed samples while the remaining definitions were not individually probed—they are never counted as 1,377 verified providers, and every fetched response is validated at runtime).
 
-## Current mode snapshot
+## Expanded modes on existing source IDs
 
-The following are expanded contracts of existing source IDs, not additional providers. Mode names and scopes are catalog declarations; the route audit does not execute every mode or repeat prior live checks. Separate source guides retain provider/quota, licensing and information-clock limits.
+The entries below represent expanded modes under existing catalog IDs rather than newly counted providers. Listed scopes reflect catalog declarations; the dispatch audit does not run every mode or rerun historical live checks, and each source's dedicated guide retains full quota, licensing, and information-clock limits.
 
 | Existing ID | Current declared scope |
-|---|---|
-| `alpha_vantage` | Legacy daily prices; annual/quarterly income statements, balance sheets and cash flow; expected/upcoming earnings calendar; entitlement-limited company overview/news sentiment. |
-| `binance` | Existing candles plus recent public trades, best bid/ask quotes and bounded aggregated order-book snapshots for one spot symbol. |
-| `kraken` | Existing OHLC plus public trades with explicit since/last cursor, venue ticker quotes and aggregated order-book levels for one pair. |
-| `coinbase` | Existing candles, recent public trade pages, ticker bid/ask and bounded L1/L2 aggregated order-book output for one product. |
-| `defillama` | Existing chain TVL plus single-asset stablecoin circulation/explicit USD valuation series, protocol daily fees/revenue and one exact pool's public APY/TVL history while its deprecated free endpoint remains accessible. |
-| `sec_archive` | Full annual/quarterly/current filing documents and accession-listed earnings exhibits, plus directory/XML modes. SEC companyfacts remains the separate typed XBRL fact ledger. |
-| `issuer_ir` | Full visible HTML/plain-text issuer releases/documents, exact PDF bytes, and separately selected issuer feed summaries |
-| `github` | Existing repository releases plus explicit repository metadata, public commits, issues and pull-request pages. |
-| `openfda` | Existing drug-enforcement mode plus explicit drug labels/adverse reports, device adverse reports/recalls and food-enforcement pages. Source dates, original records and pagination retained. |
-| `global_fishing_watch` | 0.1-degree daily AIS vessel-presence/apparent-fishing hours by flag in selected areas; port-visit, loitering, encounter, AIS-gap and fishing event pages; global or area daily event statistics. Explicit v5.0 datasets. Neither raw AIS tracks nor all-vessel global real-time tracking. |
-| `imf_portwatch` | Worldwide provider port and maritime chokepoint registries, WGS84 map positions, multi-port daily calls/import-export estimates, and chokepoint transit/capacity series. Registry pages require explicit paging; this is not raw worldwide AIS. |
-| `barentswatch_ais` | Latest combined vessel/position/static reports; vessel-name search; selected24-hour or recent bounded tracks; MMSIs present in a small area/time interval; official open-coverage geometry. |
-| `caltrans` | Cameras and lane-closure records from the twelve Caltrans districts. Published travel-time feeds exist for districts3,8,11,12 only; their source observation ages must be checked and may be stale. State Highway Network/participating devices, not every California road. |
+| --- | --- |
+| `alpha_vantage` | Legacy daily prices; annual/quarterly income statements, balance sheets, and cash flows; expected upcoming earnings calendar; entitlement-dependent company overview and news sentiment. |
+| `binance` | Spot candles plus recent public trades, best bid/ask quotes, and bounded aggregated order-book snapshots per symbol. |
+| `kraken` | Public OHLC plus cursor-paged trades (`since`/`last`), venue ticker quotes, and aggregated order-book levels per pair. |
+| `coinbase` | Exchange candles, recent public trade pages, ticker bid/ask, and bounded L1/L2 aggregated order-book snapshots per product. |
+| `defillama` | Chain TVL plus single-asset stablecoin circulation/USD series, daily protocol fees and revenue, and single-pool APY/TVL history while the deprecated free endpoint stays live. |
+| `sec_archive` | Complete annual, quarterly, and current filing documents, accession-listed earnings exhibits, directory listings, and typed XML modes (`sec_companyfacts` remains the separate XBRL fact ledger). |
+| `issuer_ir` | Visible HTML/plain-text issuer releases and documents, exact public PDF bytes, and selected issuer feed summaries. |
+| `github` | Repository releases plus repository metadata, public commits, issues, and pull-request pages. |
+| `openfda` | Drug enforcement plus drug labels, drug adverse reports, device adverse reports and recalls, and food enforcement pages with original dates, payloads, and pagination retained. |
+| `global_fishing_watch` | Explicit v5.0 0.1-degree daily AIS presence and apparent-fishing grids by flag, port-visit/loitering/encounter/AIS-gap/fishing event pages, and global or area event statistics (not raw AIS tracks or real-time all-vessel tracking). |
+| `imf_portwatch` | Worldwide port and chokepoint reference registries (with WGS84 coordinates and explicit paging), multi-port daily calls and import/export tonnes, and chokepoint transit/capacity series (not raw global AIS). |
+| `barentswatch_ais` | Combined latest vessel position/static reports, vessel-name search, selected 24-hour or bounded recent tracks, MMSIs present within a bounded area/interval, and official open-coverage geometry. |
+| `caltrans` | Cameras and lane closures across all twelve Caltrans districts, plus published travel-time feeds for districts 3, 8, 11, and 12 only (observation ages may be stale, and coverage covers participating State Highway Network devices rather than every California road). |
 
-Alpha Vantage overview/news remain plan-dependent; its expected earnings calendar is not a confirmed release or historical expectation archive. DeFiLlama free yield history is deprecated. GFW CC BY-NC 4.0 access does not establish trading-use rights. California travel observations can be stale; a successfully downloaded file is not proof of current traffic. These are existing access/data limits, not newly invented gaps.
+Important existing boundaries remain unchanged: Alpha Vantage overview and news stay tier-dependent and its expected earnings calendar is not a confirmed release archive; DeFiLlama's free yield history route is deprecated; Global Fishing Watch's CC BY-NC 4.0 license grants no commercial trading rights; and a successfully downloaded California traffic file can still carry stale observation timestamps.
 
-This snapshot: **150 named requirements, 140 working IDs, 10 unimplemented names, 0 unresolved dispatch routes**. Audit receipt: `3a05a4b5496032f1fdf46ea2986025fece91d8e6336b521982cdfd0ae59cefd3`. No provider requests, saved credential reads or connection-state reads were made.
-## Evidence limits and follow-through
+**Audit summary:** **150 named requirements, 140 working IDs, 10 unimplemented names, 0 unresolved dispatch routes.**  
+**Audit receipt (SHA-256):** `3a05a4b5496032f1fdf46ea2986025fece91d8e6336b521982cdfd0ae59cefd3` (generated without provider network calls, credential reads, or connection-state reads).
 
-The tests for this change verify working-catalog equality, raw requirement
-retention, masked setup/tour consistency, unchanged broad RSS coverage and
-neutral handling of old manual connections. Source/module tests and actual live
-checks retain their own scopes; a located test reference is not a claim that
-every product, date range or credential entitlement was exercised.
+## Verification and ongoing maintenance
 
-Re-run the dispatch inventory after adding an adapter so a new catalog label
-cannot silently replace an unimplemented requirement. A working source must
-yield validated records/raw assets, a meaningful validated empty response, or a
-clear provider/configuration failure. A catalog definition alone is not data.
-Keep original unmet provider requirements in this audit and
-[DATA_SOURCE_COVERAGE.md](DATA_SOURCE_COVERAGE.md), rather than quietly calling
-them completed or removing their history.
+Regression tests verify exact working-catalog counts, raw requirement retention, masked setup and tour alignment, intact broad RSS coverage, and safe handling of legacy manual connections. Module unit tests and live receipts retain their own scopes—locating a test reference never claims every plan tier, date range, or mode was exercised online.
+
+Whenever a new adapter is added, rerun the dispatch inventory so a catalog entry never silently masks an unimplemented requirement. A working source must produce validated records or raw assets, a valid structured empty result, or an explicit provider/configuration error; keep unmet requirements visible here and in [DATA_SOURCE_COVERAGE.md](DATA_SOURCE_COVERAGE.md) until a real, tested adapter replaces them.

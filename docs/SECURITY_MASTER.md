@@ -1,8 +1,6 @@
 # Historical listing views and security identity
 
-`quantlab.security_master` builds conservative listing membership views over
-immutable `alpha_listings` datasets. It also inventories `nasdaq_symbols`
-snapshots without turning a current directory into historical membership.
+`quantlab.security_master` builds conservative historical listing membership views over immutable `alpha_listings` datasets and inventories `nasdaq_symbols` directory snapshots without misrepresenting a current exchange directory as historical universe membership.
 
 ```python
 from quantlab.security_master import inventory, build_view
@@ -16,154 +14,56 @@ observed = build_view(
 )
 ```
 
-The store must contain an explicitly requested **active and delisted pair for
-the exact effective date**. A current query with no date, a neighboring date, or
-a current Nasdaq directory never substitutes for a missing side. The listing
-adapter requires your own free Alpha Vantage API key during setup. This module
-performs no requests, reads no credentials and downloads no additional data.
+Building a view requires an explicitly requested **active and delisted pair for the exact effective date** already present in the store—undated current queries, adjacent calendar dates, and current Nasdaq symbol directories never substitute for a missing side. Although fetching `alpha_listings` requires your own free Alpha Vantage API key during source setup, `quantlab.security_master` operates strictly offline against stored snapshots: it issues no network calls, reads no credentials, and downloads no data.
 
-`inventory(store)` returns snapshot IDs, source/query date and state, receipt
-times, content hashes, source quarantine counts and exact dates with both status
-queries present. Its coverage is explicitly incomplete. Query schemas, validated
-empty responses and receipt timestamps must be identifiable. A genuine,
-schema-validated zero-row response can establish an observed empty side; missing
-data cannot do so.
+`inventory(store)` lists snapshot IDs, source and query dates/states, receipt timestamps, content hashes, upstream quarantine counts, and exact dates that possess both active and delisted snapshots, while explicitly marking overall coverage as incomplete. Query schemas, receipt timestamps, and validated empty responses must be identifiable; only a schema-validated zero-row snapshot can establish an observed empty side, never a missing file.
 
-## Membership, knowledge and revisions
+## Membership, knowledge clocks, and revisions
 
-`build_view(store, effective_date, knowledge_as_of=None,
-policy="retrospective", symbols=None, *, max_snapshots=32, max_rows=250000)` returns:
+`build_view(store, effective_date, knowledge_as_of=None, policy="retrospective", symbols=None, *, max_snapshots=32, max_rows=250000)` returns a structured view receipt:
 
 | Field | Meaning |
 | --- | --- |
-| `status` | `ready` when the required source pair is available, otherwise `blocked`. Ready does not certify complete market coverage. |
-| `universe` | Unambiguous active-at-query-date source episodes. |
+| `status` | `ready` when the required source pair is eligible, otherwise `blocked`. A `ready` status does not certify complete market coverage. |
+| `universe` | Unambiguous source listing episodes active on `effective_date`. |
 | `delisted` | Separate inactive episodes with their reported lifecycle dates. |
-| `quarantined` | Rows whose bounds, identity or source facts cannot be reconciled. |
-| `exceptions` | Explicit coverage errors, quarantine reasons and missing-symbol notices. |
-| `source_bindings` | Exact dataset IDs and raw/normalized/provenance hashes, including evidence used to resolve ticker reuse. |
-| `coverage` | Pair availability, included/excluded counts and explicit incompleteness/original-vintage limits. |
-| `nasdaq_observations` | Receipt-time directory observations, never historical universe enrichment. |
-| `engine`, `view_hash` | Archived query source and deterministic view identity. |
+| `quarantined` | Rows whose date bounds, identity, or source facts cannot be reconciled. |
+| `exceptions` | Coverage errors, quarantine diagnostics, and requested-symbol absence notices. |
+| `source_bindings` | Exact dataset IDs and raw, normalized, and provenance hashes, including snapshots used to check ticker reuse. |
+| `coverage` | Pair availability, included/excluded counts, and explicit incompleteness and original-vintage caveats. |
+| `nasdaq_observations` | Receipt-time directory snapshots recorded strictly as observations, never used to backfill historical membership. |
+| `engine`, `view_hash` | Archived module source digest and deterministic content hash of the view. |
 
-Both policies preserve the distinction between an economic date and system
-knowledge. A historical Alpha Vantage answer downloaded today is a **vendor
-retrospective assertion**, not evidence of what the market or a researcher knew
-on that historical date. `original_point_in_time` therefore remains false.
-Historical alias validity is a separate limitation: a live query for December
-31, 2019 returned `META`, although Nasdaq's
-[FB-to-META announcement](https://m.nasdaqtrader.com/TraderNews.aspx?id=ECA2022-125)
-made that trading-symbol change effective June 9, 2022. The provider can
-back-project a later alias into an earlier response. Each row therefore keeps
-`provider_symbol` and
-`alias_basis="provider_query_alias_may_be_retrospectively_renamed"`, while
-coverage declares `historical_aliases_verified=false`. `symbol` remains the
-provider-returned alias for compatibility; it is not certified as the ticker
-originally used on the effective date. This engine neither rewrites META to FB
-nor infers permanent security or issuer continuity from the alias or IPO date.
+Both `retrospective` and `observed` policies separate the economic date from system knowledge. An Alpha Vantage historical list downloaded today is a **vendor retrospective assertion**, not proof of what market participants knew on that past date, so `original_point_in_time` always stays `false`. Historical ticker aliases present an independent caveat: a live query for `2019-12-31` returned `META` even though Nasdaq's [FB-to-META announcement](https://m.nasdaqtrader.com/TraderNews.aspx?id=ECA2022-125) took effect on June 9, 2022, showing that the provider can back-project newer tickers onto older query dates. Accordingly, each row preserves `provider_symbol` with `alias_basis="provider_query_alias_may_be_retrospectively_renamed"`, coverage sets `historical_aliases_verified=false`, and `symbol` remains the provider-supplied string strictly for compatibility—never certified as the literal historical ticker, never rewritten from `META` to `FB`, and never used to infer permanent issuer or security continuity.
 
-Observed policy requires an explicit timezone-qualified `knowledge_as_of`.
-Every source used for membership **or identity-conflict checks** must have been
-received by that cutoff. A supplied cutoff also applies under retrospective
-policy. Row receipt, `known_from` and availability cannot predate the source
-receipt. If the requested knowledge date precedes the available pair, the result
-is blocked with coverage errors, not a valid-looking empty universe. No timestamp
-is fabricated at midnight from an IPO, delisting or request date.
+Under `policy="observed"`, `knowledge_as_of` must carry an explicit timezone and gates every snapshot used for membership **and** identity-conflict checks (an explicit cutoff is honored under `retrospective` as well). Row receipt, `known_from`, and availability clocks can never predate snapshot receipt, and no midnight timestamp is ever synthesized from an IPO, delisting, or request date. If `knowledge_as_of` precedes the available snapshot pair, the engine returns `status="blocked"` with coverage errors rather than an empty universe that looks valid.
 
-For each requested date/state, the latest eligible receipt is selected. Distinct
-evidence tied at the same latest receipt is ambiguous and blocks the view even
-if its accepted rows match: raw, normalized-record, quarantine, request and
-provenance hashes and counts must agree. This applies to identity-evidence
-snapshots as well as the requested membership pair. Source facts are not
-overwritten in storage. An earlier knowledge cutoff
-can still select an earlier preserved revision. A newly fetched future snapshot
-cannot change an already defined observed view with an earlier cutoff.
+For each date and state, the builder selects the latest eligible receipt. If two distinct snapshots tie at the exact latest receipt timestamp, the view blocks unless raw, normalized-record, quarantine, request, and provenance hashes and counts match identically—a rule enforced equally on identity-evidence snapshots and the primary membership pair. Because storage is append-only, earlier knowledge cutoffs continue to resolve earlier preserved revisions, and later fetches never mutate an existing observed view.
 
-An explicit normalization correction can identify its predecessor with
-`provenance.reparsed_from_dataset`. Supersession is allowed only when that
-ancestor exists and source, exact query/request hash, raw hash and original
-receipt match. Cycles, missing/changed ancestors and unequal surviving forks
-block the view. A newer parser version alone is not authority to discard
-conflicting evidence. Verified ancestors remain source-bound and integrity
-checked as `normalization_ancestor`; `normalization_lineage` records the
-relationships needed for replay. Only the selected descendant contributes
-membership facts.
+Explicit parser corrections declare their predecessor via `provenance.reparsed_from_dataset`. Supersession succeeds only when the ancestor exists and matches on source, exact query/request hash, raw payload hash, and original receipt timestamp; cycles, missing or altered ancestors, and unequal surviving forks block the view, and a newer parser version by itself never overrides conflicting evidence. Verified ancestors remain integrity-checked as `normalization_ancestor` entries and recorded in `normalization_lineage` for audit replay, while only the selected descendant contributes rows.
 
-Schema-valid responses containing only quarantined rows remain visible in the
-inventory as `quarantine_only_snapshot`. They can supersede an earlier parser's
-accepted subset through verified lineage, but a required active/delisted side
-with no accepted rows and nonempty quarantine blocks with
-`quarantine_only_required_snapshot`. It is not an observed zero-asset universe.
+Schema-valid responses whose rows all landed in quarantine remain visible in inventory as `quarantine_only_snapshot`. They may supersede an earlier parser's accepted subset via verified lineage, but when a required active or delisted side has zero accepted rows and a nonempty quarantine, `build_view` blocks with `quarantine_only_required_snapshot` instead of emitting a zero-asset universe.
 
 ## Materialization limits
 
-Before loading any source arrays, metadata preflight counts the selected
-membership pair, all latest eligible historical identity inputs, verified
-normalization ancestors and the selected Nasdaq directory observation.
-Accepted and quarantined rows both count toward the aggregate limit. The
-defaults are **32 snapshots and 250,000 rows**; explicit controls accept 1–128
-snapshots and 1–1,000,000 rows. Symbol filters do not reduce the preflight cost of
-loading a complete source file.
+Before reading any record arrays into memory, a metadata preflight counts the selected active/delisted pair, all latest eligible historical identity snapshots, verified normalization ancestors, and the selected Nasdaq directory observation. Both accepted and quarantined rows count toward the aggregate cap, which defaults to **32 snapshots and 250,000 rows** (configurable via explicit bounds of 1–128 snapshots and 1–1,000,000 rows). Passing `symbols` filters output rows after loading and does not reduce the preflight cost of reading full source files.
 
-If either budget is exceeded, the engine returns a deterministic blocked
-receipt with planned source bindings and `materialization_snapshot_limit` or
-`materialization_row_limit`. It does not truncate data or silently omit identity
-evidence. `coverage.materialization` reports limits, planned totals and actual
-loaded totals. Unread bindings carry `data_materialized=false`; verified loaded
-bindings carry true. Callers must preserve this distinction and must not preload
-blocked source arrays before honoring the budget. A successful view verifies
-actual record counts and artifact hashes against metadata.
+Exceeding either budget yields a deterministic blocked receipt carrying the planned `source_bindings` and `materialization_snapshot_limit` or `materialization_row_limit`, avoiding partial truncation or silent omission of identity checks. `coverage.materialization` reports the configured caps alongside planned and actually loaded totals, marking unread bindings `data_materialized=false` and verified loaded bindings `data_materialized=true`. Callers must respect this boundary and avoid preloading blocked source files before checking the budget; every successful view validates actual row counts and artifact digests against stored metadata.
 
 ## Ticker episodes and quarantine
 
-`listing_id` is a provider episode key derived from source, symbol, exchange,
-asset type and IPO date. `fact_id` identifies the provider's economic observation.
-They are not permanent security identifiers. `security_id` and `issuer_id` stay
-null; no CIK, ISIN, CUSIP or issuer linkage is synthesized.
+`listing_id` is a provider-scoped episode key derived from source, symbol, exchange, asset type, and IPO date, while `fact_id` captures the provider's broader economic observation. Neither is a permanent security identifier: `security_id` and `issuer_id` remain `null`, and no CIK, ISIN, CUSIP, or issuer mapping is synthesized.
 
-Ticker reuse alone does not erase a valid historical episode. For example,
-Sprint's `S` episode ending in 2020 and SentinelOne's `S` episode beginning in
-2021 can remain separate dated records. The selected eligible episode survives,
-with `symbol_reuse_detected=true` and `cross_episode_join_allowed=false`.
-The engine does not join prices across the two episodes. A reported name change
-within the same source episode is flagged as name history while the selected
-snapshot's own name is retained; it is not proof of permanent issuer continuity.
+Ticker reuse across distinct eras does not automatically discard a valid record—for example, Sprint's `S` episode ending in 2020 and SentinelOne's `S` episode starting in 2021 remain separate dated episodes. The eligible episode for the query date survives with `symbol_reuse_detected=true` and `cross_episode_join_allowed=false`, preventing downstream joins across unrelated price histories. Name changes observed within the same episode are logged as name history while preserving the selected snapshot's reported name, without claiming permanent issuer continuity.
 
-Overlapping, same-day touching or unresolved episode intervals, simultaneous conflicting active
-identities, the same episode appearing active and delisted at the same query
-date, inconsistent facts, missing starts and invalid date bounds are quarantined.
-For date-level checks the reported start is inclusive and a reported terminal
-date ends membership; an active row on or after its reported delisting date is
-inconsistent. These are date-level validation rules, not exchange opening or
-closing timestamps.
-Conflict detection uses an explicit optional-end sort and a prefix-maximum
-interval sweep. Every episode in a connected conflicting cluster is retained
-in quarantine, including nested nonadjacent intervals; separate disjoint
-clusters remain eligible. Venue-specific keys are never merged merely because
-IPO dates or symbols agree. Same-day boundary changes require independent
-identity/timing evidence rather than assuming a seamless transition.
+Rows are quarantined whenever episode intervals overlap, touch on the same calendar day, or remain unresolved; when simultaneous conflicting active identities exist; when one episode appears both active and delisted on the query date; or when facts, start dates, or bounds are inconsistent. Date-level checks treat the start date as inclusive and a reported delisting date as terminating membership, so an active row on or after its own delisting date is rejected (these are date-precision checks, not intraday exchange open/close timestamps).
 
-Upstream adapter quarantine counts and artifact hashes remain visible. A view
-with excluded rows is an explicitly available subset and never claims complete
-coverage. An absent selected symbol produces an explicit exception. Delisting
-does not imply a zero price, a total loss, an execution, a recovery amount or a
-corporate-action cashflow. Future delisting dates retained in historical vendor
-answers are retrospective fields, not features known on the old query date.
+Conflict detection runs an optional-end sort followed by a prefix-maximum interval sweep so that every episode in a connected conflicting cluster—including nested nonadjacent intervals—moves to quarantine while disjoint clusters remain eligible. Venue-specific keys are never merged solely because symbols or IPO dates match, and same-day boundary changes require independent identity and timing evidence rather than assuming an uninterrupted handoff.
+
+Upstream adapter quarantine counts and artifact digests stay attached to the view. Any view with quarantined rows represents a partial available subset rather than complete coverage, and requesting a missing symbol emits an explicit exception. A delisting record never implies a zero price, total loss, trade fill, recovery value, or cash distribution, and future delisting dates reported inside historical vendor snapshots remain flagged as retrospective data unavailable on the earlier query date.
 
 ## Integrity and reproducibility
 
-Before using a selected snapshot, the engine verifies the normalized-record
-hash. The view records all membership and identity-evidence source bindings.
-Its own Python source is archived as an immutable store blob with a SHA-256.
-The view hash includes query controls, policy, source hashes, rows and exceptions;
-it includes no generated creation time. Repeating the same query over unchanged
-eligible snapshots and query source returns the same hash. A later ineligible
-receipt cannot change an earlier observed view's hash.
+Every selected snapshot has its normalized-record digest verified before rows are read, all membership and identity-evidence bindings are archived into the view, and the `security_master` Python source is stored as an immutable blob referenced by SHA-256. Because `view_hash` covers query parameters, policy, source hashes, rows, and exceptions while omitting wall-clock creation time, re-running an identical query against unchanged snapshots and engine source reproduces the exact hash—and newly arrived snapshots past `knowledge_as_of` cannot alter an earlier observed view.
 
-These views improve historical universe construction for the specifically
-queried dates. They do not establish continuous ticker history, complete
-survivorship-free coverage, historical index membership, all corporate actions,
-terminal trading prices or a permanent security master. The official
-[Alpha Vantage listing endpoint documentation](https://www.alphavantage.co/documentation/#listing-status)
-describes active/delisted historical queries after January 1, 2010; source access
-and vendor coverage are distinct from original historical publication validity.
+These views improve auditability when reconstructing historical universes on specifically queried dates, but they do not deliver continuous ticker histories, survivorship-free market coverage, historical index constituents, full corporate-action records, terminal delisting prices, or a permanent security master. Refer to the [Alpha Vantage listing endpoint documentation](https://www.alphavantage.co/documentation/#listing-status) for vendor coverage details after January 1, 2010, keeping in mind that provider access and coverage are distinct from original historical publication validity.

@@ -1,43 +1,28 @@
-# E3: provider endpoint repair in 0.11.3
+# Historical Endpoint Repair Record (v0.11.3, Task E3)
 
-User decision after reviewing fallback sufficiency: accept the remaining primary
-access and NZD fixing-freshness limitations for now. E3 is no longer an active
-repair task. Supported calculations still require every necessary fixing; no
-missing observation is invented. The next task is E4, authenticated IBKR validation.
+> **Historical context:** This record documents the Python host endpoint-repair patch originally deployed in release **0.11.3** (task E3). Those host-side URL repairs and accepted fallback boundaries remain active in QuantLab2 v2.11.1, while the native C++20 compute engine (`quantlab-core.exe`) has since advanced well beyond the 0.11.2 binary referenced below.
 
-Bluesky search now uses the documented official `api.bsky.app` AppView host.
-The previously configured cached public host returned HTTP 403 here; the same
-query succeeded on the other documented public host. The repaired connector
-retains the original search controls, normalization and request URL. It needs
-no key. The local personal-use connection is configured.
+Following review of free fallback coverage, the remaining direct-access limits on primary RBA and RBNZ workbooks and the reporting lag on NZD fixings were formally accepted as known data boundaries, closing E3 as an active repair task before moving on to authenticated IBKR validation (E4). All supported rate calculations continue to require every necessary fixing and never interpolate or invent missing observations.
 
-An actual stored check passed with 50 posts. Every post's URI, CID and text
-matched the original response, and its retrieval timestamp matched the completed
-snapshot receipt. Original publication availability remains unknown; creation
-or indexing timestamps are not silently promoted into backtest availability.
-[Official API hosts](https://bsky.network/docs/api-directory/).
+## Bluesky AppView migration
 
-RBNZ's workbook URL now uses the official `www` canonical address, removing an
-obsolete 301 hop. The exact canonical destination still returns HTTP 403 from
-this installation. Direct RBA workbook access also remains HTTP 403. No general
-redirect following, certificate bypass or authentication guessing was added.
+The Bluesky search adapter (`bluesky`) was updated to target the documented official `api.bsky.app` AppView host ([official API directory](https://bsky.network/docs/api-directory/)) after the previously configured cached public host began returning HTTP 403 from this installation. Switching to the official host restored normal keyless access while preserving existing search parameters, normalization logic, and request logging for the configured local personal-use connection.
 
-The separately selected free fixing sources passed fresh stored checks:
+A stored live check passed with 50 posts: every normalized URI, CID, and text field matched the raw response payload, and `retrieved_at` matched the completed snapshot receipt. Because original publication availability cannot be verified from public search results, `available_at` remains null and post creation or indexing timestamps are never silently promoted into backtest availability.
+
+## RBA and RBNZ workbooks and fallback fixings
+
+The RBNZ workbook adapter (`rbnz_nziona`) was updated to its canonical `www` address to eliminate an obsolete HTTP 301 redirect hop, though both the canonical RBNZ destination and the direct RBA workbook (`rba_aonia`) continued returning HTTP 403 from this workstation. In keeping with QuantLab2's transport security policy, no generic redirect following, certificate bypass, or authentication guessing was introduced.
+
+To maintain free historical fixing coverage without misrepresenting primary access, the separate fallback fixing adapters were verified with fresh stored checks:
 
 | Source | Observations in checked interval | Last observation |
-|---|---:|---|
-| DBnomics RBA/F1/FIRMMCRID AONIA | 25 | 2026-12-04 |
-| BIS WS_CBPOL D.NZ NZIONA/OCR | 20 | 2026-11-27 |
+| --- | ---: | --- |
+| DBnomics `RBA/F1/FIRMMCRID` AONIA (`dbnomics_aonia`) | 25 | 2026-12-04 |
+| BIS `WS_CBPOL` `D.NZ` NZIONA/OCR (`bis_nziona`) | 20 | 2026-11-27 |
 
-These results do not relabel either source as a successful primary RBA/RBNZ
-download. Missing dates remain missing; BIS lag remains visible. Both are
-historical fixing sources, separate from the accepted AUD/NZD forward OIS
-coverage limitations.
+Neither fallback is relabeled as a successful primary RBA or RBNZ download: missing dates remain explicitly missing, BIS publication lag stays visible, and both feeds remain historical overnight fixing sources separate from the accepted AUD and NZD forward OIS curve limits.
 
-The software endpoint repairs are deployed; primary workbook access remains a
-provider/access limitation here. No new API key or paid source was required.
-[61 actual ingestion controls and dated source evidence](evidence/feed-repair.json).
+## Evidence and historical engine boundary
 
-This is a Python host patch. The compiled C++ engine remains version 0.11.2,
-with identical binary hash and numerical contracts. Its existing independent
-reference evidence remains valid; no numerical model was changed.
+All host-side endpoint repairs were deployed without requiring new API keys or paid subscriptions; the full set of checks and dated receipts is archived in [61 actual ingestion controls and dated source evidence](evidence/feed-repair.json). At the time of release 0.11.3, this patch touched only the Python host layer, leaving the then-current compiled 0.11.2 C++ engine binary hash, numerical contracts, and independent reference evidence completely unchanged.

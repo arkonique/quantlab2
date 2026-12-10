@@ -1,207 +1,60 @@
-# Readiness and limitations
+# Scope and limitations
 
-This document defines the scope and operating boundaries of QuantLab2. See
-[KNOWN_ISSUES.md](../KNOWN_ISSUES.md) for tracked issues and coverage limits.
+This document sets out the operating scope, data boundaries, and modeling limits of QuantLab2. For tracked coverage and maintenance items carried forward from earlier audits, see [KNOWN_ISSUES.md](../KNOWN_ISSUES.md).
 
-## Implemented scope
+## 1. Implemented scope
 
-QuantLab2 Desktop (`QuantLab2.exe`), Terminal CLI, background Windows Signal
-Listener daemon (`quantlab-listener.exe`), and Python SDK share the same
-retained research state stored in your configured User Data Folder (default
-`%LOCALAPPDATA%\QuantLab2\state`). **Research** is the primary node workspace and
-**Listeners** provides the dedicated node-based background alerting studio.
-Numerical, statistical, technical-analysis, ML, computer-vision, and text-matrix
-operations execute in the C++20 engine (`quantlab-core.exe`) backed by **Eigen 3.4**,
-**Boost.Math 1.87**, **TA-Lib 0.6.4**, **OpenCV 4.12**, **LightGBM 4.7**, and **ONNX Runtime 1.32**,
-with OpenMP and DirectCompute GPU acceleration. User Python custom nodes compile automatically via
-the static AST-to-C++20 MSVC compiler (cached in `<UserData>\cache\compiled_nodes\`).
-Passing software tests or an empirically supported historical study does not
-guarantee future live trading performance.
+QuantLab2 Desktop (`QuantLab2.exe`), Terminal CLI (`python -m quantlab`), the detached Windows Signal Listener daemon (`quantlab-listener.exe`), and the local Python SDK all share one retained research workspace in your User Data Folder (default `%LOCALAPPDATA%\QuantLab2\state`). **Research** is the primary typed node workbench and **Listeners** provides the dedicated visual alerting studio supporting both **Metric Notification** (value/range thresholds) and **Signal Notification** (**Bullish / Bearish / Hold** regime alerts).
 
-## Node-workflow boundaries
+Numerical, statistical, technical-analysis, machine-learning, computer-vision, and text-matrix operations run natively in the C++20 engine (`quantlab-core.exe`) backed by **Eigen 3.4**, **Boost.Math 1.87**, **TA-Lib 0.6.4**, **OpenCV 4.12 C++**, **LightGBM 4.7**, and **ONNX Runtime 1.32**, with OpenMP threading and optional DirectCompute GPU shaders. Two convex/CVaR optimization methods (`cvar_optimize` and `convex_calibrate`) delegate to pinned native HiGHS through the declared solver adapter. Typed Python custom nodes compile automatically to standalone C++20 binaries cached under `<UserData>\cache\compiled_nodes\`. Passing software tests or obtaining an empirically supported historical study result confirms historical calculation integrity only; it never guarantees future live trading performance.
 
-- A saved graph retains its controls, wires, layout and revision. **Check** verifies
-  typed socket compatibility and required controls; it does not test provider permission,
-  source clocks or mathematical acceptance. Graphs support up to **100 nodes** and **500 edges**.
-- **Run graph** and **Run node + inputs** can explicitly fetch sources through
-  their ancestors. **Use saved inputs** requires verified completed outputs from
-  the same saved graph revision and executes only the selected node. Importing a
-  graph does not import its datasets, keys, runtime or original project.
-- **Node outputs** and **Saved runs…** identify the run/revision actually shown.
-  Earlier results do not become outputs of an unsaved edit. A failed node stops
-  downstream work; an integrity failure rejects the exact damaged read while
-  listings can retain healthy objects and mark the damaged one unreadable.
-- **Models** includes all registered families. Only the five declared
-  statistical/execution research methods use `research_selection`; other methods
-  keep their own explicit parameters and supported specialized bindings. A
-  diagram does not make incompatible units, instruments or model inputs valid.
+## 2. Visual workflow and listener boundaries
 
-## Data boundaries that still matter
+- **Graph validation vs. scientific validity:** Saving a graph preserves its nodes, parameters, typed wires, layout, and revision hash up to **100 nodes**, **500 edges**, and **4 MiB** of finite JSON. Running **Check** verifies required inputs, acyclic wiring, and color-coded port compatibility (`Table`, `Series`, `OHLCV`, `Float`, `Int`, `Bool`, `Text`, `Array`, `Image`, `Model`, `Plot`, `Signal`, `Object`), but it cannot test live provider access, historical publication clocks, or mathematical fit acceptance—those are evaluated when each node actually runs.
+- **Execution and isolation:** **Run graph** and **Run node + inputs** explicitly fetch live providers whenever fetch ancestors are wired, whereas **Use saved inputs** executes only the selected node against verified completed predecessor snapshots from the exact same saved graph revision. Exporting or importing a graph transfers its recipe and checksum only—never its underlying datasets, API credentials, Docker runtime, or linked project history.
+- **Evidence tracking and failures:** **Node outputs** and **Saved runs…** always label the exact revision that produced a result so unsaved canvas edits never inherit earlier outputs silently. A failed node halts downstream steps, and hash/integrity failures reject the damaged artifact explicitly while healthy items remain readable.
+- **Model bindings:** All 60 quantitative finance methods are available in the workspace, but only the five statistical and execution research methods (`factor`, `factor_model`, `linear_prediction`, `nested_research`, `purged_cv`, and `execution_backtest` where declared) accept `research_selection`. Pricing, volatility-surface, dated-rates, and FX methods keep their own explicit parameter and binding contracts, and wiring nodes together never converts incompatible units or instruments into valid model inputs.
+- **Listeners and Windows notifications:** Deployed listeners run locally through `quantlab-listener.exe` and deliver Windows Action Center notifications natively via the C++20 WinRT Toast API (`QuantLab2.Desktop`, never PowerShell). Notifications require the local listener daemon to be running; enabling **Start listener engine at Windows sign-in** (during installation or later in **Setup** or **Listeners → Service & History**) writes a per-user Run entry under `HKCU\Software\Microsoft\Windows\CurrentVersion\Run\QuantLab2SignalListener` and registers `HKCU\Software\Classes\AppUserModelId\QuantLab2.Desktop`. Listeners produce research alerts only and never place broker orders.
 
-Research preparation and custom code create new frozen data; they do not repair
-unobserved publication history. The preparation receipt records local creation
-separately from retained source clocks. A matching replay verifies saved bytes
-and computations, not the economic accuracy or causal validity of an authored
-feature. Simulated parents remain labelled simulated through preparation and
-publication.
+## 3. Data and historical-clock boundaries
 
-| Boundary | Actual consequence | Supported response |
-|---|---|---|
-| Historical issue identity | Free/current symbol lists do not supply complete permanent issue IDs, ticker changes, corporate actions and delisting outcomes | Restrict the universe and date scope; retain unresolved coverage; import a licensed/reviewed master only if available |
-| SARON | Fourteen published historical corrections are supplied, but complete current realized fixings are still not established | Combine the identified correction source with supported SNB observations; missing required fixings reject |
-| AUD/NZD OIS | Secondary overnight observations do not supply full free AONIA/NZIONA discount curves | Use explicit supplied curves only with their assumptions; do not relabel cash futures/BKBM swaps or policy history as full OIS |
-| CAD curves | A public CAD CORRA vendor-modelled discount curve is implemented; executable calibration quotes and independent collateral certification are not supplied | Use the published-curve loading/valuation scope and zero-curve risk; do not claim market-quote refit PV01 |
-| Direct RBA/RBNZ access | This installation observed access failures; separately selected DBnomics/BIS observations have their own coverage and lag | Inspect source identity/date and choose those sources explicitly; missing eligibility still rejects |
-| Free market prices | Quotas, exchange coverage, delays, adjustments and history depth vary | Check each catalog entry and actual saved response; no universal real-time/executable-price claim |
-| Publication vintages | Downloaded historical values may contain revisions without proven original publication times | Preserve receipt/publication clocks; historical `as_of` excludes unavailable rows |
-| Equity options | Current Deribit inverse-crypto snapshots do not provide historical OPRA equity-option chains | Use authorized correctly normalized inputs for separate explicit studies; never transfer crypto validation to equity options |
+Data preparation pipelines and custom scripts create new frozen snapshots—they cannot reconstruct missing historical publication timestamps. QuantLab2 records observation time (`event_time`), publication time (`available_at`), and retrieval time (`retrieved_at` / `fetched_at`) separately; when an upstream source omits vintage publication logs, `available_at` stays explicitly unknown and is excluded by strict point-in-time `as_of` queries. Simulated inputs keep their simulated flag across all downstream preparations and publications.
 
-The current CAD implementation and historical SARON corrections supersede older
-statements that those capabilities are wholly absent. [Rates repair](../RATES_DATA_REPAIR.md),
-[published curves](../PUBLISHED_CURVES.md), [currency rates](../CURRENCY_RATES.md)
-and each live catalog entry supply the exact source/model distinction.
+| Boundary | Practical consequence | Supported workflow |
+| --- | --- | --- |
+| Historical issue identity | Free symbol lists do not provide complete permanent security IDs, ticker changes, corporate actions, or delistings. | Scope studies explicitly by universe and date range, retain unresolved coverage flags, or import a licensed security master if you hold one. |
+| SARON fixings | Fourteen historical SNB corrections are supported, but complete current realized SARON fixings remain unavailable from free feeds. | Combine the documented correction feed with eligible SNB observations; calculations missing required fixings reject cleanly. |
+| AUD / NZD OIS curves | Secondary overnight rate observations do not supply full free AONIA or NZIONA discount curves. | Supply explicit curves with documented assumptions rather than relabeling cash futures, BKBM swaps, or policy rates as full OIS curves. |
+| CAD CORRA curves | A public vendor-modeled CAD CORRA discount curve is supported for personal research, without executable dealer quotes or collateral certification. | Use published-curve loading and zero-curve risk rather than claiming market-quote refit PV01. |
+| Direct RBA / RBNZ access | Direct institutional endpoints have exhibited access failures; alternative DBnomics/BIS feeds have distinct coverage and lag. | Select DBnomics or BIS sources explicitly and inspect observation dates; missing fixings still reject. |
+| Free market-price feeds | Rate limits, exchange coverage, delays, adjustment methods, and history depth vary across providers. | Inspect each source card and saved snapshot provenance; no universal real-time or executable fill guarantee is implied. |
+| Revised historical series | Macroeconomic, weather, and adjusted-price archives often reflect current-vintage revisions without original release timestamps. | Keep `available_at` unknown and run chronological evaluations in explicit `retrospective` mode rather than asserting strict point-in-time tradability. |
+| Equity options chains | Bundled Deribit snapshots cover inverse crypto options rather than historical OPRA US equity-option chains. | Import authorized equity-option inputs separately rather than transferring crypto calibration evidence to equities. |
 
-## Product and execution boundaries
+For detailed rates, curve, and feed histories, see [RATES_DATA_REPAIR.md](../RATES_DATA_REPAIR.md), [PUBLISHED_CURVES.md](../PUBLISHED_CURVES.md), and [CURRENCY_RATES.md](../CURRENCY_RATES.md).
 
-The optional IBKR adapter reads stock contract definitions, snapshots and bars
-through a locally authenticated **Client Portal Gateway**, distinct from
-IB Gateway/TWS. It needs its own local runtime/session, explicit TLS pin and
-manual login/MFA; an account alone is not an OAuth integration. Disabled IBKR is
-not started or probed. No certificate-store, Registry, autorun or Windows-service
-change is authorized by this connection. Actual end-to-end validation covered IBM's
-selected listing, a delayed quote and daily bars. Other symbols, permissions,
-data subscriptions, products and sessions require their own checks. It does not
-read account balances/positions or place orders. An IBKR account alone does not
-prove market-data entitlement or broad product coverage.
-[Implemented adapter and evidence](../IBKR.md),
-[IBKR product/data permissions](https://www.interactivebrokers.ca/en/accounts/trading-and-market-data.php).
+## 4. Broker, accounting, and export boundaries
 
-IBC states that clients' own applications cannot submit API orders for equities
-on Canadian exchanges/marketplaces. This is a specific published restriction;
-it is not a statement that every US-market or futures API workflow is prohibited.
-QuantLab2 submits no orders in any case.
-[Official Canadian API FAQ](https://www.interactivebrokers.com/support/faq/content/use-api-canada-73525898).
+- **Optional Interactive Brokers (IBKR) connector:** Connects read-only through a local **Client Portal Gateway** (separate from TWS/IB Gateway) using a dedicated local TLS certificate pin and manual browser login/MFA. When IBKR is disabled, QuantLab2 never launches or probes Gateway, and the IBKR option never modifies Windows certificate stores, Registry entries, or system services. End-to-end live verification covered IBM contract lookup, a delayed quote, and daily bars; other instruments and real-time feeds depend on your own account permissions and market-data subscriptions. QuantLab2 never reads IBKR account balances/positions or submits orders. Note also that Interactive Brokers Canada prohibits client API order entry on Canadian equity marketplaces ([official FAQ](https://www.interactivebrokers.com/support/faq/content/use-api-canada-73525898)), though QuantLab2 submits no orders on any venue. See [IBKR.md](../IBKR.md).
+- **Paper portfolio accounting:** Supports persistent long-only, single-currency cash-and-share books with buys, sells, flows, splits, dividends, fees, interest, and frozen rebalance commits. It does not model margin borrowing, short-sale borrow fees, option exercise/assignment, futures variation margin/rolls, bond coupon custody, or tax-lot accounting. Currency consolidation reports in a common reporting currency using explicit FX snapshots rather than running an FX execution ledger, and ETF price series do not automatically decompose distributions, expense ratios, or changing holdings.
+- **Questrade & TradingView exports:** QuantLab2 does not implement a native Questrade brokerage connection or automated order routing. Generated Questrade and IBKR Python companions replay saved signals offline for review only, and exported **TradingView Pine Script v6** files support the declared single-series long/cash SMA rule rather than acting as a general translator for arbitrary research graphs or C++20 kernels. Always review exported Pine scripts inside TradingView's own simulator with your actual costs and timing ([Pine v6 docs](https://www.tradingview.com/pine-script-docs/welcome/)).
 
-Paper accounting is long-only, single-currency cash/share accounting. It omits
-margin, short borrow, derivative exercise/assignment, futures settlement/roll,
-bond settlement/coupon custody, tax lots and tax reporting. Option/futures/bond
-tutorials therefore use pricing, risk and scenario research, not unsupported
-tradable cash/share backtests. Currency reporting is not an FX execution ledger.
-An ETF price series does not encode fund distributions, fees, changing holdings
-or creation/redemption mechanics automatically.
+## 5. Quantitative model and statistical boundaries
 
-Questrade documents account/market-data access for personal applications, with
-trade placement described for partner developers. A provider's exposed endpoint
-does not make it an implemented QuantLab2 broker integration. Generated Questrade
-and IBKR standalone companions review retained signals; they make no broker
-requests or orders and do not connect an account automatically.
-[Questrade getting started](https://www.questrade.com/api/documentation/getting-started).
+- **Pricing and derivatives:** Black-Scholes/GBM, CRR binomial, Heston, SABR, Bachelier, and PDE kernels enforce their declared exercise, carry, grid, and convergence tolerances; passing a finite strike grid does not imply general exotic-payoff coverage.
+- **Curves and volatility surfaces:** Loading a published discount curve differs from calibrating par market instruments—quote-refit risk requires the original instruments and passing refits, and historical fixings cannot be substituted by forecasts. Some real market quote sets intentionally fail SABR, Heston, or SSVI acceptance gates ([MARKET_FIT_AUDIT.md](../MARKET_FIT_AUDIT.md)); accepted convex surface fits apply strictly at calibrated expiries and must not be extrapolated to unseen maturities without explicit support.
+- **Time-series, portfolio, and statistical tests:** Covariance matrices, expected returns, and scenario inputs must share one consistent horizon, and numerical solver convergence does not certify that input forecasts are economically accurate. Likewise, an ADF test is not a cointegration test, admissible Ornstein-Uhlenbeck parameters do not prove stationarity, and Kalman smoothing uses future observations within the window. Multiple-testing metrics (PSR, DSR, bootstrap intervals) depend on sample size, autocorrelation structure, and recording every tried specification honestly.
+- **Execution and credit/rates risk:** Daily capacity and market-impact simulations do not reconstruct limit-order-book queue priority, stochastic intraday fills, or borrow availability. Credit and rates valuation tools do not provide ISDA legal netting, collateral/XVA pricing, cross-currency basis adjustment, or regulatory capital certification. Always review each method's explicit assumptions in the [Reference Manual](REFERENCE_MANUAL.md).
 
-Pine Script v6 is TradingView's hosted language. A supported exported strategy
-must be reviewed under TradingView's simulator, costs, timing and data context;
-it is not execution of QuantLab2's C++ engine inside Pine.
-[Pine v6](https://www.tradingview.com/pine-script-docs/welcome/),
-[broker emulator](https://www.tradingview.com/support/solutions/43000786181-broker-emulator/).
+## 6. Research runtime, documents, imagery, and alternative data
 
-## Model and statistical boundaries
+- **Isolated code runtime:** Saving Python, SQL (DuckDB), or C++20 code drafts works without Docker, while executing isolated container scripts or digital PDF page extraction requires an existing local Docker Linux engine and building the offline research runtime image once per workspace. Container runs receive no network access, see only explicitly selected inputs, and never silently fall back to host execution.
+- **Document & text review:** HTML, plain-text, and digital PDF extraction retain original bytes, hashes, and page/character spans (encrypted PDFs reject and scanned image-only pages have no OCR). Lexical hits and numeric candidates are deterministic extraction previews rather than calibrated sentiment or audited financial statements; publishing reviewed features binds the exact preview hash so fresh text always requires fresh human review.
+- **Traffic, transport, and satellite imagery:** Public camera stills, roadwork alerts, annual AADT traffic counts, ADS-B aircraft positions, port calls, and satellite tiles measure fundamentally different quantities and cannot be equated to company revenue or complete freight volume. Satellite catalog search returns metadata only, rendered RGB thumbnails and uncalibrated digital numbers are not physical surface reflectance, and coarse public imagery cannot count individual parking-lot vehicles. Calibrated Sentinel-2 band summaries and NDVI require matching grids and explicit quality masks.
+- **Entity labels and exports:** **Assert entity / feature labels** (`set_fields`) attaches evidence-linked metadata with explicit knowledge clocks without altering underlying scientific values or making future assertions eligible for earlier as-of joins. Downloading source files, exporting frozen signal tables, and translating the supported SMA rule remain distinct operations ([export examples](../../examples/exports/README.md)).
 
-- Vanilla GBM, CRR, Heston, SABR and PDE methods retain their exercise, carry,
-  quadrature/grid and approximation contracts. A finite strike check is not a
-  global certificate. No general exotic-payoff framework is implied.
-- Published discount loading is distinct from fitting observed par instruments.
-  Quote-refit risk requires the original supported calibration instruments and
-  successful independent refits. Historic fixings cannot be forecast away.
-- Some current real quote sets reject SABR, Heston or SSVI fit gates. This is an
-  audited model-fit limitation. Accepted convex fits can have approved use only
-  at calibrated expiries. Do not relax gates or claim unseen-expiry validation.
-  [Market-fit audit](../MARKET_FIT_AUDIT.md).
-- Covariance, return forecasts and scenarios share one declared horizon.
-  Numerical optimizer acceptance does not validate those estimates or certify
-  infeasibility when a solve fails.
-- ADF is not a cointegration test. Admissible OU estimation is not stationarity
-  proof. Kalman smoothing consumes future observations. Training transforms,
-  features and labels must obey causal availability.
-- PSR/DSR, tail tests, bootstrap intervals and multiple-testing controls have
-  sample-size/dependence assumptions. A synthetic short sample supplies no
-  economic inference. Complete trial history and honest untouched holdouts matter.
-- Daily capacity/impact models do not reconstruct live queue priority, order-book
-  liquidity, borrow/funding, stochastic fills or exchange-specific matching.
-- Credit/rates/full-revaluation methods do not establish ISDA certification,
-  legal netting, collateral/XVA, cross-currency basis or regulatory capital approval.
+## 7. Operations and deployment scope
 
-The complete assumptions are carried by each installed registered method
-contracts; use the reference appendix rather than inferring scope from a name.
+QuantLab2 is built as a **single-user local Windows workstation** (with an offline-capable C++20 compute core, Terminal CLI, local SDK, and detached Windows listener daemon). It is not a multi-tenant web service, institutional OMS/EMS, or automated brokerage execution platform, and iOS delivery is outside the current scope.
 
-## Research runtime and study boundaries
-
-- Python, SQL and custom C++ execution needs an existing Docker Linux engine
-  and an explicitly built optional image. Code can be saved without it. Jobs
-  have no network access, receive only selected inputs, and have no host-code
-  fallback. Third-party pretrained NLP corpora/models and optional GPU execution
-  are not supplied by the image merely because a library is installed.
-- JSON/CSV/image artifact validation checks structure, byte bounds and hashes;
-  it does not certify an object detector, label quality, accounting interpretation
-  or economic feature. CSV numeric/boolean types require an explicit mapping.
-  Default publication is unknown; reviewed author timestamps are still assertions.
-- Built-in HTML/plain-text and digital PDF extraction retain original bytes,
-  hashes, source/page identity and extracted Unicode spans. PDF work needs the
-  optional offline runtime; encrypted PDFs reject and scanned pages have no OCR.
-  Lexical/numeric previews are not trained sentiment, issuer ownership or audited
-  accounting interpretation. **Publish … reviewed selections** binds an exact
-  reviewed preview; recurring new text requires a new human review.
-- Roadwork reports, public camera stills, annual HPMS AADT, aircraft positions,
-  airport disruptions, monthly national transport activity and port calls are
-  different measures. They cannot be substituted for complete live traffic,
-  passenger/freight totals, inventory or issuer revenues. Coverage and units stay
-  with the source, and adjacent road-section AADTs cannot simply be summed.
-- Satellite catalog search returns metadata. Retained preview or approved image
-  downloads provide pixels, but a scene footprint is not a verified preview
-  transform. Coarse public imagery does not establish individual parking-lot
-  vehicle counts. Resolution, cloud masks, georeferencing and labelled accuracy
-  need separate checks; no pretrained Target-specific detector is supplied.
-- Built-in spectral summaries/NDVI operate on supported retained AOIs, with
-  explicit calibration/grid/mask and valid-pixel rules. Stored DN and rendered
-  previews are not reflectance. Unknown source publication stays unknown after
-  summarization; NDVI is not a facility activity or stock-return predictor.
-- Project brand/site/facility-to-issuer mappings are user-curated, effective-dated
-  and evidence-linked. They do not rewrite security identity or prove historical
-  knowledge. Model comparison does not rank candidates as investment advice.
-- **Assert entity / feature labels** (`set_fields`) is add-only text assignment
-  with evidence and declared knowledge/publication clocks, not an ownership
-  lookup or expression engine. It cannot change source clocks/scientific values.
-  Later or unknown assertions remain ineligible for earlier joins/model inputs;
-  selecting, renaming or aggregating cannot erase that constraint. Chained
-  as-of joins and renamed feature objects still require actual eligible rows.
-- Downloading retained source/input manifests/artifacts, exporting frozen signal
-  replay and translating strategy logic are separate operations. The portable
-  strategy translator supports its declared long/cash SMA rule only. Frozen
-  signal exports replay saved weights/alerts and do not translate their producing
-  model. Lossless arbitrary-hypothesis/Pine translation and live broker orders are
-  not supplied. See the [research manual](RESEARCH_MANUAL.md) and
-  [export examples](../../examples/exports/README.md).
-
-## Operations and assurance
-
-Local monitoring needs a running service or worker and eligible saved snapshots.
-Fetching providers is separate. Reproducing a run verifies computation from its
-retained artifacts; it does not prove independent model approval, hardware
-availability, source correctness or future performance. A source ingestion
-observation is dated evidence, not a promise of current uptime or full coverage.
-
-Recurring runs use an explicit saved workflow/code receipt or request and are
-paused by default. They run while the local service/worker is active, skip missed
-slots and prevent overlapping occurrences; this is not an installed OS service or
-an exchange-calendar/DST scheduler. Pause/cancel affects future dispatch; queued
-jobs have their own cancellation and retained attempts. Setup requests keys and
-session requirements for selected sources, including free keys and declared
-user-added feeds. A saved key or earlier successful check does not establish
-current data access; no unattended sign-in/MFA is implied.
-
-The Eris replacement transport remains unvalidated as a maintenance continuity
-risk. That statement does not establish that the retained/current endpoint is
-down. Offline fixtures do not become live paid-provider checks. Manual and
-candidate catalog entries are not silently promoted to connected feeds.
-
-The application is a local single-user workstation. It is not a distributed
-service, institutional trading platform, or automated broker execution system.
-iOS delivery is outside the current scope.
+Recurring schedules start paused by default, run only while the local worker or desktop service is active, skip missed slots without overlapping active runs, and do not implement exchange-holiday or DST-aware calendar triggers. Local monitoring evaluates eligible saved snapshots separately from provider fetches, and a saved API key or prior successful download confirms historical ingestion rather than guaranteed current uptime or unattended browser/MFA sign-in. The legacy Eris replacement transport remains unvalidated as a maintenance continuity risk, and manual/candidate entries in the 140-source catalog are documented reference items rather than live automatic feeds.
