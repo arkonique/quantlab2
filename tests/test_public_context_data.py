@@ -91,6 +91,11 @@ class PublicContextTests(unittest.TestCase):
             empty=ctx.fetch('gdacs',{'bbox':[-80,40,-70,50]})
         self.assertEqual(empty['records'],[])
         self.assertTrue(empty['provenance']['validated_empty_response'])
+        # HTTP 204 No Content from GDACS yields a clean empty FeatureCollection
+        with patch('quantlab.public_context_data._request',return_value=None):
+            empty204=ctx.fetch('gdacs',{'event_types':['EQ']})
+        self.assertEqual(empty204['records'],[])
+        self.assertTrue(empty204['provenance']['validated_empty_response'])
         raw['features'][0]['geometry']['coordinates']=[True,9]
         with patch('quantlab.public_context_data._request',return_value=raw),self.assertRaises(ConnectorError):
             ctx.fetch('gdacs',{})

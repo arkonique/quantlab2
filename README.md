@@ -16,11 +16,11 @@ Single-user local workstation; broker order submission is not implemented. See [
 
 ## Install
 
-Download `QuantLab2-2.11.2-setup.exe`, the portable ZIP, or the NuGet package from the [latest release](https://github.com/arkonique/quantlab2/releases/latest) and verify checksums against `QuantLab2-2.11.2-SHA256SUMS.txt`.
+Download `QuantLab2-2.11.2-setup.exe`, the portable ZIP, or the NuGet package from the [latest release](https://github.com/arkonique/quantlab2/releases/latest) and verify checksums against `QuantLab2-2.11.2-SHA256SUMS.txt`. This tree is source version 2.11.3. A 2.11.3 installer is not part of this source revision.
 
 The installer provisions native C++20 runtime DLLs (`opencv_world4120.dll`, `lib_lightgbm.dll`, `onnxruntime.dll`, Visual C++ Redistributable), checks for 64-bit Python 3.12+, MSVC C++20 Build Tools, and WebView2 Runtime, configures your **User Data Folder** (`%LOCALAPPDATA%\QuantLab2\state`), CPU/GPU/memory budget, and optional **Windows sign-in startup for the Listener Engine** (editable later in **Setup** or **Listeners**), and optionally installs Cython and IBKR Client Portal Gateway (unchecked by default; no admin rights required).
 
-Release notes: [2.11.2](docs/releases/2.11.2.md) (previous: [2.11.1](docs/releases/2.11.1.md)).
+Release notes: [2.11.3](docs/releases/2.11.3.md). The published installer remains [2.11.2](docs/releases/2.11.2.md).
 
 ## Build from source
 

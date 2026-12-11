@@ -63,6 +63,17 @@ class PublicDataTests(unittest.TestCase):
             with self.subTest(raw=raw), self.assertRaises(ConnectorError):
                 p.fetch("canadabuys", {"mode": "csv_import", "csv_text": raw})
 
+    def test_canadabuys_allows_blank_publication_date_but_rejects_malformed_date(self):
+        raw = "referenceNumber-numeroReference,publicationDate-datePublication,title-titre-eng\ncb-1,,Draft notice\ncb-2,2026-12-07,Published notice\n"
+        result = p.fetch("canadabuys", {"mode": "csv_import", "csv_text": raw})
+        self.assertEqual(len(result["records"]), 2)
+        self.assertIsNone(result["records"][0]["date"])
+        self.assertIsNone(result["records"][0]["event_time"])
+        self.assertEqual(result["records"][1]["date"], "2026-12-07")
+        bad = "referenceNumber-numeroReference,publicationDate-datePublication,title-titre-eng\ncb-1,not-a-date,Broken\n"
+        with self.assertRaises(ConnectorError):
+            p.fetch("canadabuys", {"mode": "csv_import", "csv_text": bad})
+
 
 if __name__ == "__main__":
     unittest.main()

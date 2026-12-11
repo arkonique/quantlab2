@@ -203,14 +203,14 @@ const cases={
   const safe=m.validateGraphDocument(g);safe.nodes[0].request.dataset_id='changed';assert.equal(g.nodes[0].request.dataset_id,null);
   const invalid=[{...g,schema:'other'},graph(node('bad-id','dataset',{})),graph(node('dup','dataset',{}),node('dup','dataset',{})),graph(node('ref','prepare',{dataset_id:{$ref:'source.id'}})),{...g,edges:[{from:{node:'missing',port:'dataset'},to:{node:'incomplete',port:'dataset_id'}}]}];
   for(const value of invalid)assert.throws(()=>m.validateGraphDocument(value));
-  assert.throws(()=>m.validateGraphDocument(graph(...Array.from({length:21},(_,i)=>node('n'+i,'dataset',{})))));
+  assert.throws(()=>m.validateGraphDocument(graph(...Array.from({length:m.MAX_NODES+1},(_,i)=>node('n'+i,'dataset',{})))));
  },
  nodes(){
   let g=m.emptyGraph();const original=copy(g);const request={dataset_id:null};const added=m.createNode(g,'dataset',request,'Saved table',{x:-10,y:20});
   assert.deepEqual(g,original);request.dataset_id='changed';assert.equal(added.graph.nodes[0].request.dataset_id,null);
   assert.deepEqual(added.graph.layout.nodes[added.nodeId],{x:-10,y:20});g=added.graph;
   assert.notEqual(m.uniqueId(g,'dataset'),added.nodeId);
-  while(g.nodes.length<20)g=m.createNode(g,'dataset',{dataset_id:null}).graph;
+  while(g.nodes.length<m.MAX_NODES)g=m.createNode(g,'dataset',{dataset_id:null}).graph;
   assert.throws(()=>m.createNode(g,'dataset',{}));
  },
  builtins(){

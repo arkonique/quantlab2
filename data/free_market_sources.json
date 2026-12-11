@@ -184,26 +184,26 @@
     "credential_fields": [
       {
         "name": "client_id",
-        "label": "FINRA free Public API client ID",
+        "label": "FINRA long-term Public API client ID (recommended)",
         "required": false,
         "secret": true
       },
       {
         "name": "client_secret",
-        "label": "FINRA Public API client secret",
+        "label": "FINRA long-term Public API client secret (recommended)",
         "required": false,
         "secret": true
       },
       {
         "name": "access_token",
-        "label": "Optional current FINRA access token",
+        "label": "Legacy temporary FINRA access token (ignored when client ID + secret are set)",
         "required": false,
         "secret": true
       }
     ],
     "free_tier": true,
     "access": "Free Public-credential Treasury API + official CSV import; no-key short-volume TXT",
-    "limitations": "Free Public account/client credentials required for Treasury API; import needs no credentials. Optional access_token expires; client_id/client_secret automatically obtain a fresh token. Public aggregate access is not licensed security-level TRACE trade history. Short-sale volume is neither short interest nor total market activity. Daily Treasury publication is next day; exact intraday publication time unknown. Provider notice checked 2026-12-08: Bills/TIPS information is incomplete since 2026-10-22; affected files/grids are pending regeneration. Check the current FINRA notice before using those categories.",
+    "limitations": "Free Public account client_id/client_secret credentials are recommended for long-term Treasury API access and automatically obtain a fresh OAuth2 bearer token on every request (taking precedence over any saved legacy access_token); CSV import needs no credentials. Public aggregate access is not licensed security-level TRACE trade history. Short-sale volume is neither short interest nor total market activity. Daily Treasury publication is next day; exact intraday publication time unknown. Provider notice checked 2026-12-08: Bills/TIPS information is incomplete since 2026-10-22; affected files/grids are pending regeneration. Check the current FINRA notice before using those categories.",
     "sample_params": {
       "mode": "treasury_daily",
       "limit": 1000,

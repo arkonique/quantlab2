@@ -185,6 +185,22 @@ class FreeMarketDataTests(unittest.TestCase):
         self.assertEqual(transport.call_count, 1)
         self.assertNotIn('existing-token-456', json.dumps(result))
 
+    def test_finra_prefers_long_term_client_credentials_over_stale_access_token(self):
+        creds = {'client_id': 'client-12345', 'client_secret': 'secret-abcde', 'access_token': 'stale-expired-token'}
+        with patch.object(connectors, '_request', side_effect=['{"access_token":"fresh-oauth-token"}', json.dumps(TREASURY)]) as transport:
+            result = f.fetch('finra', {'mode': 'treasury_daily', 'limit': 10}, creds)
+        self.assertEqual(transport.call_count, 2)
+        self.assertEqual(transport.call_args_list[1].args[2]['Authorization'], 'Bearer fresh-oauth-token')
+        serialized = json.dumps(result)
+        for secret in ('stale-expired-token', 'fresh-oauth-token', 'client-12345', 'secret-abcde'):
+            self.assertNotIn(secret, serialized)
+        with patch.object(connectors, '_request') as transport, self.assertRaisesRegex(connectors.ConnectorError, 'both client_id and client_secret'):
+            f.fetch('finra', {'mode': 'treasury_daily'}, {'client_id': 'client-only', 'access_token': 'stale-token'})
+        transport.assert_not_called()
+        with patch.object(connectors, '_request', side_effect=connectors.ConnectorError('Provider returned HTTP 401; check access')):
+            with self.assertRaisesRegex(connectors.ConnectorError, 'manual tokens expire'):
+                f.fetch('finra', {'mode': 'treasury_daily'}, {'access_token': 'expired-only-token'})
+
     def test_rss_publication_and_atom_updated_not_assumed_first_publication(self):
         rss = '<rss><channel><item><title>&lt;script&gt;unsafe&lt;/script&gt;</title><link>https://example.com/item</link><pubDate>Fri, 04 Dec 2026 12:00:00 -0500</pubDate><description>&lt;b&gt;Description&lt;/b&gt;</description></item></channel></rss>'
         result, transport = self.call('issuer_rss', rss, {'mode': 'sec_xbrl'}, {'user_agent': 'QuantLab2 user@example.com'})

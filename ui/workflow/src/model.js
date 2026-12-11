@@ -92,7 +92,7 @@ export function createHistory(initial,maximum=100){let current=clone(initial),pa
 export function createGate(){let generation=0;const channels=new Map();return {next(channel='default'){const version=(channels.get(channel)||0)+1;channels.set(channel,version);return {generation,channel,version};},isCurrent(token){return token?.generation===generation&&channels.get(token.channel)===token.version;},invalidate(){generation++;channels.clear();}};}
 export function uniqueId(graph,prefix='node'){let id=prefix.replace(/[^A-Za-z0-9_]/g,'_').replace(/^[^A-Za-z]+/,'n_').slice(0,48)||'node',index=1;while(graph.nodes.some(n=>n.id===id+'_'+index))index++;return id+'_'+index;}
 export function availablePosition(graph,requested={x:70,y:70},measurements={}){
- const origin={x:requested.x,y:requested.y},width=255,height=240,gap=28;
+ const origin={x:requested.x,y:requested.y},width=255,height=280,gap=28;
  if(!Number.isFinite(origin.x)||!Number.isFinite(origin.y))throw Error('Node position must be finite.');
  const occupied=graph.nodes.map(node=>{const point=graph.layout.nodes[node.id];if(!point)return null;const size=measurements[node.id]||{};return {...point,width:Number.isFinite(size.width)&&size.width>0?size.width:width,height:Number.isFinite(size.height)&&size.height>0?size.height:height};}).filter(Boolean);
  const free=point=>occupied.every(rect=>point.x+width+gap<=rect.x||rect.x+rect.width+gap<=point.x||point.y+height+gap<=rect.y||rect.y+rect.height+gap<=point.y);
@@ -168,6 +168,7 @@ export const BUILTINS=[
  {id:'asof',name:'Time-Aware As-Of Join',group:'DataOps',topic:'Join & Group',operation:'prepare',request:{dataset_id:null,operations:[{op:'asof_join',dataset_id:null,entity_key:'symbol'}]}},
  {id:'observation_join',name:'Observation Join',group:'DataOps',topic:'Join & Group',operation:'prepare',request:{dataset_id:null,operations:[{op:'observation_join',dataset_id:null,keys:['event_time'],prefix:'joined',how:'inner'}]}},
  {id:'rolling',name:'Rolling Feature',group:'DataOps',topic:'Feature Engineering',operation:'prepare',request:{dataset_id:null,operations:[{op:'rolling',field:'',output:'rolling_mean',window:5,method:'mean',min_periods:3,lag:1,group_by:[],time_field:'event_time'}]}},
+ {id:'returns',name:'Simple Period Return',group:'DataOps',topic:'Feature Engineering',operation:'prepare',request:{dataset_id:null,operations:[{op:'returns',field:'',output:'period_return',periods:1,direction:'backward',group_by:[],time_field:'event_time'}]}},
  {id:'labels',name:'Assert Entity Labels',group:'DataOps',topic:'Transform & Clean',operation:'prepare',request:{dataset_id:null,operations:[{op:'set_fields',fields:{symbol:''},assertion:{known_from:'',available_at:null,evidence:''}}]}},
 
  // Logic & Control Flow

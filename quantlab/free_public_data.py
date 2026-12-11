@@ -107,9 +107,10 @@ def _canadabuys(params):
             continue
         if not item.get("referenceNumber-numeroReference"):
             raise ConnectorError("CanadaBuys notice is missing its reference number")
-        publication = _date(item.get("publicationDate-datePublication"), "notice publication date")
+        raw_pub = (item.get("publicationDate-datePublication") or "").strip()
+        publication = _date(raw_pub, "notice publication date") if raw_pub else None
         rows.append({"record_type": "procurement_tender_notice", "date": publication,
-                     "event_time": publication + "T00:00:00Z", "available_at": None,
+                     "event_time": (publication + "T00:00:00Z") if publication else None, "available_at": None,
                      "reference_number": item["referenceNumber-numeroReference"],
                      "title": item["title-titre-eng"], "title_fr": item.get("title-titre-fra"),
                      "publication_date": publication, "amendment_number": item.get("amendmentNumber-numeroModification"),

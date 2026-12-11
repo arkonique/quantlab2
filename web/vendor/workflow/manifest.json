@@ -212,13 +212,13 @@
   "assets": [
     {
       "path": "workflow.js",
-      "bytes": 694062,
-      "sha256": "965f1a027a59c39c8492338fc525d2c850d8990cf6fc1de81a25dfb68a02d84f"
+      "bytes": 694517,
+      "sha256": "97b6295f57c3530efba5cc89ae7194992520ff97a477e442fd173344b285a812"
     },
     {
       "path": "workflow.css",
-      "bytes": 53606,
-      "sha256": "a6cfa803a60d01743b692dd995d57aa11ba143329ce927e0ec6cccb3311dab2a"
+      "bytes": 53821,
+      "sha256": "766fb67e30f768b2ece3f85726d78a7744adff511cb696cf7729ca20ed2ced62"
     },
     {
       "path": "workflow.js.LEGAL.txt",

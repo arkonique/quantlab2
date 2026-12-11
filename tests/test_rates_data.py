@@ -100,8 +100,119 @@ class RateDataTests(unittest.TestCase):
         with patch("quantlab.rates_data._request",side_effect=[listing]+[raw[kind] for kind in rates_data.ERIS_KINDS]) as request:
             result=rates_data.fetch_eris({})
         self.assertEqual(result["provenance"]["evaluation_date"],"2026-12-04")
+        self.assertEqual(result["provenance"]["transport"],"public_https")
         self.assertEqual(request.call_count,5)
         self.assertTrue(all("20261204" in call.args[0] for call in request.call_args_list[1:]))
+
+    def test_eris_sftp_auto_discovery_host_pinning_and_no_secret_leak(self):
+        import base64,socket,tempfile
+        from pathlib import Path
+        from quantlab.connectors import ConnectorError
+        raw=eris_fixture()
+        host_key_blob=base64.b64encode(b"ssh-ed25519-synthetic-host-key-bytes").decode("ascii")
+        with tempfile.TemporaryDirectory() as tmp:
+            key_file=Path(tmp)/"id_ed25519"
+            key_file.write_text("SYNTHETIC-KEY-PLACEHOLDER",encoding="utf-8")
+            creds={
+                "sftp_host":"sftp.erisfutures.com",
+                "sftp_username":"research_user_01",
+                "sftp_private_key_path":str(key_file),
+                "sftp_host_key":f"ssh-ed25519 {host_key_blob}",
+                "sftp_remote_dir":"sofr",
+            }
+            def fake_sftp(config,commands,*,cwd):
+                self.assertIn("sftp.erisfutures.com ssh-ed25519 "+host_key_blob,config["known_hosts_line"])
+                if commands==["ls -1"]:
+                    return "Eris_20261203_EOD_ParCouponCurve_SOFR.csv\nEris_20261204_EOD_ParCouponCurve_SOFR.csv\n"
+                for kind in rates_data.ERIS_KINDS:
+                    (Path(cwd)/f"{kind}.csv").write_text(raw[kind],encoding="utf-8")
+                return ""
+            public_dns=[(socket.AF_INET,socket.SOCK_STREAM,6,"",("93.184.216.34",22))]
+            with patch("quantlab.rates_data.socket.getaddrinfo",return_value=public_dns), \
+                 patch("quantlab.rates_data._run_sftp_batch",side_effect=fake_sftp) as sftp_call, \
+                 patch("quantlab.rates_data._request",side_effect=AssertionError("HTTPS should not run when SFTP configured")):
+                result=rates_data.fetch("eris_sofr",{},creds)
+            self.assertEqual(sftp_call.call_count,2)
+            self.assertEqual(result["provenance"]["transport"],"sftp")
+            self.assertEqual(result["provenance"]["evaluation_date"],"2026-12-04")
+            self.assertTrue(result["provenance"]["host_key_pinned"])
+            serialized=json.dumps(result)
+            self.assertNotIn("research_user_01",serialized)
+            self.assertNotIn("id_ed25519",serialized)
+
+            # Reject private/loopback IP and partial SFTP credentials before subprocess
+            private_dns=[(socket.AF_INET,socket.SOCK_STREAM,6,"",("127.0.0.1",22))]
+            with patch("quantlab.rates_data.socket.getaddrinfo",return_value=private_dns), \
+                 patch("quantlab.rates_data._run_sftp_batch") as sftp_call, \
+                 self.assertRaises(ConnectorError):
+                rates_data.fetch("eris_sofr",{"date":"2026-12-04"},creds)
+            sftp_call.assert_not_called()
+
+            with self.assertRaisesRegex(ConnectorError,"Incomplete Eris SFTP"):
+                rates_data.fetch("eris_sofr",{}, {"sftp_host":"sftp.erisfutures.com"})
+
+    def test_eris_manual_bundle_import_and_retirement_error_hint(self):
+        from quantlab.connectors import ConnectorError
+        raw=eris_fixture()
+        with patch("quantlab.rates_data._request",side_effect=AssertionError("Import must stay offline")):
+            imported=rates_data.fetch("eris_sofr",{"mode":"import","date":"2026-12-04","files":raw})
+        self.assertEqual(imported["provenance"]["transport"],"import")
+        self.assertFalse(imported["provenance"]["provider_download_verified"])
+        self.assertEqual(imported["provenance"]["evaluation_date"],"2026-12-04")
+        with patch("quantlab.rates_data._request",side_effect=ConnectorError("Provider returned HTTP 404")):
+            with self.assertRaisesRegex(ConnectorError,"2027-01-01.*MarketView SFTP"):
+                rates_data.fetch("eris_sofr",{})
+
+    def test_eris_sftp_quotes_spaced_known_hosts_and_rejects_option_like_directories(self):
+        import base64, tempfile
+        from pathlib import Path
+        from quantlab.connectors import ConnectorError
+        host_key_blob=base64.b64encode(b"ssh-ed25519-synthetic-host-key-bytes").decode("ascii")
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            key_file=root/"id_ed25519"
+            key_file.write_text("SYNTHETIC-KEY-PLACEHOLDER", encoding="utf-8")
+            base={
+                "sftp_host":"sftp.erisfutures.com",
+                "sftp_username":"research_user_01",
+                "sftp_private_key_path":str(key_file),
+                "sftp_host_key":f"ssh-ed25519 {host_key_blob}",
+            }
+            self.assertEqual(rates_data._validate_sftp_credentials(base)["remote_dir"], ".")
+            for remote in (".", "./sofr", "sofr"):
+                self.assertEqual(rates_data._validate_sftp_credentials({**base, "sftp_remote_dir":remote})["remote_dir"], remote)
+            for remote in ("-hidden", "sofr/-batch", "./-sofr", "-"):
+                with self.assertRaisesRegex(ConnectorError, "sftp_remote_dir"):
+                    rates_data._validate_sftp_credentials({**base, "sftp_remote_dir":remote})
+            config=rates_data._validate_sftp_credentials(base)
+            captured={}
+            def fake_run(argv, **kwargs):
+                captured["argv"]=list(argv)
+                return type("Completed", (), {"returncode":0, "stdout":"", "stderr":""})()
+            spaced=root/"path with space"
+            plain=root/"plain"
+            spaced.mkdir(); plain.mkdir()
+            with patch("quantlab.rates_data._sftp_binary", return_value=r"C:\Windows\System32\OpenSSH\sftp.exe"), \
+                 patch("quantlab.rates_data.subprocess.run", side_effect=fake_run):
+                rates_data._run_sftp_batch(config, ["ls -1"], cwd=spaced)
+                option=next(item for item in captured["argv"] if item.startswith("UserKnownHostsFile="))
+                self.assertEqual(option.count('"'), 2)
+                self.assertTrue(option.startswith('UserKnownHostsFile="') and option.endswith('"'))
+                self.assertIn("path with space", option)
+                self.assertEqual(sum(item.startswith("UserKnownHostsFile=") for item in captured["argv"]), 1)
+                rates_data._run_sftp_batch(config, ["ls -1"], cwd=plain)
+                option=next(item for item in captured["argv"] if item.startswith("UserKnownHostsFile="))
+                self.assertNotIn('"', option)
+                self.assertTrue(option.endswith("known_hosts"))
+            with self.assertRaisesRegex(ConnectorError, "quotes or line breaks"):
+                rates_data._openssh_file_option("UserKnownHostsFile", 'C:\\temp\\bad"hosts')
+            with self.assertRaisesRegex(ConnectorError, "quotes or line breaks"):
+                rates_data._openssh_file_option("UserKnownHostsFile", "C:\\temp\\bad\nhosts")
+
+    def test_nyfed_empty_range_gives_actionable_connector_error(self):
+        from quantlab.connectors import ConnectorError
+        with self.assertRaisesRegex(ConnectorError,"weekends and market holidays"):
+            rates_data.normalize_nyfed(json.dumps({"refRates":[]}),"nyfed_sofr_fixings",fetched_at=RECEIPT,request={"url":"https://markets.newyorkfed.org/example"})
 
 
 if __name__=="__main__":unittest.main()

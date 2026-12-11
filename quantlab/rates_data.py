@@ -1,20 +1,29 @@
-"""Official fixing receipts and public Eris SOFR curve/cashflow bundles.
+"""Official fixing receipts and Eris SOFR curve/cashflow bundles.
 
 Publication dates never substitute for observed availability. Eris curve quotes,
-model cashflows and discount factors remain distinct record types.
+model cashflows and discount factors remain distinct record types. Eris supports
+long-term authenticated MarketView SFTP (SSH public-key auth with pinned host
+keys), manual secured-browser CSV bundle import, and the legacy public HTTPS
+directory prior to its January 1, 2027 retirement.
 """
 from __future__ import annotations
 
+import base64
 import csv
 from decimal import Decimal, InvalidOperation
 from datetime import date, datetime, timedelta
 import hashlib
 from html.parser import HTMLParser
 import io
+import ipaddress
 import json
 import math
 from pathlib import Path
 import re
+import shutil
+import socket
+import subprocess
+import tempfile
 from urllib.parse import urljoin
 
 from .connectors import ConnectorError, _request
@@ -23,8 +32,16 @@ from .store import utcnow
 _SOURCE_BYTES=Path(__file__).read_bytes()
 _SOURCE_HASH=hashlib.sha256(_SOURCE_BYTES).hexdigest()
 ERIS_BASE="https://files.erisfutures.com/ftp/"
+ERIS_MARKETVIEW_URL="https://www.erisfutures.com/erismarketview"
 NYFED_BASE="https://markets.newyorkfed.org/api/rates/secured/"
 ERIS_KINDS=("ParCouponCurve_SOFR","CurveSwapLegAnalysis_SOFR","DiscountFactors_SOFR","Holidays")
+ERIS_SFTP_FIELDS=frozenset({"sftp_host","sftp_username","sftp_private_key_path","sftp_host_key","sftp_port","sftp_remote_dir"})
+ERIS_SFTP_REQUIRED=("sftp_host","sftp_username","sftp_private_key_path","sftp_host_key")
+_SSH_HOST_KEY_TYPES=frozenset({
+    "ssh-ed25519","ssh-rsa","ecdsa-sha2-nistp256","ecdsa-sha2-nistp384","ecdsa-sha2-nistp521",
+    "sk-ssh-ed25519@openssh.com","sk-ecdsa-sha2-nistp256@openssh.com",
+})
+_MAX_CSV_BYTES=8*1024*1024
 
 
 def _day(value, label="date"):
@@ -196,22 +213,250 @@ def normalize_eris(raw_files,evaluation_date,*,fetched_at,requests=None):
             "adapter_sha256":_SOURCE_HASH,"historical_original_vintage":False}}
 
 
-def fetch_eris(params):
-    if not isinstance(params,dict) or set(params)-{"date"}:raise ValueError("Eris parameters: optional exact date")
-    requested=params.get("date")
-    started=utcnow()
-    if requested is None:
-        page=_request(ERIS_BASE,text=True);links=_Links();links.feed(page)
-        dates=sorted({match.group(1) for link in links.links if (match:=re.search(r"(?:^|/)Eris_(\d{8})_EOD_ParCouponCurve_SOFR\.csv$",link))})
-        if not dates:raise ConnectorError("No Eris SOFR daily bundles found in the public directory")
-        stamp=dates[-1];day=datetime.strptime(stamp,"%Y%m%d").date().isoformat()
+def _sftp_binary():
+    binary=shutil.which("sftp")
+    if binary:return binary
+    fallback=Path(r"C:\Windows\System32\OpenSSH\sftp.exe")
+    if fallback.is_file():return str(fallback)
+    raise ConnectorError("OpenSSH sftp client was not found; install Windows OpenSSH Client to use authenticated Eris SFTP")
+
+
+def _validate_sftp_credentials(credentials):
+    if credentials is None:credentials={}
+    if not isinstance(credentials,dict) or set(credentials)-ERIS_SFTP_FIELDS:
+        raise ConnectorError("Eris credentials accept sftp_host, sftp_username, sftp_private_key_path, sftp_host_key, optional sftp_port and sftp_remote_dir")
+    cleaned={key:value.strip() for key,value in credentials.items() if isinstance(value,str) and value.strip()}
+    if not cleaned:return None
+    missing=[field for field in ERIS_SFTP_REQUIRED if field not in cleaned]
+    if missing:
+        raise ConnectorError("Incomplete Eris SFTP configuration; configure " + ", ".join(missing) + " (registered via " + ERIS_MARKETVIEW_URL + ")")
+    host=cleaned["sftp_host"].lower()
+    if len(host)>253 or not re.fullmatch(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+",host):
+        raise ConnectorError("Eris sftp_host must be a public domain hostname")
+    username=cleaned["sftp_username"]
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._@-]{0,127}",username):
+        raise ConnectorError("Eris sftp_username contains unsupported characters")
+    port_text=cleaned.get("sftp_port","22")
+    if not re.fullmatch(r"\d{1,5}",port_text) or not 1<=int(port_text)<=65535:
+        raise ConnectorError("Eris sftp_port must be an integer between 1 and 65535")
+    port=int(port_text)
+    remote_dir=cleaned.get("sftp_remote_dir",".")
+    segments=remote_dir.split("/")
+    if (len(remote_dir)>256 or not re.fullmatch(r"[A-Za-z0-9_./-]+",remote_dir) or ".." in segments
+            or any(part.startswith("-") for part in segments)):
+        raise ConnectorError("Eris sftp_remote_dir must be a safe remote path without parent traversal")
+    raw_key_path=cleaned["sftp_private_key_path"]
+    if raw_key_path.startswith("-") or len(raw_key_path)>1024 or any(ord(c)<32 for c in raw_key_path):
+        raise ConnectorError("Eris sftp_private_key_path must be a valid local file path")
+    key_path=Path(raw_key_path).expanduser()
+    if key_path.is_symlink() or not key_path.is_file():
+        raise ConnectorError("Eris sftp_private_key_path must point to an existing local OpenSSH private key file")
+    host_key_line=_normalize_known_hosts_line(cleaned["sftp_host_key"],host,port)
+    return {"host":host,"username":username,"port":port,"remote_dir":remote_dir,
+            "key_path":str(key_path.resolve()),"known_hosts_line":host_key_line}
+
+
+def _normalize_known_hosts_line(raw_line,host,port):
+    if not isinstance(raw_line,str) or len(raw_line)>4096 or any(c in raw_line for c in ("\r","\n","\x00")):
+        raise ConnectorError("Eris sftp_host_key must be a single pinned OpenSSH host public key line")
+    parts=raw_line.strip().split()
+    if len(parts)<2:
+        raise ConnectorError("Eris sftp_host_key must include key type and base64 public key (e.g. 'ssh-ed25519 AAAA...')")
+    if parts[0].startswith("@") or "*" in parts[0] or "?" in parts[0]:
+        raise ConnectorError("Eris sftp_host_key cannot use wildcards or certificate directives")
+    if parts[0] in _SSH_HOST_KEY_TYPES:
+        key_type,key_blob=parts[0],parts[1]
+    elif len(parts)>=3 and parts[1] in _SSH_HOST_KEY_TYPES:
+        declared_host=parts[0].lower()
+        expected_bracketed=f"[{host}]:{port}"
+        if declared_host not in {host,expected_bracketed}:
+            raise ConnectorError("Eris sftp_host_key hostname must match sftp_host")
+        key_type,key_blob=parts[1],parts[2]
     else:
-        day=_day(requested).isoformat();stamp=day.replace("-","")
-    raw={};requests=[]
-    for kind in ERIS_KINDS:
-        url=urljoin(ERIS_BASE,f"Eris_{stamp}_EOD_{kind}.csv")
-        raw[kind]=_request(url,text=True);requests.append({"url":url,"method":"GET"})
+        raise ConnectorError("Unsupported Eris sftp_host_key format or SSH key type")
+    try:
+        decoded=base64.b64decode(key_blob.encode("ascii"),validate=True)
+    except (ValueError,UnicodeEncodeError):
+        raise ConnectorError("Eris sftp_host_key public key must be valid base64") from None
+    if len(decoded)<16:
+        raise ConnectorError("Eris sftp_host_key public key is unexpectedly short")
+    host_token=host if port==22 else f"[{host}]:{port}"
+    return f"{host_token} {key_type} {key_blob}\n"
+
+
+def _verify_public_sftp_host(host,port):
+    try:
+        addresses=socket.getaddrinfo(host,port,type=socket.SOCK_STREAM)
+    except OSError:
+        raise ConnectorError("Eris SFTP host could not be resolved; check sftp_host and network access") from None
+    if not addresses or any(not ipaddress.ip_address(entry[4][0]).is_global for entry in addresses):
+        raise ConnectorError("Private, loopback and reserved network destinations are prohibited for Eris SFTP")
+
+
+def _openssh_file_option(name, path):
+    text=str(path)
+    if any(c in text for c in ('"', "\r", "\n")):
+        raise ConnectorError("Eris SFTP could not use a local path containing quotes or line breaks")
+    # Quote only when needed. OpenSSH strips quotes inside one -o value; Windows
+    # CreateProcess does not strip quotes around an argv element that has no spaces.
+    if any(c.isspace() for c in text):
+        text='"'+text+'"'
+    return name+"="+text
+
+
+def _run_sftp_batch(config,commands,*,cwd):
+    sftp_bin=_sftp_binary()
+    known_hosts=Path(cwd)/"known_hosts"
+    batch_file=Path(cwd)/"batch.sftp"
+    known_hosts.write_text(config["known_hosts_line"],encoding="ascii")
+    lines=[]
+    if config["remote_dir"] not in {".","/"}:
+        lines.append("cd " + config["remote_dir"])
+    lines.extend(commands)
+    batch_file.write_text("\n".join(lines) + "\n",encoding="utf-8")
+    argv=[
+        sftp_bin,
+        "-b",str(batch_file),
+        "-i",config["key_path"],
+        "-P",str(config["port"]),
+        "-o","BatchMode=yes",
+        "-o","StrictHostKeyChecking=yes",
+        "-o","GlobalKnownHostsFile=none",
+        "-o",_openssh_file_option("UserKnownHostsFile", known_hosts),
+        "-o","IdentitiesOnly=yes",
+        "-o","ForwardAgent=no",
+        "-o","ForwardX11=no",
+        "-o","ClearAllForwardings=yes",
+        "-o","NumberOfPasswordPrompts=0",
+        "-o","ConnectTimeout=20",
+        f"{config['username']}@{config['host']}",
+    ]
+    try:
+        completed=subprocess.run(argv,cwd=str(cwd),capture_output=True,text=True,timeout=30,shell=False)
+    except subprocess.TimeoutExpired:
+        raise ConnectorError("Eris SFTP request timed out; check network access and SFTP onboarding") from None
+    except OSError:
+        raise ConnectorError("Unable to start the local OpenSSH sftp client") from None
+    if completed.returncode!=0:
+        stderr=(completed.stderr or "").lower()
+        if "host key verification failed" in stderr:
+            raise ConnectorError("Eris SFTP host key verification failed; verify sftp_host_key matches the server")
+        if "permission denied" in stderr or "authentication" in stderr:
+            raise ConnectorError("Eris SFTP authentication failed; verify your registered MarketView username and SSH key")
+        raise ConnectorError("Eris SFTP transfer failed; verify sftp_host, remote directory, requested date and key permissions")
+    return completed.stdout or ""
+
+
+def _fetch_eris_sftp(requested,config):
+    _verify_public_sftp_host(config["host"],config["port"])
+    started=utcnow()
+    with tempfile.TemporaryDirectory(prefix="quantlab-eris-sftp-") as tempdir:
+        tmp=Path(tempdir)
+        if requested is None:
+            listing=_run_sftp_batch(config,["ls -1"],cwd=tmp)
+            dates=sorted({match.group(1) for line in listing.splitlines()
+                          if (match:=re.search(r"(?:^|[\s/])Eris_(\d{8})_EOD_ParCouponCurve_SOFR\.csv(?:\s|$)",line))})
+            if not dates:
+                raise ConnectorError("No Eris SOFR daily bundles found in the configured SFTP directory")
+            stamp=dates[-1];day=datetime.strptime(stamp,"%Y%m%d").date().isoformat()
+        else:
+            day=_day(requested).isoformat();stamp=day.replace("-","")
+        commands=[];requests=[]
+        for kind in ERIS_KINDS:
+            remote_name=f"Eris_{stamp}_EOD_{kind}.csv"
+            local_name=f"{kind}.csv"
+            commands.append(f"get {remote_name} {local_name}")
+            requests.append({"protocol":"sftp","host":config["host"],"port":config["port"],
+                             "remote_dir":config["remote_dir"],"file":remote_name,"method":"SFTP_GET"})
+        _run_sftp_batch(config,commands,cwd=tmp)
+        raw={}
+        for kind in ERIS_KINDS:
+            path=tmp/f"{kind}.csv"
+            if not path.is_file() or path.stat().st_size>_MAX_CSV_BYTES:
+                raise ConnectorError(f"Eris SFTP file {kind} is missing or exceeds the 8 MiB bound")
+            try:
+                raw[kind]=path.read_text(encoding="utf-8")
+            except UnicodeError:
+                raise ConnectorError(f"Eris SFTP file {kind} is not valid UTF-8") from None
+    result=normalize_eris(raw,day,fetched_at=utcnow(),requests={"transport":"sftp","files":requests})
+    result["provenance"].update(
+        provider="Eris registered SFTP SOFR end-of-day files",
+        transport="sftp",
+        sftp_host=config["host"],
+        sftp_port=config["port"],
+        sftp_remote_dir=config["remote_dir"],
+        host_key_pinned=True,
+        provider_download_verified=True,
+        request_started_at=started,
+    )
+    return result
+
+
+def _import_eris_bundle(params):
+    requested=params.get("date")
+    if requested is None:
+        raise ValueError("Eris manual bundle import requires an explicit evaluation date (YYYY-MM-DD)")
+    day=_day(requested).isoformat()
+    files=params.get("files")
+    if not isinstance(files,dict) or set(files)!=set(ERIS_KINDS):
+        raise ValueError("Eris import requires files with exact keys: " + ", ".join(ERIS_KINDS))
+    for kind,content in files.items():
+        if not isinstance(content,str) or not content or len(content.encode("utf-8"))>_MAX_CSV_BYTES:
+            raise ValueError(f"Eris imported file {kind} must be non-empty UTF-8 CSV text within 8 MiB")
+    result=normalize_eris(files,day,fetched_at=utcnow(),requests={"transport":"import","method":"IMPORT","files":list(ERIS_KINDS)})
+    result["provenance"].update(
+        provider="Eris SOFR bundle (user-imported official CSV files)",
+        transport="import",
+        provider_download_verified=False,
+    )
+    return result
+
+
+def fetch_eris(params,credentials=None):
+    if not isinstance(params,dict) or set(params)-{"date","transport","mode","files"}:
+        raise ValueError("Eris parameters: optional date, transport (auto|sftp|public_https), or mode=import with files")
+    mode=params.get("mode","fetch")
+    if mode not in {"fetch","import"}:
+        raise ValueError("Eris mode must be fetch or import")
+    if mode=="import":
+        if "transport" in params:
+            raise ValueError("Eris import does not accept transport")
+        return _import_eris_bundle(params)
+    if "files" in params:
+        raise ValueError("files is only accepted when mode=import")
+    transport=params.get("transport","auto")
+    if transport not in {"auto","sftp","public_https"}:
+        raise ValueError("Eris transport must be auto, sftp or public_https")
+    requested=params.get("date")
+    sftp_config=_validate_sftp_credentials(credentials)
+    if transport=="sftp":
+        if sftp_config is None:
+            raise ConnectorError("Configure Eris MarketView SFTP credentials (sftp_host, sftp_username, sftp_private_key_path, sftp_host_key) in Setup before using transport=sftp")
+        return _fetch_eris_sftp(requested,sftp_config)
+    if transport=="auto" and sftp_config is not None:
+        return _fetch_eris_sftp(requested,sftp_config)
+    started=utcnow()
+    try:
+        if requested is None:
+            page=_request(ERIS_BASE,text=True);links=_Links();links.feed(page)
+            dates=sorted({match.group(1) for link in links.links if (match:=re.search(r"(?:^|/)Eris_(\d{8})_EOD_ParCouponCurve_SOFR\.csv$",link))})
+            if not dates:raise ConnectorError("No Eris SOFR daily bundles found in the public directory")
+            stamp=dates[-1];day=datetime.strptime(stamp,"%Y%m%d").date().isoformat()
+        else:
+            day=_day(requested).isoformat();stamp=day.replace("-","")
+        raw={};requests=[]
+        for kind in ERIS_KINDS:
+            url=urljoin(ERIS_BASE,f"Eris_{stamp}_EOD_{kind}.csv")
+            raw[kind]=_request(url,text=True);requests.append({"url":url,"method":"GET"})
+    except ConnectorError as exc:
+        message=str(exc)
+        if any(code in message for code in ("HTTP 401","HTTP 403","HTTP 404","HTTP 410")):
+            raise ConnectorError(
+                f"{message}. Note: Eris retires anonymous public FTP/HTTPS access on 2027-01-01; configure free registered Eris MarketView SFTP credentials ({ERIS_MARKETVIEW_URL}), import the four CSVs with mode='import', or use keyless eurex_curves (currency='USD')."
+            ) from None
+        raise
     result=normalize_eris(raw,day,fetched_at=utcnow(),requests={"files":requests})
+    result["provenance"]["transport"]="public_https"
     result["provenance"]["request_started_at"]=started
     return result
 
@@ -219,7 +464,11 @@ def fetch_eris(params):
 def normalize_nyfed(raw,source_id,*,fetched_at,request):
     if source_id not in {"nyfed_sofr_fixings","nyfed_sofr_index"}:raise ValueError("Unknown official SOFR source")
     body=json.loads(raw)
-    if not isinstance(body,dict) or not isinstance(body.get("refRates"),list) or not 1<=len(body["refRates"])<=5000:
+    if not isinstance(body,dict) or not isinstance(body.get("refRates"),list):
+        raise ValueError("Unexpected official SOFR response schema")
+    if not body["refRates"]:
+        raise ConnectorError("NY Fed returned no official SOFR observations for the requested date range (weekends and market holidays have no fixing)")
+    if len(body["refRates"])>5000:
         raise ValueError("Unexpected official SOFR response schema")
     rows=[];dates=set();is_fixing=source_id=="nyfed_sofr_fixings"
     for item in body["refRates"]:
@@ -265,7 +514,7 @@ def fetch_nyfed(source_id,params):
     return result
 
 
-def fetch(source_id,params=None):
-    if source_id=="eris_sofr":return fetch_eris(params or {})
+def fetch(source_id,params=None,credentials=None):
+    if source_id=="eris_sofr":return fetch_eris(params or {},credentials)
     if source_id in {"nyfed_sofr_fixings","nyfed_sofr_index"}:return fetch_nyfed(source_id,params or {})
     raise ValueError("Unknown rates provider")

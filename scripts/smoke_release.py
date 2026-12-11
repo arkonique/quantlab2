@@ -38,7 +38,7 @@ def smoke_learning_exports(root,home,environment,command):
             or estimate["min"]<sum(step.get("minutes",.5) for step in steps) or estimate["max"]<estimate["min"]):
         raise RuntimeError("Extracted full-tour duration estimate is missing")
     manuals=command("manuals")
-    if {row["id"] for row in manuals}!={"user","research","reference","limitations","tutorial"}:raise RuntimeError("Extracted release is missing a bundled manual")
+    if {row["id"] for row in manuals}!={"user","research","reference","limitations","tutorial","case-studies"}:raise RuntimeError("Extracted release is missing a bundled manual")
     for entry in manuals:
         manual=command("manual",entry["id"])
         if manual["filename"]!=entry["filename"] or len(manual["markdown"])<100:

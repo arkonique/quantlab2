@@ -194,3 +194,5 @@
 .wf-disp-json-wrap{display:grid;gap:6px}
 .wf-app .wf-disp-pre{max-height:190px;margin:0;padding:8px;font-size:10.5px}
 .wf-disp-saved{font-size:10px;color:var(--green);overflow-wrap:anywhere}
+.wf-canvas,.wf-canvas *{user-select:none;-webkit-user-select:none;-webkit-user-drag:none}
+.wf-canvas :is(input,textarea,select,[contenteditable="true"]){user-select:text;-webkit-user-select:text;-webkit-user-drag:auto}

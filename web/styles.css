@@ -243,6 +243,17 @@ input, textarea, select, pre, code, table, td, th, .selectable, .manual-body, .r
   user-select: text;
   -webkit-user-select: text;
 }
+.wf-canvas,
+.wf-canvas * {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+}
+.wf-canvas :is(input, textarea, select, [contenteditable="true"]) {
+  user-select: text;
+  -webkit-user-select: text;
+  -webkit-user-drag: auto;
+}
 
 .icon-definitions { position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; }
 

@@ -41,7 +41,7 @@ Use each entry's `sample_params` as a syntax starting point rather than a guaran
 
 ## Configurable HTTPS JSON (`custom_rest`) and transport security
 
-`custom_rest` ships with catalog status `configurable` for fetching any user-authorized public HTTPS JSON API using bearer-token, custom-header, query-parameter, or unauthenticated requests. It does not replace provider-specific OAuth handshakes, binary or raster downloads, WebSockets, proprietary SDKs, or domain-specific schema parsers.
+`custom_rest` ships with catalog status `configurable` for fetching any user-authorized public HTTPS JSON API using static bearer-token, custom-header, query-parameter, unauthenticated, or **OAuth2 `client_credentials`** requests. It does not replace interactive browser OAuth/MFA handshakes, binary or raster downloads, WebSockets, proprietary SDKs, or domain-specific schema parsers.
 
 ```json
 {
@@ -53,9 +53,9 @@ Use each entry's `sample_params` as a syntax starting point rather than a guaran
 }
 ```
 
-Store the secret key in the connection's masked `api_key` credential field rather than inside `endpoint` or ordinary parameters. Setting `auth="bearer"` sends an `Authorization` bearer header, `auth="query"` populates the query parameter named by `auth_name`, and `auth="none"` omits credentials. `records_path` traverses a dotted path to a JSON object or list while preserving custom field names without guessing publication semantics.
+Store static keys in the connection's masked `api_key` field rather than inside `endpoint` or ordinary parameters. Setting `auth="bearer"` sends an `Authorization` bearer header, `auth="query"` populates the query parameter named by `auth_name`, `auth="none"` omits credentials, and `auth="oauth2_client_credentials"` exchanges your long-term `client_id` + `client_secret` at a public HTTPS `token_url` (with optional `token_scope` and `token_auth="basic"|"body"`) for a memory-only bearer token that is scrubbed from all receipts. `records_path` traverses a dotted path to a JSON object or list while preserving custom field names without guessing publication semantics.
 
-QuantLab2's generic public transport accepts HTTPS on port 443 only, disables redirects and proxy forwarding, validates that DNS results resolve exclusively to public IP addresses both before and at connection time, and pins the resolved numeric IP while verifying TLS against the original hostname. Standard provider calls enforce a 20-second socket timeout, an 8 MiB response cap, and at most one bounded retry on a short HTTP 429 cooldown; longer cooldowns and authentication failures are returned directly. The `ibkr_gateway` adapter is a narrow, explicit exception restricted to fixed loopback `127.0.0.1` GET requests over pinned TLS, with no order or account endpoints ([IBKR.md](IBKR.md)).
+QuantLab2's generic public transport accepts HTTPS on port 443 only, disables redirects and proxy forwarding, validates that all DNS results resolve exclusively to public IP addresses both before and at connection time, and fails over cleanly across verified multi-homed public IPs while verifying TLS against the original hostname. Standard provider calls enforce a 20-second socket timeout, an 8 MiB response cap, and at most one bounded retry on a short HTTP 429 cooldown; longer cooldowns and authentication failures are returned directly. The `ibkr_gateway` adapter is a narrow, explicit exception restricted to fixed loopback `127.0.0.1` GET requests over pinned TLS, with no order or account endpoints ([IBKR.md](IBKR.md)).
 
 ## Access boundaries, file imports, and product modes
 

@@ -1,5 +1,24 @@
 [
-  {"id":"eris_sofr","name":"Eris public SOFR curve and cashflow bundle","category":"Rates / OIS market curves","status":"implemented","key_required":false,"credential_fields":[],"free_tier":true,"docs_url":"https://www.erisfutures.com/index.php/forum/ftp-site-guide","terms_url":"https://www.erisfutures.com/","sample_params":{},"limitations":"Public vendor end-of-day par coupons, forecast cashflows, model discount factors and future holiday tables. Exact file dates only; not executable swap quotes or an independent curve at every date. Research/storage/display permissions remain explicit setup choices."},
+  {
+    "id":"eris_sofr",
+    "name":"Eris SOFR curve and cashflow bundle (SFTP / public HTTPS / import)",
+    "category":"Rates / OIS market curves",
+    "status":"implemented",
+    "key_required":false,
+    "credential_fields":[
+      {"name":"sftp_host","label":"Optional Eris MarketView SFTP hostname (required after 2027-01-01)","required":false,"secret":false},
+      {"name":"sftp_username","label":"Optional Eris MarketView SFTP username","required":false,"secret":false},
+      {"name":"sftp_private_key_path","label":"Optional local OpenSSH private key path (matching uploaded MarketView SSH public key)","required":false,"secret":false},
+      {"name":"sftp_host_key","label":"Optional pinned OpenSSH server host key (e.g. ssh-ed25519 AAAA...)","required":false,"secret":false},
+      {"name":"sftp_port","label":"Optional Eris SFTP port (default 22)","required":false,"secret":false},
+      {"name":"sftp_remote_dir","label":"Optional Eris SFTP remote directory (default .)","required":false,"secret":false}
+    ],
+    "free_tier":true,
+    "docs_url":"https://www.erisfutures.com/erismarketview",
+    "terms_url":"https://www.erisfutures.com/",
+    "sample_params":{},
+    "limitations":"Vendor end-of-day par coupons, forecast cashflows, model discount factors and future holiday tables. Eris retires anonymous public FTP/HTTPS on 2027-01-01; configure free registered Eris MarketView SFTP credentials (SSH public-key auth with pinned server host key), import the four official CSVs via mode='import', or use keyless eurex_curves (currency='USD') for published USD SOFR discount factors. Exact file dates only; not executable swap quotes."
+  },
   {"id":"nyfed_sofr_fixings","name":"New York Fed SOFR fixing history","category":"Rates / official fixings","status":"implemented","key_required":false,"credential_fields":[],"free_tier":true,"docs_url":"https://www.newyorkfed.org/markets/reference-rates/sofr","terms_url":"https://www.newyorkfed.org/terms-of-use","sample_params":{"start_date":"2026-11-01","end_date":"2026-12-04"},"limitations":"Official overnight decimal ACT/360 observations. Availability is conservative snapshot receipt, not inferred original publication. Revisions and gaps remain explicit; no OIS forward curve is inferred."},
   {"id":"nyfed_sofr_index","name":"New York Fed SOFR index and averages","category":"Rates / official compounded index","status":"implemented","key_required":false,"credential_fields":[],"free_tier":true,"docs_url":"https://www.newyorkfed.org/markets/reference-rates/sofr-averages-and-index","terms_url":"https://www.newyorkfed.org/terms-of-use","sample_params":{"start_date":"2026-11-01","end_date":"2026-12-04"},"limitations":"Realized compounded index and backward-looking averages for independent compounding checks. Index rounding is explicit. Snapshot receipt does not certify original historical availability or provide forward-looking rates."}
 ]

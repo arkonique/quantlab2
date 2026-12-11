@@ -6,10 +6,10 @@ v0.11 audit (`E1`–`E6`), along with ongoing maintenance and operating limits
 infrastructure or optional model extensions, and statuses continue to be tracked
 under these same identifiers so new capabilities do not churn the issue list.
 
-## Status in QuantLab2 v2.11.1
+## Status in QuantLab2 v2.11.3
 
 All six v0.11 audit items (`E1`–`E6`) retain their closed, repaired, or accepted
-dispositions in QuantLab2 v2.11.1 (which now ships 60 quantitative methods, 140
+dispositions in QuantLab2 v2.11.3 (which ships 60 quantitative methods, 140
 catalog source entries, 116 CLI commands, 8 bundled real-data case studies, and 7
 PDF manuals on the native C++20 engine). None of the documented data or model-fit
 acceptance gates (`E1`, `E2`, `E3`) were loosened to manufacture passing runs.
@@ -41,10 +41,16 @@ Two operational details clarify how `L1` and `L2` interact with the v2.11.1
 
 ## Maintenance and operating limits
 
-- **M1 (source continuity risk):** The replacement registered Eris transport
-  following Eris's announced anonymous-endpoint retirement remains unvalidated.
-  This is tracked as an active continuity watch item rather than evidence of a
-  current outage.
+- **M1 (Eris SOFR transition — SFTP + import implemented in v2.11.3):** Anonymous
+  public Eris FTP/HTTPS retires on January 1, 2027. `eris_sofr` now implements
+  authenticated Eris MarketView SFTP (SSH public-key authentication with strict
+  pinned server host-key verification and public-IP DNS checks), manual
+  secured-browser CSV bundle import (`mode="import"`), and automatic transport
+  selection (`sftp` whenever SFTP credentials are configured, falling back to
+  legacy `public_https` until retirement). End-to-end live verification against
+  an onboarded Eris MarketView SFTP account still requires each user's own
+  registered SSH key; keyless published USD SOFR discount curves also remain
+  available via `eurex_curves` (`currency="USD"`, `curve_id="USD.SOFR.1D"`).
 - **L1 (paper-monitor snapshot boundary):** Automatic paper-account monitoring
   evaluates eligible saved snapshots only; fetching fresh provider data remains a
   separate explicit operation (distinct from scheduled Listeners graphs evaluated

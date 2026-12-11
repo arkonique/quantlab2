@@ -5,6 +5,7 @@ An observation date is NEVER silently treated as its publication date.
 """
 from __future__ import annotations
 
+import base64
 import csv
 import http.client
 import io
@@ -132,18 +133,36 @@ class _NoRedirect(request.HTTPRedirectHandler):
 
 
 class _PublicHTTPSConnection(http.client.HTTPSConnection):
-    """Connect to a validated numeric IP; preserve the hostname for TLS/SNI.
+    """Connect to validated numeric global IPs; preserve hostname for TLS/SNI.
 
-    Resolving once and dialing that numeric address closes the DNS rebinding
-    gap between a URL precheck and a second implicit connection-time lookup.
+    Resolving once and dialing only verified global numeric addresses closes
+    the DNS rebinding gap while allowing failover across multi-homed public
+    addresses when the first address is unreachable.
     """
     def connect(self):
         addresses = socket.getaddrinfo(self.host, self.port, type=socket.SOCK_STREAM)
         if not addresses or any(not ipaddress.ip_address(a[4][0]).is_global for a in addresses):
             raise ConnectorError("Private, loopback and reserved network destinations are prohibited")
-        address = addresses[0][4][0]
-        self.sock = socket.create_connection((address, self.port), self.timeout, self.source_address)
-        self.sock = self._context.wrap_socket(self.sock, server_hostname=self.host)
+        last_error = None
+        seen = set()
+        for entry in addresses:
+            address = entry[4][0]
+            if address in seen:
+                continue
+            seen.add(address)
+            sock = None
+            try:
+                sock = socket.create_connection((address, self.port), self.timeout, self.source_address)
+                self.sock = self._context.wrap_socket(sock, server_hostname=self.host)
+                return
+            except OSError as exc:
+                last_error = exc
+                if sock is not None:
+                    try:
+                        sock.close()
+                    except OSError:
+                        pass
+        raise last_error or OSError("Unable to connect to public destination")
 
 
 class _PublicHTTPSHandler(request.HTTPSHandler):
@@ -151,9 +170,9 @@ class _PublicHTTPSHandler(request.HTTPSHandler):
         return self.do_open(_PublicHTTPSConnection, req, context=self._context)
 
 
-def _request(url, query=None, headers=None, body=None, text=False, *, retry_429=True):
-    if type(retry_429) is not bool:
-        raise ConnectorError("retry_429 must be boolean")
+def _request(url, query=None, headers=None, body=None, text=False, *, retry_429=True, allow_204=False):
+    if type(retry_429) is not bool or type(allow_204) is not bool:
+        raise ConnectorError("retry_429 and allow_204 must be boolean")
     if query:
         url += ("&" if "?" in url else "?") + parse.urlencode(query, doseq=True)
     h = {"User-Agent": "QuantLab2/0.1 research-client", "Accept": "application/json", "Accept-Encoding": "identity"}
@@ -167,12 +186,15 @@ def _request(url, query=None, headers=None, body=None, text=False, *, retry_429=
     for attempt in range(2 if retry_429 else 1):
         try:
             with opener.open(req, timeout=20) as response:
+                status = getattr(response, "status", 200)
                 length = response.headers.get("Content-Length")
                 if length and int(length) > MAX_BYTES:
                     raise ConnectorError("Response exceeds the 8 MiB limit; narrow the query")
                 raw = response.read(MAX_BYTES + 1)
             if len(raw) > MAX_BYTES:
                 raise ConnectorError("Response exceeds the 8 MiB limit; narrow the query")
+            if allow_204 and status == 204 and not raw:
+                return "" if text else None
             content = raw.decode("utf-8")
             return content if text else json.loads(content.lstrip("\ufeff"))
         except error.HTTPError as exc:
@@ -193,6 +215,64 @@ def _request(url, query=None, headers=None, body=None, text=False, *, retry_429=
             raise ConnectorError("Provider could not be reached; check network access and try again") from None
         except (UnicodeError, json.JSONDecodeError):
             raise ConnectorError("Provider returned an unexpected format; no observations were accepted") from None
+
+
+def _oauth2_client_credentials_token(token_url, client_id, client_secret, *, scope=None, token_auth="basic"):
+    """Exchange long-term OAuth2 client credentials for a memory-only bearer token."""
+    token_url = _safe_public_url(token_url)
+    if parse.urlsplit(token_url).query:
+        raise ConnectorError("OAuth2 token_url must not include query parameters")
+    if token_auth not in ("basic", "body"):
+        raise ConnectorError("OAuth2 token_auth must be basic or body")
+    if not isinstance(client_id, str) or not 3 <= len(client_id) <= 1024 or any(ord(ch) < 33 or ord(ch) > 126 for ch in client_id):
+        raise ConnectorError("Configure a valid OAuth2 client_id for custom_rest")
+    if not isinstance(client_secret, str) or not 3 <= len(client_secret) <= 4096 or any(ord(ch) < 33 or ord(ch) > 126 for ch in client_secret):
+        raise ConnectorError("Configure a valid OAuth2 client_secret for custom_rest")
+    if token_auth == "basic" and ":" in client_id:
+        raise ConnectorError("OAuth2 basic token_auth does not allow ':' in client_id; use token_auth='body'")
+    form = {"grant_type": "client_credentials"}
+    if scope is not None:
+        if not isinstance(scope, str) or not 1 <= len(scope) <= 500 or any(ord(ch) < 32 or ord(ch) == 127 for ch in scope):
+            raise ConnectorError("OAuth2 token_scope must be bounded printable text")
+        form["scope"] = scope
+    headers = {
+        "User-Agent": "QuantLab2/0.1 research-client",
+        "Accept": "application/json",
+        "Accept-Encoding": "identity",
+        "Content-Type": "application/x-www-form-urlencoded",
+    }
+    derived_secrets = {}
+    if token_auth == "basic":
+        basic = base64.b64encode((client_id + ":" + client_secret).encode("utf-8")).decode("ascii")
+        headers["Authorization"] = "Basic " + basic
+        derived_secrets["derived_basic"] = basic
+    else:
+        form["client_id"] = client_id
+        form["client_secret"] = client_secret
+    payload = parse.urlencode(form).encode("ascii")
+    req = request.Request(token_url, data=payload, headers=headers)
+    opener = request.build_opener(request.ProxyHandler({}), _PublicHTTPSHandler(), _NoRedirect())
+    try:
+        with opener.open(req, timeout=20) as response:
+            raw = response.read(65537)
+        if len(raw) > 65536:
+            raise ConnectorError("OAuth2 token response exceeded the 64 KiB bound")
+        document = json.loads(raw.decode("utf-8").lstrip("\ufeff"))
+    except error.HTTPError as exc:
+        code = exc.code
+        exc.close()
+        raise ConnectorError(f"OAuth2 token endpoint returned HTTP {code}; check client_id, client_secret and scope") from None
+    except (error.URLError, TimeoutError, OSError):
+        raise ConnectorError("OAuth2 token endpoint could not be reached; check token_url and network access") from None
+    except (UnicodeError, json.JSONDecodeError, ValueError):
+        raise ConnectorError("OAuth2 token endpoint returned an invalid JSON response") from None
+    token = document.get("access_token") if isinstance(document, dict) else None
+    token_type = document.get("token_type", "bearer") if isinstance(document, dict) else None
+    if (not isinstance(token, str) or not 3 <= len(token) <= 16384 or any(ord(ch) < 33 or ord(ch) > 126 for ch in token)
+            or not isinstance(token_type, str) or token_type.lower() != "bearer"):
+        raise ConnectorError("OAuth2 token endpoint did not return a usable bearer access_token")
+    derived_secrets["derived_access_token"] = token
+    return token, derived_secrets
 
 
 def _build(source, p, c):
@@ -352,9 +432,23 @@ def _build(source, p, c):
         if not isinstance(q, dict) or len(q) > 30: raise ConnectorError("Custom query must be an object with at most 30 fields")
         q = dict(q)
         auth = p.get("auth", "bearer")
-        if auth not in ("none", "bearer", "header", "query"): raise ConnectorError("Unknown custom authentication mode")
-        if auth != "none" and not c.get("api_key"): raise ConnectorError("Custom API key is required for this authentication mode")
-        if auth == "bearer": h["Authorization"] = "Bearer " + c["api_key"]
+        if auth not in ("none", "bearer", "header", "query", "oauth2_client_credentials"): raise ConnectorError("Unknown custom authentication mode")
+        if auth == "oauth2_client_credentials":
+            if not p.get("token_url"):
+                raise ConnectorError("OAuth2 client_credentials requires params.token_url")
+            token, derived = _oauth2_client_credentials_token(
+                p["token_url"],
+                c.get("client_id", ""),
+                c.get("client_secret", ""),
+                scope=p.get("token_scope"),
+                token_auth=p.get("token_auth", "basic"),
+            )
+            c.update(derived)
+            h["Authorization"] = "Bearer " + token
+        elif auth != "none" and not c.get("api_key"):
+            raise ConnectorError("Custom API key is required for this authentication mode")
+        elif auth == "bearer":
+            h["Authorization"] = "Bearer " + c["api_key"]
         elif auth in ("header", "query"):
             auth_name = _id(p.get("auth_name", "X-API-Key"), r"[A-Za-z][A-Za-z0-9_-]{0,70}", "authentication field")
             if auth == "header":
@@ -608,7 +702,8 @@ def fetch(source_id: str, params: dict | None = None, credentials: dict | None =
             from importlib import import_module
             return import_module("." + module, __package__).fetch(source_id, params, credentials)
     if len(json.dumps(params, allow_nan=False)) > 16384: raise ConnectorError("Query parameters are too large")
-    url, query, headers, body, kind = _build(source_id, params, credentials)
+    scrub_credentials = dict(credentials)
+    url, query, headers, body, kind = _build(source_id, params, scrub_credentials)
     raw_text = _request(url, query, headers, body, text=True)
     try:
         raw = raw_text if kind == "ecb" else json.loads(raw_text.lstrip("\ufeff"))
@@ -629,4 +724,4 @@ def fetch(source_id: str, params: dict | None = None, credentials: dict | None =
         row.setdefault("available_at", None)
         row["retrieved_at"] = fetched_at
         row["source_id"] = source_id
-    return {"source_id": source_id, "request": {"url": _scrub(url, credentials), "params": _scrub(query, credentials), "method": "POST" if body is not None else "GET", "body": _scrub(body, credentials)}, "fetched_at": fetched_at, "records": _scrub(rows, credentials), "raw": _scrub(raw_text, credentials), "warnings": warnings + ["Check dataset-specific terms and your entitlement. Unknown publication times must not be inferred from observation dates."]}
+    return {"source_id": source_id, "request": {"url": _scrub(url, scrub_credentials), "params": _scrub(query, scrub_credentials), "method": "POST" if body is not None else "GET", "body": _scrub(body, scrub_credentials)}, "fetched_at": fetched_at, "records": _scrub(rows, scrub_credentials), "raw": _scrub(raw_text, scrub_credentials), "warnings": warnings + ["Check dataset-specific terms and your entitlement. Unknown publication times must not be inferred from observation dates."]}

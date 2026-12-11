@@ -4371,9 +4371,11 @@ Provider parameter template:
 
 State: `configurable`. Free tier: None.
 
-- `api_key`: Provider API key / access token; optional; masked.
+- `api_key`: Provider API key / static bearer token; optional; masked.
+- `client_id`: Optional OAuth2 client ID (for auth='oauth2_client_credentials'); optional; masked.
+- `client_secret`: Optional OAuth2 client secret (for auth='oauth2_client_credentials'); optional; masked.
 
-Limitations: Public HTTPS JSON endpoints only, redirects disabled. User chooses none/bearer/header/query authentication and records_path. Credentials are never included in stored request metadata.
+Limitations: Public HTTPS JSON endpoints only, redirects disabled. User chooses none, bearer, header, query, or oauth2_client_credentials (with public HTTPS token_url and long-term client_id/client_secret for automatic memory-only bearer tokens) and records_path. Credentials and derived OAuth tokens are never included in stored request metadata.
 
 Docs url: https://www.rfc-editor.org/rfc/rfc9110
 
@@ -4553,11 +4555,11 @@ Provider parameter template:
 
 State: `implemented`. Free tier: True.
 
-- `client_id`: FINRA free Public API client ID; optional; masked.
-- `client_secret`: FINRA Public API client secret; optional; masked.
-- `access_token`: Optional current FINRA access token; optional; masked.
+- `client_id`: FINRA long-term Public API client ID (recommended); optional; masked.
+- `client_secret`: FINRA long-term Public API client secret (recommended); optional; masked.
+- `access_token`: Legacy temporary FINRA access token (ignored when client ID + secret are set); optional; masked.
 
-Limitations: Free Public account/client credentials required for Treasury API; import needs no credentials. Optional access_token expires; client_id/client_secret automatically obtain a fresh token. Public aggregate access is not licensed security-level TRACE trade history. Short-sale volume is neither short interest nor total market activity. Daily Treasury publication is next day; exact intraday publication time unknown. Provider notice checked 2026-12-08: Bills/TIPS information is incomplete since 2026-10-22; affected files/grids are pending regeneration. Check the current FINRA notice before using those categories.
+Limitations: Free Public account client_id/client_secret credentials are recommended for long-term Treasury API access and automatically obtain a fresh OAuth2 bearer token on every request (taking precedence over any saved legacy access_token); CSV import needs no credentials. Public aggregate access is not licensed security-level TRACE trade history. Short-sale volume is neither short interest nor total market activity. Daily Treasury publication is next day; exact intraday publication time unknown. Provider notice checked 2026-12-08: Bills/TIPS information is incomplete since 2026-10-22; affected files/grids are pending regeneration. Check the current FINRA notice before using those categories.
 
 Docs url: https://developer.finra.org/docs
 
@@ -6397,15 +6399,20 @@ Provider parameter template:
 }
 ```
 
-### eris_sofr — Eris public SOFR curve and cashflow bundle
+### eris_sofr — Eris SOFR curve and cashflow bundle (SFTP / public HTTPS / import)
 
 State: `implemented`. Free tier: True.
 
-No credential fields declared.
+- `sftp_host`: Optional Eris MarketView SFTP hostname (required after 2027-01-01); optional; nonsecret setup field.
+- `sftp_username`: Optional Eris MarketView SFTP username; optional; nonsecret setup field.
+- `sftp_private_key_path`: Optional local OpenSSH private key path (matching uploaded MarketView SSH public key); optional; nonsecret setup field.
+- `sftp_host_key`: Optional pinned OpenSSH server host key (e.g. ssh-ed25519 AAAA...); optional; nonsecret setup field.
+- `sftp_port`: Optional Eris SFTP port (default 22); optional; nonsecret setup field.
+- `sftp_remote_dir`: Optional Eris SFTP remote directory (default .); optional; nonsecret setup field.
 
-Limitations: Public vendor end-of-day par coupons, forecast cashflows, model discount factors and future holiday tables. Exact file dates only; not executable swap quotes or an independent curve at every date. Research/storage/display permissions remain explicit setup choices.
+Limitations: Vendor end-of-day par coupons, forecast cashflows, model discount factors and future holiday tables. Eris retires anonymous public FTP/HTTPS on 2027-01-01; configure free registered Eris MarketView SFTP credentials (SSH public-key auth with pinned server host key), import the four official CSVs via mode='import', or use keyless eurex_curves (currency='USD') for published USD SOFR discount factors. Exact file dates only; not executable swap quotes.
 
-Docs url: https://www.erisfutures.com/index.php/forum/ftp-site-guide
+Docs url: https://www.erisfutures.com/erismarketview
 
 Terms url: https://www.erisfutures.com/
 

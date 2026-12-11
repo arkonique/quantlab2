@@ -77,7 +77,7 @@ def fetch(source_id, params=None, credentials=None):
         return fetch_international_rates(source_id,params)
     if source_id in {"eris_sofr","nyfed_sofr_fixings","nyfed_sofr_index"}:
         from .rates_data import fetch as fetch_rates
-        return fetch_rates(source_id,params)
+        return fetch_rates(source_id,params,credentials)
     if source_id.startswith("sharadar_"):
         from .sharadar import fetch as fetch_sharadar
         return fetch_sharadar(source_id,params,credentials)

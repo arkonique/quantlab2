@@ -168,7 +168,9 @@ def _gdacs(params):
             raise ConnectorError("country must be an ISO-3 code")
         query["country"]=params["country"]
     bbox=_bbox(params.get("bbox"))
-    raw=_request(GDACS,query,retry_429=False)
+    raw=_request(GDACS,query,retry_429=False,allow_204=True)
+    if raw is None:
+        raw={"type":"FeatureCollection","features":[]}
     if not isinstance(raw,dict) or raw.get("type")!="FeatureCollection" or not isinstance(raw.get("features"),list) or len(raw["features"])>query["pageSize"]:
         raise ConnectorError("GDACS returned an invalid GeoJSON event page")
     records=[]

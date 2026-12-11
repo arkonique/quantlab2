@@ -1,6 +1,6 @@
 {
   "name": "quantlab2-workflow-ui",
-  "version": "2.11.2",
+  "version": "2.11.3",
   "private": true,
   "type": "module",
   "scripts": {"build": "node build.mjs", "test": "node --test tests/*.test.mjs"},

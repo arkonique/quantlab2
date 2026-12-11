@@ -48,7 +48,21 @@ def validate_sources(home=None, source_ids=None, workers=4, on_progress=None):
             modules = ["connectors.py"]
             if source["id"] in reference_ids:
                 modules += ["reference_data.py"]
-            modules += {"deribit_options":["market_data.py"],"ibkr_gateway":["ibkr.py"],"sec_companyfacts":["fundamentals.py"],"alpha_listings":["listings.py"]}.get(source["id"],[])
+            modules += {
+                "deribit_options":["market_data.py"],
+                "ibkr_gateway":["ibkr.py"],
+                "sec_companyfacts":["fundamentals.py"],
+                "alpha_listings":["listings.py"],
+                "eris_sofr":["rates_data.py"],
+                "nyfed_sofr_fixings":["rates_data.py"],
+                "nyfed_sofr_index":["rates_data.py"],
+                "snb_saron":["saron_data.py","windows_http.py"],
+                "six_saron_corrections":["saron_corrections.py"],
+                "atlantis_cad_ois":["curve_market_data.py","atlantis_curve_data.py"],
+                "eurex_curves":["curve_market_data.py"],
+                "boe_ois_curve":["curve_market_data.py"],
+                "bluegamma_curves":["curve_market_data.py"],
+            }.get(source["id"],[])
             if source["id"].startswith("sharadar_"):modules += ["sharadar.py"]
             hashes={name:hashlib.sha256((ROOT/"quantlab"/name).read_bytes()).hexdigest() for name in modules}
             hashes.update(fetched.get("provenance",{}).get("module_hashes",{}))

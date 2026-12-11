@@ -975,14 +975,26 @@
     "credential_fields": [
       {
         "name": "api_key",
-        "label": "Provider API key / access token",
+        "label": "Provider API key / static bearer token",
+        "required": false,
+        "secret": true
+      },
+      {
+        "name": "client_id",
+        "label": "Optional OAuth2 client ID (for auth='oauth2_client_credentials')",
+        "required": false,
+        "secret": true
+      },
+      {
+        "name": "client_secret",
+        "label": "Optional OAuth2 client secret (for auth='oauth2_client_credentials')",
         "required": false,
         "secret": true
       }
     ],
     "free_tier": null,
     "access": "HTTPS REST",
-    "limitations": "Public HTTPS JSON endpoints only, redirects disabled. User chooses none/bearer/header/query authentication and records_path. Credentials are never included in stored request metadata.",
+    "limitations": "Public HTTPS JSON endpoints only, redirects disabled. User chooses none, bearer, header, query, or oauth2_client_credentials (with public HTTPS token_url and long-term client_id/client_secret for automatic memory-only bearer tokens) and records_path. Credentials and derived OAuth tokens are never included in stored request metadata.",
     "sample_params": {
       "endpoint": "https://api.example.com/v1/data",
       "auth": "bearer",

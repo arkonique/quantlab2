@@ -124,7 +124,14 @@ def fetch(source_id, params=None, credentials=None):
     limit = _integer(params.get("limit", 100), "limit", 1, 10000 if mode == "data" else 500)
     offset = _integer(params.get("offset", 0), "offset", 0, 100000) if mode == "reference" else 0
     headers = {"Ocp-Apim-Subscription-Key": key} if mode == "data" else {}
-    raw = _request(BASE + path, query or None, headers=headers, retry_429=False)
+    try:
+        raw = _request(BASE + path, query or None, headers=headers, retry_429=False)
+    except ConnectorError as exc:
+        if mode == "data" and any(code in str(exc) for code in ("HTTP 401", "HTTP 403")):
+            raise ConnectorError(
+                f"{exc}. Note: UN Comtrade free subscription keys can require periodic renewal at https://comtrade.un.org/en/api-portal (My Comtrade -> My API portal); verify or regenerate your key in Setup."
+            ) from None
+        raise
     if not isinstance(raw, dict) or raw.get("error") or not isinstance(raw.get("results" if mode == "reference" else "data"), list):
         raise ConnectorError("Comtrade returned an error or invalid response schema")
     records = raw["results" if mode == "reference" else "data"]

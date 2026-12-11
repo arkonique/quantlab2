@@ -711,6 +711,7 @@ def fetch(source_id, params=None, credentials=None):
             parser = lambda: _occ(raw, params)
             warnings.append("OCC daily aggregate volume report only; not OPRA quotes, option-chain history or a complete corporate-action master. Group totals can overlap; do not sum them indiscriminately.")
         elif source_id == "finra":
+            used_legacy_token = False
             if mode == "download":
                 mode = "treasury_daily"
             if mode in ("treasury_daily", "treasury_csv"):
@@ -726,11 +727,12 @@ def fetch(source_id, params=None, credentials=None):
                     offset = params.get("offset", 0)
                     if type(offset) is not int or not 0 <= offset <= 1000000:
                         _fail("FINRA offset must be an integer between 0 and 1,000,000")
-                    token = credentials.get("access_token", "").strip()
-                    if not token:
-                        client_id, secret = credentials.get("client_id", ""), credentials.get("client_secret", "")
+                    client_id = credentials.get("client_id", "").strip()
+                    secret = credentials.get("client_secret", "").strip()
+                    legacy_token = credentials.get("access_token", "").strip()
+                    if client_id or secret:
                         if not client_id or not secret or ":" in client_id:
-                            _fail("FINRA Treasury API requires a free Public client_id/client_secret or an unexpired access_token; CSV import needs no key")
+                            _fail("FINRA OAuth requires both client_id and client_secret (without ':' in client_id); CSV import needs no key")
                         basic = base64.b64encode((client_id + ":" + secret).encode()).decode()
                         auth_raw = _request("https://ews.fip.finra.org/fip/rest/ews/oauth2/access_token", {"grant_type": "client_credentials"}, {"Authorization": "Basic " + basic}, {}, text=True)
                         auth = _json(auth_raw)
@@ -739,6 +741,11 @@ def fetch(source_id, params=None, credentials=None):
                             _fail("FINRA did not return a usable access token")
                         secret_values["derived_access_token"] = token
                         secret_values["derived_basic"] = basic
+                    elif legacy_token:
+                        token = legacy_token
+                        used_legacy_token = True
+                    else:
+                        _fail("FINRA Treasury API requires long-term free Public client_id/client_secret (recommended) or an unexpired access_token; CSV import needs no key")
                     headers = {"Authorization": "Bearer " + token, "Accept": "application/json"}
                     query = {"limit": limit, "offset": offset}
                     parser = lambda: _finra_treasury(raw)
@@ -795,7 +802,12 @@ def fetch(source_id, params=None, credentials=None):
             if source_id == "alpha_vantage" and mode == "earnings_calendar":
                 raw = _request(url, query, headers, body, text=True, retry_429=False)
             else:
-                raw = _request(url, query, headers, body, text=True)
+                try:
+                    raw = _request(url, query, headers, body, text=True)
+                except ConnectorError as exc:
+                    if source_id == "finra" and mode == "treasury_daily" and used_legacy_token and "HTTP 401" in str(exc):
+                        _fail("FINRA access token was rejected (HTTP 401 — manual tokens expire). Configure long-term FINRA client_id and client_secret in Setup for automatic OAuth token refresh.")
+                    raise
         if source_id == "stooq" and re.search(r"<html|verify your browser|captcha", raw[:2000], re.I):
             _fail("Stooq requires browser verification; import an official CSV downloaded by you. Automated verification is not attempted.")
         rows = parser()

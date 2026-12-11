@@ -60,8 +60,7 @@ class DatasetAssetTests(unittest.TestCase):
         with patch.object(manual_pdfs, "_path", side_effect=lambda filename: folder / filename):
             with request.urlopen(request.Request(base + "/api/manual-pdfs", headers=headers)) as response:
                 inventory = json.load(response)
-            self.assertEqual(len(inventory), 6)
-            self.assertIn('custom_nodes', {item['id'] for item in inventory})
+            self.assertEqual({item['id'] for item in inventory}, {'user', 'research', 'reference', 'limitations', 'tutorials', 'case_studies', 'custom_nodes'})
             self.assertTrue(next(row for row in inventory if row["id"] == "user")["available"])
             with request.urlopen(request.Request(base + "/api/manual-pdfs/user", headers=headers)) as response:
                 self.assertEqual(response.headers.get_content_type(), "application/pdf")

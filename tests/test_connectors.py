@@ -115,6 +115,46 @@ class ConnectorTests(unittest.TestCase):
         self.assertEqual(transport.call_args.args[2]['X-Feed-Key'],'secret-123')
         self.assertNotIn('secret-123',json.dumps(result))
 
+    def test_custom_rest_oauth2_client_credentials_and_scrubbing(self):
+        creds={'client_id':'longterm-client','client_secret':'longterm-secret-999'}
+        params={'endpoint':'https://api.example.com/v1/data','auth':'oauth2_client_credentials',
+                'token_url':'https://auth.example.com/oauth2/token','token_scope':'read:market','records_path':'rows'}
+        with patch.object(c,'_safe_public_url',side_effect=lambda x:x), \
+             patch.object(c,'_oauth2_client_credentials_token',return_value=('ephemeral-bearer-777',{'derived_access_token':'ephemeral-bearer-777'})) as oauth, \
+             patch.object(c,'_request',return_value=json.dumps({'rows':[{'price':42}],'echo':'ephemeral-bearer-777'})) as transport:
+            result=c.fetch('custom_rest',params,creds)
+        oauth.assert_called_once_with('https://auth.example.com/oauth2/token','longterm-client','longterm-secret-999',scope='read:market',token_auth='basic')
+        self.assertEqual(transport.call_args.args[2]['Authorization'],'Bearer ephemeral-bearer-777')
+        self.assertEqual(result['records'][0]['price'],42)
+        serialized=json.dumps(result)
+        for secret in ('longterm-client','longterm-secret-999','ephemeral-bearer-777'):
+            self.assertNotIn(secret,serialized)
+        # Private token_url is rejected before any token request
+        local=[(socket.AF_INET,socket.SOCK_STREAM,6,'',('127.0.0.1',443))]
+        with patch.object(socket,'getaddrinfo',return_value=local), self.assertRaises(c.ConnectorError):
+            c._oauth2_client_credentials_token('https://auth.example.com/token','cid-123','csec-456')
+
+    def test_public_https_connection_failover_across_verified_global_ips(self):
+        addrs=[(socket.AF_INET,socket.SOCK_STREAM,6,'',('93.184.216.34',443)),
+               (socket.AF_INET,socket.SOCK_STREAM,6,'',('93.184.216.35',443))]
+        calls=[]
+        class DummySock:
+            def close(self):pass
+        def fake_create(addr,timeout,source):
+            calls.append(addr[0])
+            if addr[0]=='93.184.216.34':raise OSError('first IP unreachable')
+            return DummySock()
+        conn=c._PublicHTTPSConnection('example.com')
+        with patch.object(socket,'getaddrinfo',return_value=addrs), \
+             patch.object(socket,'create_connection',side_effect=fake_create), \
+             patch.object(conn._context,'wrap_socket',side_effect=lambda s,server_hostname:s):
+            conn.connect()
+        self.assertEqual(calls,['93.184.216.34','93.184.216.35'])
+        # Mixed public + private DNS must still reject completely
+        mixed=[addrs[0],(socket.AF_INET,socket.SOCK_STREAM,6,'',('10.0.0.1',443))]
+        with patch.object(socket,'getaddrinfo',return_value=mixed), self.assertRaises(c.ConnectorError):
+            c._PublicHTTPSConnection('example.com').connect()
+
     def test_every_implemented_normalizer_has_fixture(self):
         fixtures={
             'bank_of_canada':{'observations':[]},'fred':{'observations':[]},'alfred':{'observations':[]},
