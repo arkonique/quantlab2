@@ -691,7 +691,7 @@ def plot_ch8_qqq_all():
     eq_vm, dd_vm = _equity_and_dd(r_vm)
     eq_sig, dd_sig = _equity_and_dd(r_sig)
 
-    _, _, _, _, _, cbm22, cvm22 = eval_sp(mrows, "2022-01-01T00:00:00Z", hac=1)
+    _, _, _, _, _, cbm22, cvm22 = eval_sp(mrows, "2022-01-01T00:00:00Z", hac=0)
     n = len(rows); nc = st["nested_controls"]
     nb = native.run("nested_research", {**nc, "features": [[r[c] for c in bcols] for r in rows], "targets": [r[st["target"]] for r in rows], "label_end": [min(n - 1, i + nc["gap"]) for i in range(n)], "feature_available_indices": list(range(n))})
     nv = native.run("nested_research", {**nc, "features": [[r[c] for c in vcols] for r in rows], "targets": [r[st["target"]] for r in rows], "label_end": [min(n - 1, i + nc["gap"]) for i in range(n)], "feature_available_indices": list(range(n))})
@@ -719,7 +719,7 @@ def plot_ch8_qqq_all():
     ax.legend(loc="lower right", fontsize=7.5)
 
     ax = axes[2]
-    cats = ["Non-Overlap Monthly\nR² vs. Mean (%)", "Non-Overlap\nvs. HAR+VXN (%)", "25-Fold Nested CV\nMSE Reduction (%)"]
+    cats = ["Non-Overlap 5-Week\nR² vs. Mean (%)", "Non-Overlap 5-Week\nvs. HAR+VXN (%)", "25-Fold Nested CV\nMSE Reduction (%)"]
     vals = [cbm22["augmented_r_squared_vs_mean"] * 100, cvm22["oos_r_squared_vs_baseline"] * 100,
             (1.0 - na["out_of_sample_mse"] / nb["out_of_sample_mse"]) * 100]
     bars = ax.bar(cats, vals, color=[INDIGO, AMBER, TEAL], width=0.48)

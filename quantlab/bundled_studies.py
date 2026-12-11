@@ -735,7 +735,7 @@ def _build_bundle(identifier):
         if study.get("monthly_panel"):
             m_study = {
                 **study,
-                "name": "Crude Oil Volatility · Strictly Non-Overlapping Monthly Test",
+                "name": "Crude Oil Volatility · Strictly Non-Overlapping 5-Week Test",
                 "sources": [{
                     "key": study["monthly_panel"]["key"],
                     "name": study["monthly_panel"]["name"],
@@ -743,9 +743,9 @@ def _build_bundle(identifier):
                     "fields": study["monthly_panel"]["fields"],
                     "snapshot": study["monthly_panel"]["snapshot"],
                 }],
-                "forecast_comparison": {"hac_lags": 1, "alpha": 0.05},
+                "forecast_comparison": {"hac_lags": 0, "alpha": 0.05},
             }
-            additional.append({"key": "non_overlapping_monthly", "graph": recipe(m_study)})
+            additional.append({"key": "non_overlapping_5w", "graph": recipe(m_study)})
     elif identifier == "qqq_cash_regime":
         additional.append({"key": "har_vxn_ablation", "graph": recipe({
             **study,
@@ -761,7 +761,7 @@ def _build_bundle(identifier):
         if study.get("monthly_panel"):
             m_study = {
                 **study,
-                "name": "QQQ Risk Regimes · Strictly Non-Overlapping Monthly Test",
+                "name": "QQQ Risk Regimes · Strictly Non-Overlapping 5-Week Test",
                 "sources": [{
                     "key": study["monthly_panel"]["key"],
                     "name": study["monthly_panel"]["name"],
@@ -769,9 +769,9 @@ def _build_bundle(identifier):
                     "fields": study["monthly_panel"]["fields"],
                     "snapshot": study["monthly_panel"]["snapshot"],
                 }],
-                "forecast_comparison": {"hac_lags": 1, "alpha": 0.05},
+                "forecast_comparison": {"hac_lags": 0, "alpha": 0.05},
             }
-            additional.append({"key": "non_overlapping_monthly", "graph": recipe(m_study)})
+            additional.append({"key": "non_overlapping_5w", "graph": recipe(m_study)})
         # Companion deployable Listener Graph demonstrating BOTH Signal Notification ("QQQ is Bullish/Bearish/Hold")
         # and Metric Notification ("QQQ · 21d Predicted Volatility")
         lnodes = [

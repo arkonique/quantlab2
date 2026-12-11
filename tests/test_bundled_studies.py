@@ -378,7 +378,10 @@ class BundledStudyTests(unittest.TestCase):
             na = self.service.store.experiment(next(s for s in wf_nest["steps"] if s["step_id"] == "nested_augmented")["output"]["experiment_id"])["result"]
             self.assertLess(na["out_of_sample_mse"], nb["out_of_sample_mse"])
 
-            # 4. Strictly non-overlapping 4-week monthly test
+            # 4. Strictly non-overlapping 5-week test (verified 0 overlapping 21-trading-day pairs)
+            s7_panel = next(d for d in s7["datasets"] if "5-Week" in d["name"])
+            s7_rows = self.service.store.dataset(s7_panel["id"])["records"]
+            self.assertEqual(sum(1 for a, b in zip(s7_rows, s7_rows[1:]) if a["forward_end_date"] > b["price_date"]), 0)
             r_mo = self.service.graph_run({"graph_id": monthly_g["receipt"]["graph_id"], "revision": 1,
                                            "expected_receipt_hash": monthly_g["receipt"]["receipt_hash"],
                                            "node_id": "compare_forecasts"})
@@ -386,8 +389,8 @@ class BundledStudyTests(unittest.TestCase):
             wf_mo = self.service.workflow(r_mo["workflow_id"])
             cmp_mo = self.service.store.experiment(next(s for s in wf_mo["steps"] if s["step_id"] == "compare_forecasts")["output"]["experiment_id"])["result"]
             self.assertTrue(cmp_mo["edge_supported"])
-            self.assertGreater(cmp_mo["augmented_r_squared_vs_mean"], 0.30)
-            self.assertLess(cmp_mo["clark_west_p_value_one_sided"], 0.05)
+            self.assertGreater(cmp_mo["augmented_r_squared_vs_mean"], 0.40)
+            self.assertLess(cmp_mo["clark_west_p_value_one_sided"], 0.01)
 
             # 5. Native C++20 v2 companion graph (USO Candles, TA-Lib, typed vars, LightGBM, Anomaly Detection)
             r_v2 = self.service.graph_run({"graph_id": v2_g["receipt"]["graph_id"], "revision": 1,
@@ -453,7 +456,10 @@ class BundledStudyTests(unittest.TestCase):
             na = self.service.store.experiment(next(s for s in wf_nest["steps"] if s["step_id"] == "nested_augmented")["output"]["experiment_id"])["result"]
             self.assertLess(na["out_of_sample_mse"], nb["out_of_sample_mse"])
 
-            # 4. Strictly non-overlapping 4-week monthly test
+            # 4. Strictly non-overlapping 5-week test (verified 0 overlapping 21-trading-day pairs)
+            s8_panel = next(d for d in s8["datasets"] if "5-Week" in d["name"])
+            s8_rows = self.service.store.dataset(s8_panel["id"])["records"]
+            self.assertEqual(sum(1 for a, b in zip(s8_rows, s8_rows[1:]) if a["forward_end_date"] > b["price_date"]), 0)
             r_mo = self.service.graph_run({"graph_id": monthly_g["receipt"]["graph_id"], "revision": 1,
                                            "expected_receipt_hash": monthly_g["receipt"]["receipt_hash"],
                                            "node_id": "compare_forecasts"})

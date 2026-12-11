@@ -19,7 +19,7 @@
     "Fit Corsi HAR-RV baseline and 8-predictor multi-source OLS model with Newey-West HAC(4) standard errors on 2015-2021 training rows (label_end <= 2022-01-01) and freeze coefficients before scoring the 2022-2026 holdout.",
     "Verify out-of-sample standalone R-squared vs holdout sample mean, relative R-squared vs HAR-RV, Pearson/Spearman IC, and one-sided Clark-West HAC(4) encompassing test.",
     "Run companion referee ablation against HAR-RV + OVX (proving physical EIA stocks, BAA10Y credit stress, and Parkinson range add significant OOS skill on top of options-implied volatility across all 5 split years 2020-2024).",
-    "Run companion strictly non-overlapping monthly test (step=4 weeks, zero forecast-horizon overlap, HAC(1)) and companion purged nested walk-forward Ridge CV (13 chronological outer folds, gap=5)."
+    "Run companion strictly non-overlapping 5-week test (step=5 weeks, 0/116 overlapping pairs verified in code, HAC(0)) and companion purged nested walk-forward Ridge CV (14 chronological outer folds, gap=5)."
   ],
   "first_feature_date": "2015-01-02",
   "fit": {
@@ -37,7 +37,7 @@
   "id": "oil_volatility_multisource",
   "limitations": [
     "Retained snapshots preserve unknown historical vendor revision clocks (available_at is null); strict historical point-in-time binding explicitly rejects them.",
-    "Overlapping 21-trading-day horizons sampled weekly induce serial correlation in residuals; Newey-West HAC(4) inference and the strictly non-overlapping 4-week companion graph are both required.",
+    "Overlapping 21-trading-day horizons sampled weekly induce serial correlation in residuals; Newey-West HAC(4) inference and the strictly non-overlapping 5-week companion graph (0 overlapping pairs) are both required.",
     "Volatility forecasting is evaluated on USO ETF returns (which track front-month WTI futures plus roll/expense drag); volatility-managed portfolio illustrations omit transaction costs and financing spreads.",
     "Out-of-sample volatility predictability across 2020-2026 does not guarantee constant factor loadings during unprecedented physical storage disruptions such as April 2020 negative WTI settlement."
   ],

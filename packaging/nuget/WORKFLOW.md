@@ -1,11 +1,11 @@
 # Publish the verified NuGet package
 
-In GitHub, open **Actions → Publish verified Windows package → Run workflow** on the default branch. Enter `2.11.1` for the current release. The input accepts numeric `major.minor.patch` versions only.
+In GitHub, open **Actions → Publish verified Windows package → Run workflow** on the default branch. Enter `2.11.2` for the current release. The input accepts numeric `major.minor.patch` versions only.
 
-The corresponding published stable release, `v2.11.1`, must contain:
+The corresponding published stable release, `v2.11.2`, must contain:
 
-- `QuantLab2.Windows.2.11.1.nupkg`
-- `QuantLab2.Windows.2.11.1.nupkg.sha256`
+- `QuantLab2.Windows.2.11.2.nupkg`
+- `QuantLab2.Windows.2.11.2.nupkg.sha256`
 
 The workflow downloads those assets from this repository, verifies SHA256 and the package's ID/version/repository metadata, and pushes the existing package without rebuilding it. It then discovers the registry's package-content endpoint, downloads that version and compares its exact bytes with the release asset. Success appears in the job summary with the package link and hash. A duplicate version is accepted only when the downloaded registry bytes match.
 

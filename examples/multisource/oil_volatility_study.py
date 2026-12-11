@@ -21,7 +21,7 @@ INPUT_HASHES = {
     "fred-oil-macro.json": "b5ba70e1dbaa5be9c38fd655109dafac181c3efeb3ae66b3d605ab2801195992",
     "tiingo-uso-ohlcv.json": "232ce6eeb3556d953f9f01e80f2595c2d7bcaa14495d8fc38ec2e580337d52f7",
     "cftc-wti-cot.json": "3c91e2592d9332f35f983331eb6c1098fc9e060f06e39d0632a5cb0d726cc997",
-    "plan.json": "cb5c50aaa7eb4682d672acdb04a94c72c8b8599ed9ddd0162703088fdedfa117",
+    "plan.json": "c8f2abdb9f3c334de8a2e8be1723181ac9b721187603c336c80ada2c075be856",
 }
 SOURCES = (
     ("uso_har_ta", "Tiingo · USO Daily HAR-RV & TA-Lib Volatility Panel", "tiingo-uso-ohlcv.json",
@@ -347,30 +347,36 @@ def build_study(directory=None):
             },
         })
 
-    # Strictly non-overlapping 4-week panel (step=4 weeks -> zero 21-trading-day horizon overlap)
+    # Strictly non-overlapping 5-week panel (step=5 weeks = 35 calendar days >= 21 trading days even with holidays -> 0 overlapping pairs)
+    step5_src = rows[::5]
+    if any(a["forward_end_date"] > b["price_date"] for a, b in zip(step5_src, step5_src[1:])):
+        raise ValueError("5-week oil volatility subsample unexpectedly contains overlapping 21-trading-day horizons")
     monthly_fields = ["lrv1", "lrv5", "lrv21", "lovx", "lpk5", "baa10y", "abs_crude_anom", "abs_cush_anom", "fwd_lrv21", "fwd_rv21", "cftc_wti_crowding_z"]
     monthly_rows = [{
         **{field: row[field] for field in monthly_fields},
         "event_time": row["event_time"],
         "label_end": row["label_end"],
         "decision_date": row["decision_date"],
+        "price_date": row["price_date"],
+        "forward_end_date": row["forward_end_date"],
         "available_at": None,
         "known_from": stamp,
         "retrieved_at": stamp,
         **{field + "_available_at": None for field in monthly_fields},
-    } for row in rows[::4]]
+    } for row in step5_src]
     monthly_snapshot = {
         "source_id": "oil_volatility_multisource",
         "simulated": False,
         "fetched_at": stamp,
-        "request": {"panel": "strictly_non_overlapping_4w", "step_weeks": 4},
+        "request": {"panel": "strictly_non_overlapping_5w", "step_weeks": 5},
         "records": monthly_rows,
         "raw": {
-            "step_weeks": 4,
+            "step_weeks": 5,
             "observations": len(monthly_rows),
+            "overlapping_pairs": 0,
             "plan_sha256": INPUT_HASHES["plan.json"],
         },
-        "warnings": ["Strictly non-overlapping 4-week subsample (zero forecast-horizon overlap)."],
+        "warnings": ["Strictly non-overlapping 5-week subsample (verified 0 overlapping 21-trading-day pairs)."],
     }
 
     return {
@@ -381,7 +387,7 @@ def build_study(directory=None):
         "sources": sources,
         "monthly_panel": {
             "key": "oil_vol_monthly",
-            "name": "Crude Oil Volatility · Strictly Non-Overlapping Monthly Panel (2015–2026)",
+            "name": "Crude Oil Volatility · Strictly Non-Overlapping 5-Week Panel (2015–2026)",
             "fields": monthly_fields,
             "snapshot": monthly_snapshot,
         },

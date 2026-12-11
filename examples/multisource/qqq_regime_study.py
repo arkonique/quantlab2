@@ -17,7 +17,7 @@ DIRECTORY = Path(__file__).resolve().parent / "qqq_regime"
 INPUT_HASHES = {
     "tiingo-qqq-shy.json": "e223023e10501e56610ff54dc155745d51ce03e01d806c26aa10177fc6b5a8b9",
     "fred-equity-vol-term.json": "e7b98e67e2a3eda84cbf1938f8a169854e3660a0604ecfcb8c7f233067debdde",
-    "plan.json": "514982f8da3105547d3f0766514c06b68645c2a20cad64646b4c6619607d7ece",
+    "plan.json": "b3c3c9da48b2c5239d3179abdabebf67bdf92211d2946a4d3ff33979a6b45e07",
 }
 SOURCES = (
     ("qqq_har_ta", "Tiingo · QQQ & SHY Retail Cash-Account HAR-RV & TA-Lib Panel", "tiingo-qqq-shy.json",
@@ -265,25 +265,31 @@ def build_study(directory=None):
             },
         })
 
+    # Strictly non-overlapping 5-week panel (step=5 weeks = 35 calendar days >= 21 trading days even with holidays -> 0 overlapping pairs)
+    step5_src = rows[::5]
+    if any(a["forward_end_date"] > b["price_date"] for a, b in zip(step5_src, step5_src[1:])):
+        raise ValueError("5-week QQQ volatility subsample unexpectedly contains overlapping 21-trading-day horizons")
     monthly_fields = ["lrv1", "lrv5", "lrv21", "lvxn", "vts", "vxn_vix", "lpk5", "ema50_200_spread", "fwd_lrv21", "fwd_rv21"]
     monthly_rows = [{
         **{field: row[field] for field in monthly_fields},
         "event_time": row["event_time"],
         "label_end": row["label_end"],
         "decision_date": row["decision_date"],
+        "price_date": row["price_date"],
+        "forward_end_date": row["forward_end_date"],
         "available_at": None,
         "known_from": stamp,
         "retrieved_at": stamp,
         **{field + "_available_at": None for field in monthly_fields},
-    } for row in rows[::4]]
+    } for row in step5_src]
     monthly_snapshot = {
         "source_id": "qqq_cash_regime",
         "simulated": False,
         "fetched_at": stamp,
-        "request": {"panel": "strictly_non_overlapping_4w", "step_weeks": 4},
+        "request": {"panel": "strictly_non_overlapping_5w", "step_weeks": 5},
         "records": monthly_rows,
-        "raw": {"step_weeks": 4, "observations": len(monthly_rows), "plan_sha256": INPUT_HASHES["plan.json"]},
-        "warnings": ["Strictly non-overlapping 4-week subsample (zero forecast-horizon overlap)."],
+        "raw": {"step_weeks": 5, "observations": len(monthly_rows), "overlapping_pairs": 0, "plan_sha256": INPUT_HASHES["plan.json"]},
+        "warnings": ["Strictly non-overlapping 5-week subsample (verified 0 overlapping 21-trading-day pairs)."],
     }
 
     return {
@@ -294,7 +300,7 @@ def build_study(directory=None):
         "sources": sources,
         "monthly_panel": {
             "key": "qqq_vol_monthly",
-            "name": "QQQ Volatility · Strictly Non-Overlapping Monthly Panel (2009–2026)",
+            "name": "QQQ Volatility · Strictly Non-Overlapping 5-Week Panel (2009–2026)",
             "fields": monthly_fields,
             "snapshot": monthly_snapshot,
         },

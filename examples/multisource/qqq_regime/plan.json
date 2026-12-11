@@ -17,7 +17,7 @@
   "evaluation": [
     "Fit Corsi HAR-RV baseline and 7-predictor multi-source OLS model with Newey-West HAC(4) on 2009–2021 (674 rows) and freeze weights before scoring untouched 2022–2026 holdout (252 rows).",
     "Run companion referee ablation against HAR-RV + VXN across all 6 independent chronological split years (2019–2024).",
-    "Run companion strictly non-overlapping monthly test (step=4 weeks, zero overlap, HAC 1) and purged nested walk-forward Ridge CV (25 chronological outer folds, gap=5).",
+    "Run companion strictly non-overlapping 5-week test (step=5 weeks, 0/186 overlapping pairs verified in code, HAC(0)) and purged nested walk-forward Ridge CV (25 chronological outer folds, gap=5).",
     "Deploy a companion QuantLab2 node-based Listener workflow emitting both Signal Notifications ('QQQ is Bullish' / 'QQQ is Hold' / 'QQQ is Bearish') and Metric Notifications when predicted 21d volatility crosses 28%."
   ],
   "first_feature_date": "2009-01-02",
@@ -36,7 +36,7 @@
   "id": "qqq_cash_regime",
   "limitations": [
     "Retained snapshots preserve unknown historical vendor revision clocks (available_at is null); strict historical point-in-time binding explicitly rejects them.",
-    "Overlapping 21-trading-day horizons sampled weekly induce residual autocorrelation; Newey-West HAC(4) and the strictly non-overlapping 4-week monthly companion graph are both verified.",
+    "Overlapping 21-trading-day horizons sampled weekly induce residual autocorrelation; Newey-West HAC(4) and the strictly non-overlapping 5-week companion graph (0 overlapping pairs) are both verified.",
     "Cash-account QQQ/SHY allocation simulations assume 5 bps proportional turnover cost and fractional rebalancing at Friday closes without modeling bid-ask spikes or taxes.",
     "QuantLab2 listeners emit local Windows notifications only and never transmit orders to Questrade, IBKR, or any broker."
   ],
