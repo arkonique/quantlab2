@@ -10,7 +10,7 @@ New-Item -ItemType Directory -Path $outputRoot -Force | Out-Null
 $manifestPath = Join-Path $depsDir 'deps-manifest.json'
 if (-not $SkipFetch -and -not (Test-Path -LiteralPath $manifestPath)) {
     & (Join-Path $PSScriptRoot 'fetch-cpp-deps.ps1') -DepsDir $depsDir
-    if ($LASTEXITCODE -ne 0) { throw 'Failed to fetch C++20 dependencies.' }
+    if (-not (Test-Path -LiteralPath $manifestPath)) { throw 'C++20 dependency fetch did not produce its manifest.' }
 }
 $deps = Get-Content -LiteralPath $manifestPath -Raw -Encoding UTF8 | ConvertFrom-Json
 

@@ -53,9 +53,15 @@ from pathlib import Path
 release,candidate,readme,output=map(Path,sys.argv[1:])
 with zipfile.ZipFile(release) as original,zipfile.ZipFile(candidate) as package:
  assert package.testzip() is None
- expected={'tools/'+name for name in original.namelist()}
+ # NuGet reserves .nuspec for its canonical root manifest. This nested build
+ # template stays in the portable source ZIP; it is not application runtime.
+ omitted='QuantLab2/packaging/nuget/QuantLab2.Windows.nuspec'
+ assert omitted in original.namelist()
+ payload=[name for name in original.namelist() if name!=omitted]
+ assert [name for name in package.namelist() if name.lower().endswith('.nuspec')]==['QuantLab2.Windows.nuspec']
+ expected={'tools/'+name for name in payload}
  assert {name for name in package.namelist() if name.startswith('tools/QuantLab2/')}==expected
- for name in original.namelist():assert package.read('tools/'+name)==original.read(name)
+ for name in payload:assert package.read('tools/'+name)==original.read(name)
  assert package.read('README.md')==readme.read_bytes()
  assert not any(name.lower() in {'tools/init.ps1','tools/install.ps1','tools/uninstall.ps1'} for name in package.namelist())
 with output.open('xb') as stream:stream.write(candidate.read_bytes())
