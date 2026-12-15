@@ -4,7 +4,7 @@ The Python wheel and C/C++ ZIP expose the same platform implementation as the cu
 
 ## Executed checks
 
-- **98 focused Python tests:** 96 passed, two existing Docker skips. This includes the SDK protocol/platform, resource discovery, user paths, native resampling, graphs and workflows.
+- **101 focused Python tests:** 99 passed, two existing Docker skips. This includes CLI encoding, the SDK protocol/platform, resource discovery, user paths, native resampling, graphs and workflows.
 - **13 SDK platform tests:** all public Service bindings, a real subprocess, binary import/download, Boolean False, exact large integers, error sanitization, frame bounds and native graph reproduction passed.
 - **Five live C ABI tests:** allocation/ownership, CLI/native numerical parity, threaded calls, full-platform access and exact large integers passed.
 - **Relocated CMake consumers:** fresh external C and C++ executables configured using `find_package(QuantLab2)`, inherited the exported language requirement, linked the packaged import library and executed. The compiled C++ client accessed all 140 provider catalog entries through the local platform host.

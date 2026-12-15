@@ -77,7 +77,7 @@ jobs:
       - name: Platform and numerical regression checks
         shell: pwsh
         run: |
-          python -m unittest tests.test_platform_sdk tests.test_python_resources tests.test_user_paths tests.test_resampling_nodes tests.test_resampling_reference tests.test_research_graphs tests.test_research_workflows -v
+          python -m unittest tests.test_cli_encoding tests.test_platform_sdk tests.test_python_resources tests.test_user_paths tests.test_resampling_nodes tests.test_resampling_reference tests.test_research_graphs tests.test_research_workflows -v
           if ($LASTEXITCODE) { throw 'Platform or numerical checks failed.' }
           ./build/QuantLab2.exe --self-test
           if ($LASTEXITCODE) { throw 'Desktop self-test failed.' }

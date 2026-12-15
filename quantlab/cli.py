@@ -772,6 +772,11 @@ def execute(args):
 
 def main(argv=None):
     try:
+        # Console entry points also write UTF-8 when Windows redirects an ANSI pipe.
+        for stream in (sys.stdout, sys.stderr):
+            reconfigure = getattr(stream, "reconfigure", None)
+            if callable(reconfigure):
+                reconfigure(encoding="utf-8", errors="strict")
         execute(parser().parse_args(argv))
         return 0
     except (ValueError, KeyError, RuntimeError, OSError) as exc:

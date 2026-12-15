@@ -154,11 +154,13 @@ def _installed_probe(proof_path, original_checkout):
         assert isinstance(host_pdf,tuple) and host_pdf[1].startswith(b'%PDF-')
         assert hashlib.sha256(host_pdf[1]).hexdigest()==pdfs['strategy_testing']['sha256']
         console = installed_prefix/'Scripts/quantlab2.exe'
-        cli = subprocess.run([str(console),'--home',str(outside/'cli-state'),'catalog'],cwd=outside,capture_output=True,text=True,timeout=60)
-        assert cli.returncode==0 and len(json.loads(cli.stdout))==140
+        cli_environment = dict(os.environ, PYTHONUTF8='0', PYTHONIOENCODING='cp1252')
+        cli = subprocess.run([str(console),'--home',str(outside/'cli-state'),'catalog'],cwd=outside,capture_output=True,env=cli_environment,timeout=60)
+        assert cli.returncode==0, f"Installed console exited {cli.returncode}: {cli.stderr.decode('utf-8', errors='replace')[-2000:]}"
+        assert len(json.loads(cli.stdout.decode('utf-8', errors='strict')))==140
         proof.update(native_version=version,pricing_reference=pricing['price'],bootstrap={'estimate':bootstrap['estimate'],'replicates':499},
             catalog_sources=140,native_methods=60,public_api_operations=149,all_api_signatures_discoverable=True,
-            manual_pdfs=pdfs,console_script_catalog=True,example={'file':graph_path.name,'graph_id':run['graph_id'],'workflow_id':run['workflow_id'],'steps':len(workflow['steps']),'completed':True,'cold_replay':cold},
+            manual_pdfs=pdfs,console_script_catalog=True,console_utf8_under_cp1252_environment=True,example={'file':graph_path.name,'graph_id':run['graph_id'],'workflow_id':run['workflow_id'],'steps':len(workflow['steps']),'completed':True,'cold_replay':cold},
             custom_node={'msvc_available':status['msvc_cpp20_available'],'tier':compiled['execution_tier'],'outputs':compiled['outputs'],'cache_verified':bool(status['msvc_cpp20_available'])},
             sdk_host={'protocol':wire.PROTOCOL,'frames':3,'binary_pdf_roundtrip':True,'stderr_empty':True},
             provider_requests_attempted=len(provider_requests),checkout_reads_attempted=len(checkout_reads),vault_calls=len(vault_calls),cwd_outside_checkout=True)
