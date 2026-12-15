@@ -4,12 +4,13 @@ import io
 import json
 from pathlib import Path
 
+from .resources import bundle_root
 from .connectors import _request, _limit, ConnectorError
 from .store import utcnow
 
 
 def definitions():
-    data = Path(__file__).resolve().parents[1]/"data"
+    data = bundle_root()/"data"
     return [item for filename in ("additional_sources.json","ibkr_source.json","fundamental_sources.json","listing_sources.json","sharadar_sources.json","rate_sources.json","international_rate_sources.json","curve_sources.json","saron_corrections_source.json","atlantis_source.json") for item in json.loads((data/filename).read_text(encoding="utf-8"))]
 
 

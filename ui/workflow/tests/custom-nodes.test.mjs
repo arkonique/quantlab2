@@ -21,10 +21,10 @@ const file=(name,source)=>{const bytes=new TextEncoder().encode(source);return{n
 
 test('actual discovered descriptor becomes a categorized, searchable pinned node without executing source',()=>{
  const library=buildLibrary([],[],false,inventory.nodes),custom=library.find(row=>row.id===item.id);
- assert.equal(custom.operation,'custom_node');assert.deepEqual(custom.path,['Custom nodes','News measures']);
+ assert.equal(custom.operation,'custom_node');assert.deepEqual(custom.path,['Code & Custom','Custom Nodes']);
  assert.equal(custom.request.definition.code,code);assert.equal(custom.request.inputs.threshold,0);assert.equal(custom.request.inputs.enabled,false);assert.equal(custom.request.inputs.title,'');
- assert.equal(filterLibrary(library,{query:'python feature measures.py',category:'Custom'}).length,1);
- assert.equal(libraryTree([custom])[0].label,'Custom nodes');custom.request.inputs.weights.push(5);assert.deepEqual(descriptor.template.inputs.weights,[]);
+ assert.equal(filterLibrary(library,{query:'python feature measures.py',category:'Code'}).length,1);
+ assert.equal(libraryTree([custom])[0].label,'Code & Custom');custom.request.inputs.weights.push(5);assert.deepEqual(descriptor.template.inputs.weights,[]);
 });
 
 test('custom source reader preserves UTF-8, CRLF and BOM, with exact byte bounds and invalid-file rejection',async()=>{

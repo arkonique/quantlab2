@@ -63,6 +63,10 @@ def run_stats_node(operation: str, inputs: dict[str, Any], params: dict[str, Any
     p = dict(params or {})
     op = str(operation or "descriptive").strip().lower()
 
+    from .resampling_nodes import OPERATIONS, run as run_resampling
+    if op in OPERATIONS:
+        return run_resampling(op, inputs, p)
+
     if op == "descriptive":
         x = _extract_numeric_list(inputs.get("series") or inputs.get("x"))
         return native.run("stats_compute", {"operation": "descriptive", "x": x})

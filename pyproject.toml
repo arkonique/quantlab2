@@ -1,0 +1,27 @@
+[build-system]
+requires = []
+build-backend = "ql2_build"
+backend-path = ["packaging/python"]
+
+[project]
+name = "quantlab2"
+dynamic = ["version"]
+description = "QuantLab2 full research platform with a native C++20 engine"
+readme = "README.md"
+requires-python = ">=3.12"
+classifiers = [
+    "Operating System :: Microsoft :: Windows",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: C++",
+]
+
+[project.optional-dependencies]
+solver = ["numpy==2.5.4", "scipy==1.18.1"]
+full = ["numpy==2.5.4", "scipy==1.18.1"]
+
+[project.scripts]
+quantlab2 = "quantlab.cli:main"
+
+[project.urls]
+Repository = "https://github.com/arkonique/quantlab2"
+Documentation = "https://github.com/arkonique/quantlab2/blob/main/docs/SDK_PACKAGES.md"

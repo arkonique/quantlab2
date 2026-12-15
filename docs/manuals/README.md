@@ -7,5 +7,6 @@
 5. [Reference manual](REFERENCE_MANUAL.md) ([PDF](pdf/REFERENCE_MANUAL.pdf)): architecture, API/SDK map, conventions, and generated appendices covering all 60 models, 140 sources, and 116 CLI commands.
 6. [Custom nodes guide](../CUSTOM_NODES.md) ([PDF](pdf/CUSTOM_NODES_GUIDE.pdf)): writing and compiling Python and C++20 custom nodes, dataset and listener wiring, isolated execution, and CLI/SDK invocation.
 7. [Scope and limitations](LIMITATIONS.md) ([PDF](pdf/LIMITATIONS.pdf)): operating, data, broker, model, and runtime boundaries.
+8. [Strategy testing guide](../STRATEGY_TESTING.md) ([PDF](pdf/STRATEGY_TESTING_GUIDE.pdf)): permutation nulls, dependence-aware bootstrap, paired comparisons, path stress, corrected families and two real-data workflow examples.
 
 The interactive in-app guided tour covers **446 steps** across 16 chapters (open **Help / Tour** in the top bar or run `python -m quantlab learning`).

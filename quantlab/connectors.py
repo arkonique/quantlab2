@@ -21,7 +21,8 @@ from urllib import error, parse, request
 
 MAX_BYTES = 8 * 1024 * 1024
 MAX_RECORDS = 10000
-CATALOG_PATH = Path(__file__).resolve().parents[1] / "data" / "catalog.json"
+from .resources import bundle_root
+CATALOG_PATH = bundle_root() / "data" / "catalog.json"
 
 
 class ConnectorError(ValueError):

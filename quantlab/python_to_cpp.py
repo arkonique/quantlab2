@@ -27,9 +27,10 @@ import tempfile
 import threading
 import time
 
+from .resources import bundle_root
 from . import compute_config, user_paths
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = bundle_root()
 CORE_INCLUDE_DIR = ROOT / "core"
 
 _MSVC_LOCK = threading.Lock()

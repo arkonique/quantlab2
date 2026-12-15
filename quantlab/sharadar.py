@@ -13,11 +13,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import quote, quote_plus
 
+from .resources import bundle_root
 from . import connectors
 
 _SOURCE_BYTES = Path(__file__).read_bytes()
 _SOURCE_HASH = hashlib.sha256(_SOURCE_BYTES).hexdigest()
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = bundle_root()
 TABLES = {
     "sharadar_tickers": "tickers",
     "sharadar_actions": "actions",

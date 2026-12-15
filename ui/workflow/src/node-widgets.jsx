@@ -1,4 +1,6 @@
 import React,{useRef} from 'react';
+import {isScalarComparison,isStrategyTesting} from './strategy-testing.js';
+import {StrategyTestingWidgets} from './strategy-testing.jsx';
 
 const SLIDER_SPECS={
  period:{min:2,max:252,step:1},
@@ -181,6 +183,7 @@ export function NodeWidgets({operation,request,connectedPorts,onChange}){
  if(operation==='data_value'){
   return <DataValueWidget request={request} isWired={Boolean(connectedPorts?.has('value'))} onChange={onChange}/>;
  }
+ if(operation==='stats'&&isStrategyTesting(request)||operation==='logic'&&isScalarComparison(request))return <StrategyTestingWidgets request={request} connectedPorts={connectedPorts} onChange={onChange}/>;
 
  if(operation==='plot'){
   const spec=request.spec||{};

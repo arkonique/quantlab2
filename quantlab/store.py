@@ -7,9 +7,10 @@ import uuid
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
+from .resources import bundle_root
 from .user_paths import ensure_user_layout, resolve_home
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = bundle_root()
 
 
 def utcnow():

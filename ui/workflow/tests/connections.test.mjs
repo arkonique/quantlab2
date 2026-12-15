@@ -17,7 +17,7 @@ const origin=(created,handleId='dataset',handleType='source',advanced=false)=>lo
 
 test('loose data output offers every real plot preset and only data-bindable analysis',()=>{
  const created=source(),before=clone(created.graph),start=origin(created),choices=compatibleNodes(items,created.graph,start,caps);
- assert.equal(choices.filter(item=>item.operation==='plot').length,32);
+ assert.equal(choices.filter(item=>item.operation==='plot').length,34);
  assert.ok(choices.some(item=>item.id==='method:factor_model'));
  assert.ok(!choices.some(item=>item.id==='method:pricing'));
  assert.ok(!choices.some(item=>item.id==='source:fred'));
@@ -57,7 +57,7 @@ test('dragging from an empty target offers typed sources and connects in the cor
  assert.deepEqual(data.connectionPorts.map(port=>port.port),['dataset']);
  const inserted=connectedInsertion(created.graph,data,start,'dataset',{x:400,y:80},caps);
  assert.deepEqual(inserted.graph.edges,[{from:{node:inserted.nodeId,port:'dataset'},to:{node:created.nodeId,port:'plot_data'}}]);
- const prepare=make(byId('select')),target=origin(prepare,'dataset_id','target',true),advanced=compatibleNodes(items,prepare.graph,target,caps,true).find(item=>item.id==='source:fred');
+ const prepare=make(byId('rolling')),target=origin(prepare,'dataset_id','target',true),advanced=compatibleNodes(items,prepare.graph,target,caps,true).find(item=>item.id==='source:fred');
  assert.deepEqual(advanced.connectionPorts.map(port=>port.port),['dataset','dataset_id']);
 });
 
@@ -74,7 +74,10 @@ test('occupied inputs, changed source requests and incompatible choices cannot b
 
 test('JSON result paths remain explicit and cancellation leaves source graph and clocks unchanged',()=>{
  const created=make(byId('method:pricing')),start=origin(created,'result'),before=clone(created.graph);
- assert.deepEqual(compatibleNodes(items,created.graph,start,caps,false),[]);
+ const generic=compatibleNodes(items,created.graph,start,caps,false);
+ assert.ok(generic.some(item=>item.operation==='display'));
+ assert.ok(generic.every(item=>item.connectionPorts.every(port=>['any','value','json'].includes(port.type))));
+ assert.ok(!generic.some(item=>item.id==='method:pricing'));
  const candidate=compatibleNodes(items,created.graph,start,caps,true).find(item=>item.id==='method:pricing');
  assert.ok(candidate.connectionPorts.some(port=>port.port==='params.spot'));
  const pending=connectedInsertion(created.graph,candidate,start,'params.spot',{x:450,y:70},caps,true);
@@ -91,7 +94,7 @@ test('socket descriptors remain the actual capability contract after extraction'
  assert.deepEqual(inputPorts(data,caps,false),[]);
  assert.deepEqual(outputPorts(data,caps,false).map(port=>[port.port,port.type]),[['dataset','dataset']]);
  const plot=make(byId('plot:scatter')).graph.nodes[0];
- assert.deepEqual(inputPorts(plot,caps,false).map(port=>[port.port,port.type]),[['plot_data','dataset']]);
+ assert.deepEqual(inputPorts(plot,caps,false).map(port=>[port.port,port.type]),[['plot_data','table']]);
  const script=make(byId('script')).graph.nodes[0];
  assert.ok(outputPorts(script,caps,false).some(port=>port.port==='artifact_id:0'&&port.type==='artifact_id'));
 });

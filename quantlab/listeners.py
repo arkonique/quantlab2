@@ -15,6 +15,7 @@ import threading
 import time
 import uuid
 
+from .resources import bundle_root
 from . import native, user_paths
 from .store import canonical, digest, utcnow
 
@@ -317,7 +318,7 @@ def _ensure_windows_aumid() -> str:
         return app_id
     try:
         import winreg
-        root = Path(__file__).resolve().parent.parent
+        root = bundle_root()
         ico = root / "desktop" / "quantlab2.ico"
         with winreg.CreateKey(winreg.HKEY_CURRENT_USER, r"Software\Classes\AppUserModelId\QuantLab2.Desktop") as key:
             winreg.SetValueEx(key, "DisplayName", 0, winreg.REG_SZ, "QuantLab2")
@@ -335,7 +336,7 @@ def send_windows_notification(title: str, message: str, severity: str = "info", 
     if os.name != "nt" or os.environ.get("QUANTLAB_DISABLE_TOASTS") == "1":
         return {"sent": False, "reason": "skipped_in_non_windows_or_test_env", "title": title, "message": message}
     app_id = _ensure_windows_aumid()
-    root = Path(__file__).resolve().parent.parent
+    root = bundle_root()
     exe = root / "build" / "quantlab-listener.exe"
     if not exe.is_file():
         return {"sent": False, "reason": "native_listener_binary_missing", "app_id": app_id, "source": "QuantLab2", "title": title, "message": message}
@@ -681,7 +682,7 @@ def set_autostart(home: Path | str | None, enabled: bool) -> dict:
         return {"enabled": False, "supported": False}
     import winreg
     resolved = user_paths.resolve_home(home)
-    root = Path(__file__).resolve().parent.parent
+    root = bundle_root()
     exe = root / "build" / "quantlab-listener.exe"
     with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Windows\CurrentVersion\Run", 0, winreg.KEY_SET_VALUE) as key:
         if enabled:
@@ -703,7 +704,7 @@ def set_autostart(home: Path | str | None, enabled: bool) -> dict:
 def daemon_status(home: Path | str | None = None) -> dict:
     resolved = user_paths.resolve_home(home)
     path = _daemon_path(resolved)
-    root = Path(__file__).resolve().parent.parent
+    root = bundle_root()
     native_exe = root / "build" / "quantlab-listener.exe"
     info = {}
     if path.is_file():
@@ -729,7 +730,7 @@ def start_daemon(home: Path | str | None = None) -> dict:
     status = daemon_status(resolved)
     if status["running"]:
         return status
-    root = Path(__file__).resolve().parent.parent
+    root = bundle_root()
     native_exe = root / "build" / "quantlab-listener.exe"
     creation = getattr(subprocess, "DETACHED_PROCESS", 0) | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0) | getattr(subprocess, "CREATE_NO_WINDOW", 0)
     if os.name == "nt" and native_exe.is_file():

@@ -17,6 +17,7 @@
 #include <random>
 #include <string>
 #include <vector>
+#include "resampling_engine.hpp"
 
 namespace ql_stats_v2 {
 
@@ -891,6 +892,7 @@ static Value bootstrap_ci(const Value& p) {
     Eigen::VectorXd x = to_eigen_vec(p.at("x"), "x", 3);
     int n_boot = integer(p, "n_boot", 2000, 100, 20000);
     double conf = number(p, "confidence", 0.95);
+    require(conf > 0.0 && conf < 1.0, "confidence must lie in (0,1)");
     int seed = integer(p, "seed", 42, 0, 2147483647);
     std::string stat_name = string(p, "statistic", "mean");
     std::mt19937_64 rng(static_cast<uint64_t>(seed));
@@ -941,6 +943,10 @@ static Value stats_compute(const Value& p) {
     if (op == "arima") return arima_forecast(p);
     if (op == "sarima") return sarima_forecast(p);
     if (op == "bootstrap") return bootstrap_ci(p);
+    if (op == "permutation_test") return ql_resampling::permutation_test(p);
+    if (op == "block_bootstrap") return ql_resampling::block_bootstrap(p);
+    if (op == "strategy_compare") return ql_resampling::strategy_compare(p);
+    if (op == "monte_carlo_paths") return ql_resampling::monte_carlo_paths(p);
     throw std::invalid_argument("Unknown stats_compute operation: " + op);
 }
 

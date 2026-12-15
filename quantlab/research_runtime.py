@@ -21,7 +21,8 @@ import threading
 import time
 import uuid
 
-RECIPE = Path(__file__).resolve().parents[1] / "runtime" / "research"
+from .resources import bundle_root
+RECIPE = bundle_root() / "runtime" / "research"
 TAG = "quantlab2-research:1"
 MAX_INPUT_BYTES = 512 * 1024 * 1024
 MAX_ASSET_BYTES = 256 * 1024 * 1024

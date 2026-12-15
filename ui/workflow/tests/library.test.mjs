@@ -13,16 +13,19 @@ const ids=items=>items.map(item=>item.id).sort();
 
 test('node library retains every eligible provider and numerical method exactly once',()=>{
  assert.equal(inventory.catalog.length,140);assert.equal(inventory.methods.length,60);
- assert.deepEqual(ids(all.filter(item=>item.group==='Sources')),eligibleSources(inventory.catalog,true).map(source=>'source:'+source.id).sort());
- assert.deepEqual(ids(all.filter(item=>item.group==='Models')),inventory.methods.map(method=>'method:'+method.id).sort());
+ assert.deepEqual(ids(all.filter(item=>item.source)),eligibleSources(inventory.catalog,true).map(source=>'source:'+source.id).sort());
+ assert.equal(all.find(item=>item.id==='dataset').group,'Sources');
+ assert.deepEqual(ids(all.filter(item=>item.group==='Finance')),inventory.methods.map(method=>'method:'+method.id).sort());
  assert.equal(new Set(ids(all)).size,all.length);
  assert.ok(all.every(item=>item.path.length===2&&item.path.every(label=>typeof label==='string'&&label.trim())));
 });
 
-test('all 32 visualization presets use real plot types and independent requests',()=>{
+test('all 34 visualization presets cover real plot types and retain distinct table options',()=>{
  const plots=all.filter(item=>item.operation==='plot');
- assert.equal(plots.length,32);assert.equal(PLOT_PRESETS.length,32);
- assert.deepEqual(plots.map(item=>item.request.spec.type).sort(),inventory.plot_types);
+ assert.equal(plots.length,34);assert.equal(PLOT_PRESETS.length,34);
+ assert.deepEqual([...new Set(plots.map(item=>item.request.spec.type))].sort(),inventory.plot_types);
+ assert.equal(plots.find(item=>item.id==='plot:table_sorted').request.spec.options.sort_x,true);
+ assert.equal(plots.find(item=>item.id==='plot:table_summary').request.spec.options.aggregation,'mean');
  const base=structuredClone(BUILTINS.find(item=>item.id==='plot'));
  for(const item of plots){assert.equal(item.request.spec.schema,'quantlab2.plot.v1');assert.deepEqual(item.request.spec.mappings,{});
   assert.equal(item.request.spec.dataset_id,null);assert.equal(item.request.spec.records_hash,null);
@@ -48,7 +51,10 @@ test('hierarchical category counts partition the library without duplicate leave
  assert.deepEqual(ids(leaves),ids(all));assert.equal(tree.reduce((count,group)=>count+group.count,0),all.length);
  assert.deepEqual(tree.map(group=>group.id),GROUPS.filter(([group])=>all.some(item=>item.group===group)).map(([group])=>group));
  for(const group of tree)assert.equal(group.count,group.children.reduce((count,topic)=>count+topic.count,0));
- for(const topic of tree.find(group=>group.id==='Visualize').children)assert.ok(topic.items.every(item=>item.request.spec.type));
+ for(const topic of tree.find(group=>group.id==='Visualize').children)for(const item of topic.items){
+  if(item.operation==='plot')assert.ok(item.request.spec.type);
+  else assert.equal(item.operation,'display');
+ }
 });
 
 test('search matches category breadcrumbs, multiword aliases and exact provider names',()=>{
@@ -56,8 +62,8 @@ test('search matches category breadcrumbs, multiword aliases and exact provider 
  assert.equal(filterLibrary(free,{query:'FRED'})[0].id,'source:fred');
  assert.deepEqual(ids(filterLibrary(free,{query:'3d scatter'})),['plot:scatter3d']);
  assert.ok(filterLibrary(free,{query:'2d plots'}).some(item=>item.id==='plot:line'));
- assert.ok(filterLibrary(free,{query:'forex',category:'Models'}).some(item=>item.method.category==='Currency risk'));
- assert.deepEqual(filterLibrary(free,{query:'globe',category:'Models'}),[]);
+ assert.ok(filterLibrary(free,{query:'forex',category:'Finance'}).some(item=>item.method.category==='Currency risk'));
+ assert.deepEqual(filterLibrary(free,{query:'globe',category:'Finance'}),[]);
  assert.deepEqual(filterLibrary(free,{query:'nonexistent_node_92864'}),[]);
 });
 

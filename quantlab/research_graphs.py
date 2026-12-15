@@ -126,6 +126,9 @@ def _outputs(node):
         return {"signal": {"type": "signal", "path": ["signal"]}, "result": {"type": "json", "path": []}}
     if operation == "logic":
         op_name = str(request.get("op", "")).lower()
+        if op_name == "scalar_compare":
+            return {"boolean": {"type": "boolean", "path": ["last_value"]},
+                    "result": {"type": "json", "path": []}}
         if op_name == "constant":
             dtype = str((request.get("params") or {}).get("data_type", "number"))
             return {"value": {"type": dtype, "path": ["value"]}, "result": {"type": dtype, "path": []}}
@@ -154,6 +157,35 @@ def _outputs(node):
         return {"table": {"type": "table", "path": []}, "result": {"type": "json", "path": []}}
     if operation == "stats":
         op_name = str(request.get("op", "")).lower()
+        from .resampling_nodes import OPERATIONS
+        if op_name in OPERATIONS:
+            result = {"result": {"type": "json", "path": []}}
+            if op_name == "multiple_testing":
+                result.update({name: {"type": "array", "path": [name]}
+                               for name in ("p_values", "adjusted_p_values", "hypothesis_ids", "rejected")})
+                result.update(correction_table={"type": "table", "path": ["correction_table"]},
+                              rejection_count={"type": "integer", "path": ["rejection_count"]})
+                values = (request.get("inputs") or {}).get("p_values")
+                ids = (request.get("params") or {}).get("hypothesis_ids")
+                count = len(values) if isinstance(values, list) else len(ids) if isinstance(ids, list) else 0
+                for index in range(min(count, 32)):
+                    result["adjusted_p_values." + str(index)] = {"type": "number", "path": ["adjusted_p_values", str(index)]}
+                    result["rejected." + str(index)] = {"type": "boolean", "path": ["rejected", str(index)]}
+                return result
+            result.update({name: {"type": kind, "path": [name]} for name, kind in
+                           (("replicates", "series"), ("sample_rows", "table"), ("summary_rows", "table"),
+                            ("inference_available", "boolean"))})
+            scalars = ["estimate"]
+            if op_name in {"permutation_test", "strategy_compare"}:
+                scalars.append("p_value")
+                result["reject_null"] = {"type": "boolean", "path": ["reject_null"], "nullable": True}
+            if op_name in {"block_bootstrap", "strategy_compare", "monte_carlo_paths"}:
+                scalars += ["ci_lower", "ci_upper"]
+            if op_name == "monte_carlo_paths":
+                scalars += ["drawdown_probability", "ruin_probability"]
+                result.update({name: {"type": "series", "path": [name]} for name in ("terminal_wealths", "drawdowns")})
+            result.update({name: {"type": "number", "path": [name], "nullable": True} for name in scalars})
+            return result
         if op_name in {"arima", "sarima"}:
             return {"result": {"type": "json", "path": []},
                     "forecast": {"type": "series", "path": ["forecast"]},
@@ -262,9 +294,9 @@ def _input(node, port):
         if port in {"table", "dataset_id"}:
             kind = "table"
         elif port in {"a", "b"}:
-            kind = "boolean" if op_name in {"boolean", "and", "or", "not", "xor", "nand", "any", "all"} else "series"
+            kind = "number" if op_name == "scalar_compare" else "boolean" if op_name in {"boolean", "and", "or", "not", "xor", "nand", "any", "all"} else "series"
         elif parts[0] == "inputs":
-            kind = "series"
+            kind = "number" if op_name == "scalar_compare" and len(parts) == 2 and parts[1] in {"a", "b"} else "series"
     elif operation == "control":
         if port == "condition":
             kind = "boolean"
@@ -284,7 +316,11 @@ def _input(node, port):
         if port in {"table", "table_b", "dataset_id"}:
             kind = "table"
     elif operation == "stats":
-        if port in {"series", "series_b"}:
+        if request.get("op") == "multiple_testing" and port in {"inputs.p_values", "inputs.family_ids"}:
+            kind = "array"
+        elif request.get("op") == "multiple_testing" and len(parts) == 3 and parts[:2] == ["inputs", "p_values"] and parts[2].isdigit():
+            kind = "number"
+        elif port in {"series", "series_b"}:
             kind = "series"
         elif port in {"table", "dataset_id"}:
             kind = "table"
@@ -324,7 +360,7 @@ def _input(node, port):
                     "hidden_units", "max_iter", "n_neighbors", "n_clusters", "n_components", "nlags", "max_lag",
                     "p", "d", "q", "P", "D", "Q", "seasonal_period", "horizon", "n_boot", "limit", "max_iterations", "threshold1", "threshold2",
                     "min_area", "ksize", "iterations", "max_keypoints", "n_topics", "top_words", "max_features",
-                    "top_k", "max_sentences", "min_periods", "hac_lags", "ma_window", "seed"}
+                    "top_k", "max_sentences", "min_periods", "hac_lags", "ma_window", "seed", "n_resamples", "n_paths", "block_length"}
         kind = "integer" if parts[1] in int_keys else "number"
         return {"type": kind, "paths": [parts], "override_default": True}
     if operation == "text_features" and request.get("action", "preview") == "publish":
@@ -572,6 +608,21 @@ def _issues(nodes, requests, order):
                 elif operation == "plot":
                     from .plots import validate
                     validate(sample(request["spec"]))
+                elif operation == "stats":
+                    from .resampling_nodes import OPERATIONS, validate_request
+                    if request.get("op") in OPERATIONS:
+                        inputs = deepcopy(request.get("inputs") or {})
+                        for key in ("series", "series_b", "table"):
+                            if request.get(key) is not None:
+                                inputs[key] = request[key]
+                        validate_request(request["op"], inputs, request.get("params"), allow_refs=True)
+                elif operation == "logic" and request.get("op") == "scalar_compare":
+                    from .logic_nodes import validate_scalar_compare
+                    inputs = deepcopy(request.get("inputs") or {})
+                    for key in ("a", "b"):
+                        if request.get(key) is not None:
+                            inputs[key] = request[key]
+                    validate_scalar_compare(inputs, request.get("params"), allow_refs=True)
             except (ValueError, TypeError, KeyError, OverflowError, RecursionError) as error:
                 issue("request", str(error)[:500])
     return issues
@@ -868,7 +919,7 @@ def import_graph(store, document, *, project_id=None):
 
 
 def _saved_compile(store, saved, node_id, previous_run_id, *, _ancestors=None):
-    from .research_workflows import _original_result, _validate, get as workflow
+    from .research_workflows import _original_result, _resolve, _validate, get as workflow
     graph, receipt = saved["graph"], saved["receipt"]
     _, nodes, _, _, _, bindings = _structure(graph)
     if not isinstance(node_id, str) or node_id not in nodes:
@@ -886,7 +937,8 @@ def _saved_compile(store, saved, node_id, previous_run_id, *, _ancestors=None):
             if step is None:
                 raise ValueError("Run prerequisites first; no verified completed output is saved for " + binding["from_node"])
             original = _original_result(store, step["operation"], step["output"])
-            _put(request, binding["to_path"], _get(original, binding["from_path"]))
+            reference = {"$ref": ".".join(["saved", *binding["from_path"]])}
+            _put(request, binding["to_path"], _resolve(reference, {"saved": original}))
     issues = _issues(nodes, {node_id: request}, [node_id])
     if issues:
         raise ValueError("Selected node is not ready: " + "; ".join(issue["message"] for issue in issues[:10]))

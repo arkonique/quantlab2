@@ -404,10 +404,11 @@ static Value dispatch_request(const Value& request) {
     else if(method=="onnx_infer")return ql_ml::onnx_infer(p);
     else if(method=="vision_compute")return ql_vision::vision_compute(p);
     else if(method=="nlp_compute")return ql_nlp::nlp_compute(p);
-    else if(method=="version"){Value result=Value::object();result["version"]="2.11.3";result["engine"]="C++20 + Eigen 3.4 + Boost.Math 1.87 + TA-Lib 0.6.4 + OpenCV 4.12 + LightGBM 4.7 + ONNX Runtime 1.32";return result;}
+    else if(method=="version"){Value result=Value::object();result["version"]="2.12.0";result["engine"]="C++20 + Eigen 3.4 + Boost.Math 1.87 + TA-Lib 0.6.4 + OpenCV 4.12 + LightGBM 4.7 + ONNX Runtime 1.32";return result;}
     else throw std::invalid_argument("unknown method: "+method);
 }
 
+#ifndef QL2_NO_MAIN
 int main(int argc, char** argv) {
     (void)ql_hw::current_budget();
     bool daemon = (argc >= 2 && std::string(argv[1]) == "--daemon");
@@ -434,3 +435,4 @@ int main(int argc, char** argv) {
         std::cout<<json::dump(result)<<'\n';return 0;
     }catch(const std::exception& e){Value err=Value::object();err["error"]=e.what();std::cout<<json::dump(err)<<'\n';return 2;}
 }
+#endif

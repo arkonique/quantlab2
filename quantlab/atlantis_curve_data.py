@@ -12,6 +12,7 @@ import math
 from pathlib import Path
 import re
 
+from .resources import bundle_root
 from .connectors import ConnectorError, _request
 from .store import utcnow
 
@@ -26,7 +27,7 @@ QUALITY_SCOPE = "vendor_derived_discount_curve"
 MAX_BYTES = 1024 * 1024
 GRID = (("3M", .25), ("6M", .5), *((str(i)+"Y", float(i)) for i in range(1, 31)))
 _SOURCE_HASH = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
-_MANIFEST_PATH = Path(__file__).resolve().parents[1] / "data" / "atlantis_source.json"
+_MANIFEST_PATH = bundle_root() / "data" / "atlantis_source.json"
 _MANIFEST_HASH = hashlib.sha256(_MANIFEST_PATH.read_bytes()).hexdigest()
 
 

@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.20)
+project(QuantLab2Consumer LANGUAGES C CXX)
+find_package(QuantLab2 2 CONFIG REQUIRED)
+add_executable(numerical numerical.cpp)
+target_link_libraries(numerical PRIVATE QuantLab2::platform)
+add_executable(numerical-c numerical.c)
+target_link_libraries(numerical-c PRIVATE QuantLab2::core)

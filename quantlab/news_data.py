@@ -7,13 +7,14 @@ from pathlib import Path
 import re
 from urllib import parse
 
+from .resources import bundle_root
 from .connectors import ConnectorError, _date, _request
 from .free_geospatial_data import _asset_url, _redact
 from .free_market_data import _provenance_url, _rss
 from .store import digest
 
 SOURCE_IDS = frozenset({"news_rss", "guardian"})
-REGISTRY = Path(__file__).resolve().parents[1] / "data" / "news_feeds.json"
+REGISTRY = bundle_root() / "data" / "news_feeds.json"
 GUARDIAN = "https://content.guardianapis.com/search"
 MAX_FEEDS = 8
 MAX_FEED_BYTES = 2 * 1024 * 1024

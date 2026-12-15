@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import re
 
+from .resources import bundle_root
 from .connectors import ConnectorError, _request
 from .free_geospatial_data import _instant, _numeric, _receipt
 
@@ -78,7 +79,7 @@ def _weather(source_id, params=None, credentials=None):
 
 
 def public_catalog():
-    path = Path(__file__).resolve().parents[1] / 'data/world_monitor_public.json'
+    path = bundle_root() / 'data/world_monitor_public.json'
     return json.loads(path.read_text(encoding='utf-8'))
 
 
@@ -147,7 +148,7 @@ def _snapshot(params, credentials):
         authentication='anonymous_no_cookies_or_keys',interface_source_commit=catalog['source_commit'],
         module_hashes={'world_monitor_data.py':hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
                       'free_geospatial_data.py':hashlib.sha256(Path(__file__).with_name('free_geospatial_data.py').read_bytes()).hexdigest(),
-                      'world_monitor_public.json':hashlib.sha256((Path(__file__).resolve().parents[1]/'data/world_monitor_public.json').read_bytes()).hexdigest()})
+                      'world_monitor_public.json':hashlib.sha256((bundle_root()/'data/world_monitor_public.json').read_bytes()).hexdigest()})
     return result
 
 

@@ -17,6 +17,7 @@ from pathlib import Path
 import re
 from urllib import error as http_error, request as http_request
 
+from .resources import bundle_root
 from .connectors import ConnectorError, _PublicHTTPSHandler, _NoRedirect
 from .international_rates_data import _dataset, _instant
 from .store import canonical, utcnow
@@ -28,7 +29,7 @@ DOCUMENT_SHA256 = "af95fb70aa3ff0eff385f4e6d87f23c9705490e404d3ab6b1cf9a2adb617f
 DOCUMENT_BYTES = 161382
 MAX_BYTES = 1024*1024
 _SOURCE_HASH = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
-_MANIFEST_BYTES = (Path(__file__).resolve().parents[1]/"data"/"saron_corrections.json").read_bytes()
+_MANIFEST_BYTES = (bundle_root()/"data"/"saron_corrections.json").read_bytes()
 _MANIFEST_HASH = hashlib.sha256(_MANIFEST_BYTES).hexdigest()
 _PERCENT = re.compile(r"[+-]?\d+(?:\.\d{1,6})?\Z")
 _DATES = (

@@ -1,0 +1,72 @@
+{
+  "schema": "quantlab2.strategy-testing-example-provenance.v1",
+  "source_file": "examples/multisource/qqq_regime/tiingo-qqq-shy.json",
+  "source_file_sha256": "e223023e10501e56610ff54dc155745d51ce03e01d806c26aa10177fc6b5a8b9",
+  "source_id": "tiingo_eod",
+  "source_fetched_at": "2026-12-10T14:55:00Z",
+  "simulated": false,
+  "provider": "Tiingo End-of-Day Equities & ETF API",
+  "field": "adjClose",
+  "price_window": [
+    "2021-12-31",
+    "2024-12-31"
+  ],
+  "return_window": [
+    "2022-01-03",
+    "2024-12-31"
+  ],
+  "return_rows": 753,
+  "derivation": "C++ logic_compute math_transform pct_change(periods=1); excess via C++ arithmetic sub",
+  "missing_data_policy": "Jointly remove the single undefined 2021-12-31 leading return; reject all other missing values and unequal calendars. Retain trading-calendar gaps.",
+  "derivations": {
+    "QQQ": {
+      "price_rows": 754,
+      "price_rows_sha256": "f5d70af05d3cd246a0711257422918971921eff991678d7f7f6ad9982d330a28",
+      "native_request_sha256": "c29e7a93fd643238e1cb81f2afa35f6df706fa5de3ee05c1253fcfb0d598d9c2",
+      "native_output_sha256": "dc1336efbffa520af9a46cc57bdb7b88e81fb58b41984e2540d82b4c787a28b5",
+      "derived_series_sha256": "c39f037c9129c927ae5a95800078a1b5d30f2d720da5f5ad57fc77ee3c1043ba"
+    },
+    "SHY": {
+      "price_rows": 754,
+      "price_rows_sha256": "078779ba5e7efab2490748d2dc56262f85ea8d2c65af11753309ef4fa4190ae6",
+      "native_request_sha256": "59ac3a6ffac09832c6d4028c029f475235f75e18113484f5a9b493e3805312c5",
+      "native_output_sha256": "6ede0705b741530dfbd72e534914a3135921328d24560667e49862ba5c1fb204",
+      "derived_series_sha256": "7618fcf88e76ed1bd950b2f7950cef9f9d99cdc9be55257bd68da89a4a12570e"
+    }
+  },
+  "excess_series_sha256": "d30022c6ef4ed83c26030adcfb40c4fbcf2d12172f55b72efdfde473b66ab73d",
+  "engine": {
+    "executable_sha256": "375365b876ec2b6ab3cc80c5d113f938c56769454a1036336d761c566b414355",
+    "runtime_dll_sha256": {
+      "opencv_world4120.dll": "0455560c75bc456b5f758c94af653b6f0397ed8a28b9605cf52c62e7c8f18781",
+      "lib_lightgbm.dll": "c89524b9913016a2f07bcfd795ba931b93c2a97b2775aa903cc3ef8ae1571834",
+      "onnxruntime.dll": "348c3d29d6995eee37e3451825eaddb7ea7400be3afda6ca2286b12bc775f042"
+    }
+  },
+  "limitations": [
+    "Adjusted-price retrospective proxies; these are not executable cost-net strategy returns.",
+    "Historical vendor corrections and original publication times are unknown; no point-in-time claim.",
+    "Assets, periods, tests and assumptions were selected retrospectively. Findings are exploratory.",
+    "Block resampling assumes the retained empirical process is informative; it cannot create unseen regimes or causal evidence.",
+    "Only these retained QQQ/SHY observations are included; no broader security-universe claim."
+  ],
+  "graphs": [
+    {
+      "file": "qqq_shy_mean_evidence.graph.json",
+      "graph_hash": "dc76818a98bfa4756a824df934ee42e70aaac9dc89f42ed928563ca30407abbe",
+      "nodes": 19,
+      "edges": 20
+    },
+    {
+      "file": "qqq_shy_path_stress.graph.json",
+      "graph_hash": "d9305c60e7cc1c6be6937b965e134fc0a6d0b356fec62e39d23471a311b4f247",
+      "nodes": 17,
+      "edges": 17
+    }
+  ],
+  "example_1_return_window": [
+    "2024-01-02",
+    "2024-12-31"
+  ],
+  "example_1_observations": 252
+}

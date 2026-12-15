@@ -1,12 +1,13 @@
 import {addEdge,clone,compatible,createNode,enableDataBinding,finiteDocument,getAtPath,RESEARCH_METHODS,DATA_METHODS,setAtPath} from './model.js';
 import {inputPorts,outputPorts,nodePorts} from './ports.js';
 import {resultNeedsPath} from './custom-nodes.js';
+import {emptyHypothesisArray,hypothesisInputConflict} from './strategy-testing.js';
 
 const inputPaths=port=>port==='plot_data'?['spec.dataset_id','spec.records_hash','spec.raw_hash']:[port];
 export function inputIsAvailable(graph,node,port){
  const paths=inputPaths(port);
- return !graph.edges.some(edge=>edge.to.node===node.id&&inputPaths(edge.to.port).some(path=>paths.includes(path)))&&
-  paths.every(path=>getAtPath(node.request,path)==null);
+ return !graph.edges.some(edge=>edge.to.node===node.id&&(inputPaths(edge.to.port).some(path=>paths.includes(path))||hypothesisInputConflict(node,edge.to.port,port)))&&
+  paths.every(path=>getAtPath(node.request,path)==null||emptyHypothesisArray(node,path));
 }
 export function looseOrigin(graph,start,caps,advanced){
  if(!start||!['source','target'].includes(start.handleType)||typeof start.nodeId!=='string'||typeof start.handleId!=='string')return null;

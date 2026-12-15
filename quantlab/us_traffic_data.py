@@ -11,10 +11,11 @@ import re
 from urllib.parse import quote, unquote, urlsplit, urlunsplit
 from urllib import error, request
 
+from .resources import bundle_root
 from .connectors import ConnectorError, _request, _scrub
 from .free_geospatial_data import _bbox, _bytes_request, _instant, _numeric, _receipt, _redact
 
-REGISTRY_PATH=Path(__file__).resolve().parents[1]/'data'/'us_traffic_registry.json'
+REGISTRY_PATH=bundle_root()/'data'/'us_traffic_registry.json'
 STATE_REGISTRY_PATH=REGISTRY_PATH.with_name('us_state_511_registry.json')
 STATE_PROVIDERS={row['source_id']:row for row in json.loads(STATE_REGISTRY_PATH.read_text(encoding='utf-8'))['providers']}
 SOURCE_IDS=frozenset(('us_wzdx','caltrans','iowa_511','wsdot','wisconsin_511','new_york_511','oregon_tripcheck','austin_traffic','colorado_traffic','penndot_traffic','minnesota_511'))|frozenset(STATE_PROVIDERS)

@@ -67,7 +67,7 @@ test('an unsaved new graph and a saved graph draft remain exact independent retu
 
 test('observation join is a distinct retrospective tool with both data sockets and exact key defaults',()=>{
  const item=buildLibrary([],[]).find(item=>item.id==='observation_join');
- assert.equal(item.path[1],'Retrospective observation joins');assert.deepEqual(item.request.operations,[{op:'observation_join',dataset_id:null,keys:['event_time'],prefix:'shipping',how:'inner'}]);
+ assert.equal(item.path[1],'Join & Group');assert.deepEqual(item.request.operations,[{op:'observation_join',dataset_id:null,keys:['event_time'],prefix:'joined',how:'inner'}]);
  const left=createNode(emptyGraph(),'dataset',{dataset_id:datasetId}),right=createNode(left.graph,'dataset',{dataset_id:'5'.repeat(32)}),join=createNode(right.graph,'prepare',item.request);
  assert.deepEqual(inputPorts(join.graph.nodes.at(-1),{}).map(port=>port.port),['dataset_id','operations.0.dataset_id']);
  let graph=addEdge(join.graph,{from:{node:left.nodeId,port:'dataset'},to:{node:join.nodeId,port:'dataset_id'}});

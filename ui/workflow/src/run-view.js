@@ -1,4 +1,5 @@
 import {finiteDocument,SCHEMA} from './model.js';
+import {isStrategyTesting} from './strategy-testing.js';
 
 const id=value=>typeof value==='string'&&/^[0-9a-f]{32}$/.test(value);
 const hash=value=>typeof value==='string'&&/^[0-9a-f]{64}$/.test(value);
@@ -40,6 +41,6 @@ export function preferredOutput(run){
  const last=predicate=>terminal.findLast(predicate);
  const plot=last(step=>graph.nodes.find(node=>node.id===step.step_id)?.operation==='plot'&&id(step.output?.plot_id));
  if(plot)return {nodeId:plot.step_id,dock:'chart',plotId:plot.output.plot_id};
- const data=last(step=>id(step.output?.dataset_id)||id(step.output?.experiment_id)||graph.nodes.find(node=>node.id===step.step_id)?.operation==='custom_node'&&step.output?.kind==='custom_node'&&id(step.output?.script_id));
+ const data=last(step=>id(step.output?.dataset_id)||id(step.output?.experiment_id)||graph.nodes.find(node=>node.id===step.step_id)?.operation==='custom_node'&&step.output?.kind==='custom_node'&&id(step.output?.script_id)||graph.nodes.find(node=>node.id===step.step_id)?.operation==='stats'&&isStrategyTesting(graph.nodes.find(node=>node.id===step.step_id)?.request)&&hash(step.output?.blob_hash));
  return data?{nodeId:data.step_id,dock:'data'}:null;
 }

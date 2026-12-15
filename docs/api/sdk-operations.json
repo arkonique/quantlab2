@@ -1,0 +1,2221 @@
+{
+  "protocol": "quantlab2.sdk.v1",
+  "package_version": "2.12.0",
+  "service_operations": [
+    "bundled_studies",
+    "catalog",
+    "certify_coverage",
+    "compare_project",
+    "compile_custom_node",
+    "compile_graph",
+    "compiler_status",
+    "compute_benchmark",
+    "compute_config",
+    "connections",
+    "custom_node_result",
+    "custom_nodes",
+    "delete_listener",
+    "demo",
+    "evaluate_listener",
+    "evaluate_signal_node",
+    "execute_compiled_custom_node",
+    "export_capabilities",
+    "export_graph",
+    "export_research_script",
+    "extract_document",
+    "extracted_document",
+    "fetch",
+    "fx",
+    "fx_status",
+    "graph_capabilities",
+    "graph_run",
+    "graph_run_receipt",
+    "graph_runs",
+    "health",
+    "ibkr_gateway",
+    "import_csv",
+    "import_custom_node",
+    "import_graph",
+    "import_records",
+    "import_research_file",
+    "install_bundled_study",
+    "instrument",
+    "learning",
+    "learning_manual",
+    "learning_progress",
+    "listener_daemon",
+    "listeners_overview",
+    "monitor_tick",
+    "monitoring",
+    "monitoring_status",
+    "paper",
+    "paper_account",
+    "paper_accounts",
+    "paper_history",
+    "paper_replay",
+    "pipeline",
+    "planning",
+    "planning_status",
+    "plot",
+    "plots",
+    "prepare",
+    "prepared",
+    "project",
+    "project_entities",
+    "project_report",
+    "projects",
+    "publish_research_artifact",
+    "queue",
+    "raster_feature",
+    "raster_features",
+    "reconcile_events",
+    "reference_report",
+    "remove_connection",
+    "reproduce",
+    "reproduce_document",
+    "reproduce_pipeline",
+    "reproduce_prepared",
+    "reproduce_raster_features",
+    "reproduce_reference_report",
+    "reproduce_research_script",
+    "reproduce_security_view",
+    "research_artifact",
+    "research_file",
+    "research_graph",
+    "research_graphs",
+    "research_runtime",
+    "research_script",
+    "research_scripts",
+    "resolve_history",
+    "revise_project",
+    "revise_research_graph",
+    "run",
+    "run_control_step",
+    "run_custom_node",
+    "run_data_op_step",
+    "run_data_value_step",
+    "run_display_step",
+    "run_indicator_step",
+    "run_listener_action_step",
+    "run_logic_step",
+    "run_ml_step",
+    "run_nlp_step",
+    "run_research_script",
+    "run_stats_step",
+    "run_vision_step",
+    "save_connection",
+    "save_listener",
+    "save_research_script",
+    "schedule",
+    "schedules",
+    "script",
+    "security_inventory",
+    "security_view",
+    "session_setup",
+    "setup_wizard",
+    "signal_export",
+    "source",
+    "start_ibkr_gateway",
+    "strategy_export",
+    "test_listener_notification",
+    "text_features",
+    "tick_listeners",
+    "traffic_setup",
+    "universe",
+    "validate_graph",
+    "validate_sources",
+    "validation_status",
+    "workflow",
+    "workflow_step_output"
+  ],
+  "operations": [
+    {
+      "name": "bundled_studies",
+      "origin": "Service",
+      "signature": "()",
+      "parameters": [],
+      "description": "Invoke Service.bundled_studies with the same signature and behavior used by the application."
+    },
+    {
+      "name": "cancel_job",
+      "origin": "application",
+      "signature": "(identifier)",
+      "parameters": [
+        {
+          "name": "identifier",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Cancel a queued job; an executing job retains its original receipt."
+    },
+    {
+      "name": "catalog",
+      "origin": "Service",
+      "signature": "()",
+      "parameters": [],
+      "description": "Invoke Service.catalog with the same signature and behavior used by the application."
+    },
+    {
+      "name": "certify_coverage",
+      "origin": "Service",
+      "signature": "(body)",
+      "parameters": [
+        {
+          "name": "body",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Invoke Service.certify_coverage with the same signature and behavior used by the application."
+    },
+    {
+      "name": "compare_project",
+      "origin": "Service",
+      "signature": "(identifier, body=None)",
+      "parameters": [
+        {
+          "name": "identifier",
+          "kind": "positional_or_keyword",
+          "required": true
+        },
+        {
+          "name": "body",
+          "kind": "positional_or_keyword",
+          "required": false,
+          "default": null
+        }
+      ],
+      "description": "Invoke Service.compare_project with the same signature and behavior used by the application."
+    },
+    {
+      "name": "compile_custom_node",
+      "origin": "Service",
+      "signature": "(body)",
+      "parameters": [
+        {
+          "name": "body",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Invoke Service.compile_custom_node with the same signature and behavior used by the application."
+    },
+    {
+      "name": "compile_graph",
+      "origin": "Service",
+      "signature": "(graph, node_id=None)",
+      "parameters": [
+        {
+          "name": "graph",
+          "kind": "positional_or_keyword",
+          "required": true
+        },
+        {
+          "name": "node_id",
+          "kind": "positional_or_keyword",
+          "required": false,
+          "default": null
+        }
+      ],
+      "description": "Invoke Service.compile_graph with the same signature and behavior used by the application."
+    },
+    {
+      "name": "compiler_status",
+      "origin": "Service",
+      "signature": "()",
+      "parameters": [],
+      "description": "Invoke Service.compiler_status with the same signature and behavior used by the application."
+    },
+    {
+      "name": "compute_benchmark",
+      "origin": "Service",
+      "signature": "(body=None)",
+      "parameters": [
+        {
+          "name": "body",
+          "kind": "positional_or_keyword",
+          "required": false,
+          "default": null
+        }
+      ],
+      "description": "Invoke Service.compute_benchmark with the same signature and behavior used by the application."
+    },
+    {
+      "name": "compute_config",
+      "origin": "Service",
+      "signature": "(body=None)",
+      "parameters": [
+        {
+          "name": "body",
+          "kind": "positional_or_keyword",
+          "required": false,
+          "default": null
+        }
+      ],
+      "description": "Invoke Service.compute_config with the same signature and behavior used by the application."
+    },
+    {
+      "name": "connections",
+      "origin": "Service",
+      "signature": "()",
+      "parameters": [],
+      "description": "Invoke Service.connections with the same signature and behavior used by the application."
+    },
+    {
+      "name": "create_backup",
+      "origin": "application",
+      "signature": "(destination)",
+      "parameters": [
+        {
+          "name": "destination",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Create the same consistent, verified state backup as the terminal command."
+    },
+    {
+      "name": "custom_node_result",
+      "origin": "Service",
+      "signature": "(script_id)",
+      "parameters": [
+        {
+          "name": "script_id",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Invoke Service.custom_node_result with the same signature and behavior used by the application."
+    },
+    {
+      "name": "custom_nodes",
+      "origin": "Service",
+      "signature": "()",
+      "parameters": [],
+      "description": "Invoke Service.custom_nodes with the same signature and behavior used by the application."
+    },
+    {
+      "name": "dataset",
+      "origin": "application",
+      "signature": "(dataset_id, as_of=None)",
+      "parameters": [
+        {
+          "name": "dataset_id",
+          "kind": "positional_or_keyword",
+          "required": true
+        },
+        {
+          "name": "as_of",
+          "kind": "positional_or_keyword",
+          "required": false,
+          "default": null
+        }
+      ],
+      "description": "Read a retained dataset, optionally using its knowledge-time cutoff."
+    },
+    {
+      "name": "dataset_quality",
+      "origin": "application",
+      "signature": "(dataset_id)",
+      "parameters": [
+        {
+          "name": "dataset_id",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Inspect retained observations using the application's data-quality checks."
+    },
+    {
+      "name": "dataset_raw",
+      "origin": "application",
+      "signature": "(dataset_id)",
+      "parameters": [
+        {
+          "name": "dataset_id",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Read the verified original retained dataset payload."
+    },
+    {
+      "name": "datasets",
+      "origin": "application",
+      "signature": "()",
+      "parameters": [],
+      "description": "List retained dataset metadata."
+    },
+    {
+      "name": "delete_listener",
+      "origin": "Service",
+      "signature": "(listener_id)",
+      "parameters": [
+        {
+          "name": "listener_id",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Invoke Service.delete_listener with the same signature and behavior used by the application."
+    },
+    {
+      "name": "demo",
+      "origin": "Service",
+      "signature": "()",
+      "parameters": [],
+      "description": "Invoke Service.demo with the same signature and behavior used by the application."
+    },
+    {
+      "name": "evaluate_listener",
+      "origin": "Service",
+      "signature": "(listener_id, *, notify=True, force=False)",
+      "parameters": [
+        {
+          "name": "listener_id",
+          "kind": "positional_or_keyword",
+          "required": true
+        },
+        {
+          "name": "notify",
+          "kind": "keyword_only",
+          "required": false,
+          "default": true
+        },
+        {
+          "name": "force",
+          "kind": "keyword_only",
+          "required": false,
+          "default": false
+        }
+      ],
+      "description": "Invoke Service.evaluate_listener with the same signature and behavior used by the application."
+    },
+    {
+      "name": "evaluate_signal_node",
+      "origin": "Service",
+      "signature": "(body)",
+      "parameters": [
+        {
+          "name": "body",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Invoke Service.evaluate_signal_node with the same signature and behavior used by the application."
+    },
+    {
+      "name": "execute_compiled_custom_node",
+      "origin": "Service",
+      "signature": "(body)",
+      "parameters": [
+        {
+          "name": "body",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Invoke Service.execute_compiled_custom_node with the same signature and behavior used by the application."
+    },
+    {
+      "name": "experiment",
+      "origin": "application",
+      "signature": "(experiment_id)",
+      "parameters": [
+        {
+          "name": "experiment_id",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Read one retained calculation experiment receipt."
+    },
+    {
+      "name": "experiments",
+      "origin": "application",
+      "signature": "()",
+      "parameters": [],
+      "description": "List retained calculation experiment receipts."
+    },
+    {
+      "name": "export_capabilities",
+      "origin": "Service",
+      "signature": "()",
+      "parameters": [],
+      "description": "Invoke Service.export_capabilities with the same signature and behavior used by the application."
+    },
+    {
+      "name": "export_graph",
+      "origin": "Service",
+      "signature": "(identifier, revision=None)",
+      "parameters": [
+        {
+          "name": "identifier",
+          "kind": "positional_or_keyword",
+          "required": true
+        },
+        {
+          "name": "revision",
+          "kind": "positional_or_keyword",
+          "required": false,
+          "default": null
+        }
+      ],
+      "description": "Invoke Service.export_graph with the same signature and behavior used by the application."
+    },
+    {
+      "name": "export_research_script",
+      "origin": "Service",
+      "signature": "(identifier)",
+      "parameters": [
+        {
+          "name": "identifier",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Invoke Service.export_research_script with the same signature and behavior used by the application."
+    },
+    {
+      "name": "extract_document",
+      "origin": "Service",
+      "signature": "(body)",
+      "parameters": [
+        {
+          "name": "body",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Invoke Service.extract_document with the same signature and behavior used by the application."
+    },
+    {
+      "name": "extracted_document",
+      "origin": "Service",
+      "signature": "(identifier)",
+      "parameters": [
+        {
+          "name": "identifier",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Invoke Service.extracted_document with the same signature and behavior used by the application."
+    },
+    {
+      "name": "fetch",
+      "origin": "Service",
+      "signature": "(body)",
+      "parameters": [
+        {
+          "name": "body",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Invoke Service.fetch with the same signature and behavior used by the application."
+    },
+    {
+      "name": "fx",
+      "origin": "Service",
+      "signature": "(body)",
+      "parameters": [
+        {
+          "name": "body",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Invoke Service.fx with the same signature and behavior used by the application."
+    },
+    {
+      "name": "fx_status",
+      "origin": "Service",
+      "signature": "()",
+      "parameters": [],
+      "description": "Invoke Service.fx_status with the same signature and behavior used by the application."
+    },
+    {
+      "name": "graph_capabilities",
+      "origin": "Service",
+      "signature": "()",
+      "parameters": [],
+      "description": "Invoke Service.graph_capabilities with the same signature and behavior used by the application."
+    },
+    {
+      "name": "graph_run",
+      "origin": "Service",
+      "signature": "(body)",
+      "parameters": [
+        {
+          "name": "body",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Invoke Service.graph_run with the same signature and behavior used by the application."
+    },
+    {
+      "name": "graph_run_receipt",
+      "origin": "Service",
+      "signature": "(identifier)",
+      "parameters": [
+        {
+          "name": "identifier",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Invoke Service.graph_run_receipt with the same signature and behavior used by the application."
+    },
+    {
+      "name": "graph_runs",
+      "origin": "Service",
+      "signature": "(identifier)",
+      "parameters": [
+        {
+          "name": "identifier",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Invoke Service.graph_runs with the same signature and behavior used by the application."
+    },
+    {
+      "name": "health",
+      "origin": "Service",
+      "signature": "()",
+      "parameters": [],
+      "description": "Invoke Service.health with the same signature and behavior used by the application."
+    },
+    {
+      "name": "ibkr_gateway",
+      "origin": "Service",
+      "signature": "(body=None)",
+      "parameters": [
+        {
+          "name": "body",
+          "kind": "positional_or_keyword",
+          "required": false,
+          "default": null
+        }
+      ],
+      "description": "Invoke Service.ibkr_gateway with the same signature and behavior used by the application."
+    },
+    {
+      "name": "import_csv",
+      "origin": "Service",
+      "signature": "(text, name='CSV import', source_id='user_csv')",
+      "parameters": [
+        {
+          "name": "text",
+          "kind": "positional_or_keyword",
+          "required": true
+        },
+        {
+          "name": "name",
+          "kind": "positional_or_keyword",
+          "required": false,
+          "default": "CSV import"
+        },
+        {
+          "name": "source_id",
+          "kind": "positional_or_keyword",
+          "required": false,
+          "default": "user_csv"
+        }
+      ],
+      "description": "Invoke Service.import_csv with the same signature and behavior used by the application."
+    },
+    {
+      "name": "import_custom_node",
+      "origin": "Service",
+      "signature": "(body)",
+      "parameters": [
+        {
+          "name": "body",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Invoke Service.import_custom_node with the same signature and behavior used by the application."
+    },
+    {
+      "name": "import_graph",
+      "origin": "Service",
+      "signature": "(document, project_id=None)",
+      "parameters": [
+        {
+          "name": "document",
+          "kind": "positional_or_keyword",
+          "required": true
+        },
+        {
+          "name": "project_id",
+          "kind": "positional_or_keyword",
+          "required": false,
+          "default": null
+        }
+      ],
+      "description": "Invoke Service.import_graph with the same signature and behavior used by the application."
+    },
+    {
+      "name": "import_records",
+      "origin": "Service",
+      "signature": "(records, name='JSON observations')",
+      "parameters": [
+        {
+          "name": "records",
+          "kind": "positional_or_keyword",
+          "required": true
+        },
+        {
+          "name": "name",
+          "kind": "positional_or_keyword",
+          "required": false,
+          "default": "JSON observations"
+        }
+      ],
+      "description": "Invoke Service.import_records with the same signature and behavior used by the application."
+    },
+    {
+      "name": "import_research_file",
+      "origin": "Service",
+      "signature": "(data, filename, **options)",
+      "parameters": [
+        {
+          "name": "data",
+          "kind": "positional_or_keyword",
+          "required": true
+        },
+        {
+          "name": "filename",
+          "kind": "positional_or_keyword",
+          "required": true
+        },
+        {
+          "name": "options",
+          "kind": "var_keyword",
+          "required": false
+        }
+      ],
+      "description": "Invoke Service.import_research_file with the same signature and behavior used by the application."
+    },
+    {
+      "name": "import_setup_config",
+      "origin": "application",
+      "signature": "(document, *, env_text=None, dry_run=False)",
+      "parameters": [
+        {
+          "name": "document",
+          "kind": "positional_or_keyword",
+          "required": true
+        },
+        {
+          "name": "env_text",
+          "kind": "keyword_only",
+          "required": false,
+          "default": null
+        },
+        {
+          "name": "dry_run",
+          "kind": "keyword_only",
+          "required": false,
+          "default": false
+        }
+      ],
+      "description": "Apply a setup configuration through the same private credential importer."
+    },
+    {
+      "name": "import_setup_file",
+      "origin": "application",
+      "signature": "(filename, *, dry_run=False)",
+      "parameters": [
+        {
+          "name": "filename",
+          "kind": "positional_or_keyword",
+          "required": true
+        },
+        {
+          "name": "dry_run",
+          "kind": "keyword_only",
+          "required": false,
+          "default": false
+        }
+      ],
+      "description": "Import a local setup configuration file using normal retention controls."
+    },
+    {
+      "name": "install_bundled_study",
+      "origin": "Service",
+      "signature": "(identifier)",
+      "parameters": [
+        {
+          "name": "identifier",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Invoke Service.install_bundled_study with the same signature and behavior used by the application."
+    },
+    {
+      "name": "instrument",
+      "origin": "Service",
+      "signature": "(body)",
+      "parameters": [
+        {
+          "name": "body",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Invoke Service.instrument with the same signature and behavior used by the application."
+    },
+    {
+      "name": "job",
+      "origin": "application",
+      "signature": "(identifier)",
+      "parameters": [
+        {
+          "name": "identifier",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Read one job and its retained attempt history."
+    },
+    {
+      "name": "jobs",
+      "origin": "application",
+      "signature": "()",
+      "parameters": [],
+      "description": "List bounded local jobs and their execution states."
+    },
+    {
+      "name": "learning",
+      "origin": "Service",
+      "signature": "()",
+      "parameters": [],
+      "description": "Invoke Service.learning with the same signature and behavior used by the application."
+    },
+    {
+      "name": "learning_manual",
+      "origin": "Service",
+      "signature": "(identifier)",
+      "parameters": [
+        {
+          "name": "identifier",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Invoke Service.learning_manual with the same signature and behavior used by the application."
+    },
+    {
+      "name": "learning_progress",
+      "origin": "Service",
+      "signature": "(body)",
+      "parameters": [
+        {
+          "name": "body",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Invoke Service.learning_progress with the same signature and behavior used by the application."
+    },
+    {
+      "name": "listener_daemon",
+      "origin": "Service",
+      "signature": "(action, enabled=None)",
+      "parameters": [
+        {
+          "name": "action",
+          "kind": "positional_or_keyword",
+          "required": true
+        },
+        {
+          "name": "enabled",
+          "kind": "positional_or_keyword",
+          "required": false,
+          "default": null
+        }
+      ],
+      "description": "Invoke Service.listener_daemon with the same signature and behavior used by the application."
+    },
+    {
+      "name": "listeners_overview",
+      "origin": "Service",
+      "signature": "()",
+      "parameters": [],
+      "description": "Invoke Service.listeners_overview with the same signature and behavior used by the application."
+    },
+    {
+      "name": "manual_image",
+      "origin": "application",
+      "signature": "(name)",
+      "parameters": [
+        {
+          "name": "name",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Read an allowed bundled manual image as (filename, bytes, media_type)."
+    },
+    {
+      "name": "manual_pdf",
+      "origin": "application",
+      "signature": "(identifier)",
+      "parameters": [
+        {
+          "name": "identifier",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Read a bundled PDF as a (filename, bytes) tuple."
+    },
+    {
+      "name": "manual_pdfs",
+      "origin": "application",
+      "signature": "()",
+      "parameters": [],
+      "description": "List the available illustrated PDF manuals."
+    },
+    {
+      "name": "methods",
+      "origin": "application",
+      "signature": "()",
+      "parameters": [],
+      "description": "List all native calculation definitions and parameter contracts."
+    },
+    {
+      "name": "monitor_tick",
+      "origin": "Service",
+      "signature": "(body=None)",
+      "parameters": [
+        {
+          "name": "body",
+          "kind": "positional_or_keyword",
+          "required": false,
+          "default": null
+        }
+      ],
+      "description": "Invoke Service.monitor_tick with the same signature and behavior used by the application."
+    },
+    {
+      "name": "monitoring",
+      "origin": "Service",
+      "signature": "(body)",
+      "parameters": [
+        {
+          "name": "body",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Invoke Service.monitoring with the same signature and behavior used by the application."
+    },
+    {
+      "name": "monitoring_status",
+      "origin": "Service",
+      "signature": "()",
+      "parameters": [],
+      "description": "Invoke Service.monitoring_status with the same signature and behavior used by the application."
+    },
+    {
+      "name": "operations",
+      "origin": "sdk",
+      "signature": "()",
+      "parameters": [],
+      "description": "Discover the complete operation, signature and transport contract."
+    },
+    {
+      "name": "paper",
+      "origin": "Service",
+      "signature": "(body)",
+      "parameters": [
+        {
+          "name": "body",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Invoke Service.paper with the same signature and behavior used by the application."
+    },
+    {
+      "name": "paper_account",
+      "origin": "Service",
+      "signature": "(identifier)",
+      "parameters": [
+        {
+          "name": "identifier",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Invoke Service.paper_account with the same signature and behavior used by the application."
+    },
+    {
+      "name": "paper_accounts",
+      "origin": "Service",
+      "signature": "()",
+      "parameters": [],
+      "description": "Invoke Service.paper_accounts with the same signature and behavior used by the application."
+    },
+    {
+      "name": "paper_history",
+      "origin": "Service",
+      "signature": "(identifier, section='valuations', limit=25, cursor=None)",
+      "parameters": [
+        {
+          "name": "identifier",
+          "kind": "positional_or_keyword",
+          "required": true
+        },
+        {
+          "name": "section",
+          "kind": "positional_or_keyword",
+          "required": false,
+          "default": "valuations"
+        },
+        {
+          "name": "limit",
+          "kind": "positional_or_keyword",
+          "required": false,
+          "default": 25
+        },
+        {
+          "name": "cursor",
+          "kind": "positional_or_keyword",
+          "required": false,
+          "default": null
+        }
+      ],
+      "description": "Invoke Service.paper_history with the same signature and behavior used by the application."
+    },
+    {
+      "name": "paper_replay",
+      "origin": "Service",
+      "signature": "(body)",
+      "parameters": [
+        {
+          "name": "body",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Invoke Service.paper_replay with the same signature and behavior used by the application."
+    },
+    {
+      "name": "pipeline",
+      "origin": "Service",
+      "signature": "(specification)",
+      "parameters": [
+        {
+          "name": "specification",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Invoke Service.pipeline with the same signature and behavior used by the application."
+    },
+    {
+      "name": "planning",
+      "origin": "Service",
+      "signature": "(body)",
+      "parameters": [
+        {
+          "name": "body",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Invoke Service.planning with the same signature and behavior used by the application."
+    },
+    {
+      "name": "planning_status",
+      "origin": "Service",
+      "signature": "()",
+      "parameters": [],
+      "description": "Invoke Service.planning_status with the same signature and behavior used by the application."
+    },
+    {
+      "name": "plot",
+      "origin": "Service",
+      "signature": "(identifier)",
+      "parameters": [
+        {
+          "name": "identifier",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Invoke Service.plot with the same signature and behavior used by the application."
+    },
+    {
+      "name": "plots",
+      "origin": "Service",
+      "signature": "(body=None)",
+      "parameters": [
+        {
+          "name": "body",
+          "kind": "positional_or_keyword",
+          "required": false,
+          "default": null
+        }
+      ],
+      "description": "Invoke Service.plots with the same signature and behavior used by the application."
+    },
+    {
+      "name": "prepare",
+      "origin": "Service",
+      "signature": "(body)",
+      "parameters": [
+        {
+          "name": "body",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Invoke Service.prepare with the same signature and behavior used by the application."
+    },
+    {
+      "name": "prepared",
+      "origin": "Service",
+      "signature": "(identifier)",
+      "parameters": [
+        {
+          "name": "identifier",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Invoke Service.prepared with the same signature and behavior used by the application."
+    },
+    {
+      "name": "project",
+      "origin": "Service",
+      "signature": "(identifier, revision=None)",
+      "parameters": [
+        {
+          "name": "identifier",
+          "kind": "positional_or_keyword",
+          "required": true
+        },
+        {
+          "name": "revision",
+          "kind": "positional_or_keyword",
+          "required": false,
+          "default": null
+        }
+      ],
+      "description": "Invoke Service.project with the same signature and behavior used by the application."
+    },
+    {
+      "name": "project_entities",
+      "origin": "Service",
+      "signature": "(identifier, body)",
+      "parameters": [
+        {
+          "name": "identifier",
+          "kind": "positional_or_keyword",
+          "required": true
+        },
+        {
+          "name": "body",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Invoke Service.project_entities with the same signature and behavior used by the application."
+    },
+    {
+      "name": "project_report",
+      "origin": "Service",
+      "signature": "(identifier, revision=None)",
+      "parameters": [
+        {
+          "name": "identifier",
+          "kind": "positional_or_keyword",
+          "required": true
+        },
+        {
+          "name": "revision",
+          "kind": "positional_or_keyword",
+          "required": false,
+          "default": null
+        }
+      ],
+      "description": "Invoke Service.project_report with the same signature and behavior used by the application."
+    },
+    {
+      "name": "projects",
+      "origin": "Service",
+      "signature": "(body=None)",
+      "parameters": [
+        {
+          "name": "body",
+          "kind": "positional_or_keyword",
+          "required": false,
+          "default": null
+        }
+      ],
+      "description": "Invoke Service.projects with the same signature and behavior used by the application."
+    },
+    {
+      "name": "publish_research_artifact",
+      "origin": "Service",
+      "signature": "(body)",
+      "parameters": [
+        {
+          "name": "body",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Invoke Service.publish_research_artifact with the same signature and behavior used by the application."
+    },
+    {
+      "name": "queue",
+      "origin": "Service",
+      "signature": "(specification)",
+      "parameters": [
+        {
+          "name": "specification",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Invoke Service.queue with the same signature and behavior used by the application."
+    },
+    {
+      "name": "raster_feature",
+      "origin": "Service",
+      "signature": "(identifier)",
+      "parameters": [
+        {
+          "name": "identifier",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Invoke Service.raster_feature with the same signature and behavior used by the application."
+    },
+    {
+      "name": "raster_features",
+      "origin": "Service",
+      "signature": "(body)",
+      "parameters": [
+        {
+          "name": "body",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Invoke Service.raster_features with the same signature and behavior used by the application."
+    },
+    {
+      "name": "reconcile_events",
+      "origin": "Service",
+      "signature": "(body)",
+      "parameters": [
+        {
+          "name": "body",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Invoke Service.reconcile_events with the same signature and behavior used by the application."
+    },
+    {
+      "name": "reference_report",
+      "origin": "Service",
+      "signature": "(identifier, section='events', offset=0, limit=100)",
+      "parameters": [
+        {
+          "name": "identifier",
+          "kind": "positional_or_keyword",
+          "required": true
+        },
+        {
+          "name": "section",
+          "kind": "positional_or_keyword",
+          "required": false,
+          "default": "events"
+        },
+        {
+          "name": "offset",
+          "kind": "positional_or_keyword",
+          "required": false,
+          "default": 0
+        },
+        {
+          "name": "limit",
+          "kind": "positional_or_keyword",
+          "required": false,
+          "default": 100
+        }
+      ],
+      "description": "Invoke Service.reference_report with the same signature and behavior used by the application."
+    },
+    {
+      "name": "reference_reports",
+      "origin": "application",
+      "signature": "()",
+      "parameters": [],
+      "description": "List retained security-event and coverage reports."
+    },
+    {
+      "name": "remove_connection",
+      "origin": "Service",
+      "signature": "(source_id)",
+      "parameters": [
+        {
+          "name": "source_id",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Invoke Service.remove_connection with the same signature and behavior used by the application."
+    },
+    {
+      "name": "reproduce",
+      "origin": "Service",
+      "signature": "(experiment_id)",
+      "parameters": [
+        {
+          "name": "experiment_id",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Invoke Service.reproduce with the same signature and behavior used by the application."
+    },
+    {
+      "name": "reproduce_document",
+      "origin": "Service",
+      "signature": "(identifier)",
+      "parameters": [
+        {
+          "name": "identifier",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Invoke Service.reproduce_document with the same signature and behavior used by the application."
+    },
+    {
+      "name": "reproduce_pipeline",
+      "origin": "Service",
+      "signature": "(identifier)",
+      "parameters": [
+        {
+          "name": "identifier",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Invoke Service.reproduce_pipeline with the same signature and behavior used by the application."
+    },
+    {
+      "name": "reproduce_prepared",
+      "origin": "Service",
+      "signature": "(identifier)",
+      "parameters": [
+        {
+          "name": "identifier",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Invoke Service.reproduce_prepared with the same signature and behavior used by the application."
+    },
+    {
+      "name": "reproduce_raster_features",
+      "origin": "Service",
+      "signature": "(identifier)",
+      "parameters": [
+        {
+          "name": "identifier",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Invoke Service.reproduce_raster_features with the same signature and behavior used by the application."
+    },
+    {
+      "name": "reproduce_reference_report",
+      "origin": "Service",
+      "signature": "(identifier)",
+      "parameters": [
+        {
+          "name": "identifier",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Invoke Service.reproduce_reference_report with the same signature and behavior used by the application."
+    },
+    {
+      "name": "reproduce_research_script",
+      "origin": "Service",
+      "signature": "(identifier)",
+      "parameters": [
+        {
+          "name": "identifier",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Invoke Service.reproduce_research_script with the same signature and behavior used by the application."
+    },
+    {
+      "name": "reproduce_security_view",
+      "origin": "Service",
+      "signature": "(identifier)",
+      "parameters": [
+        {
+          "name": "identifier",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Invoke Service.reproduce_security_view with the same signature and behavior used by the application."
+    },
+    {
+      "name": "research_artifact",
+      "origin": "Service",
+      "signature": "(script_id, artifact_id)",
+      "parameters": [
+        {
+          "name": "script_id",
+          "kind": "positional_or_keyword",
+          "required": true
+        },
+        {
+          "name": "artifact_id",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Invoke Service.research_artifact with the same signature and behavior used by the application."
+    },
+    {
+      "name": "research_file",
+      "origin": "Service",
+      "signature": "(identifier)",
+      "parameters": [
+        {
+          "name": "identifier",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Invoke Service.research_file with the same signature and behavior used by the application."
+    },
+    {
+      "name": "research_graph",
+      "origin": "Service",
+      "signature": "(identifier, revision=None)",
+      "parameters": [
+        {
+          "name": "identifier",
+          "kind": "positional_or_keyword",
+          "required": true
+        },
+        {
+          "name": "revision",
+          "kind": "positional_or_keyword",
+          "required": false,
+          "default": null
+        }
+      ],
+      "description": "Invoke Service.research_graph with the same signature and behavior used by the application."
+    },
+    {
+      "name": "research_graphs",
+      "origin": "Service",
+      "signature": "(graph=None)",
+      "parameters": [
+        {
+          "name": "graph",
+          "kind": "positional_or_keyword",
+          "required": false,
+          "default": null
+        }
+      ],
+      "description": "Invoke Service.research_graphs with the same signature and behavior used by the application."
+    },
+    {
+      "name": "research_runtime",
+      "origin": "Service",
+      "signature": "(body=None)",
+      "parameters": [
+        {
+          "name": "body",
+          "kind": "positional_or_keyword",
+          "required": false,
+          "default": null
+        }
+      ],
+      "description": "Invoke Service.research_runtime with the same signature and behavior used by the application."
+    },
+    {
+      "name": "research_script",
+      "origin": "Service",
+      "signature": "(identifier)",
+      "parameters": [
+        {
+          "name": "identifier",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Invoke Service.research_script with the same signature and behavior used by the application."
+    },
+    {
+      "name": "research_scripts",
+      "origin": "Service",
+      "signature": "()",
+      "parameters": [],
+      "description": "Invoke Service.research_scripts with the same signature and behavior used by the application."
+    },
+    {
+      "name": "resolve_history",
+      "origin": "Service",
+      "signature": "(body)",
+      "parameters": [
+        {
+          "name": "body",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Invoke Service.resolve_history with the same signature and behavior used by the application."
+    },
+    {
+      "name": "revise_project",
+      "origin": "Service",
+      "signature": "(identifier, body)",
+      "parameters": [
+        {
+          "name": "identifier",
+          "kind": "positional_or_keyword",
+          "required": true
+        },
+        {
+          "name": "body",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Invoke Service.revise_project with the same signature and behavior used by the application."
+    },
+    {
+      "name": "revise_research_graph",
+      "origin": "Service",
+      "signature": "(identifier, body)",
+      "parameters": [
+        {
+          "name": "identifier",
+          "kind": "positional_or_keyword",
+          "required": true
+        },
+        {
+          "name": "body",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Invoke Service.revise_research_graph with the same signature and behavior used by the application."
+    },
+    {
+      "name": "run",
+      "origin": "Service",
+      "signature": "(body)",
+      "parameters": [
+        {
+          "name": "body",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Invoke Service.run with the same signature and behavior used by the application."
+    },
+    {
+      "name": "run_control_step",
+      "origin": "Service",
+      "signature": "(body)",
+      "parameters": [
+        {
+          "name": "body",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Invoke Service.run_control_step with the same signature and behavior used by the application."
+    },
+    {
+      "name": "run_custom_node",
+      "origin": "Service",
+      "signature": "(body)",
+      "parameters": [
+        {
+          "name": "body",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Invoke Service.run_custom_node with the same signature and behavior used by the application."
+    },
+    {
+      "name": "run_data_op_step",
+      "origin": "Service",
+      "signature": "(body)",
+      "parameters": [
+        {
+          "name": "body",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Invoke Service.run_data_op_step with the same signature and behavior used by the application."
+    },
+    {
+      "name": "run_data_value_step",
+      "origin": "Service",
+      "signature": "(body)",
+      "parameters": [
+        {
+          "name": "body",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Invoke Service.run_data_value_step with the same signature and behavior used by the application."
+    },
+    {
+      "name": "run_display_step",
+      "origin": "Service",
+      "signature": "(body)",
+      "parameters": [
+        {
+          "name": "body",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Invoke Service.run_display_step with the same signature and behavior used by the application."
+    },
+    {
+      "name": "run_indicator_step",
+      "origin": "Service",
+      "signature": "(body)",
+      "parameters": [
+        {
+          "name": "body",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Invoke Service.run_indicator_step with the same signature and behavior used by the application."
+    },
+    {
+      "name": "run_listener_action_step",
+      "origin": "Service",
+      "signature": "(body)",
+      "parameters": [
+        {
+          "name": "body",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Invoke Service.run_listener_action_step with the same signature and behavior used by the application."
+    },
+    {
+      "name": "run_logic_step",
+      "origin": "Service",
+      "signature": "(body)",
+      "parameters": [
+        {
+          "name": "body",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Invoke Service.run_logic_step with the same signature and behavior used by the application."
+    },
+    {
+      "name": "run_ml_step",
+      "origin": "Service",
+      "signature": "(body)",
+      "parameters": [
+        {
+          "name": "body",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Invoke Service.run_ml_step with the same signature and behavior used by the application."
+    },
+    {
+      "name": "run_next_job",
+      "origin": "application",
+      "signature": "()",
+      "parameters": [],
+      "description": "Run at most one due local job using the normal lease and schedule rules."
+    },
+    {
+      "name": "run_nlp_step",
+      "origin": "Service",
+      "signature": "(body)",
+      "parameters": [
+        {
+          "name": "body",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Invoke Service.run_nlp_step with the same signature and behavior used by the application."
+    },
+    {
+      "name": "run_research_script",
+      "origin": "Service",
+      "signature": "(body)",
+      "parameters": [
+        {
+          "name": "body",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Invoke Service.run_research_script with the same signature and behavior used by the application."
+    },
+    {
+      "name": "run_stats_step",
+      "origin": "Service",
+      "signature": "(body)",
+      "parameters": [
+        {
+          "name": "body",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Invoke Service.run_stats_step with the same signature and behavior used by the application."
+    },
+    {
+      "name": "run_vision_step",
+      "origin": "Service",
+      "signature": "(body)",
+      "parameters": [
+        {
+          "name": "body",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Invoke Service.run_vision_step with the same signature and behavior used by the application."
+    },
+    {
+      "name": "save_connection",
+      "origin": "Service",
+      "signature": "(body)",
+      "parameters": [
+        {
+          "name": "body",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Invoke Service.save_connection with the same signature and behavior used by the application."
+    },
+    {
+      "name": "save_listener",
+      "origin": "Service",
+      "signature": "(body)",
+      "parameters": [
+        {
+          "name": "body",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Invoke Service.save_listener with the same signature and behavior used by the application."
+    },
+    {
+      "name": "save_research_script",
+      "origin": "Service",
+      "signature": "(body)",
+      "parameters": [
+        {
+          "name": "body",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Invoke Service.save_research_script with the same signature and behavior used by the application."
+    },
+    {
+      "name": "schedule",
+      "origin": "Service",
+      "signature": "(identifier)",
+      "parameters": [
+        {
+          "name": "identifier",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Invoke Service.schedule with the same signature and behavior used by the application."
+    },
+    {
+      "name": "schedules",
+      "origin": "Service",
+      "signature": "(body=None)",
+      "parameters": [
+        {
+          "name": "body",
+          "kind": "positional_or_keyword",
+          "required": false,
+          "default": null
+        }
+      ],
+      "description": "Invoke Service.schedules with the same signature and behavior used by the application."
+    },
+    {
+      "name": "script",
+      "origin": "Service",
+      "signature": "(body)",
+      "parameters": [
+        {
+          "name": "body",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Invoke Service.script with the same signature and behavior used by the application."
+    },
+    {
+      "name": "scripts",
+      "origin": "application",
+      "signature": "()",
+      "parameters": [],
+      "description": "List retained script execution receipts."
+    },
+    {
+      "name": "sdk.capabilities",
+      "origin": "sdk",
+      "signature": "()",
+      "parameters": [],
+      "description": "Discover the complete operation, signature and transport contract."
+    },
+    {
+      "name": "security_inventory",
+      "origin": "Service",
+      "signature": "()",
+      "parameters": [],
+      "description": "Invoke Service.security_inventory with the same signature and behavior used by the application."
+    },
+    {
+      "name": "security_view",
+      "origin": "Service",
+      "signature": "(identifier, section='universe', offset=0, limit=100)",
+      "parameters": [
+        {
+          "name": "identifier",
+          "kind": "positional_or_keyword",
+          "required": true
+        },
+        {
+          "name": "section",
+          "kind": "positional_or_keyword",
+          "required": false,
+          "default": "universe"
+        },
+        {
+          "name": "offset",
+          "kind": "positional_or_keyword",
+          "required": false,
+          "default": 0
+        },
+        {
+          "name": "limit",
+          "kind": "positional_or_keyword",
+          "required": false,
+          "default": 100
+        }
+      ],
+      "description": "Invoke Service.security_view with the same signature and behavior used by the application."
+    },
+    {
+      "name": "security_views",
+      "origin": "application",
+      "signature": "()",
+      "parameters": [],
+      "description": "List retained security-master universe views."
+    },
+    {
+      "name": "session_setup",
+      "origin": "Service",
+      "signature": "(body=None)",
+      "parameters": [
+        {
+          "name": "body",
+          "kind": "positional_or_keyword",
+          "required": false,
+          "default": null
+        }
+      ],
+      "description": "Invoke Service.session_setup with the same signature and behavior used by the application."
+    },
+    {
+      "name": "setup_state",
+      "origin": "application",
+      "signature": "(complete=None)",
+      "parameters": [
+        {
+          "name": "complete",
+          "kind": "positional_or_keyword",
+          "required": false,
+          "default": null
+        }
+      ],
+      "description": "Read or explicitly set only the application's setup-complete flag."
+    },
+    {
+      "name": "setup_wizard",
+      "origin": "Service",
+      "signature": "(body=None)",
+      "parameters": [
+        {
+          "name": "body",
+          "kind": "positional_or_keyword",
+          "required": false,
+          "default": null
+        }
+      ],
+      "description": "Invoke Service.setup_wizard with the same signature and behavior used by the application."
+    },
+    {
+      "name": "signal_export",
+      "origin": "Service",
+      "signature": "(body)",
+      "parameters": [
+        {
+          "name": "body",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Invoke Service.signal_export with the same signature and behavior used by the application."
+    },
+    {
+      "name": "source",
+      "origin": "Service",
+      "signature": "(source_id)",
+      "parameters": [
+        {
+          "name": "source_id",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Invoke Service.source with the same signature and behavior used by the application."
+    },
+    {
+      "name": "start_ibkr_gateway",
+      "origin": "Service",
+      "signature": "()",
+      "parameters": [],
+      "description": "Invoke Service.start_ibkr_gateway with the same signature and behavior used by the application."
+    },
+    {
+      "name": "strategy_export",
+      "origin": "Service",
+      "signature": "(body)",
+      "parameters": [
+        {
+          "name": "body",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Invoke Service.strategy_export with the same signature and behavior used by the application."
+    },
+    {
+      "name": "test_listener_notification",
+      "origin": "Service",
+      "signature": "(body=None)",
+      "parameters": [
+        {
+          "name": "body",
+          "kind": "positional_or_keyword",
+          "required": false,
+          "default": null
+        }
+      ],
+      "description": "Invoke Service.test_listener_notification with the same signature and behavior used by the application."
+    },
+    {
+      "name": "text_features",
+      "origin": "Service",
+      "signature": "(body)",
+      "parameters": [
+        {
+          "name": "body",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Invoke Service.text_features with the same signature and behavior used by the application."
+    },
+    {
+      "name": "tick_listeners",
+      "origin": "Service",
+      "signature": "(*, notify=True, force=False)",
+      "parameters": [
+        {
+          "name": "notify",
+          "kind": "keyword_only",
+          "required": false,
+          "default": true
+        },
+        {
+          "name": "force",
+          "kind": "keyword_only",
+          "required": false,
+          "default": false
+        }
+      ],
+      "description": "Invoke Service.tick_listeners with the same signature and behavior used by the application."
+    },
+    {
+      "name": "traffic_setup",
+      "origin": "Service",
+      "signature": "()",
+      "parameters": [],
+      "description": "Invoke Service.traffic_setup with the same signature and behavior used by the application."
+    },
+    {
+      "name": "universe",
+      "origin": "Service",
+      "signature": "(body)",
+      "parameters": [
+        {
+          "name": "body",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Invoke Service.universe with the same signature and behavior used by the application."
+    },
+    {
+      "name": "validate_graph",
+      "origin": "Service",
+      "signature": "(graph)",
+      "parameters": [
+        {
+          "name": "graph",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Invoke Service.validate_graph with the same signature and behavior used by the application."
+    },
+    {
+      "name": "validate_sources",
+      "origin": "Service",
+      "signature": "(body)",
+      "parameters": [
+        {
+          "name": "body",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Invoke Service.validate_sources with the same signature and behavior used by the application."
+    },
+    {
+      "name": "validation_status",
+      "origin": "Service",
+      "signature": "()",
+      "parameters": [],
+      "description": "Invoke Service.validation_status with the same signature and behavior used by the application."
+    },
+    {
+      "name": "workflow",
+      "origin": "Service",
+      "signature": "(identifier)",
+      "parameters": [
+        {
+          "name": "identifier",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Invoke Service.workflow with the same signature and behavior used by the application."
+    },
+    {
+      "name": "workflow_step_output",
+      "origin": "Service",
+      "signature": "(workflow_id, step_id)",
+      "parameters": [
+        {
+          "name": "workflow_id",
+          "kind": "positional_or_keyword",
+          "required": true
+        },
+        {
+          "name": "step_id",
+          "kind": "positional_or_keyword",
+          "required": true
+        }
+      ],
+      "description": "Invoke Service.workflow_step_output with the same signature and behavior used by the application."
+    },
+    {
+      "name": "workflows",
+      "origin": "application",
+      "signature": "()",
+      "parameters": [],
+      "description": "List retained workflow receipts."
+    }
+  ],
+  "limits": {
+    "request_bytes": 134217728,
+    "response_bytes": 268435456,
+    "binary_bytes": 67108864,
+    "max_depth": 40
+  },
+  "wire_types": {
+    "bytes": {
+      "$ql2_type": "bytes",
+      "encoding": "base64",
+      "data": "base64 text",
+      "size": "byte count",
+      "sha256": "hex digest"
+    },
+    "tuple": {
+      "$ql2_type": "tuple",
+      "items": "encoded ordered values"
+    },
+    "integer": {
+      "$ql2_type": "integer",
+      "decimal": "exact signed decimal integer; at most 4096 digits; used outside the IEEE-754 exact-integer range"
+    },
+    "escaped_dictionary": {
+      "$ql2_type": "dict",
+      "items": "ordered [key, encoded value] pairs"
+    }
+  },
+  "request_schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "protocol",
+      "id",
+      "method"
+    ],
+    "properties": {
+      "protocol": {
+        "const": "quantlab2.sdk.v1"
+      },
+      "id": {
+        "oneOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        ]
+      },
+      "method": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+      },
+      "args": {
+        "type": "array"
+      },
+      "kwargs": {
+        "type": "object"
+      }
+    }
+  },
+  "response_schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "oneOf": [
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "protocol",
+          "id",
+          "ok",
+          "result"
+        ],
+        "properties": {
+          "protocol": {
+            "const": "quantlab2.sdk.v1"
+          },
+          "id": {},
+          "ok": {
+            "const": true
+          },
+          "result": {}
+        }
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "protocol",
+          "id",
+          "ok",
+          "error"
+        ],
+        "properties": {
+          "protocol": {
+            "const": "quantlab2.sdk.v1"
+          },
+          "id": {},
+          "ok": {
+            "const": false
+          },
+          "error": {
+            "type": "object",
+            "required": [
+              "code",
+              "type",
+              "message"
+            ],
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    ]
+  },
+  "security": "Trusted local user privileges. No network listener. Private attributes and arbitrary Store methods are not exposed."
+}

@@ -17,6 +17,7 @@ import os
 from pathlib import Path
 import re
 
+from .resources import bundle_root
 from .connectors import ConnectorError, _request
 from .international_rates_data import _dataset, _instant, _range, _raw_text
 from .store import utcnow
@@ -30,7 +31,7 @@ METHODOLOGY_URL = "https://www.six-group.com/dam/download/market-data/indices/sw
 CORRECTION_NOTICE_URL = "https://www.six-group.com/dam/download/market-data/news/exfeed-messages/2019/exfeed-message-2019-11.pdf"
 OFFICIAL_HISTORY_START = date(1999, 6, 30)
 _SOURCE_HASH = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
-_MANIFEST_BYTES = (Path(__file__).resolve().parents[1] / "data" / "saron_sources.json").read_bytes()
+_MANIFEST_BYTES = (bundle_root() / "data" / "saron_sources.json").read_bytes()
 _MANIFEST_HASH = hashlib.sha256(_MANIFEST_BYTES).hexdigest()
 _PERCENT = re.compile(r"[+-]?\d+(?:\.\d{1,6})?\Z")
 # These are dates explicitly listed in the administrator's 2019 correction

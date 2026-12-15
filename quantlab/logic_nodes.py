@@ -47,10 +47,33 @@ def _to_series_values(val: Any) -> tuple[list[float | None] | None, float | None
     raise ValueError(f"Unsupported logic input type: {type(val).__name__}")
 
 
+def validate_scalar_compare(inputs, params=None, *, allow_refs=False):
+    p = {} if params is None else params
+    if not isinstance(inputs, dict) or set(inputs) - {"a", "b"} or not isinstance(p, dict) or set(p) - {"operator", "scalar"}:
+        raise ValueError("Scalar comparison accepts numeric a/b and operator/scalar controls")
+    if p.get("operator", "lt") not in {"gt", "gte", "lt", "lte", "eq", "neq"}:
+        raise ValueError("Choose gt, gte, lt, lte, eq or neq")
+    values = {"a": inputs.get("a"), "b": inputs.get("b") if inputs.get("b") is not None else p.get("scalar", .05)}
+    for name, value in values.items():
+        if allow_refs and isinstance(value, dict) and set(value) == {"$ref"} and isinstance(value["$ref"], str):
+            continue
+        if type(value) not in (int, float) or not math.isfinite(value):
+            raise ValueError("Scalar comparison " + name + " must be finite; unavailable inference is not a decision")
+    return values
+
+
 def run_logic_node(operation: str, inputs: dict[str, Any], params: dict[str, Any] | None = None) -> dict[str, Any]:
     """Execute boolean, comparison, crossover, arithmetic, math, or constant operations."""
     p = dict(params or {})
     op = str(operation or "").strip().lower()
+
+    if op == "scalar_compare":
+        values = validate_scalar_compare(inputs, p)
+        result = native.run("logic_compute", {"operation": "compare", "operator": p.get("operator", "lt"),
+                                              "a": [values["a"]], "scalar": values["b"]})
+        value = bool(result["last_value"])
+        return {"kind": "boolean", "value": value, "last_value": value, "engine": result.get("engine"),
+                "operator": p.get("operator", "lt"), "a": values["a"], "b": values["b"]}
 
     if op == "constant":
         kind = str(p.get("data_type", "number"))

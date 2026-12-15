@@ -9,7 +9,8 @@ from pathlib import Path
 import subprocess
 import threading
 
-ROOT = Path(__file__).resolve().parent.parent
+from .resources import bundle_root
+ROOT = bundle_root()
 BASE_METHODS = ("pricing", "binomial", "monte_carlo", "implied_vol", "risk", "portfolio", "backtest", "factor", "event_study", "walk_forward")
 OPTION_FIELDS = {"spot", "strike", "rate", "dividend", "volatility", "maturity", "option"}
 ALLOWED_FIELDS = {

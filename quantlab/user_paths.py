@@ -5,7 +5,8 @@ import json
 import os
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+from .resources import bundle_root
+ROOT = bundle_root()
 SETTINGS = "quantlab-installed.json"
 USER_FOLDERS = ("saves", "cache", "workflows", "custom_nodes", "listeners", "config", "exports", "blobs", "engines")
 

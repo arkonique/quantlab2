@@ -16,6 +16,16 @@ class LocalClient:
     def __init__(self, home=None):
         self.service = Service(home)
 
+    def call(self, method, *args, **kwargs):
+        """Invoke any exact public application operation without wrapper aliases."""
+        from .platform_api import invoke
+        return invoke(self.service, method, args, kwargs)
+
+    def operations(self):
+        """Discover all public application operations and their exact signatures."""
+        from .platform_api import operations_manifest
+        return operations_manifest()
+
     def catalog(self):
         return self.service.catalog()
 

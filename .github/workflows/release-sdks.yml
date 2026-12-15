@@ -1,0 +1,186 @@
+name: Release Windows app and SDK packages
+
+on:
+  push:
+    branches: ['release/sdk-*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  packages: write
+
+concurrency:
+  group: quantlab2-package-release
+  cancel-in-progress: false
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: ui/workflow/package-lock.json
+      - name: Version and immutable release preflight
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $version = (python -c 'from quantlab import __version__; print(__version__)').Trim()
+          if ($version -cnotmatch '^[0-9]+\.[0-9]+\.[0-9]+$') { throw 'Invalid version.' }
+          "QL2_VERSION=$version" >> $env:GITHUB_ENV
+          $tags = @(gh api "repos/$($env:GITHUB_REPOSITORY)/releases" --paginate --jq '.[].tag_name')
+          if ($LASTEXITCODE) { throw 'Unable to verify existing releases.' }
+          $tagRefs = @(gh api "repos/$($env:GITHUB_REPOSITORY)/tags" --paginate --jq '.[].name')
+          if ($LASTEXITCODE) { throw 'Unable to verify existing Git tags.' }
+          foreach ($tag in @("v$version", "python-v$version", "cpp-v$version")) {
+            if ($tags -ccontains $tag -or $tagRefs -ccontains $tag) { throw "Release or tag $tag exists; bump the version instead of replacing it." }
+          }
+      - name: Build native executables
+        shell: pwsh
+        run: |
+          ./scripts/build-core.ps1
+          if ($LASTEXITCODE) { throw 'Core build failed.' }
+          ./scripts/build-desktop.ps1
+          if ($LASTEXITCODE) { throw 'Desktop build failed.' }
+          ./scripts/build-listener.ps1
+          if ($LASTEXITCODE) { throw 'Listener build failed.' }
+      - name: Build and test the frontend
+        shell: pwsh
+        working-directory: ui/workflow
+        run: |
+          npm.cmd ci
+          if ($LASTEXITCODE) { throw 'npm install failed.' }
+          npm.cmd test
+          if ($LASTEXITCODE) { throw 'Frontend checks failed.' }
+          npm.cmd run build
+          if ($LASTEXITCODE) { throw 'Frontend build failed.' }
+      - name: Build and verify C and C++ clients
+        shell: pwsh
+        run: |
+          cmake -S sdk/cpp -B build/sdk-cpp
+          if ($LASTEXITCODE) { throw 'SDK configure failed.' }
+          cmake --build build/sdk-cpp --config Release
+          if ($LASTEXITCODE) { throw 'SDK build failed.' }
+          cmake --install build/sdk-cpp --config Release --prefix build/sdk-cpp/install
+          if ($LASTEXITCODE) { throw 'SDK install failed.' }
+          python sdk/cpp/tests/test_sdk.py --core build/quantlab-core.exe
+          if ($LASTEXITCODE) { throw 'SDK ABI/host checks failed.' }
+          ./sdk/cpp/tests/validate-consumer.ps1
+          if ($LASTEXITCODE) { throw 'Relocated consumer checks failed.' }
+      - name: Platform and numerical regression checks
+        shell: pwsh
+        run: |
+          python -m unittest tests.test_platform_sdk tests.test_python_resources tests.test_user_paths tests.test_resampling_nodes tests.test_resampling_reference tests.test_research_graphs tests.test_research_workflows -v
+          if ($LASTEXITCODE) { throw 'Platform or numerical checks failed.' }
+          ./build/QuantLab2.exe --self-test
+          if ($LASTEXITCODE) { throw 'Desktop self-test failed.' }
+      - name: Build all download choices
+        shell: pwsh
+        run: |
+          python scripts/package_modules.py
+          if ($LASTEXITCODE) { throw 'Module packaging failed.' }
+          python scripts/package_release.py
+          if ($LASTEXITCODE) { throw 'Desktop/CLI packaging failed.' }
+          python scripts/package_installer.py
+          if ($LASTEXITCODE) { throw 'Installer packaging failed.' }
+          ./packaging/nuget/package.ps1 -Version $env:QL2_VERSION -SourceCommit $env:GITHUB_SHA
+          if ($LASTEXITCODE) { throw 'NuGet packaging failed.' }
+      - name: Install and verify the wheel outside the checkout
+        shell: pwsh
+        run: |
+          python scripts/verify_module_packages.py --directory releases --output build/installed-package-validation.json
+          if ($LASTEXITCODE) { throw 'Installed-package checks failed.' }
+      - name: Publish separate desktop, Python and C++ releases
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $version = $env:QL2_VERSION
+          $desktopAssets = @(
+            "releases/QuantLab2-$version-setup.exe",
+            "releases/QuantLab2-$version-setup.exe.sha256",
+            "releases/QuantLab2-$version-setup.exe.manifest.json",
+            "releases/QuantLab2-$version-windows-x64.zip",
+            "releases/QuantLab2-$version-windows-x64.zip.sha256",
+            "releases/QuantLab2.Windows.$version.nupkg",
+            "releases/QuantLab2.Windows.$version.nupkg.sha256"
+          )
+          $pythonAssets = @(
+            "releases/quantlab2-$version-py3-none-win_amd64.whl",
+            "releases/quantlab2-$version-py3-none-win_amd64.whl.sha256"
+          )
+          $cppAssets = @(
+            "releases/QuantLab2-$version-cpp-windows-x64.zip",
+            "releases/QuantLab2-$version-cpp-windows-x64.zip.sha256"
+          )
+          foreach ($asset in @($desktopAssets + $pythonAssets + $cppAssets)) {
+            if (-not (Test-Path -LiteralPath $asset -PathType Leaf)) { throw "Missing release asset: $asset" }
+          }
+          $desktopNotes = @'
+          # QuantLab2 __VERSION__: Windows desktop and CLI
+
+          Install the Windows setup EXE or extract the portable Windows ZIP. This release also includes the Windows NuGet payload; the same package is published separately to GitHub Packages.
+
+          Includes permutation tests, block bootstrapping, paired strategy comparisons, Monte Carlo path stress, hypothesis correction and two retained real-data workflows. Manuals and illustrated PDFs are included. Windows x64 with AVX2; normal runtime, provider-key and research-tool prerequisites apply. No user data or keys are included. Verify each download using its SHA-256 sidecar.
+
+          Separate releases from this same source commit:
+          - [Desktop and CLI](https://github.com/__REPO__/releases/tag/v__VERSION__)
+          - [Python package](https://github.com/__REPO__/releases/tag/python-v__VERSION__)
+          - [C and C++ SDK](https://github.com/__REPO__/releases/tag/cpp-v__VERSION__)
+
+          [Package guide and prerequisites](https://github.com/__REPO__/blob/v__VERSION__/docs/SDK_PACKAGES.md)
+          '@
+          $pythonNotes = @'
+          # QuantLab2 __VERSION__: Python package
+
+          Install `quantlab2-__VERSION__-py3-none-win_amd64.whl`; the import name is `quantlab`. Use `[full]` for the pinned NumPy/SciPy HiGHS adapters. The wheel includes the native C++ engine, all application resources, manuals and workflow examples. `PlatformClient` exposes all 149 public platform operations without a GUI or web server.
+
+          Requires Windows x64 with AVX2 and Python 3.12+. Provider credentials, MSVC custom-node compilation and Docker research retain their normal prerequisites. No user data or keys are included. Verify the wheel using its SHA-256 sidecar.
+
+          Separate releases from this same source commit:
+          - [Desktop and CLI](https://github.com/__REPO__/releases/tag/v__VERSION__)
+          - [Python package](https://github.com/__REPO__/releases/tag/python-v__VERSION__)
+          - [C and C++ SDK](https://github.com/__REPO__/releases/tag/cpp-v__VERSION__)
+
+          [Python installation and API guide](https://github.com/__REPO__/blob/python-v__VERSION__/docs/SDK_PACKAGES.md)
+          '@
+          $cppNotes = @'
+          # QuantLab2 __VERSION__: C and C++ SDK
+
+          Extract `QuantLab2-__VERSION__-cpp-windows-x64.zip`. It includes the native DLL, C ABI, C++ headers, relocatable CMake targets, examples, dependency notices and the accompanying full-platform Python wheel.
+
+          The native `Engine` performs calculations without Python. The full-platform `PlatformClient` exposes all 149 operations through the included Python package; install that wheel into Python 3.12+, using `[full]` for the pinned HiGHS adapters. Provider access, persistence and workflow orchestration use a private local subprocess, without a GUI or network listener.
+
+          Requires Windows x64 with AVX2 and the normal C++ runtime. Provider credentials, MSVC custom-node compilation and Docker research retain their normal prerequisites. No user data or keys are included. Verify the ZIP using its SHA-256 sidecar.
+
+          Separate releases from this same source commit:
+          - [Desktop and CLI](https://github.com/__REPO__/releases/tag/v__VERSION__)
+          - [Python package](https://github.com/__REPO__/releases/tag/python-v__VERSION__)
+          - [C and C++ SDK](https://github.com/__REPO__/releases/tag/cpp-v__VERSION__)
+
+          [C/C++ installation and API guide](https://github.com/__REPO__/blob/cpp-v__VERSION__/docs/SDK_PACKAGES.md)
+          '@
+          [IO.File]::WriteAllText('build/desktop-release-notes.md', $desktopNotes.Replace('__VERSION__', $version).Replace('__REPO__', $env:GITHUB_REPOSITORY))
+          [IO.File]::WriteAllText('build/python-release-notes.md', $pythonNotes.Replace('__VERSION__', $version).Replace('__REPO__', $env:GITHUB_REPOSITORY))
+          [IO.File]::WriteAllText('build/cpp-release-notes.md', $cppNotes.Replace('__VERSION__', $version).Replace('__REPO__', $env:GITHUB_REPOSITORY))
+          gh release create "v$version" @desktopAssets --repo $env:GITHUB_REPOSITORY --target $env:GITHUB_SHA --title "QuantLab2 v$version - Desktop and CLI" --notes-file build/desktop-release-notes.md --latest=true
+          if ($LASTEXITCODE) { throw 'Desktop/CLI release publication failed.' }
+          gh release create "python-v$version" @pythonAssets --repo $env:GITHUB_REPOSITORY --target $env:GITHUB_SHA --title "QuantLab2 Python v$version" --notes-file build/python-release-notes.md --latest=false
+          if ($LASTEXITCODE) { throw 'Python release publication failed.' }
+          gh release create "cpp-v$version" @cppAssets --repo $env:GITHUB_REPOSITORY --target $env:GITHUB_SHA --title "QuantLab2 C/C++ v$version" --notes-file build/cpp-release-notes.md --latest=false
+          if ($LASTEXITCODE) { throw 'C/C++ release publication failed.' }
+      - name: Publish the Windows package to GitHub Packages
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $source = "https://nuget.pkg.github.com/$($env:GITHUB_REPOSITORY_OWNER)/index.json"
+          dotnet nuget push "releases/QuantLab2.Windows.$($env:QL2_VERSION).nupkg" --source $source --api-key $env:GH_TOKEN --skip-duplicate --timeout 180
+          if ($LASTEXITCODE) { throw 'GitHub Packages publication failed; release downloads remain available.' }

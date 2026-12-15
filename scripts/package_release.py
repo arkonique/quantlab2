@@ -14,11 +14,11 @@ sys.path.insert(0, str(ROOT))
 from quantlab import __version__
 
 
-SOURCE_FOLDERS = ("quantlab", "core", "desktop", "scripts", "web", "ui", "ios", "data", "docs", "tests", "examples", "runtime")
+SOURCE_FOLDERS = ("quantlab", "core", "desktop", "scripts", "web", "ui", "ios", "data", "docs", "tests", "examples", "runtime", "sdk", "packaging")
 PRIVATE_FOLDERS = {"__pycache__", ".build", "build", "node_modules", ".git", ".venv", "venv", ".quantlab", "books",
                    ".validation-deps", ".pytest_cache", ".mypy_cache"}
 PRIVATE_SUFFIXES = {".pyc", ".pyo", ".zip", ".nupkg", ".sqlite", ".sqlite3", ".db", ".obj", ".pdb", ".ilk"}
-REQUIRED_FILES = ("README.md", "CMakeLists.txt", "quantlab.ps1", "Start-QuantLab2.ps1", "Install-QuantLab2.ps1",
+REQUIRED_FILES = ("README.md", "CMakeLists.txt", "pyproject.toml", "quantlab.ps1", "Start-QuantLab2.ps1", "Install-QuantLab2.ps1",
                   "requirements-solver.txt", ".env.example", "quant_research_platform_plan_with_data_sources.md",
                   "build/quantlab-core.exe", "build/QuantLab2.exe", "build/quantlab-listener.exe",
                   "build/opencv_world4120.dll", "build/lib_lightgbm.dll", "build/onnxruntime.dll",
@@ -29,7 +29,8 @@ REQUIRED_FILES = ("README.md", "CMakeLists.txt", "quantlab.ps1", "Start-QuantLab
                   "web/vendor/fonts/Manrope-OFL.txt", "web/vendor/fonts/Fraunces-OFL.txt",
                   "docs/manuals/pdf/USER_MANUAL.pdf", "docs/manuals/pdf/RESEARCH_MANUAL.pdf",
                   "docs/manuals/pdf/REFERENCE_MANUAL.pdf", "docs/manuals/pdf/LIMITATIONS.pdf", "docs/manuals/pdf/TUTORIAL_WORKBOOK.pdf",
-                  "docs/manuals/pdf/CASE_STUDIES.pdf", "docs/manuals/pdf/CUSTOM_NODES_GUIDE.pdf")
+                  "docs/manuals/pdf/CASE_STUDIES.pdf", "docs/manuals/pdf/CUSTOM_NODES_GUIDE.pdf",
+                  "docs/manuals/pdf/STRATEGY_TESTING_GUIDE.pdf")
 
 
 def public_source_path(relative):

@@ -113,6 +113,8 @@ def _resolve(value, completed):
         if "$ref" in value:
             parts = value["$ref"].split(".")
             node = completed[parts[0]]
+            native_test = (isinstance(node, dict) and isinstance(node.get("research_execution"), dict)
+                           and node["research_execution"].get("schema") == "quantlab2.strategy-testing-execution.v1")
             for component in parts[1:]:
                 if isinstance(node, dict) and component in node:
                     node = node[component]
@@ -120,6 +122,8 @@ def _resolve(value, completed):
                     node = node[int(component)]
                 else:
                     raise ValueError("Workflow reference does not exist: " + value["$ref"])
+            if native_test and node is None and parts[1] in {"estimate", "p_value", "ci_lower", "ci_upper", "reject_null", "drawdown_probability", "ruin_probability"}:
+                raise ValueError("Inference output " + value["$ref"] + " is unavailable; inspect inference_available and warnings before making a decision")
             return deepcopy(node)
         return {key: _resolve(item, completed) for key, item in value.items()}
     if isinstance(value, list):
@@ -425,6 +429,12 @@ def reproduce(service, identifier):
                 replay["matches"] = replay["custom_outputs_match"]
         elif operation == "model":
             replay = service.reproduce(identity["experiment_id"])
+        elif operation == "stats":
+            from .resampling_nodes import OPERATIONS, reproduce as reproduce_test
+            if step["request"].get("op") in OPERATIONS:
+                replay = reproduce_test(service, step["request"], _original_result(service.store, operation, identity))
+            else:
+                replay = {"matches": True, "comparison": "Frozen statistics result identity; this legacy node is not rerun"}
         else:
             replay = {"matches": True, "comparison": "Frozen source/publication snapshot and producer identity; no fetch or publisher rerun"}
         check = {"step_id": step["step_id"], "operation": operation, "matches": replay.get("matches") is True, "identity_verified": True, "reproduction": replay}

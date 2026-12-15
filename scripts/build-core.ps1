@@ -1,9 +1,11 @@
-param([switch]$DebugBuild, [switch]$SkipFetch)
+param([switch]$DebugBuild, [switch]$SkipFetch, [string]$OutputDirectory)
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
 $buildDirectory = Join-Path $projectRoot 'build'
+$outputRoot = if ($OutputDirectory) { [System.IO.Path]::GetFullPath($OutputDirectory) } else { $buildDirectory }
 $depsDir = Join-Path $buildDirectory 'cpp-deps'
 New-Item -ItemType Directory -Path $buildDirectory -Force | Out-Null
+New-Item -ItemType Directory -Path $outputRoot -Force | Out-Null
 
 $manifestPath = Join-Path $depsDir 'deps-manifest.json'
 if (-not $SkipFetch -and -not (Test-Path -LiteralPath $manifestPath)) {
@@ -46,8 +48,8 @@ Write-Output "[link] TA-Lib: $($talibLib.FullName)"
 
 # Step 2: Compile quantlab-core.exe with Eigen, Boost.Math, TA-Lib, OpenCV 4.12, LightGBM, ONNX Runtime
 $sourceFile = Join-Path $projectRoot 'core\main.cpp'
-$binaryFile = Join-Path $buildDirectory 'quantlab-core.exe'
-$objectFile = Join-Path $buildDirectory 'main.obj'
+$binaryFile = Join-Path $outputRoot 'quantlab-core.exe'
+$objectFile = Join-Path $outputRoot 'main.obj'
 $optimization = if ($DebugBuild) { '/Od /Zi /MDd' } else { '/O2 /DNDEBUG /MD /openmp /arch:AVX2' }
 $includes = @(
     $deps.eigen_include,
@@ -66,7 +68,7 @@ if ($LASTEXITCODE -ne 0) { throw 'C++20 core build failed.' }
 # Step 3: Place native C++ runtime DLLs alongside quantlab-core.exe
 foreach ($dll in @($deps.opencv_dll, $deps.lightgbm_dll, $deps.onnxruntime_dll)) {
     if (Test-Path -LiteralPath $dll) {
-        $dest = Join-Path $buildDirectory (Split-Path -Leaf $dll)
+        $dest = Join-Path $outputRoot (Split-Path -Leaf $dll)
         Copy-Item -LiteralPath $dll -Destination $dest -Force
         Write-Output "[runtime] Copied $(Split-Path -Leaf $dll) -> $dest"
     }

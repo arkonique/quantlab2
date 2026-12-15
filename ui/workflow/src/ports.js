@@ -1,5 +1,6 @@
 import {customInputPorts,customOutputPorts} from './custom-nodes.js';
 import {portMeta} from './model.js';
+import {isScalarComparison,isStrategyTesting,STRATEGY_NUMERIC_PARAMS,strategyInputDescriptors,strategyOutputDescriptors} from './strategy-testing.js';
 
 const title=value=>String(value).replace(/_/g,' ').replace(/\b\w/g,letter=>letter.toUpperCase());
 export const portName=port=>({
@@ -46,7 +47,8 @@ export function inputPorts(node,caps,advanced=false){
  if(node.operation==='logic'){
   const op=String(r.op||'compare').toLowerCase();
   if(op==='constant')return output;
-  if(op==='series_extract'||op==='ohlcv_extract')add('table','table','Table');
+  if(op==='scalar_compare'){add('a','number','Value A');add('b','number','Value B (optional)');}
+  else if(op==='series_extract'||op==='ohlcv_extract')add('table','table','Table');
   else if(op==='series_combine'){add('a','series','Series A');add('b','series','Series B');}
   else if(['not','any','all'].includes(op))add('a','boolean','Bool');
   else if(['and','or','xor','nand','boolean'].includes(op)){add('a','boolean','A');add('b','boolean','B');}
@@ -73,7 +75,9 @@ export function inputPorts(node,caps,advanced=false){
  }
  if(node.operation==='stats'){
   const op=String(r.op||'descriptive').toLowerCase();
-  if(['correlation','ols','regression','ridge'].includes(op))add('table','table','Table');
+  const testing=strategyInputDescriptors(r);
+  if(testing)for(const port of testing)add(port.port,port.type,port.label);
+  else if(['correlation','ols','regression','ridge'].includes(op))add('table','table','Table');
   else if(op==='granger'||(op==='hypothesis_test'&&!['ttest_1sample','anova_oneway','chi_square'].includes(r.params?.test))){
    add('series','series','Series X');add('series_b','series','Series Y');
   } else if(op==='hypothesis_test'&&['anova_oneway','chi_square'].includes(r.params?.test))add('table','table','Table');
@@ -111,10 +115,10 @@ export function inputPorts(node,caps,advanced=false){
  }
  // Expose ComfyUI-style typed input ports for every numeric slider parameter on parameterized nodes
  const SLIDER_OPS=new Set(['indicator','stats','ml','vision','nlp','data_op','logic','control','listener_action']);
- const INT_PARAMS=new Set(['period','fast','slow','signal','window','lag','periods','n_estimators','max_depth','hidden_units','max_iter','n_neighbors','n_clusters','n_components','nlags','max_lag','p','d','q','P','D','Q','seasonal_period','horizon','n_boot','limit','max_iterations','threshold1','threshold2','min_area','ksize','iterations','max_keypoints','n_topics','top_words','max_features','top_k','max_sentences','min_periods','hac_lags','ma_window','seed','decimals']);
+ const INT_PARAMS=new Set(['period','fast','slow','signal','window','lag','periods','n_estimators','max_depth','hidden_units','max_iter','n_neighbors','n_clusters','n_components','nlags','max_lag','p','d','q','P','D','Q','seasonal_period','horizon','n_boot','n_resamples','n_paths','block_length','limit','max_iterations','threshold1','threshold2','min_area','ksize','iterations','max_keypoints','n_topics','top_words','max_features','top_k','max_sentences','min_periods','hac_lags','ma_window','seed','decimals']);
  if(SLIDER_OPS.has(node.operation)&&r.params&&typeof r.params==='object'&&!(node.operation==='logic'&&String(r.op||'').toLowerCase()==='constant')){
   for(const [k,v]of Object.entries(r.params)){
-   if(typeof v==='number'&&Number.isFinite(v)){
+   if(typeof v==='number'&&Number.isFinite(v)||(isStrategyTesting(r)||isScalarComparison(r))&&v==null&&STRATEGY_NUMERIC_PARAMS.has(k)){
     add('params.'+k,INT_PARAMS.has(k)?'integer':'number',title(k));
    }
   }
@@ -132,6 +136,7 @@ export function outputPorts(node,caps,advanced=false){
  if(node.operation==='logic'){
   const op=String(r.op||'compare').toLowerCase();
   if(op==='constant'){const dt=r.params?.data_type||'number';return [addMeta({port:'value',type:dt,label:portMeta(dt).label})];}
+  if(op==='scalar_compare')return [addMeta({port:'boolean',type:'boolean',label:'Comparison'})];
   if(op==='ohlcv_extract')return [addMeta({port:'ohlcv',type:'ohlcv',label:'OHLCV'}),addMeta({port:'series',type:'series',label:'Close'})];
   if(op==='series_combine')return [addMeta({port:'table',type:'table',label:'Table'})];
   if(['crossover','crosses_above','crosses_below'].includes(op))return [addMeta({port:'boolean',type:'boolean',label:'Triggered'}),addMeta({port:'signal',type:'signal',label:'Signal'})];
@@ -151,6 +156,7 @@ export function outputPorts(node,caps,advanced=false){
  }
  if(node.operation==='stats'){
   const op=String(r.op||'').toLowerCase();
+  const testing=strategyOutputDescriptors(r,advanced);if(testing)return testing.map(addMeta);
   if(op==='arima'||op==='sarima')return [addMeta({port:'result',type:'json',label:'Stats'}),addMeta({port:'forecast',type:'series',label:'Forecast'}),addMeta({port:'fitted',type:'series',label:'Fitted'})];
   return [addMeta({port:'result',type:'json',label:'Stats'}),...(advanced?[addMeta({port:'series',type:'series',label:'Series'})]:[])];
  }

@@ -12,6 +12,7 @@ DOCUMENTS = {
     "tutorials": ("Tutorial workbook", "TUTORIAL_WORKBOOK.pdf"),
     "case_studies": ("Case studies", "CASE_STUDIES.pdf"),
     "custom_nodes": ("Custom nodes and user files", "CUSTOM_NODES_GUIDE.pdf"),
+    "strategy_testing": ("Strategy testing and robustness", "STRATEGY_TESTING_GUIDE.pdf"),
 }
 
 
